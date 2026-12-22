@@ -50,6 +50,7 @@ import {
   writeTag,
   type ClearReport,
   type DrawReport,
+  type DrawUndo,
   type DrawStage,
   type GuideTarget,
   type Layer,
@@ -534,23 +535,24 @@ async function placedBox(): Promise<Rect | null> {
 
 /**
  * Puts the lines of the sticker file on the open layer, in their place. This is one step for the Supernote's undo.
- * When no selection box comes for the sticker, the sticker was not placed, so it is sent once more. 'lost' means that
- * lines may be on the page that the plugin could neither place nor take away.
+ * When no selection box comes for the sticker, the sticker was not placed, so it is sent once more. 'dropped' means that
+ * none came then either, or that the second send was refused (TASK-0124). 'lost' means that lines are on the page which
+ * the plugin could neither move into place nor take away.
  */
-async function placeSticker(stickerPath: string, bounds: Rect): Promise<UndoVerdict | 'lost'> {
+async function placeSticker(stickerPath: string, bounds: Rect): Promise<'works' | 'refused' | 'dropped' | 'lost'> {
   let box: Rect | null = null;
   for (let attempt = 1; attempt <= STICKER_TRIES && !box; attempt++) {
     if (attempt > 1) {
       logLine('sticker: no selection box after ' + LASSO_TRIES + ' asks, so the sticker is sent again');
     }
     if (!(await accepted(attempt === 1 ? 'insertSticker' : 'insertSticker, again', () => PluginCommAPI.insertSticker(stickerPath)))) {
-      // A refusal of the second sticker comes after a first one the device accepted, so the page is not known.
-      return attempt === 1 ? 'refused' : 'lost';
+      // A refusal of the second sticker comes after a first one that brought no selection, so nothing was placed.
+      return attempt === 1 ? 'refused' : 'dropped';
     }
     box = await placedBox();
   }
   if (!box) {
-    return 'lost';
+    return 'dropped';
   }
   const rect = boxFor(bounds, box);
   if (!sameBox(rect, box)) {
@@ -719,8 +721,8 @@ async function reloadNote(): Promise<boolean> {
  *
  * The order is: save the note, write the lines to the sticker file, make the layer when it is new (the free id was chosen
  * by `resolveLayerChoice`), open that layer because a sticker lands on the open one (and wait while the note loads again), take the old guides away, put the
- * sticker in its place, and open the user's own layer again. When the device refuses a step, `drawThroughFile` draws the
- * lines instead and the report says that undo does not work. A layer is never cleared, and lines are never recognised by
+ * sticker in its place, and open the user's own layer again. When the device refuses a step or drops the sticker,
+ * `drawThroughFile` draws the lines instead and the report says that undo does not work. A layer is never cleared, and lines are never recognised by
  * pen width or colour.
  *
  * `cleared` are the panels Clear marked on the main page (TASK-0029): their old guides go in the same run, before the
@@ -777,7 +779,7 @@ export async function drawGuideLines(
   }
 
   let removed = 0;
-  let undo: UndoVerdict | 'lost' = 'refused';
+  let undo: DrawUndo | 'lost' = 'refused';
   const switched = sticker !== null && home !== layerId && (await openLayerForPage(page, layers, layerId));
   if (sticker !== null && (home === layerId || switched)) {
     undo = 'works';
@@ -812,6 +814,9 @@ export async function drawGuideLines(
       throw new Error(MISPLACED_MESSAGE);
     }
   } else {
+    if (undo === 'dropped') {
+      logLine('sticker: no selection came for the sticker after two sends');
+    }
     logLine('draw: by way of the file, because: ' + undo);
     const done = await drawThroughFile(lines, to, {targets: removeFrom, replace: removes, style: opts.style}, drawingId);
     inserted = done.inserted;

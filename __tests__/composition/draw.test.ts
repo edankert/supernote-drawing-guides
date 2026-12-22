@@ -400,10 +400,22 @@ describe('a draw on the Supernote', () => {
     expect(drawOutcomeLine(report)).toContain('old guides failed, removed 0,');
   });
 
-  it('says so when the lines are on the page but their selection never comes', async () => {
+  it("draws through the note's file when the Supernote never gives a selection box", async () => {
     mockNote.refuse = ['getLassoRect'];
+    const report = await draw(guide(LEFT), [LEFT]);
+    expect(report).toMatchObject({inserted: 4, failed: 0, undo: 'dropped', reloaded: true, leftOnLayer: false});
+    expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(2);
+    expect(mockNote.calls.filter(c => c === 'insertElements')).toHaveLength(1);
+    expect(mockOpen()).toBe(0);
+  });
+
+  it('says the guides are in the middle of the page when they can be neither moved nor deleted', async () => {
+    mockNote.refuse = ['resizeLassoRect', 'deleteLassoElements'];
     await expect(draw(guide(LEFT), [LEFT])).rejects.toThrow(MISPLACED_MESSAGE);
-    expect(mockNote.calls).not.toContain('insertElements');
+    expect(MISPLACED_MESSAGE).toContain('they are in the middle of the page');
+    expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(1);
+    expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+    expect(mockOpen()).toBe(0);
   });
 
   describe('when the layer changes, as on 2026-12-19 when the first draw lost its lines', () => {
@@ -469,11 +481,67 @@ describe('a draw on the Supernote', () => {
       expect(mockNote.page).toEqual([stroke(1, 0)]);
     });
 
-    it('says the guides may be in the wrong place when neither sticker brings a box, after exactly two tries', async () => {
-      mockNote.dropStickers = 99;
-      await expect(draw(guide(LEFT), [LEFT])).rejects.toThrow(MISPLACED_MESSAGE);
+    /** A draw whose sticker the Supernote dropped: the lines came through the note's file, and the log says why. */
+    const expectDrawnThroughFile = (report: Awaited<ReturnType<typeof draw>>, lines: GuideLine[]) => {
+      expect(report).toMatchObject({inserted: 4, failed: 0, undo: 'dropped', reloaded: true, leftOnLayer: false});
       expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(2);
-      expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+      // The second reload loads the user's own layer, opened again, as after any draw by way of the file.
+      expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual(['insertElements', 'reloadFile', 'reloadFile']);
+      expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+      expect(tagged().every(e => e.layerNum === 1)).toBe(true);
+      expect(mockNote.page).toContainEqual(stroke(1, 0));
+      expect(mockOpen()).toBe(0);
+      const why = logged().indexOf('CGTIME sticker: no selection came for the sticker after two sends');
+      expect(why).toBeGreaterThan(-1);
+      expect(logged().indexOf('CGTIME draw: by way of the file, because: dropped')).toBeGreaterThan(why);
+      expect(drawOutcomeLine(report)).toContain('undo dropped,');
+    };
+    /** Makes the Supernote refuse the second sticker it is sent. */
+    const refuseSecondSticker = () => {
+      const push = mockNote.calls.push.bind(mockNote.calls);
+      mockNote.calls.push = (name: string) => {
+        if (name === 'insertSticker' && mockNote.calls.includes('insertSticker')) {
+          mockNote.refuse = ['insertSticker'];
+        }
+        return push(name);
+      };
+    };
+
+    it("draws through the note's file when neither sticker brings a box, after exactly two tries", async () => {
+      mockNote.dropStickers = 99;
+      const lines = guide(LEFT);
+      expectDrawnThroughFile(await draw(lines, [LEFT]), lines);
+    });
+
+    it("draws through the note's file when the second sticker is refused after a dropped first one", async () => {
+      mockNote.dropStickers = 1;
+      refuseSecondSticker();
+      const lines = guide(LEFT);
+      expectDrawnThroughFile(await draw(lines, [LEFT]), lines);
+    });
+
+    it('with Replace, a dropped sticker leaves only the new guides, and saves the lasso deletion before the insert', async () => {
+      await draw(guide(LEFT), [LEFT]);
+      // On the guides' layer, below the panel, so the lasso around the old guides does not hold them.
+      const below = {points: [{x: 120, y: 1300}, {x: 300, y: 1400}]};
+      const mine = {...stroke(50, 1), geometry: below};
+      const perspective = {...stroke(51, 1), userData: 'pg1|k3x9a2|guide', geometry: below};
+      mockNote.page = [...mockNote.page, mine, perspective];
+      mockNote.dropStickers = 99;
+      mockNote.calls = [];
+      const lines = guide(LEFT, 'golden');
+      const report = await draw(lines, [LEFT], {layerId: 1});
+      expect(report).toMatchObject({inserted: 4, removed: 4, old: 'removed', undo: 'dropped', reloaded: true, leftOnLayer: false});
+      const ours = tagged().filter(e => e.userData.startsWith('cg'));
+      expect(ours.map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+      expect(mockNote.page).toEqual([stroke(1, 0), mine, perspective, ...ours]);
+      const {calls} = mockNote;
+      const deleted = calls.indexOf('deleteLassoElements');
+      const inserted = calls.indexOf('insertElements');
+      expect(deleted).toBeGreaterThan(-1);
+      expect(calls.slice(deleted, inserted)).toContain('saveCurrentNote');
+      expect(calls).not.toContain('deleteElements');
+      expect(mockOpen()).toBe(0);
     });
   });
 

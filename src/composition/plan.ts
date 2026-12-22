@@ -443,6 +443,12 @@ export function oldGuideNumbers(
  */
 export type UndoVerdict = 'works' | 'strokes' | 'refused';
 
+/**
+ * What a draw says about undo. 'dropped': the Supernote accepted the sticker and placed nothing, so the lines went in by
+ * way of the note's file. Only a draw sends a sticker, so a lasso and a Clear never answer it.
+ */
+export type DrawUndo = UndoVerdict | 'dropped';
+
 /** How far the lasso around old guides goes beyond them, in page pixels: the guides have a pen width. */
 export const LASSO_EDGE = 20;
 
@@ -501,7 +507,7 @@ export function sameBox(a: Rect, b: Rect): boolean {
   return [a.left - b.left, a.top - b.top, a.right - b.right, a.bottom - b.bottom].every(d => Math.abs(d) <= 1);
 }
 
-export const MISPLACED_MESSAGE = 'The guides may be in the wrong place. Close this screen, tap undo to take them away, and draw again.';
+export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.';
 
 /** What a draw does about old guides: 'make-layer' (the layer is new, nothing to remove), 'keep', or 'replace'. */
 export type OldGuidesAction = 'make-layer' | 'keep' | 'replace';
@@ -1758,7 +1764,7 @@ export type DrawReport = {
   old: OldGuidesOutcome;
   /** True when the page shows the lines: the note was reloaded, or the drawing needed no reload. */
   reloaded: boolean;
-  undo: UndoVerdict;
+  undo: DrawUndo;
   /** True when the layer the user was on could not be opened again, so they are on the guides' layer now. */
   leftOnLayer: boolean;
 };

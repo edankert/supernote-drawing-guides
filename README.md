@@ -144,7 +144,7 @@ Replace and Clear remove only composition guides, and only inside the panels con
 - Notes only, and one page at a time. A PDF or other document is not drawn on.
 - Real-time recognition notes have no layers, so composition guides cannot be drawn in them.
 - A tap finds a panel only where lines close it in. Lines of the page's template thinner than 4 pixels or shorter than 48 pixels are not panel borders. So on a ruled, dotted or grid page a tap finds an area that reaches all four edges of the page, and the plugin says that area is not a panel.
-- Undo does not take a drawing away when other lines lie between the old guides on the same layer, or when the Supernote refuses a step. The guides still reach the page.
+- Undo does not take a drawing away when other lines lie between the old guides on the same layer, when the Supernote refuses a step, or when it drops the sticker (no selection appears after two tries). The guides still reach the page.
 - Reading a page's template for the first time usually takes about a second. If the fast reader cannot run, it takes about 25 seconds on a full page.
 
 ## A long draw and the tablet's sleep
