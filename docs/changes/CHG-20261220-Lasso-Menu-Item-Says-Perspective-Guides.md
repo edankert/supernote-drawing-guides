@@ -5,12 +5,12 @@ title: "The lasso menu item reads \"Perspective guides\" instead of \"Draw guide
 status: merged
 owner: user:edwin
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 source: ["Edwin, 2026-12-20, cockpit card 1f3556911945: \"Keep name, rename lasso item: Stay \\\"Perspective Guides\\\"; the lasso menu item \\\"Draw guides\\\" becomes \\\"Perspective guides\\\"\""]
 commit: ""
 pr: ""
 impacts: []
-platforms: []
+platforms: ["supernote"]
 issues: []
 features: ["[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"]
 reviewed_by: ""
@@ -25,6 +25,7 @@ related: ["[[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]]", "[[TASK-0096-
 Build 1.2.24 renames the item this plugin adds to the lasso menu from "Draw guides" to "Perspective guides". With the Composition Guides plugin installed, whose item is "Composition", "Draw guides" no longer said which guides. The plugin is still called "Perspective Guides", and the item opens the same screen, whose title was already "Perspective guides".
 
 ## Impact
+- [[SUR-0005-Toolbar-And-Lasso-Menu]]: The lasso menu says "Perspective guides" where it said "Draw guides".
 - A user who looks for "Draw guides" in the lasso menu now finds "Perspective guides", with the same icon.
 - The button's id (400) is unchanged, so the Supernote treats it as the same button.
 - The plugin's description in Settings ends "…lasso them and tap Perspective guides."

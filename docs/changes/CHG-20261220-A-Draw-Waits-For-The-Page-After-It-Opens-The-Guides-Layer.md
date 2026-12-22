@@ -5,12 +5,12 @@ title: "A draw from another layer than the guides' layer puts its guides on the 
 status: merged
 owner: user:edwin
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 source: ["Edwin, 2026-12-20: \"the perspective guides no longer draw on the supernote\""]
 commit: ""
 pr: ""
 impacts: []
-platforms: []
+platforms: ["supernote"]
 issues: []
 features: ["[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"]
 reviewed_by: ""
@@ -25,6 +25,7 @@ related: ["[[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer
 Build 1.2.23 repairs "Draw" in a note. In 1.2.22 a draw put nothing on the page whenever the open layer was not the guides' layer, and the screen said the guides could not be placed. The plugin sent the guides to the Supernote about 50 ms after it opened the guides' layer, while the note app was still loading the page again, and the Supernote dropped them without saying so. The plugin now waits 1 s after it opens the layer, and sends the guides a second time when the Supernote shows no selection for them.
 
 ## Impact
+- [[SUR-0006-Note-Page]]: The guides also reach the page when you draw from another layer than the guides' layer.
 - A draw from another layer takes 1 s longer. The progress bar's last step ("Drawing N guides") and the time the tablet is kept awake count that second.
 - When the first send is dropped, the draw takes about 2 s more for the second send.
 - A draw with the guides' layer already open is unchanged. A draw in a document or a real-time recognition note is unchanged.

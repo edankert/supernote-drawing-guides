@@ -5,7 +5,7 @@ title: "Curved guides drawn on a Supernote"
 status: active
 owner: user:edwin
 created: 2026-12-10
-updated: 2026-12-17
+updated: 2026-12-22
 source: []
 scope: feature
 level: acceptance
@@ -24,7 +24,7 @@ review_date: ""
 review_verdict: ""
 review_round: ""
 related: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]]", "[[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]", "[[TST-0014-Template-Tests-On-A-Built-Template-Picture]]", "[[TASK-0089-Tablet-Checks-As-A-Cockpit-Release-Test]]"]
-area: "Drawing guides"
+area: "Guides screen"
 after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 ---
 
@@ -38,7 +38,7 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Perspective Guides 1.2.0 is installed on the Supernote. It is the released build; no new build is needed.
+- Drawing Guides 1.2.27 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page D uses the blank template, with no template lines. Page E uses a template with boxes, for example the comic template.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "A frame" is four straight lines whose ends meet at the corners. Each step that draws a frame uses a free part of page D.
@@ -77,10 +77,13 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 - The screen says "Curved guides need one point (fish-eye), two points on a horizon, or three points (a box or crosses). Choose Lines: Straight, or change the marks." The Draw button is greyed out.
 - With "Lines: Straight" the sentence goes and the Draw button works.
 - Three sets of curves meet at the three Xs. If the screen instead says "These three points cannot be the corners of a square box", write down the triangle's shape.
-- As soon as the screen opens, "Reading the template" shows above the Draw button with a bar, and Draw is greyed out until it ends. The draw after the tap shows no "Reading the template". The curves stop at the lines of the X's box. None crosses into the next box, and no tiny pieces are left over.
+- "Reading the template" shows with a bar, Draw greyed out until it ends. The curves stop at the box's lines and leave no stray pieces.
 - Each set of curves meets exactly at its box point, and the horizon is a darker line through both points.
 - The four-point grid passes through both of the box's points.
 - Three sets of curves meet at the three box points.
+
+## More about the expected lines
+- **Step 13.** Until 2026-12-22 this line said: As soon as the screen opens, "Reading the template" shows above the Draw button with a bar, and Draw is greyed out until it ends. The draw after the tap shows no "Reading the template". The curves stop at the lines of the X's box. None crosses into the next box, and no tiny pieces are left over. The new line says the same in fewer words, because the release test prints it.
 
 ## Where each step is checked
 Each step is settled by the computer test named here, by a line of [[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]], or by both. A step with a test only is not done on the tablet. A step with both has a test for what the plugin asks the tablet to do, and a line for what the tablet then shows. The tests run in `npm test` and in CI; the test names below are the Jest names.

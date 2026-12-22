@@ -5,7 +5,7 @@ title: "Guides fill panels drawn on the page, on a Supernote"
 status: active
 owner: user:edwin
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-22
 source: ["Edwin, 2026-12-11: how comic pages are made today (quoted under Goal)", "Edwin, 2026-12-11, asked whether the added lines are straight lines: \"I am not sure if I used straight lines but could do from now on if really required but ideally not, I used white pen to cover the lines.\"", "Edwin, 2026-12-11, correcting the earlier answer: \"Sorry, the panel lines are always using straight lines, I am not sure about the white pen covering the template lines though.\"", "Agreed with Edwin, 2026-12-11: fix it inside Perspective Guides first; the panel is found from the page as it looks"]
 scope: feature
 level: acceptance
@@ -23,9 +23,8 @@ review_date: ""
 review_verdict: ""
 review_round: ""
 related: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0004-Curved-Guides-On-Device]]", "[[TST-0005-Redesigned-Guides-Screen-On-Device]]"]
-area: "Panels"
+area: "Guides screen"
 after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
-readiness_for: {supernote: {kind: decision, reason: "Not part of the 2026-12-17 tablet run. The note records an earlier pass (mark: done) that is not in the ledger yet; Edwin decides whether to carry it over.", result: excused}}
 ---
 
 # Guides fill panels drawn on the page, on a Supernote
@@ -36,7 +35,7 @@ Shows that guides fill the panel the page shows: a template box split by a drawn
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-The plugin `PerspectiveGuides.snplg` with [[TASK-0040-Panel-Edges-From-The-Page]] is installed (`npm run install:device`). A note page uses the 4-horizontal-panels comic template. On the Main Layer, with a pen about as thick as the template lines (the marks in the steps go on another layer, "Layer 2"):
+Drawing Guides 1.2.27 is installed. A note page uses the 4-horizontal-panels comic template. On the Main Layer, with a pen about as thick as the template lines (the marks in the steps go on another layer, "Layer 2"):
 - Box 1 is split into a left and a right panel by a straight line from its top line to its bottom line.
 - The template line between box 2 and box 3 is covered with white pen from edge to edge, so boxes 2 and 3 read as one panel.
 - Box 4 is left as the template draws it.
@@ -50,16 +49,25 @@ The plugin `PerspectiveGuides.snplg` with [[TASK-0040-Panel-Edges-From-The-Page]
 6. Draw a closed freehand shape (a small loop) in box 4, put two Xs so that their midpoint falls inside the shape, lasso the Xs and draw guides. The guides fill the whole of box 4, because freehand strokes make no panel edge.
 7. Draw two Xs in box 4 away from the shape, lasso them and draw guides with "Panel edges" on Main Layer only.
 8. In the left half of box 1, draw two new Xs, lasso them and draw guides with "Panel edges" on "Background Layer" only (the template; untick Main Layer).
+9. After step 5, lasso the same Xs and tap "Perspective guides". Read the "Panel edges" row, then tap it.
 
 ## Expect
-- Step 1: the guides fill only the left half of box 1 and stop at the drawn line. The screen closes by itself after the draw.
-- Step 2: the right half fills with its own guides. The left half's guides are still there.
-- Step 3: the left half's old guides are replaced; the right half's guides are unchanged.
-- Step 4: the guides cross the covered line and fill boxes 2 and 3 as one panel. They do not cross into box 1 or box 4.
-- Step 5: the line on Layer 2 does not stop the guides, and neither does the white cover-up. The "Panel edges" row shows "Main Layer ›" with the description under it. Tapping it opens a "Panel edges" sub-page with ‹ back, listing the layers in the order of the Layers panel (top layer first; the layer the guides go on is not listed), then "Background Layer", with a tick on each source in use and no "None" line.
-- Step 6: the guides fill the whole of box 4; the loop does not become the panel, because only straight lines make panel edges (Edwin, 2026-12-11: "the panel lines are always using straight lines").
-- Step 7: the guides fill box 4 as in 1.0.0, and the loop does not stop them.
-- Step 8: the guides fill the whole template box 1, ignoring the drawn divider. The screen closes by itself after the draw.
+- Step 1: The guides fill only the left half of box 1 and stop at the drawn line. The screen closes by itself after the draw.
+- Step 2: The right half fills with its own guides. The left half's guides are still there.
+- Step 3: The left half's old guides are replaced; the right half's guides are unchanged.
+- Step 4: The guides cross the covered line and fill boxes 2 and 3 as one panel. They do not cross into box 1 or box 4.
+- Step 5: The line on Layer 2 does not stop the guides, and neither does the white cover-up.
+- Step 6: The guides fill the whole of box 4; the loop does not become the panel.
+- Step 7: The guides fill box 4 as in 1.0.0, and the loop does not stop them.
+- Step 8: The guides fill the whole template box 1, ignoring the drawn divider. The screen closes by itself after the draw.
+- Step 9: The row reads "Main Layer" with its description. The page has ‹ and lists the layers top first, then "Background Layer", ticked where used, without "None".
+
+## More about the expected lines
+The release test prints one short line for each step. What the longer lines said until 2026-12-22 is kept here. Step 9 was the second half of step 5's line.
+
+- **Step 6.** The loop does not become the panel, because only straight lines make panel edges (Edwin, 2026-12-11: "the panel lines are always using straight lines").
+- **Step 9.** The row shows "Main Layer ›" with the description under it. The page lists the layers in the order of the Layers panel (top layer first; the layer the guides go on is not listed), then "Background Layer". There is a tick on each source in use, and no "None" line.
+- The Evidence below was written before step 9 was split off.
 
 ## Not this check
 - Which guides are drawn for a given set of marks: [[TST-0003-Guides-From-Marks-On-Device]] (straight) and [[TST-0004-Curved-Guides-On-Device]] (curved).

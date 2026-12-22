@@ -1,0 +1,61 @@
+---
+type: "[[task]]"
+id: TASK-0123
+title: "Run Drawing Guides on the tablet: one install, four buttons, and guides that leave each other alone"
+status: backlog
+phase:
+owner: user:edwin
+created: 2026-12-22
+updated: "2026-12-22"
+source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
+parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
+effort: "M"
+due: ""
+depends: ["[[TASK-0120-Composition-Guides-Move-Into-This-Plugin]]", "[[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]]", "[[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]", "[[TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File]]"]
+blocks: []
+related: ["[[TASK-0096-Run-The-Fixes-On-The-Tablet]]", "[[RISK-0011-One-Plugin-Holds-Both-Kinds-Of-Guides]]"]
+tests: ["[[TST-0018-Drawing-Guides-On-Device]]", "[[TST-0019-Composition-Guides-On-Device]]"]
+---
+
+# Run Drawing Guides on the tablet: one install, four buttons, and guides that leave each other alone
+
+Edwin installs the merged plugin on the Supernote and checks that both kinds of guides work in it. This closes [[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]. It runs in the same sitting and on the same build as [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
+
+## Definition of Done
+- [x] Before the sitting: the build is 1.2.26 or later with TASK-0120, TASK-0121 and TASK-0122 in it, and it is in `MyStyle`. Its version and md5 are in Notes.
+- [x] Before the sitting: the release-test page has these checks (`docs/tests/acceptance/RELEASE-TEST.md`, by way of `tools/skills/release-test-prep/SKILL.md`). Evidence, 2026-12-22: the page has six sections for build 1.2.27, starting with [[TST-0018-Drawing-Guides-On-Device]], and [[TST-0019-Composition-Guides-On-Device]] is the fifth. `python3 tools/scripts/release-test.py --check --platform supernote` exits 0, and no owed check is outside the sections.
+- [ ] Edwin runs every step of [[TST-0018-Drawing-Guides-On-Device]]. It comes first, because it starts with the old plugins still installed.
+- [ ] Edwin runs every step of [[TST-0019-Composition-Guides-On-Device]].
+- [ ] The results are in `docs/releases/ledgers/WORKING-supernote.json`, and each fault has a task or an issue.
+- [ ] What the run shows about undo and layers is passed on for `../supernote-plugins-common` (its REF-0002 and REF-0004), which still waits for it from Composition Guides' TASK-0009.
+
+## Notes
+- Build for the sitting: 1.2.27 (versionCode 103), `DrawingGuides.snplg`, md5 `b4e6e2de5dd92ecb5f625ecaebea045b`, copied to `MyStyle` on 2026-12-22 with `npm run install:device`. It replaces 1.2.26 and holds everything in 1.2.25, so neither needs to be installed or tried first.
+- The old `PerspectiveGuides.snplg` and `CompositionGuides.snplg` can still be in `MyStyle`. Edwin picks `DrawingGuides.snplg`, and removes the old files if he wants to.
+- With a USB cable, the agent reads the device log after the run. In it, "native decode N ms" comes from `PerspectiveTemplateDecoder` for both kinds of guides.
+
+## Handoff (2026-12-22)
+- **Done:** the merge is coded, tested on the computer and built as 1.2.26. `DrawingGuides.snplg` is in the tablet's `MyStyle` folder. Nothing has been installed or tried on the tablet, and nothing is committed or pushed.
+- **Found after the build:** the composition guides lack the fix of [[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]. When the Supernote accepts the sticker (the file that puts all lines on the page at once) but never places it, a perspective draw goes through the note's file. A composition draw stops with "The guides may be in the wrong place", with probably nothing drawn. The cause is `placeSticker` in `src/composition/supernote.ts`: it answers `lost` where `src/supernote.ts` answers `dropped`. The review of the merge missed it.
+- **Next:** Edwin decides whether the composition half gets that fix before the tablet session. It was recommended to Edwin on 2026-12-22 and needs its own task and a new build, 1.2.27. After that, the release-test page is rewritten for the build that will be tested, because it still describes 1.2.0. Then Edwin runs TST-0018 and TST-0019; the other open boxes follow from that session.
+- **Set aside:** moving both halves onto one copy of the drawing code before 2.0.0 ([[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]]), because it changes the drawing code just before a release. Rewriting the release-test page for 1.2.26 now, because the build may change first.
+- **Edwin's words:** "Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0", and, after the build, the question "Are we using the same sticker mechanism for both solutions now to enable undo?". On the dropped sticker in the perspective guides, 2026-12-20: "I will also go with option b".
+
+## Decision record
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-22 (user:edwin)
+> When the Supernote drops a sticker, a composition draw stops with an error, while a perspective draw still puts its guides on the page. Should the composition guides get the same fix before your tablet session?
+> → Accept — option 1: Yes, fix it first (Recommended): The composition guides then go through the note's file, as you chose for the perspective guides on 20 December. Undo is lost for that one draw. You get a new build, 1.2.27, and test that one instead of 1.2.26.
+
+### Handoff update (2026-12-22, after build 1.2.27)
+- **Done:** the composition guides have the dropped-sticker fix ([[TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File]]), and 1.2.27 with it is in `MyStyle`. The release-test page is ready: six sections, starting with [[TST-0018-Drawing-Guides-On-Device]]. Three steps that could not pass or be done as written were corrected before anyone ran them: step 6 of TST-0017, step 14 of TST-0019 and step 7 of TST-0016.
+- **Answered by Edwin the same day (cockpit card 047a848d0226):** the 2.0.0 work is committed on `main` before the session and not pushed, and ADR-0002 is accepted.
+- **Next:** Edwin walks `docs/tests/acceptance/RELEASE-TEST.md` from top to bottom. The page with the guides that 1.2.0 drew on 17 December must still exist, and the Figure Guides plugin must be installed.
+- **Set aside:** a release note for 2.0.0 (REL-0004) now. The page does not need it, and Edwin has not asked to prepare the release itself.
+- **Edwin's words:** see the Decision record above: "Accept — option 1: Yes, fix it first (Recommended)".
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-22 (user:edwin)
+> 2 questions
+> → Accept:
+> 1. Nothing of the 2.0.0 work is committed yet, and the release-test page leaves out most of its "What changed" lines until it is. Should I commit it before your tablet session? → Yes, on main, no push (Recommended): About 140 changed files, split into a few commits by subject. That includes the earlier uncommitted work of 19 to 22 December, not only the merge. The folder .claude/worktrees stays out. Nothing goes to GitHub.
+> 2. Do you accept ADR-0002, the note that records your merge decision? It says: one plugin, Drawing Guides, under the Perspective Guides pluginID, next release 2.0.0. → Accept (Recommended): The note changes from proposed to accepted. It also records what was decided in the design: the internal names and the GitHub repo name stay, and each half removes only its own lines.

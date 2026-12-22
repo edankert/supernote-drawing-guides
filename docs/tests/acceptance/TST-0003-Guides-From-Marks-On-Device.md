@@ -5,7 +5,7 @@ title: "Guides drawn from marks on a Supernote"
 status: active
 owner: user:edwin
 created: 2026-12-09
-updated: "2026-12-17"
+updated: "2026-12-22"
 source: []
 scope: feature
 level: acceptance
@@ -24,7 +24,7 @@ review_date: ""
 review_verdict: ""
 review_round: ""
 related: ["[[TST-0002-Fan-Draws-On-Device]]", "[[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]]", "[[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]", "[[TST-0014-Template-Tests-On-A-Built-Template-Picture]]", "[[TASK-0089-Tablet-Checks-As-A-Cockpit-Release-Test]]"]
-area: "Drawing guides"
+area: "Guides screen"
 after: ["[[TST-0002-Fan-Draws-On-Device]]"]
 ---
 
@@ -38,8 +38,8 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Perspective Guides 1.2.0 is installed on the Supernote. It is the released build; no new build is needed.
-- A standard note is open. Pages A, B and C use the blank template, with no template lines.
+- Drawing Guides 1.2.27 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- A standard note is open. Pages A, B and C use the blank template, with no template lines. For 2.0.0, page A is a page of a copy of Edwin's Sketchbook note instead, because step 10 failed there ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]). The frame of that template then counts as the edge of the page.
 - A PDF document with at least one blank page is on the tablet, for step 15.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "Draw guides from" some marks means: lasso the marks, tap "Perspective guides" in the lasso menu, then tap "Draw" without changing any row.
@@ -77,7 +77,7 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 - Every guide comes back.
 - Every guide is gone, and the X stays.
 - The screen said "Found 1 vanishing point." Every fan line crosses the page and runs towards one point off the right edge.
-- "Found 2 vanishing points." A horizon through both crossings, a fan from each, vertical lines. The guides from the top two lines are gone. The guides run past the X of step 1 without a gap.
+- "Found 2 vanishing points." Two fans, a horizon through both crossings and vertical lines replace the old guides, with no gap at the X.
 - The screen said "Found 1 vanishing point." and named the frame's size, for example "Panel 1200 × 900 px.", and showed no "Panel edges" row. Every guide stays inside the first frame.
 - The second frame fills with its own guides, and the first frame's guides are still there.
 - The first frame gets the denser guides, with none of its old guides left. The second frame's guides are unchanged.
@@ -87,6 +87,9 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 - The guides fan from both points, also from a point off the page, with vertical lines.
 - The screen said "A box: 3 vanishing points". The guides fan from all three points, and no separate vertical lines are added.
 - "Perspective guides" was in the lasso menu. The guides come from the box alone, and the handwritten word is still on the page.
+
+## More about the expected lines
+- **Step 10.** Until 2026-12-22 this line said: "Found 2 vanishing points." A horizon through both crossings, a fan from each, vertical lines. The guides from the top two lines are gone. The guides run past the X of step 1 without a gap. The new line says the same in fewer words, because the release test prints it.
 
 ## Where each step is checked
 Each step is settled by the computer test named here, by a line of [[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]], or by both. A step with a test only is not done on the tablet. A step with both has a test for what the plugin asks the tablet to do, and a line for what the tablet then shows. The tests run in `npm test` and in CI; the test names below are the Jest names.

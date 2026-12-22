@@ -1,12 +1,12 @@
 version: 1
-updated: "2026-12-20T12:30Z"
+updated: "2026-12-22T10:45Z"
 
 template:
   replace_me: false
 
 project:
   name: "supernote-perspective-guides"
-  summary: "Supernote plugin (React Native, sn-plugin-lib) that draws perspective guide lines on the open page from vanishing points the user marks and lassoes: straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid. Public on GitHub since 1.0.0; 1.1.0 is the latest release."
+  summary: "Supernote plugin (React Native, sn-plugin-lib) that draws perspective guide lines on the open page from vanishing points the user marks and lassoes: straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid. The composition guides of supernote-composition-guides are moving in (FEAT-0019), and from 2.0.0 the plugin is called Drawing Guides. Public on GitHub since 1.0.0; 1.2.0 is the latest release."
   repo_root: "."
 
 # Optional team model for multi-user/multi-agent projects. Descriptive only:
@@ -28,7 +28,7 @@ retention:
   derive_fields: true      # title/goal derived from the note
   derive_lists: true       # reverse lists follow the child notes (ADR-0048)
   prune_window: 25         # keep N most recent terminal items per collection
-  note: "1.3.0 is planned in FEAT-0013's plan: FEAT-0013, FEAT-0012, FEAT-0010, FEAT-0009, FEAT-0008, FEAT-0015 and FEAT-0017 (added 2026-12-19), with FEAT-0016 done. ISS-0001, ISS-0003, ISS-0005 and ISS-0006 were closed on 2026-12-18 with evidence in each note."
+  note: "2.0.0 (called 1.3.0 until 2026-12-22) is planned in FEAT-0013's plan: FEAT-0019 (the merge with Composition Guides), FEAT-0013, FEAT-0012, FEAT-0010, FEAT-0009, FEAT-0008, FEAT-0015 and FEAT-0017 (added 2026-12-19), with FEAT-0016 done. ISS-0001, ISS-0003, ISS-0005 and ISS-0006 were closed on 2026-12-18 with evidence in each note."
 
 docs_system:
   source_of_truth: SNAPSHOT.yaml
@@ -45,26 +45,26 @@ docs_system:
 
 # ID allocation helpers (highest allocated numbers).
 counters:
-  ADR: 1
+  ADR: 2
   CHG:
     last_date: 0
   DES: 0
-  FEAT: 18
-  ISS: 11
+  FEAT: 19
+  ISS: 12
   PHASE: 0
   REQ: 0
-  RISK: 10
+  RISK: 11
   REL: 3
-  TASK: 119
-  TST: 17
+  TASK: 124
+  TST: 20
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
-  feature: "FEAT-0015"
-  task: "TASK-0117"
-  note: "1.2.25 is built with TASK-0114 to TASK-0117 and was copied to the tablet's MyStyle folder at 14:45 on 2026-12-20 and waits for Edwin to install it and draw. TASK-0116 (2026-12-20, doing): the guides screen finds the panel when it opens and keeps Draw off when no guide line would fit or Curved cannot draw, as Edwin decided on 2026-12-20; it builds the early panel finding FEAT-0018 will reuse, and leaves finishDraw and closesAfterDraw to cockpit card 566c0ca88434. TASK-0117 (a dropped sticker draws through the note's file; the screen closes whenever the guides reached the page) is built in 1.2.25 and waits on TST-0017. 1.2.24 has TASK-0114 (the draw waits for the page) and TASK-0115 (the lasso item reads Perspective guides); both wait only for Edwin's draw from Main Layer. FEAT-0018 (a preview on the guides screen) is filed for after 1.3.0. TASK-0114 (2026-12-20): in 1.2.22 a draw from another layer than Guides puts nothing on the page, because the sticker is sent while the note app still loads the page after modifyLayers. The fix is the wait and the second send from supernote-composition-guides; it is built as 1.2.23 and copied to the tablet, and waits for Edwin to draw from another layer than Guides. Before this: steps 15 and 16 of the 1.3.0 build order are built in 1.2.22 and on the tablet, TASK-0112 (the \"▼ More below\" bar, REF-0009) and TASK-0113 (Line width is a drop-down, REF-0008); both stay doing and wait only for Edwin's look at the tablet. Then the one tablet session (TASK-0096 with TASK-0077, TASK-0080, TASK-0106 and TASK-0110). Edwin decided on 2026-12-20 (cockpit card 1f3556911945): TASK-0115 renames the lasso menu item \"Draw guides\" to \"Perspective guides\" before that session, and FEAT-0018, a preview on the guides screen, waits for the release after 1.3.0."
+  feature: "FEAT-0019"
+  task: "TASK-0123"
+  note: "Waiting for Edwin's one tablet session on build 1.2.27, `DrawingGuides.snplg`, which is in the tablet's MyStyle folder (copied 2026-12-22, not yet installed). Edwin walks docs/tests/acceptance/RELEASE-TEST.md from top to bottom; it covers TASK-0123, TASK-0096, TASK-0077, TASK-0080, TASK-0106 and TASK-0110, and the tablet boxes left in TASK-0112 to TASK-0124. The coded tasks stay doing until then. Edwin accepted ADR-0002 on 2026-12-22. The work is committed on main and not pushed. FEAT-0018 (a preview on the guides screen) comes after 2.0.0."
   issue: ""
   release: ""
 
@@ -72,6 +72,14 @@ focus:
 items:
   # Pruned by retention policy (ADR-0018); the notes remain the archive.
   features:
+    FEAT-0019:
+      file: "docs/features/drawing-guides/FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin.md"
+      title: "Perspective guides and composition guides are in one plugin, called Drawing Guides"
+      status: doing
+      owner: "user:edwin"
+      tasks: ["TASK-0120", "TASK-0121", "TASK-0122", "TASK-0123", "TASK-0124"]
+      tests: ["TST-0018", "TST-0019"]
+      risks: ["RISK-0011"]
     FEAT-0001:
       file: "docs/features/one-point-prototype/FEAT-0001-One-Point-Prototype.md"
       title: "One-point perspective prototype"
@@ -159,7 +167,7 @@ items:
       risks: []
     FEAT-0018:
       file: "docs/features/guides-preview/FEAT-0018-Preview-Of-The-Guides-Before-Draw.md"
-      title: "A preview at the top of the guides screen shows the panel with its guides before Draw (after 1.3.0)"
+      title: "A preview at the top of the guides screen shows the panel with its guides before Draw (after 2.0.0)"
       status: backlog
       owner: "user:edwin"
     FEAT-0015:
@@ -208,6 +216,32 @@ items:
       fixes: ["ISS-0004", "ISS-0007", "ISS-0008", "ISS-0009", "ISS-0010", "ISS-0011"]
       risks: ["RISK-0008"]
   tasks:
+    TASK-0124:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File.md
+      status: doing
+      parent: FEAT-0019
+    TASK-0123:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0123-Run-Drawing-Guides-On-The-Tablet.md
+      status: backlog
+      parent: FEAT-0019
+      depends: [TASK-0120, TASK-0121, TASK-0122]
+    TASK-0122:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0122-The-Plugin-Is-Called-Drawing-Guides.md
+      status: doing
+      parent: FEAT-0019
+      depends: [TASK-0120]
+      blocks: [TASK-0096]
+    TASK-0121:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone.md
+      status: doing
+      parent: FEAT-0019
+      depends: [TASK-0120]
+      blocks: [TASK-0096]
+    TASK-0120:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0120-Composition-Guides-Move-Into-This-Plugin.md
+      status: doing
+      parent: FEAT-0019
+      blocks: [TASK-0096]
     TASK-0119:
       file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders.md
       status: doing
@@ -333,7 +367,7 @@ items:
       parent: FEAT-0013
     TASK-0092:
       file: docs/features/fixes-from-the-1-2-0-release-test/plan/tasks/TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides.md
-      status: done
+      status: doing
       parent: FEAT-0013
     TASK-0091:
       file: docs/features/guides-screen-redesign/plan/tasks/TASK-0091-Test-A-Short-Insert-Keeps-The-Screen-Open.md
@@ -747,6 +781,13 @@ items:
       severity: low
       component: "App.tsx"
       features: ["FEAT-0004", "FEAT-0013"]
+    ISS-0012:
+      file: "docs/issues/ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote.md"
+      title: "Two files hold the calls to the Supernote, so a fix in one can be forgotten in the other"
+      status: open
+      severity: low
+      component: "src/supernote.ts, src/composition/supernote.ts"
+      features: ["FEAT-0019"]
   requirements: {}
   phases: {}
   risks:
@@ -786,7 +827,19 @@ items:
       file: "docs/risks/RISK-0010-Copied-Panel-Files-May-Change-In-Their-Own-Repos.md"
       title: "The copied panel files may change in their own repos, which have no commits yet"
       status: open
+    RISK-0011:
+      file: "docs/risks/RISK-0011-One-Plugin-Holds-Both-Kinds-Of-Guides.md"
+      title: "With both kinds of guides in one plugin, a fault in one can stop the other, and old composition guides cannot be cleared"
+      status: open
   tests:
+    TST-0018:
+      file: "docs/tests/acceptance/TST-0018-Drawing-Guides-On-Device.md"
+      title: "Drawing Guides replaces Perspective Guides on a Supernote, and its two kinds of guides leave each other alone"
+      status: active
+    TST-0019:
+      file: "docs/tests/acceptance/TST-0019-Composition-Guides-On-Device.md"
+      title: "The composition guides work on a Supernote: picking panels, drawing, undo and clear"
+      status: active
     TST-0001:
       file: "docs/features/one-point-prototype/plan/tests/TST-0001-Geometry-Unit-Tests.md"
       title: "Geometry unit tests"
@@ -822,19 +875,19 @@ items:
     TST-0009:
       file: "docs/tests/acceptance/TST-0009-Panel-Edges-From-Several-Layers-On-Device.md"
       title: "Panel edges from several layers on a Supernote"
-      status: draft
+      status: active
     TST-0010:
       file: "docs/tests/acceptance/TST-0010-Line-Width-On-Device.md"
       title: "Line width on a Supernote"
-      status: draft
+      status: active
     TST-0016:
       file: "docs/tests/acceptance/TST-0016-Guides-In-A-Recognition-Note-On-Device.md"
       title: "Guides in a real-time recognition note on a Supernote"
-      status: draft
+      status: active
     TST-0017:
       file: "docs/tests/acceptance/TST-0017-Undo-A-Drawing-On-Device.md"
       title: "Undo a drawing on a Supernote"
-      status: draft
+      status: active
     TST-0011:
       file: "docs/tests/acceptance/TST-0011-Device-Checks-Run-By-Command.md"
       title: "The computer tests cover every step they can, and the short run sheet keeps only the tablet steps"
@@ -873,6 +926,11 @@ items:
       title: "Line widths shared by the drawing plugins: the Supernote pen sizes, plus 0.05 and 0.075"
       status: proposed
       related: ["FEAT-0010", "TASK-0073"]
+    ADR-0002:
+      file: "docs/decisions/ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id.md"
+      title: "One plugin, Drawing Guides, holds the perspective and the composition guides, under the Perspective Guides pluginID"
+      status: accepted
+      related: ["FEAT-0019", "ISS-0006", "TASK-0115"]
   designs: {}
 
 # Latest release context for agents (lightweight; full history in REL-* notes).
@@ -888,17 +946,17 @@ items:
 
 metrics:
   counts:
-    features_total: 18
+    features_total: 19
     features_done: 9
     phases_total: 1
     phases_done: 0
-    tasks_total: 119
-    tasks_done: 92
+    tasks_total: 124
+    tasks_done: 91
     tests_total: 4
     tests_passing: 0
     tests_failing: 0
-    issues_open: 6
+    issues_open: 7
     issues_triage: 0
-    risks_open: 9
+    risks_open: 10
     releases_total: 3
-    decisions_total: 1
+    decisions_total: 2

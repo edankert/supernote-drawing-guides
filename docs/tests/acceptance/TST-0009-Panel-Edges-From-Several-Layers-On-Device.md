@@ -2,10 +2,10 @@
 type: "[[test]]"
 id: TST-0009
 title: "Panel edges from several layers on a Supernote"
-status: draft
+status: active
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-22
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 scope: feature
 level: acceptance
@@ -23,9 +23,8 @@ review_date: ""
 review_verdict: ""
 review_round: ""
 related: ["[[TST-0007-Drawn-Panels-On-Device]]"]
-area: "Panels"
+area: "Guides screen"
 after: ["[[TST-0007-Drawn-Panels-On-Device]]"]
-readiness_for: {supernote: {kind: decision, reason: "Not part of the 2026-12-17 tablet run: FEAT-0009 is not built yet, so 1.2.0 has nothing to test here.", result: excused}}
 ---
 
 # Panel edges from several layers on a Supernote
@@ -34,7 +33,7 @@ readiness_for: {supernote: {kind: decision, reason: "Not part of the 2026-12-17 
 Shows on the device that the "Panel edges" page can tick several layers and the template, that the guides stop at lines on every ticked layer and at none on unticked ones, and that leaving the template out skips reading it.
 
 ## Setup
-A note page with the comic template of four horizontal panels, and three layers: Main Layer, a second layer called "Panels 2", and "Sketch" at the top. The build from [[TASK-0076-Panel-Edges-Page-With-Ticks]] installed.
+Drawing Guides 1.2.27 is installed, with [[TASK-0076-Panel-Edges-Page-With-Ticks]] in it. A note page has the comic template of four horizontal panels, and three layers: Main Layer, a second layer called "Panels 2", and "Sketch" at the top. "Panel edges" has its starting choice, "Background Layer" and "Main Layer". The plugin remembers other ticks until the Supernote restarts it.
 
 ## Steps
 1. Draw two crosses on Sketch inside the second template box. Lasso them and tap "Perspective guides". Open "Panel edges".
@@ -47,13 +46,17 @@ A note page with the comic template of four horizontal panels, and three layers:
 8. Untick everything and draw.
 
 ## Expect
-- Step 2: the layers are listed in the order of the Layers panel, and taps tick and untick without closing the page.
-- Step 3: the guides cross the line on Panels 2, because Panels 2 is not ticked.
-- Step 4: the guides stop at the line on Panels 2, and the "Panel edges" row reads "Background Layer, Main Layer, Panels 2" or a shortened form such as "Background Layer + 2 layers".
-- Step 5: back from "Panel edges", and during the draw, no "Reading the template" shows. The guides cross the template's box lines.
-- Step 6: the guides fill the drawn box and cross the template line inside it.
-- Step 7: the white on Main Layer does not open the line on Panels 2, because Panels 2 is above Main Layer.
-- Step 8: the row reads "None" and the guides cover the whole page.
+- Step 1: The "Panel edges" page opens.
+- Step 2: The layers are listed in the order of the Layers panel, and taps tick and untick without closing the page.
+- Step 3: The guides cross the line on Panels 2, because Panels 2 is not ticked.
+- Step 4: The guides stop at the line on Panels 2. The row reads "Background Layer, Main Layer, Panels 2", or a shorter form of it.
+- Step 5: Back from "Panel edges", and during the draw, no "Reading the template" shows. The guides cross the template's box lines.
+- Step 6: The guides fill the drawn box and cross the template line inside it.
+- Step 7: The white on Main Layer does not open the line on Panels 2, because Panels 2 is above Main Layer.
+- Step 8: The row reads "None" and the guides cover the whole page.
+
+## More about the expected lines
+Step 1 had no line until 2026-12-22. A shorter form of the row in step 4 is, for example, "Background Layer + 2 layers".
 
 ## Not this check
 - That a single layer behaves as in 1.2.0: [[TST-0007-Drawn-Panels-On-Device]].

@@ -5,13 +5,13 @@ title: "Redesigned guides screen on a Supernote"
 status: active
 owner: user:edwin
 created: 2026-12-10
-updated: "2026-12-19"
+updated: "2026-12-22"
 source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
 scope: feature
 level: acceptance
 entrypoint: "Perspective guides lasso button"
 command: "npm test -- __tests__/device-checks -t TST-0005"
-hand_steps: [7, 9, 19, 21, 23, 28, 31, 33]
+hand_steps: [2, 7, 9, 19, 21, 23, 28, 30, 31, 33, 34]
 last_verified: ""
 covers: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]"]
 issues: []
@@ -33,14 +33,15 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 ## Purpose
 Shows that the guides screen looks like a Supernote settings page and that every row does what its name says. It also shows that guides land on the layer the user chose, that "Old guides" keeps or replaces earlier guides, that a note without layers is refused with a clear sentence, and that the toolbar's fan screen uses the same rows.
 
-> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 7, 9, 19, 21, 23, 28, 31, 33. Edwin tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
+> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 2, 7, 9, 19, 21, 23, 28, 30, 31, 33, 34. Edwin tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
 
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Perspective Guides 1.2.0 is installed on the Supernote. It is the released build; no new build is needed.
+- Drawing Guides 1.2.27 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page A uses the blank template and holds a small X near its middle. Page E uses a template with boxes, for example the comic template, and that template has not been used with the plugin since the tablet was last switched on.
 - Step 18 adds a layer called "Sketch" to page A in the Layers panel, with a few strokes on it. Page A then has three layers to choose from: "Guides", "Main Layer" and "Sketch". Three layers are needed to check their order.
+- Steps 28 and 34 need a full page that has no "Guides" layer. Delete "Guides" first and fill the page with other layers. With a "Guides" layer on the page, the "Layer" row starts on "Guides", and the fan screen has no "Layer" row.
 - A real-time recognition note is on the tablet, for step 32. It is a note without layers.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "Lasso the X" means: lasso the X near the middle of page A and tap "Perspective guides" in the lasso menu.
@@ -75,23 +76,23 @@ Shows that the guides screen looks like a Supernote settings page and that every
 26. Lasso the X, tap the "Layer" row, tap "+ New layer", type "Sketch", tap ‹, and tap "Draw".
 27. Lasso the X and look at the "Layer" row.
 28. In the Layers panel, add layers until the panel allows no more. Lasso the X and tap the "Layer" row. Look at "+ New layer", try to tap it, then tap an existing layer, tap ‹ and tap "Draw".
-28a. On the same full page, tap the "Perspective" button in the toolbar. Look at the "Layer" row, then tap "Draw fan".
 29. Delete the layers added in step 28. Tap the "Perspective" button in the toolbar.
 30. Tap "Draw fan".
 31. Look at the page.
 32. Open the real-time recognition note. Draw a small X, lasso it and tap "Perspective guides".
 33. Say whether the guides screen looks right.
+34. On the full page of step 28, before step 29, tap the "Perspective" button in the toolbar. Look at the "Layer" row, then tap "Draw fan".
 
 ## Expect
 - A black bar across the top holds a white ✕ at the left and the title "Perspective guides". Under it the screen says "Found 1 vanishing point." Each row has its name at the left with one line of smaller text under it, and its control at the right. A thin line separates the rows. A full-width black "Draw" button sits at the bottom. "Old guides" is the first row. "Number of lines" shows 24, and the dark grey square is marked. "Lines" offers two text buttons, "Straight" and "Curved".
-- While part of a row is hidden below the list, "▼ More below" shows in a white bar at the foot of the list, just above the Draw button, with a black line along the bar's top across the whole screen. No row's text shows under the bar. At the end of the list the bar is gone, and a strip of empty room lies under the last row. If every row fits, it never shows.
+- "▼ More below" shows in a white bar with a black line above it, over no row's text. At the list's end it is gone.
 - The number goes up in steps of 4 and stops at 96. The "+" button is greyed out at 96.
 - The number goes down in steps of 4 and stops at 4. The "−" button is greyed out at 4.
 - "Number of lines" shows 24 again, and the dark grey square is marked again.
 - The screen closes by itself. The guides and the horizon are black. The "Line colour" text was the same with black chosen as with dark grey.
 - The screen closes by itself. Light grey guides replace the earlier ones, and the horizon is dark grey and thicker than them.
 - The horizon is dark grey and as thin as the guides.
-- As soon as the screen opens, "Reading the template" shows above the Draw button with a bar, and Draw is greyed out until it ends, about two seconds. Then Draw turns on. The draw after the tap shows no "Reading the template" and is about as short as the draws on page A. The guides stay inside the box.
+- Draw turns on when "Reading the template" ends. The draw reads nothing again, is as short as on page A, and stays in the box.
 - "Reading the template" does not show this time, neither when the screen opens nor during the draw. The guides stay inside the second box.
 - A "Panel edges" page opens with only ‹ at the left of the bar, and no ✕. It lists the layers top first, without "Guides", then "Background Layer" (the template). There is no "None" line. "Main Layer" and "Background Layer" have the ✓. A tap on a line ticks or unticks it and the page stays open; ‹ goes back to the guides screen, where the row shows the ticked names on one line.
 - Back on the main screen no reading step shows, because nothing is ticked, and Draw is on at once. The guides fill the whole page and cross the template's box lines.
@@ -110,19 +111,27 @@ Shows that the guides screen looks like a Supernote settings page and that every
 - The Layers panel shows a new layer "Perspective 1" with the guides on it.
 - No second "Sketch" layer appears. The guides go on the existing "Sketch" layer.
 - The "Layer" row shows "Guides" again.
-- The "Layer" row starts on the layer you were drawing on, not on "Guides". On the "Layer" page "+ New layer" is greyed out and a sentence under it says the page already has five layers and to delete one in the Layers panel. Tapping it does nothing. The guides are drawn on the layer you chose, and no error shows. Then, on the same page (step 28a), the fan screen has a "Layer" row as its last row, showing the layer you were drawing on. "Draw fan" draws the fan on that layer, and your own lines on it are still there. With "Old guides: Replace", only the earlier fan and guides of the plugin are gone.
+- The row starts on your current layer. "+ New layer" is greyed out, a sentence says why, and the guides land on the layer you chose.
 - The fan screen has the same black bar, titled "One-point perspective". It shows the page number and size, then the rows "Old guides", "Number of lines", "Line colour" and "Horizon" in the same style, with the same stepper and colour squares. A full-width "Draw fan" button sits at the bottom.
 - The bar fills, then the screen closes by itself.
 - One fan runs from a point a little above the middle of the page, with a horizon. The earlier guides on "Guides" are gone.
 - The recognition note no longer refuses (TASK-0104). The screen shows the PDF rows and an enabled Draw button, and the check for what the tablet does there is [[TST-0016-Guides-In-A-Recognition-Note-On-Device]].
 - Your own words on whether the guides screen looks right, written as the result's comment.
+- The last row is "Layer", on your current layer. The fan goes there, your own lines stay, and only the plugin's earlier guides go.
+
+## More about the expected lines
+The release test prints one line for each step. What the longer lines said until 2026-12-22 is kept here; the new lines ask the same.
+
+- **Step 2.** While part of a row is hidden below the list, "▼ More below" shows in a white bar at the foot of the list, just above the Draw button, with a black line along the bar's top across the whole screen. No row's text shows under the bar. At the end of the list the bar is gone, and a strip of empty room lies under the last row. If every row fits, it never shows.
+- **Step 9.** As soon as the screen opens, "Reading the template" shows above the Draw button with a bar, and Draw is greyed out until it ends, about two seconds. Then Draw turns on. The draw after the tap shows no "Reading the template" and is about as short as the draws on page A. The guides stay inside the box.
+- **Steps 28 and 34.** Step 34 was called step 28a, and its line was part of step 28's. The "Layer" row starts on the layer you were drawing on, not on "Guides". On the "Layer" page "+ New layer" is greyed out and a sentence under it says the page already has five layers and to delete one in the Layers panel. Tapping it does nothing. The guides are drawn on the layer you chose, and no error shows. Then, on the same page (step 34), the fan screen has a "Layer" row as its last row, showing the layer you were drawing on. "Draw fan" draws the fan on that layer, and your own lines on it are still there. With "Old guides: Replace", only the earlier fan and guides of the plugin are gone.
 
 ## Where each step is checked
 Each step is settled by the computer test named here, by a line of [[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]], or by both. A step with a test only is not done on the tablet. A step with both has a test for what the plugin asks the tablet to do, and a line for what the tablet then shows. The tests run in `npm test` and in CI; the test names below are the Jest names.
 
-The "Tablet sheet" column names the lines of the old run sheet, which the cockpit release test replaced on 2026-12-17 ([[TASK-0089-Tablet-Checks-As-A-Cockpit-Release-Test]]). The steps with a line there are the steps in `hand_steps:`.
+The "Tablet sheet" column names the lines of the old run sheet, which the cockpit release test replaced on 2026-12-17 ([[TASK-0089-Tablet-Checks-As-A-Cockpit-Release-Test]]). The steps with a line there are the steps in `hand_steps:`, except steps 2, 30 and 34. Those three joined `hand_steps:` on 2026-12-22, because [[TASK-0096-Run-The-Fixes-On-The-Tablet]] wants them seen on the tablet too. The test names below still call step 34 by its old name, "step 28a".
 
-Of 33 steps, 25 are computer only, 4 are both, and 4 are tablet only.
+Of 34 steps, 23 are computer only, 7 are both, and 4 are tablet only.
 
 | Step | Computer test | Tablet sheet |
 | - | - | - |
@@ -154,12 +163,12 @@ Of 33 steps, 25 are computer only, 4 are both, and 4 are tablet only.
 | 26 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.26 (step 60): a typed name that is Sketch makes no second layer, and the elements go to Sketch's layer number" | None |
 | 27 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.27 (step 61): opened again, the "Layer" row shows "Guides" again" | None |
 | 28 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.18 (step 28): on a full page the Layer page greys out "+ New layer", says why, and tapping it changes nothing"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.18 (step 28): on a page with room "+ New layer" can be pressed and there is no sentence"; [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.28 (step 62, computer part): when insertLayer fails, nothing is drawn and the screen shows the error sentence" (changed: a plain sentence, no SDK text); [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.28 (step 28, computer part): on a page with ids 1 and 3, a new layer takes id 2 and the guides carry layer number 2" | Line 16 |
-| 28a | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 28a): on a full page with no "Guides" layer the fan screen shows a Layer row on the current layer, and the Layer page has only the back button"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 28a): the fan screen has no Layer row on a page with room, or on a full page that has a Guides layer"; [[TST-0013-Draws-Against-An-In-Memory-Note]]: the three tests of "the fan screen on a full page with no "Guides" layer (TASK-0095)" | Tablet only, in [[TASK-0096-Run-The-Fixes-On-The-Tablet]] |
 | 29 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 63): the toolbar button opens "One-point perspective" with the page size, four rows and "Draw fan"" | None |
 | 30 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.30 (step 64): Draw fan closes the screen by itself after a good draw, and the note holds the fan" | None |
 | 31 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.31 (step 65, computer part): the fan screen clears the "Guides" layer, and the note keeps only the fan, which meets near (960, 1024)" | Line 18 |
 | 32 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.32 (step 66, TASK-0104): a note whose getLayers fails with code 804 shows the recognition-note sentence, the PDF rows, and an enabled Draw" | None |
 | 33 | None | Line 24 |
+| 34 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 28a): on a full page with no "Guides" layer the fan screen shows a Layer row on the current layer, and the Layer page has only the back button"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 28a): the fan screen has no Layer row on a page with room, or on a full page that has a Guides layer"; [[TST-0013-Draws-Against-An-In-Memory-Note]]: the three tests of "the fan screen on a full page with no "Guides" layer (TASK-0095)" | Tablet only, in [[TASK-0096-Run-The-Fixes-On-The-Tablet]] |
 
 ## Dropped steps
 - The old step 10, "make a draw fail on purpose with four Xs and Curved", is dropped: the Draw button is greyed out for those marks, so the draw cannot start. Step 15 checked instead that the screen stays open when it has something to say. Since TASK-0117 a draw with Keep closes the screen too, and step 15 checks that.

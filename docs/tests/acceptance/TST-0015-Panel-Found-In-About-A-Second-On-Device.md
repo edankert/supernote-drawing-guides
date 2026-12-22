@@ -5,7 +5,7 @@ title: "The panel is found in about a second on a Supernote"
 status: active
 owner: user:edwin
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: ["Edwin, 2026-12-18, answering the proposal on cockpit card 8507d776400e to probe native PNG decoding: \"Make it so.\""]
 scope: feature
 level: acceptance
@@ -23,7 +23,7 @@ review_date: ""
 review_verdict: ""
 review_round: ""
 related: ["[[TST-0007-Drawn-Panels-On-Device]]"]
-area: "Panels"
+area: "Guides screen"
 after: ["[[TST-0007-Drawn-Panels-On-Device]]"]
 ---
 
@@ -33,7 +33,7 @@ after: ["[[TST-0007-Drawn-Panels-On-Device]]"]
 Shows on the device that the plugin's native module decodes the template picture in under 2 seconds and finds the same panel as a decode in JavaScript did.
 
 ## Setup
-A note page with a comic template of several panels, and the build of the 1.3.0 tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]) installed; any build from 1.2.2 on shows what is checked here. Note, from build 1.2.0 or earlier or from the tablet's notes, the panel sentence and the number of guide lines that the same page and crosses gave. The Supernote is connected by USB, so logcat (tag ReactNativeJS) can be read. Before the steps, restart the plugin, so its memory of templates read is empty; for example, restart the Supernote.
+A note page with a comic template of several panels, and the build of the 2.0.0 tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]) installed; any build from 1.2.2 on shows what is checked here. Note, from build 1.2.0 or earlier or from the tablet's notes, the panel sentence and the number of guide lines that the same page and crosses gave. The Supernote is connected by USB, so logcat (tag ReactNativeJS) can be read. Before the steps, restart the plugin, so its memory of templates read is empty; for example, restart the Supernote.
 
 ## Steps
 1. Draw two crosses inside one template box. Lasso them, tap "Perspective guides", and watch the line above the draw button before tapping anything.

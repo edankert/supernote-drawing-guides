@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0092
 title: "Guides run past a straight line or an X inside the panel that closes nothing off"
-status: done
+status: doing
 phase:
 owner: user:edwin
 created: 2026-12-17
-updated: "2026-12-18"
+updated: "2026-12-22"
 source: ["Edwin, 2026-12-17, release test of 1.2.0, TST-0003 step 10: \"I would have expected the lines to continue since there was no panel in the way.\"", "Edwin, 2026-12-17: \"Plan the fixes for the 1.3.0 release\"", "Edwin, 2026-12-17, cockpit card 99d4db789a1d: \"Stop at it ... Only for a closed shape which is in a layer which is marked as a layer which contains the panels to stop drawing at.\""]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "M"
@@ -74,7 +74,9 @@ This task does not depend on [[FEAT-0009-Panel-Edges-From-Several-Layers]] and i
 - The cell size and the widening of dark strokes by one cell (FEAT-0006, open question 2) are unchanged.
 
 ## Outcome
-Done on 2026-12-18; built into 1.2.6 for the 1.3.0 line (`npm run build:plugin`). A lone line or an X inside the panel no longer cuts the guides.
+Open again since 2026-12-22. The code is unchanged and finished. [[TST-0007-Drawn-Panels-On-Device]], which covers this task, was reopened for the test of build 1.2.27, and the validator refuses `done` while a linked check has no result. Set this task back to `done` when TST-0007 passes in [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]].
+
+The code was done on 2026-12-18; built into 1.2.6 for the 1.3.0 line (`npm run build:plugin`). A lone line or an X inside the panel no longer cuts the guides.
 - `fillInkIslands(region, walls)` is new in `src/pixels.ts`. `prepareTemplateRegion` calls it straight after the flood fill and logs `panel: fill islands <ms>`. Cut guides, curves and the removal of old guides all use the filled panel.
 - Tests: `__tests__/pixels.test.ts` has a `fillInkIslands` block (lone line, X, line from the edge, closed square and its inside, diagonal, ink at the page edge, a shallow X, the input grid left unchanged, `cutSegment` before and after, a closed frame still gives the panel). `__tests__/device-checks/draw.test.tsx` has a new block on a template box: an X and a shallow X on Main Layer (TST-0003.10, step 10), Edwin's three cases (a), (b), (c), and the log line. With the call to the new function switched off, the two X tests fail (the vertical guides stop at 1209 and 1153 px instead of the box top at 308); (a), (b) and (c) pass both ways, as the note said. The `panel: fill islands` line shows in the test log at 9 to 11 ms on the 1920 x 2560 page.
 - `npm test`: 16 suites, 655 tests, all passed. `npx tsc --noEmit` and eslint on the four changed code files: no output. `comic-page.test.ts` passes unchanged, so its panels are the same.
