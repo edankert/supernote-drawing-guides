@@ -36,7 +36,7 @@ The steps of TST-0003, TST-0004 and TST-0005 that only the tablet can show. Ever
 - [usb] Keep the Supernote connected by USB. The person watching reads the draw times from the log (`adb logcat -d | rg PGTIME`); you do nothing for them.
 - [pen] Draw every mark with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - [page-a] In a new standard note, page A uses the blank template. Draw a small X near its middle on "Main Layer", and keep the top and bottom quarters empty. In the Layers panel, add a layer "Sketch" with a few strokes away from the X, then make "Main Layer" current again.
-- [lasso] "Lasso the X" means: on page A, lasso the X and tap "Draw guides" in the lasso menu. "Draw guides from" marks means: lasso them, tap "Draw guides", then tap "Draw".
+- [lasso] "Lasso the X" means: on page A, lasso the X and tap "Perspective guides" in the lasso menu. "Draw guides from" marks means: lasso them, tap "Perspective guides", then tap "Draw".
 - [rows] Change a row on the guides screen only when a step says so. If "Lines" shows "Curved" at the start, choose "Straight" once.
 - [page-b] Page B of the note uses the blank template. Draw one face of a box in perspective in the middle: its top and bottom edges slant towards each other.
 - [pdf] Have a PDF on the tablet with a small X drawn on a blank page.
@@ -97,9 +97,9 @@ Start: page A has no "Guides" layer, and the Layers panel is closed.
 
 Start: page B shows the box face.
 
-21. Write a short word next to the box face. At once, lasso both, tap "Draw guides", then "Draw".
+21. Write a short word next to the box face. At once, lasso both, tap "Perspective guides", then "Draw".
     - `TST-0003.19`
-22. Open the PDF. Lasso its X, tap "Draw guides", read the screen, and tap "Draw".
+22. Open the PDF. Lasso its X, tap "Perspective guides", read the screen, and tap "Draw".
 23. Close the PDF and open it again.
     - `TST-0003.15`
 
@@ -107,7 +107,7 @@ Start: page B shows the box face.
 
 Start: page C is open, and its template has not been used with the plugin since the tablet was switched on.
 
-24. Lasso the X in the box, tap "Draw guides", choose "Curved" on "Lines", and tap "Draw".
+24. Lasso the X in the box and tap "Perspective guides". Watch the line above the Draw button when the screen opens: "Reading the template" should show there, with Draw greyed out until it ends. Then choose "Curved" on "Lines" and tap "Draw".
     - `TST-0004.13`
     - `TST-0005.9`
 

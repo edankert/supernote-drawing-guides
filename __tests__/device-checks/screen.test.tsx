@@ -6,8 +6,9 @@
  *
  * The tests render App.tsx as it is. Nothing here checks how the screen looks on the tablet (step 67).
  */
-import {CURVED_NEEDS_MESSAGE, PAGE_FULL_MESSAGE, RECOGNITION_NOTE_MESSAGE, ROW_DESCRIPTIONS} from '../../src/plan';
-import {lineElement, MAIN, BACKGROUND, sdk} from '../../test-support/sdk';
+import {CURVED_NEEDS_MESSAGE, NO_FIT_FRAME_MESSAGE, NO_FIT_PANEL_MESSAGE, PAGE_FULL_MESSAGE, PROGRESS_BLOCKS, RECOGNITION_NOTE_MESSAGE, ROW_DESCRIPTIONS, TEMPLATE_FAILED_NOTE} from '../../src/plan';
+import {installFileFetch, lineElement, MAIN, BACKGROUND, sdk} from '../../test-support/sdk';
+import {comicTemplatePng, encodePng} from '../../test-support/template';
 import {boxFace, frame, parallelLines, xMark} from '../../test-support/shapes';
 import {forgetModules, mountScreen, unmountAll, type Screen} from '../../test-support/screen';
 
@@ -28,7 +29,7 @@ function setUp(shapes: unknown[], layers = [MAIN, BACKGROUND]): void {
   sdk.setLasso(shapes);
 }
 
-/** Mounts the screen and presses the lasso button, as a tap on "Draw guides" does. */
+/** Mounts the screen and presses the lasso button, as a tap on "Perspective guides" does. */
 async function openGuides(memory: 'fresh' | 'carry' = 'fresh'): Promise<Screen> {
   const screen = await mountScreen({memory});
   await screen.pressLasso();
@@ -314,38 +315,62 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(screen.rowValue('Panel edges')).toBe('Main Layer');
   });
 
-  it('TASK-0079: the guides screen shows "Line width" after "Line colour"; its page lists fourteen sizes with a tick on 0.05, and picking 1.0 goes back', async () => {
+  it('TASK-0079, TASK-0113: the guides screen shows "Line width" after "Line colour" as a drop-down; its list holds fourteen sizes with a tick on 0.05, a pick of 1.0 closes it, and a tap outside changes nothing', async () => {
     setUp(xMark(960, 1000), edgesNote);
     const screen = await openGuides();
     const rows = screen.rows();
     expect(rows.indexOf('Line width')).toBe(rows.indexOf('Line colour') + 1);
+    expect(screen.isDropDown('Line width')).toBe(true);
     expect(screen.rowValue('Line width')).toBe('0.05');
     expect(screen.has(ROW_DESCRIPTIONS.width)).toBe(true);
+    expect(screen.openList()).toBeNull();
 
+    // A tap on the box opens the list over the guides screen; no page opens.
     await screen.press('Line width');
-    expect(screen.texts()[0]).toBe('Line width');
-    expect(screen.hasButton('Back')).toBe(true);
-    expect(screen.hasButton('Close')).toBe(false);
+    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.hasButton('Back')).toBe(false);
     const sizes = ['0.05', '0.075', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1.0', '1.5', '2.0'];
-    expect(screen.rows(sizes)).toEqual(sizes);
-    expect(screen.isTicked('0.05')).toBe(true);
-    expect(screen.isTicked('1.0')).toBe(false);
+    expect(screen.openList()).toEqual({labels: sizes, ticked: ['0.05']});
 
-    await screen.press('1.0');
+    // A pick closes the list and the box shows it.
+    await screen.pickFromList('1.0');
+    expect(screen.openList()).toBeNull();
     expect(screen.texts()[0]).toBe('Perspective guides');
     expect(screen.rowValue('Line width')).toBe('1.0');
+
+    // Opened again, the tick is on 1.0; a tap outside closes the list and changes nothing.
+    await screen.press('Line width');
+    expect(screen.openList()?.ticked).toEqual(['1.0']);
+    await screen.pressOutside();
+    expect(screen.openList()).toBeNull();
+    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.rowValue('Line width')).toBe('1.0');
+
+    // The choice stays while the plugin runs.
+    unmountAll();
+    const again = await openGuides('carry');
+    expect(again.rowValue('Line width')).toBe('1.0');
   });
 
-  it('TASK-0079: the fan screen shows "Line width" after "Line colour" and its page works the same', async () => {
+  it('TASK-0079, TASK-0113: the fan screen shows "Line width" after "Line colour" as the same drop-down', async () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     const screen = await mountScreen();
     await screen.pressFan();
     expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon']);
+    expect(screen.isDropDown('Line width')).toBe(true);
     expect(screen.rowValue('Line width')).toBe('0.05');
+
     await screen.press('Line width');
-    expect(screen.texts()[0]).toBe('Line width');
-    expect(screen.isTicked('0.05')).toBe(true);
-    await screen.press('2.0');
+    expect(screen.texts()[0]).toBe('One-point perspective');
+    expect(screen.openList()?.labels).toHaveLength(14);
+    expect(screen.openList()?.ticked).toEqual(['0.05']);
+    await screen.pressOutside();
+    expect(screen.openList()).toBeNull();
+    expect(screen.rowValue('Line width')).toBe('0.05');
+
+    await screen.press('Line width');
+    await screen.pickFromList('2.0');
+    expect(screen.openList()).toBeNull();
     expect(screen.texts()[0]).toBe('One-point perspective');
     expect(screen.rowValue('Line width')).toBe('2.0');
   });
@@ -535,5 +560,138 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     const pdfFan = await mountScreen();
     await pdfFan.pressFan();
     expect(pdfFan.hasPart('clears undo')).toBe(false);
+  });
+});
+
+describe('TASK-0116: the guides screen finds the panel when it opens, and keeps Draw off when no guide line would fit', () => {
+  let restoreFetch: () => void;
+  beforeAll(() => {
+    restoreFetch = installFileFetch();
+  });
+  afterAll(() => restoreFetch());
+
+  const isBar = (t: string) => /^[■□]+$/.test(t);
+  const templateCalls = () => sdk.callsTo('getNotePageTemplate').length;
+  const elementCalls = () => sdk.callsTo('getElements').length;
+  /**
+   * A template with one tiny box around (960, 1000): 8 px inside, so no piece of a curve cut to it is long enough to keep.
+   * Its outside is 81 px across, so its sides are template ink at least 48 px long and stay walls (TASK-0118).
+   */
+  const tinyBox = () =>
+    encodePng(1920, 2560, (x, y) => x >= 920 && x <= 1000 && y >= 960 && y <= 1040 && !(x >= 956 && x <= 964 && y >= 996 && y <= 1004));
+
+  it('TST-0005.9: on a page with a template box, "Reading the template" shows with its bar right after the screen opens, Draw is greyed out during the read, and Draw turns on when the read ends', async () => {
+    sdk.setTemplatePicture(comicTemplatePng());
+    sdk.setNote({layers: [MAIN, BACKGROUND], template: {name: 'style_comic4', md5: 'comic-4-panel'}});
+    sdk.setLasso(xMark(960, 980));
+    const screen = await mountScreen();
+    const seen = await screen.pressLassoWatching();
+
+    const reads = seen.filter(s => s.texts.includes('Reading the template'));
+    expect(reads.length).toBeGreaterThanOrEqual(1);
+    for (const s of reads) {
+      expect(s.drawOn).toBe(false);
+      expect(s.texts.find(isBar)).toHaveLength(PROGRESS_BLOCKS);
+    }
+    expect(seen[seen.length - 1].drawOn).toBe(true);
+    expect(screen.isDisabled('Draw')).toBe(false);
+    expect(screen.hasPart('Reading the template')).toBe(false);
+    expect(screen.texts().some(isBar)).toBe(false);
+    expect(sdk.callsTo('generateNoteTemplatePng')).toHaveLength(1);
+  });
+
+  it('TST-0005 (no guide line fits): a panel where the cut leaves no line shows the panel sentence before any tap, with Draw greyed out; the ticks read the page again, "Number of lines" cuts again without a read', async () => {
+    sdk.setTemplatePicture(tinyBox());
+    sdk.setNote({layers: [MAIN, BACKGROUND], template: {name: 'tiny', md5: 'tiny-box'}});
+    sdk.setLasso(xMark(960, 1000));
+    const screen = await openGuides();
+    // Straight guides pass through the marks' centre, so some piece of them is always left; Curved pieces this short are not.
+    expect(screen.isDisabled('Draw')).toBe(false);
+    expect([templateCalls(), elementCalls()]).toEqual([1, 1]);
+
+    await screen.press('Curved');
+    const sentence = screen.sentence(NO_FIT_PANEL_MESSAGE);
+    expect(sentence).toMatch(/^No guide line fits inside the panel around your marks\. Select the marks again, or change the ticks under Panel edges\. Panel: the box around your marks, from the template/);
+    expect(screen.isDisabled('Draw')).toBe(true);
+    // Choosing Curved cut the guides again from the panel already found: no read.
+    expect([templateCalls(), elementCalls()]).toEqual([1, 1]);
+
+    await screen.press('More lines');
+    expect(screen.lineCount()).toBe(28);
+    expect(screen.hasPart(NO_FIT_PANEL_MESSAGE)).toBe(true);
+    expect([templateCalls(), elementCalls()]).toEqual([1, 1]);
+
+    // A change of the ticks reads the page again, once, on the return to the main screen.
+    await screen.press('Panel edges');
+    await screen.press('Main Layer');
+    expect([templateCalls(), elementCalls()]).toEqual([1, 1]);
+    await screen.press('Back');
+    expect([templateCalls(), elementCalls()]).toEqual([2, 1]);
+    expect(screen.hasPart(NO_FIT_PANEL_MESSAGE)).toBe(true);
+    expect(screen.isDisabled('Draw')).toBe(true);
+
+    // With nothing ticked the guides cover the page, and Draw turns on with no read.
+    await screen.press('Panel edges');
+    await screen.press('Background Layer');
+    await screen.press('Back');
+    expect([templateCalls(), elementCalls()]).toEqual([2, 1]);
+    expect(screen.hasPart('No guide line fits')).toBe(false);
+    expect(screen.isDisabled('Draw')).toBe(false);
+  });
+
+  it('TST-0005 (no guide line fits, a frame): a lassoed frame where no line fits shows the frame sentence at once, with no progress row', async () => {
+    // A frame high on the page with an X in it, and a large circle low on the page. The circle sets the fish-eye: its curves
+    // stay inside the circle, so none reaches the frame. Straight guides from the X fill the frame.
+    const circle = {type: 'GEO_circle', ellipseCenterPoint: {x: 300, y: 2300}, ellipseMajorAxisRadius: 250, ellipseMinorAxisRadius: 250, penWidth: 920, penColor: 0, penType: 10};
+    setUp([...frame(1000, 200, 1800, 800), ...xMark(1400, 500), circle]);
+    const screen = await openGuides();
+    expect(screen.isDisabled('Draw')).toBe(false);
+    const calls = sdk.calls.length;
+
+    await screen.press('Curved');
+    expect(screen.has(NO_FIT_FRAME_MESSAGE)).toBe(true);
+    expect(screen.isDisabled('Draw')).toBe(true);
+    expect(screen.texts().some(isBar)).toBe(false);
+    expect(screen.hasPart('Reading the template')).toBe(false);
+    expect(sdk.calls.slice(calls).map(c => c.name)).toEqual([]);
+  });
+
+  it('TST-0005: a failed template read shows "Could not read the template, so the guides cover the page." above Draw, and Draw stays on', async () => {
+    setUp(xMark(960, 1000));
+    sdk.fail('PluginFileAPI', 'getNotePageTemplate', 500, 'no template');
+    const screen = await openGuides();
+
+    expect(screen.sentence(TEMPLATE_FAILED_NOTE)).toBe(TEMPLATE_FAILED_NOTE + ' getNotePageTemplate failed: no template (code 500)');
+    expect(screen.isDisabled('Draw')).toBe(false);
+  });
+
+  it('TASK-0117: after a failed template read, Draw closes the screen and writes the sentence to the device log', async () => {
+    setUp(xMark(960, 1000));
+    sdk.fail('PluginFileAPI', 'getNotePageTemplate', 500, 'no template');
+    const screen = await openGuides();
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    let lines: string[] = [];
+    try {
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+      lines = log.mock.calls.map(c => String(c[0]));
+    } finally {
+      log.mockRestore();
+    }
+
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    const said = lines.filter(l => l.startsWith('PGLOG after draw: '));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toContain(TEMPLATE_FAILED_NOTE);
+  });
+
+  it('TST-0004 (gap 1): two level Xs in a frame, lassoed with a thin second frame for which they are not level, grey out Draw for Curved before any tap', async () => {
+    setUp([...frame(300, 800, 1620, 1700), ...frame(300, 2000, 1620, 2100), ...xMark(500, 1250), ...xMark(1420, 1250)]);
+    const screen = await openGuides();
+    expect(screen.isDisabled('Draw')).toBe(false);
+
+    await screen.press('Curved');
+    expect(screen.has(CURVED_NEEDS_MESSAGE)).toBe(true);
+    expect(screen.isDisabled('Draw')).toBe(true);
   });
 });

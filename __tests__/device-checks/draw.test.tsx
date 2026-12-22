@@ -9,7 +9,7 @@
  * points of each inserted element, and which elements were deleted. Geometry is compared with a tolerance in page pixels
  * (test-support/draw.ts), because the plugin rounds every point to a whole pixel.
  */
-import {PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, progressBar} from '../../src/plan';
+import {INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, UNDO_LOST_MESSAGE, progressBar} from '../../src/plan';
 import {BACKGROUND, MAIN, installFileFetch, lineElement, sdk, type Pt} from '../../test-support/sdk';
 import {encodePng} from '../../test-support/template';
 import {
@@ -55,6 +55,20 @@ async function draw(screen: Screen): Promise<void> {
   await screen.press('Draw');
   await screen.waitForDrawEnd();
 }
+
+/** The device log of `run`, line by line. */
+async function logOf(run: () => Promise<void>): Promise<string[]> {
+  const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    await run();
+    return log.mock.calls.map(c => String(c[0]));
+  } finally {
+    log.mockRestore();
+  }
+}
+
+/** The line a draw that closed the screen writes to the device log in place of the sentence it used to show (TASK-0117). */
+const afterDrawLine = (log: string[]): string => log.find(l => l.startsWith('PGLOG after draw: ')) ?? '';
 
 /** Opens the screen on the marks, lets `choose` press its rows, and draws. */
 async function drawFrom(marks: unknown[], choose: (screen: Screen) => Promise<void> = async () => {}, memory: 'fresh' | 'carry' = 'fresh'): Promise<Screen> {
@@ -340,7 +354,7 @@ describe('part 1: straight guides', () => {
       expect(noteGuides(0)).toHaveLength(0);
     });
 
-    it('opens the user layer again when a call throws in the middle of the route', async () => {
+    it('opens the user layer again when a call throws in the middle of the route, and the guides go through the file (TASK-0117)', async () => {
       sdk.setNote({layers: [MAIN, BACKGROUND]});
       putMarksInNote(xOnly);
       sdk.failByThrowing('PluginCommAPI', 'getLassoRect', 'native error');
@@ -350,39 +364,49 @@ describe('part 1: straight guides', () => {
 
       expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
       expect(sdk.callsTo('deleteFile').map(c => c.args[0])).toContain('/data/plugin/guides.sticker');
-      expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-      expect(screen.hasPart('The guides may be in the wrong place')).toBe(true);
+      // No selection came after two sends, so the draw went through the note's file and the screen closed.
+      expect(sdk.callsTo('insertSticker')).toHaveLength(2);
+      expect(sdk.callsTo('insertElements')).toHaveLength(1);
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+      expect(screen.hasPart(MISPLACED_MESSAGE)).toBe(false);
     });
 
-    it('goes the old way with a sentence when insertSticker fails: insertElements, reloadFile, the screen stays open', async () => {
+    it('goes the old way when insertSticker fails: insertElements, reloadFile, the screen closes and the undo sentence goes to the device log (TASK-0117)', async () => {
       sdk.setNote({layers: [MAIN, BACKGROUND]});
       putMarksInNote(xOnly);
       sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
-      const screen = await open(xOnly);
-      await screen.press('Draw');
-      await screen.waitForDrawEnd();
+      let screen: Screen | null = null;
+      const log = await logOf(async () => {
+        screen = await open(xOnly);
+        await screen.press('Draw');
+        await screen.waitForDrawEnd();
+      });
 
       expect(sdk.callsTo('insertElements')).toHaveLength(1);
       expect(sdk.callsTo('reloadFile')).toHaveLength(1);
       expect(noteGuides(GUIDES_ID).length).toBe(lastInserted().length);
-      expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-      expect(screen.hasPart("The Supernote's undo will not take this drawing away")).toBe(true);
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+      expect(screen!.hasPart("The Supernote's undo will not take this drawing away")).toBe(false);
+      expect(afterDrawLine(log)).toContain(UNDO_LOST_MESSAGE);
       // The user's layer is open again.
       expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
     });
 
-    it('goes the old way when the sticker file cannot be written', async () => {
+    it('goes the old way when the sticker file cannot be written, and the screen closes', async () => {
       sdk.setNote({layers: [MAIN, BACKGROUND]});
       putMarksInNote(xOnly);
       sdk.fail('PluginCommAPI', 'convertElement2Sticker', 1, 'no file');
-      const screen = await open(xOnly);
-      await screen.press('Draw');
-      await screen.waitForDrawEnd();
+      const log = await logOf(async () => {
+        const screen = await open(xOnly);
+        await screen.press('Draw');
+        await screen.waitForDrawEnd();
+      });
 
       expect(sdk.callsTo('insertSticker')).toHaveLength(0);
       expect(sdk.callsTo('insertElements')).toHaveLength(1);
       expect(sdk.callsTo('modifyLayers')).toHaveLength(0);
-      expect(screen.hasPart("The Supernote's undo will not take this drawing away")).toBe(true);
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+      expect(afterDrawLine(log)).toContain(UNDO_LOST_MESSAGE);
     });
 
     it('writes only layer 0 marks to the sticker, and the lines still end on the guides layer', async () => {
@@ -455,16 +479,18 @@ describe('part 1: straight guides', () => {
     expect(sdk.callsTo('closePluginView')).toHaveLength(1);
   });
 
-  it('TASK-0104 (TST-0013): a refused insertSticker in a recognition note falls back to one insertPageElements call and shows the undo sentence', async () => {
+  it('TASK-0104 (TST-0013): a refused insertSticker in a recognition note falls back to one insertPageElements call, closes the screen and logs the undo sentence (TASK-0117)', async () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     putMarksInNote(xOnly);
     sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note');
     sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
-    const screen = await open(xOnly);
-    await screen.press('Draw');
-    await screen.waitForDrawEnd();
-    expect(screen.hasPart(RECOGNITION_UNDO_WARNING)).toBe(true);
-    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
+    const log = await logOf(async () => {
+      const screen = await open(xOnly);
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+    });
+    expect(afterDrawLine(log)).toContain(RECOGNITION_UNDO_WARNING);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
 
     expect(sdk.callsTo('insertPageElements')).toHaveLength(1);
     for (const name of ['insertElements', 'insertLayer', 'modifyLayers', 'deleteElements', 'clearLayerElements']) {
@@ -781,22 +807,24 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     expect(others(inserted).filter(g => g !== horizon[0]).every(g => g.colour === 201)).toBe(true);
   });
 
-  it('TST-0005.15 (step 49): Old guides Keep makes no delete, leaves the screen open and says "Done. Kept … old guides … Close this screen to see the lines."', async () => {
+  it('TST-0005.15 (step 49): Old guides Keep makes no delete, closes the screen and writes "Done. Kept … old guides …" to the device log (TASK-0117)', async () => {
     noteWith(xOnly);
     await drawFrom(xOnly);
     const calls = sdk.calls.length;
 
-    const screen = await open(xOnly);
-    await screen.press('Keep', 'Old guides');
-    await screen.press('Draw');
-    await screen.waitForDrawEnd();
+    const log = await logOf(async () => {
+      const screen = await open(xOnly);
+      await screen.press('Keep', 'Old guides');
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+      expect(screen.hasPart('Done. Kept')).toBe(false);
+    });
 
     const after = sdk.calls.slice(calls);
     expect(after.some(c => c.name === 'deleteElements' || c.name === 'clearLayerElements')).toBe(false);
-    expect(after.some(c => c.name === 'closePluginView')).toBe(false);
-    const sentence = screen.sentence('Done. Kept');
-    expect(sentence).toMatch(/^Done\. Kept .*old guides.* Close this screen to see the lines\.$/);
-    expect(screen.hasButton('Draw')).toBe(true);
+    expect(after.filter(c => c.name === 'closePluginView')).toHaveLength(1);
+    // The stand-in has no template picture, so the line also holds the read's "Could not read the template" sentence.
+    expect(afterDrawLine(log)).toMatch(/^PGLOG after draw: Done\. Kept .*old guides/);
   });
 
   it('TST-0005.16 (step 50): "Keep" is still chosen when the screen opens again, and the layer holds the old guides and the new ones', async () => {
@@ -830,6 +858,34 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(both.map(g => g.numInPage as number)));
     expect(noteGuides(GUIDES_ID)).toHaveLength(oneSet);
     expect(userBefore.every(n => noteNumbers().includes(n))).toBe(true);
+  });
+
+  it('TASK-0116: a second draw from a screen that stayed open lists the page again, so Replace takes away the guides the first draw put there', async () => {
+    noteWith(xOnly);
+    const screen = await open(xOnly);
+    // With the template unticked the screen's read lists the page's elements, and Draw would reuse that list.
+    await screen.press('Panel edges');
+    await screen.press('Background Layer');
+    await screen.press('Back');
+    await screen.press('Keep', 'Old guides');
+    // Since TASK-0117 a draw whose guides reached the page closes the screen. The screen stays open when the note could not
+    // be reloaded after the guides went into its file, and then a second draw can follow.
+    sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused', 1);
+    sdk.fail('PluginCommAPI', 'reloadFile', 1, 'busy', 1);
+    await screen.press('Draw');
+    await screen.waitForDrawEnd();
+    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
+    expect(screen.hasPart('Could not reload the note')).toBe(true);
+    const first = noteGuides(GUIDES_ID).map(g => g.numInPage as number);
+    expect(first.length).toBeGreaterThan(24);
+    const lists = sdk.callsTo('getElements').length;
+
+    await screen.press('Replace', 'Old guides');
+    await screen.press('Draw');
+    await screen.waitForDrawEnd();
+    expect(sdk.callsTo('getElements').length).toBeGreaterThan(lists);
+    expect(first.some(n => noteNumbers().includes(n))).toBe(false);
+    expect(noteGuides(GUIDES_ID)).toHaveLength(first.length);
   });
 
   it('TST-0005.20 (step 54): choosing Sketch puts the elements on Sketch\'s layer number and leaves its strokes and the guides on "Guides" as they were', async () => {
@@ -945,8 +1001,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     const screen = await mountScreen();
     await screen.pressFan();
-    await screen.press('Line width');
-    await screen.press('1.0');
+    await screen.pickFrom('Line width', '1.0');
     await screen.press('Draw fan');
     await screen.waitForDrawEnd();
 
@@ -959,8 +1014,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
   it('TASK-0079: guides drawn at line width 1.0 insert every line at 1152 units and the thick horizon at 1728; Thin keeps the line size', async () => {
     noteWith(xOnly);
     await drawFrom(xOnly, async s => {
-      await s.press('Line width');
-      await s.press('1.0');
+      await s.pickFrom('Line width', '1.0');
     });
     const thick = lastInserted();
     expect(thick.filter(g => g.width === 1728)).toHaveLength(1);
@@ -971,41 +1025,48 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     sdk.reset();
     noteWith(xOnly);
     await drawFrom(xOnly, async s => {
-      await s.press('Line width');
-      await s.press('1.0');
+      await s.pickFrom('Line width', '1.0');
       await s.press('Thin', 'Horizon');
     });
     expect(lastInserted().every(g => g.width === 1152)).toBe(true);
   });
 
-  it('TST-0005.30 (step 64): a fan draw with "Old guides: Keep" stays open and says "Done. Kept …"', async () => {
+  it('TST-0005.30 (step 64): a fan draw with "Old guides: Keep" closes the screen and writes "Done. Kept …" to the device log (TASK-0117)', async () => {
     noteWith(xOnly);
     await drawFrom(xOnly);
     unmountAll();
     const closes = sdk.callsTo('closePluginView').length;
 
-    const screen = await mountScreen();
-    await screen.pressFan();
-    await screen.press('Keep', 'Old guides');
-    await screen.press('Draw fan');
-    await screen.waitForDrawEnd();
+    const log = await logOf(async () => {
+      const screen = await mountScreen();
+      await screen.pressFan();
+      await screen.press('Keep', 'Old guides');
+      await screen.press('Draw fan');
+      await screen.waitForDrawEnd();
+    });
 
-    expect(sdk.callsTo('closePluginView')).toHaveLength(closes);
-    expect(screen.sentence('Done. Kept')).toMatch(/^Done\. Kept .*Close this screen to see the lines\.$/);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(closes + 1);
+    expect(afterDrawLine(log)).toMatch(/^PGLOG after draw: Done\. Kept .*\.$/);
   });
 
   it('TST-0005.30 (step 64): a failed fan draw stays open and says what failed', async () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     sdk.fail('PluginCommAPI', 'insertSticker', 1, 'no room');
     sdk.fail('PluginFileAPI', 'insertElements', 1, 'no room');
-    const screen = await mountScreen();
-    await screen.pressFan();
-    await screen.press('Draw fan');
-    await screen.waitForDrawEnd();
+    let screen: Screen | null = null;
+    const log = await logOf(async () => {
+      screen = await mountScreen();
+      await screen.pressFan();
+      await screen.press('Draw fan');
+      await screen.waitForDrawEnd();
+    });
 
     expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-    expect(screen.sentence('lines were not drawn')).toMatch(/^\d+ of \d+ lines were not drawn\./);
-    expect(screen.isDisabled('Draw fan')).toBe(false);
+    // TASK-0117: a plain sentence on the screen; the SDK's own text goes to the device log.
+    expect(screen!.sentence(INSERT_REFUSED_MESSAGE)).toBe(INSERT_REFUSED_MESSAGE);
+    expect(screen!.hasPart('no room')).toBe(false);
+    expect(log).toContain('PGERR insertElements failed: no room (code 1)');
+    expect(screen!.isDisabled('Draw fan')).toBe(false);
   });
 
   it('TST-0005.31 (step 65, computer part): the fan screen takes the old guides off the "Guides" layer with the lasso, and the note keeps only the fan, which meets near (960, 1024)', async () => {
@@ -1253,6 +1314,46 @@ describe('a panel from the template that holds ink which closes nothing off', ()
     }
   });
 
+  it('TASK-0116: the screen reads the template and the strokes when it opens, held awake for that read alone; Draw then asks for no template and lists no elements again, and the guides land in the box', async () => {
+    boxNote();
+    const count = (name: string) => sdk.callsTo(name).length;
+    /** Each keep-awake line of the device log, with how many SDK calls had been made when it was written. */
+    const awake: {line: string; at: number}[] = [];
+    const log = jest.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
+      const text = String(args[0]);
+      if (text.startsWith('PGTIME awake:')) {
+        awake.push({line: text, at: sdk.calls.length});
+      }
+    });
+    try {
+      const screen = await open(lowMarks);
+      expect(screen.isDisabled('Draw')).toBe(false);
+      expect([count('getNotePageTemplate'), count('generateNoteTemplatePng'), count('getElements')]).toEqual([1, 1, 1]);
+      const template = sdk.calls.findIndex(c => c.name === 'getNotePageTemplate');
+      const elements = sdk.calls.findIndex(c => c.name === 'getElements');
+      // Asked before the read's first template call, let go after its getElements, and nothing else held while the screen waits.
+      expect(awake.map(a => a.line)).toEqual([expect.stringMatching(/^PGTIME awake: asked for \d+ s$/), 'PGTIME awake: released']);
+      expect(awake[0].at).toBeLessThanOrEqual(template);
+      expect(awake[1].at).toBeGreaterThan(elements);
+      const opened = sdk.calls.length;
+      expect(awake[1].at).toBeLessThanOrEqual(opened);
+
+      await draw(screen);
+      expect([count('getNotePageTemplate'), count('generateNoteTemplatePng'), count('getElements')]).toEqual([1, 1, 1]);
+      // The draw holds the tablet awake again, for itself.
+      expect(awake.slice(2).map(a => a.line)).toEqual([expect.stringMatching(/^PGTIME awake: asked for \d+ s$/), 'PGTIME awake: released']);
+      expect(awake[2].at).toBeGreaterThanOrEqual(opened);
+      const inserted = lastInserted();
+      expect(inserted.length).toBeGreaterThan(10);
+      expect(inserted.every(g => isInside(g, BOX, 2))).toBe(true);
+      // The guides reach the box's lines, as before the read moved to the opening.
+      const ys = inserted.flatMap(g => g.points.map(p => p.y));
+      expect(Math.min(...ys)).toBeLessThanOrEqual(BOX.top + BOX_LINE + 8);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('TST-0003.10 (step 10, computer part): the device log gets a "panel: find panel" time', async () => {
     boxNote();
     const log = jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -1388,22 +1489,29 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
   /** A stroke of the user's: black, wide, nowhere near the guide pen, lying where the old guides lie. */
   const userStroke = (layer: number) => sdk.addElement(lineElement(layer, [at(500, 1500), at(700, 1600)], {penColor: 0, penWidth: 300}));
 
-  /** A first draw, then a second with Replace; returns the numbers of the first draw's guides and the index of the second draw's first call. */
-  async function drawTwice(between: () => void = () => {}): Promise<{old: number[]; from: number; screen: Screen}> {
+  /**
+   * A first draw, then a second with Replace; returns the numbers of the first draw's guides, the index of the second draw's
+   * first call, and the second draw's device log line that holds what the screen used to say (TASK-0117).
+   */
+  async function drawTwice(between: () => void = () => {}): Promise<{old: number[]; from: number; screen: Screen; said: string}> {
     noteWith(xOnly);
     await drawFrom(xOnly);
     const old = noteGuides(GUIDES_ID).map(g => g.numInPage as number);
     between();
     unmountAll();
-    const screen = await open(xOnly);
-    const from = sdk.calls.length;
-    await screen.press('Draw');
-    await screen.waitForDrawEnd();
-    return {old, from, screen};
+    let screen: Screen | null = null;
+    let from = 0;
+    const log = await logOf(async () => {
+      screen = await open(xOnly);
+      from = sdk.calls.length;
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+    });
+    return {old, from, screen: screen!, said: afterDrawLine(log)};
   }
 
   it('with only tagged guides in the lasso: lasso, read, delete with the lasso, then the sticker; no deleteElements and no reloadFile', async () => {
-    const {old, from, screen} = await drawTwice();
+    const {old, from, screen, said} = await drawTwice();
     const list = names(from);
     expect(before(list, 'modifyLayers', 'lassoElements')).toBe(true);
     expect(before(list, 'lassoElements', 'getLassoElements')).toBe(true);
@@ -1417,11 +1525,12 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
     expect(noteGuides(GUIDES_ID).length).toBe(old.length);
     expect(sdk.callsTo('closePluginView')).toHaveLength(2);
     expect(screen.hasPart(sentence)).toBe(false);
+    expect(said).not.toContain(sentence);
   });
 
-  it('with a stroke of the user\'s in the lasso: nothing is deleted with the lasso, the old guides go through the file, the stroke stays and the screen says so', async () => {
+  it('with a stroke of the user\'s in the lasso: nothing is deleted with the lasso, the old guides go through the file, the stroke stays, the screen closes and the log says so', async () => {
     let mine = 0;
-    const {old, from, screen} = await drawTwice(() => {
+    const {old, from, said} = await drawTwice(() => {
       mine = userStroke(GUIDES_ID).numInPage as number;
     });
     const list = names(from);
@@ -1432,24 +1541,24 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(old));
     expect(noteNumbers()).toContain(mine);
     expect(list).toContain('reloadFile');
-    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
-    expect(screen.hasPart(sentence)).toBe(true);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(2);
+    expect(said).toContain(sentence);
   });
 
   it('with a stroke on another layer that the lasso also takes: the same, and the stroke stays', async () => {
     let mine = 0;
-    const {old, screen} = await drawTwice(() => {
+    const {old, said} = await drawTwice(() => {
       sdk.setLassoEveryLayer(true);
       mine = userStroke(0).numInPage as number;
     });
     expect(sdk.lassoDeletions).toHaveLength(0);
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(old));
     expect(noteNumbers()).toContain(mine);
-    expect(screen.hasPart(sentence)).toBe(true);
+    expect(said).toContain(sentence);
   });
 
   it('with an old guide that has no tag (drawn by 1.2.0 or earlier): no lasso at all, the old way, the sentence', async () => {
-    const {old, from, screen} = await drawTwice(() => {
+    const {old, from, said} = await drawTwice(() => {
       const first = sdk.note.elements.find(e => e.layerNum === GUIDES_ID && String(e.userData).endsWith('|guide')) as {userData?: string};
       delete first.userData;
     });
@@ -1457,23 +1566,23 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
     expect(list).not.toContain('lassoElements');
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(old));
     expect(list).toContain('reloadFile');
-    expect(screen.hasPart(sentence)).toBe(true);
+    expect(said).toContain(sentence);
   });
 
   it('when the lasso is refused: the old way and the sentence, and the selection is closed', async () => {
-    const {old, from, screen} = await drawTwice(() => sdk.fail('PluginCommAPI', 'lassoElements', 1, 'refused'));
+    const {old, from, said} = await drawTwice(() => sdk.fail('PluginCommAPI', 'lassoElements', 1, 'refused'));
     expect(names(from)).not.toContain('deleteLassoElements');
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(old));
-    expect(screen.hasPart(sentence)).toBe(true);
+    expect(said).toContain(sentence);
   });
 
   it('when getLassoElements fails: nothing is deleted with the lasso, the selection is closed, the old way', async () => {
-    const {old, from, screen} = await drawTwice(() => sdk.fail('PluginCommAPI', 'getLassoElements', 1, 'cannot read'));
+    const {old, from, said} = await drawTwice(() => sdk.fail('PluginCommAPI', 'getLassoElements', 1, 'cannot read'));
     const list = names(from);
     expect(sdk.lassoDeletions).toHaveLength(0);
     expect(list).toContain('setLassoBoxState');
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(old));
-    expect(screen.hasPart(sentence)).toBe(true);
+    expect(said).toContain(sentence);
   });
 
   it('when the sticker file cannot be written: the old guides are not taken with the lasso, since the new ones could not follow', async () => {
@@ -1487,19 +1596,22 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
   });
 
   describe('the fan screen', () => {
-    async function fanTwice(between: () => void = () => {}): Promise<{old: number[]; from: number; screen: Screen}> {
+    async function fanTwice(between: () => void = () => {}): Promise<{old: number[]; from: number; said: string}> {
       noteWith(xOnly);
       await drawFrom(xOnly);
       const old = noteGuides(GUIDES_ID).map(g => g.numInPage as number);
       between();
       unmountAll();
       sdk.setLasso([]);
-      const screen = await mountScreen();
-      await screen.pressFan();
-      const from = sdk.calls.length;
-      await screen.press('Draw fan');
-      await screen.waitForDrawEnd();
-      return {old, from, screen};
+      let from = 0;
+      const log = await logOf(async () => {
+        const screen = await mountScreen();
+        await screen.pressFan();
+        from = sdk.calls.length;
+        await screen.press('Draw fan');
+        await screen.waitForDrawEnd();
+      });
+      return {old, from, said: afterDrawLine(log)};
     }
 
     it('with only tagged guides on its layer: lasso, read, delete with the lasso, then the sticker; no clearLayerElements', async () => {
@@ -1513,25 +1625,335 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
     });
 
     it('with a stroke of the user\'s on the layer: the layer is cleared the old way, with the sentence', async () => {
-      const {from, screen} = await fanTwice(() => {
+      const {from, said} = await fanTwice(() => {
         userStroke(GUIDES_ID);
       });
       const list = names(from);
       expect(sdk.lassoDeletions).toHaveLength(0);
       expect(list).toContain('clearLayerElements');
       expect(list).toContain('reloadFile');
-      expect(screen.hasPart(sentence)).toBe(true);
+      expect(list).toContain('closePluginView');
+      expect(said).toContain(sentence);
     });
 
     it('with an untagged guide on the layer: no lasso, the layer is cleared the old way, with the sentence', async () => {
-      const {from, screen} = await fanTwice(() => {
+      const {from, said} = await fanTwice(() => {
         const first = sdk.note.elements.find(e => e.layerNum === GUIDES_ID && String(e.userData).endsWith('|guide')) as {userData?: string};
         delete first.userData;
       });
       const list = names(from);
       expect(list).not.toContain('lassoElements');
       expect(list).toContain('clearLayerElements');
-      expect(screen.hasPart(sentence)).toBe(true);
+      expect(said).toContain(sentence);
     });
+  });
+});
+
+describe('TASK-0114 (TST-0013): after it opens the guides layer a draw waits for the note to load, so its sticker is not dropped', () => {
+  const names = (from = 0): string[] => sdk.calls.slice(from).map(c => c.name);
+  const misplaced = MISPLACED_MESSAGE;
+  /** Presses Draw on the X and waits for the draw to end, whether or not the screen closes. */
+  async function drawX(): Promise<Screen> {
+    const screen = await open(xOnly);
+    await screen.press('Draw');
+    await screen.waitForDrawEnd();
+    return screen;
+  }
+
+  it('the stand-in drops a sticker sent while the note loads after a change of layer: success, nothing placed, no selection', async () => {
+    sdk.setNote({layers: [guidesLayer, {...MAIN, isCurrentLayer: true}, BACKGROUND]});
+    const element = {...lineElement(0, [at(100, 100), at(300, 300)])};
+    await sdk.PluginCommAPI.convertElement2Sticker({machineType: 2, elements: [element], stickerPath: '/data/plugin/guides.sticker'});
+    const layers = [{...guidesLayer, isCurrentLayer: true}, {...MAIN, isCurrentLayer: false}];
+    await sdk.PluginFileAPI.modifyLayers(sdk.note.filePath, 0, layers);
+
+    expect(await sdk.PluginCommAPI.insertSticker('/data/plugin/guides.sticker')).toEqual({success: true, result: true});
+    expect(sdk.note.elements).toHaveLength(0);
+    expect(await sdk.PluginCommAPI.getLassoRect()).toMatchObject({success: false});
+    expect(sdk.droppedStickers).toBe(1);
+
+    // Once the 700 ms of loading have passed, the same sticker lands on the open layer.
+    sdk.passTime(700);
+    await sdk.PluginCommAPI.insertSticker('/data/plugin/guides.sticker');
+    expect(sdk.note.elements.map(e => e.layerNum)).toEqual([GUIDES_ID]);
+    expect(await sdk.PluginCommAPI.getLassoRect()).toMatchObject({success: true});
+    expect(sdk.droppedStickers).toBe(1);
+  });
+
+  it('the stand-in does not start a load when modifyLayers leaves the same layer open', async () => {
+    sdk.setNote({layers: [MAIN, BACKGROUND]});
+    const element = {...lineElement(0, [at(100, 100), at(300, 300)])};
+    await sdk.PluginCommAPI.convertElement2Sticker({machineType: 2, elements: [element], stickerPath: '/data/plugin/guides.sticker'});
+    await sdk.PluginFileAPI.modifyLayers(sdk.note.filePath, 0, [{...MAIN, isCurrentLayer: true}]);
+    await sdk.PluginCommAPI.insertSticker('/data/plugin/guides.sticker');
+    expect(sdk.droppedStickers).toBe(0);
+    expect(sdk.note.elements).toHaveLength(1);
+  });
+
+  it('from the Main Layer: opens the guides layer, waits 1000 ms, then sends one sticker, and the guides are on the page', async () => {
+    noteWith(xOnly);
+    const log = await logOf(async () => {
+      const screen = await drawX();
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+      expect(screen.hasPart(misplaced)).toBe(false);
+    });
+
+    const list = names();
+    const opened = list.indexOf('modifyLayers');
+    const loadWait = sdk.waits.find(w => w.ms === 1000);
+    // The wait comes right after the layer is opened, and before the sticker.
+    expect(loadWait?.at).toBe(opened + 1);
+    expect(list.indexOf('insertSticker')).toBeGreaterThanOrEqual(loadWait!.at);
+    expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+    expect(sdk.droppedStickers).toBe(0);
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
+    expect(log).toContain('PGLOG layer: opened 1, waiting 1000 ms for the note to load');
+    expect(log.some(l => l.startsWith('PGLOG sticker:'))).toBe(false);
+    // Back on the user's layer, with no wait after: nothing on the page follows.
+    expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
+    expect(sdk.waits.filter(w => w.ms === 1000 && w.at > list.lastIndexOf('modifyLayers'))).toHaveLength(0);
+  });
+
+  it('a sticker dropped once, because the note loads for longer than the wait, is sent again and placed', async () => {
+    noteWith(xOnly);
+    sdk.setLayerLoadMs(1500);
+    const log = await logOf(async () => {
+      const screen = await drawX();
+      expect(screen.hasPart(misplaced)).toBe(false);
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    });
+
+    expect(sdk.droppedStickers).toBe(1);
+    expect(sdk.callsTo('insertSticker')).toHaveLength(2);
+    expect(sdk.callsTo('insertElements')).toHaveLength(0);
+    expect(sdk.callsTo('reloadFile')).toHaveLength(0);
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
+    expect(log).toContain('PGLOG sticker: no selection box after 10 asks, so the sticker is sent again');
+    expect(log.filter(l => /^PGTIME draw: insertSticker, again \d+ ms$/.test(l))).toHaveLength(1);
+    expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
+  });
+
+  it('a sticker dropped twice, after exactly two sends, goes through the note\'s file and the screen closes (TASK-0117)', async () => {
+    noteWith(xOnly);
+    sdk.setLayerLoadMs(60_000);
+    let screen: Screen | null = null;
+    const log = await logOf(async () => {
+      screen = await drawX();
+    });
+
+    expect(sdk.droppedStickers).toBe(2);
+    expect(sdk.callsTo('insertSticker')).toHaveLength(2);
+    expect(log.filter(l => /^PGTIME draw: insertSticker, again \d+ ms$/.test(l))).toHaveLength(1);
+    expect(sdk.callsTo('insertElements')).toHaveLength(1);
+    expect(screen!.hasPart(misplaced)).toBe(false);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
+  });
+
+  it('with the guides layer already open: no change of layer, no wait for the note, one sticker', async () => {
+    noteWith(xOnly, [{...guidesLayer, isCurrentLayer: true}, MAIN, BACKGROUND]);
+    const log = await logOf(async () => {
+      await drawX();
+    });
+
+    expect(sdk.callsTo('modifyLayers')).toHaveLength(0);
+    expect(sdk.waits.some(w => w.ms === 1000 && sdk.calls[w.at - 1]?.name === 'modifyLayers')).toBe(false);
+    expect(log.some(l => l.includes('for the note to load'))).toBe(false);
+    expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
+  });
+
+  it('Replace from the Main Layer waits after opening the guides layer, before the lasso takes the old guides', async () => {
+    noteWith(xOnly);
+    await drawFrom(xOnly);
+    const old = noteGuides(GUIDES_ID).length;
+    unmountAll();
+    const from = sdk.calls.length;
+    const waitsBefore = sdk.waits.length;
+    await drawX();
+
+    const list = names(from);
+    const opened = from + list.indexOf('modifyLayers');
+    const loadWait = sdk.waits.slice(waitsBefore).find(w => w.ms === 1000);
+    expect(loadWait?.at).toBe(opened + 1);
+    expect(from + list.indexOf('lassoElements')).toBeGreaterThanOrEqual(loadWait!.at);
+    // One change of layer, one wait: the sticker follows the lasso on the layer already open.
+    expect(list.filter(n => n === 'modifyLayers')).toHaveLength(2);
+    expect(sdk.waits.slice(waitsBefore).filter(w => w.ms === 1000 && sdk.calls[w.at - 1]?.name === 'modifyLayers')).toHaveLength(1);
+    expect(sdk.droppedStickers).toBe(0);
+    expect(sdk.lassoDeletions).toHaveLength(1);
+    expect(noteGuides(GUIDES_ID).length).toBe(old);
+  });
+});
+
+describe('TASK-0117 (TST-0013): a sticker the Supernote drops goes through the note\'s file, and the screen closes whenever the guides reached the page', () => {
+  const names = (from = 0): string[] => sdk.calls.slice(from).map(c => c.name);
+  const viaFile = 'PGLOG draw: by way of the file, because no selection came for the sticker after two sends';
+  /** Presses Draw on the marks and waits for the draw to end; gives the screen and the device log. */
+  async function drawOn(marks: unknown[]): Promise<{screen: Screen; log: string[]}> {
+    let screen: Screen | null = null;
+    const log = await logOf(async () => {
+      screen = await open(marks);
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+    });
+    return {screen: screen!, log};
+  }
+
+  it('a sticker dropped twice in a standard note: the guides go into the note\'s file with insertElements, one reloadFile, and the screen closes', async () => {
+    noteWith(xOnly);
+    sdk.setLayerLoadMs(60_000);
+    const {screen, log} = await drawOn(xOnly);
+
+    expect(sdk.callsTo('insertSticker')).toHaveLength(2);
+    expect(sdk.droppedStickers).toBe(2);
+    expect(sdk.callsTo('insertElements')).toHaveLength(1);
+    expect(sdk.callsTo('reloadFile')).toHaveLength(1);
+    expect(noteGuides(GUIDES_ID).length).toBe(lastInserted().length);
+    expect(lastInserted().length).toBeGreaterThan(24);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(screen.hasPart(MISPLACED_MESSAGE)).toBe(false);
+    expect(log).toContain(viaFile);
+    expect(afterDrawLine(log)).toContain(UNDO_LOST_MESSAGE);
+    expect(log.some(l => l.includes(MISPLACED_MESSAGE))).toBe(false);
+    expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
+  });
+
+  it('a second send refused after a first that was dropped: the same', async () => {
+    noteWith(xOnly);
+    sdk.setLayerLoadMs(60_000);
+    sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused', 1, 1);
+    const {screen, log} = await drawOn(xOnly);
+
+    expect(sdk.callsTo('insertSticker')).toHaveLength(2);
+    expect(sdk.droppedStickers).toBe(1);
+    expect(sdk.callsTo('insertElements')).toHaveLength(1);
+    expect(sdk.callsTo('reloadFile')).toHaveLength(1);
+    expect(noteGuides(GUIDES_ID).length).toBe(lastInserted().length);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(screen.hasPart(MISPLACED_MESSAGE)).toBe(false);
+    expect(log).toContain('PGERR insertSticker, again failed: refused (code 1)');
+    expect(log).toContain(viaFile);
+    expect(afterDrawLine(log)).toContain(UNDO_LOST_MESSAGE);
+  });
+
+  it('with "Old guides: Replace": the lasso takes the old guides away, the note is saved before insertElements, and the note holds only the new guides', async () => {
+    noteWith(xOnly);
+    await drawFrom(xOnly);
+    const old = noteGuides(GUIDES_ID).map(g => g.numInPage as number);
+    expect(old.length).toBeGreaterThan(24);
+    unmountAll();
+    sdk.setLayerLoadMs(60_000);
+    const from = sdk.calls.length;
+    const {log} = await drawOn(xOnly);
+
+    const list = names(from);
+    expect(sdk.lassoDeletions).toHaveLength(1);
+    expect(list.filter(n => n === 'insertSticker')).toHaveLength(2);
+    const deleted = list.indexOf('deleteLassoElements');
+    const inserted = list.indexOf('insertElements');
+    expect(deleted).toBeGreaterThanOrEqual(0);
+    expect(inserted).toBeGreaterThan(deleted);
+    // The save after the lasso, before the insert in the file, so the file holds the deletion (TASK-0108).
+    expect(list.slice(deleted, inserted)).toContain('saveCurrentNote');
+    expect(list.filter(n => n === 'reloadFile')).toHaveLength(1);
+    expect(old.some(n => noteNumbers().includes(n))).toBe(false);
+    expect(noteGuides(GUIDES_ID)).toHaveLength(old.length);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(2);
+    expect(log).toContain(viaFile);
+  });
+
+  it('in a recognition note: the guides go in with insertPageElements, the screen closes and the device log has the undo warning', async () => {
+    sdk.setNote({layers: [MAIN, BACKGROUND]});
+    putMarksInNote(xOnly);
+    sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note');
+    sdk.dropStickers(2);
+    const {screen, log} = await drawOn(xOnly);
+
+    expect(sdk.callsTo('insertSticker')).toHaveLength(2);
+    expect(sdk.droppedStickers).toBe(2);
+    expect(sdk.callsTo('insertPageElements')).toHaveLength(1);
+    expect(sdk.callsTo('insertElements')).toHaveLength(0);
+    expect(lastInserted().length).toBeGreaterThan(24);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(screen.hasPart(MISPLACED_MESSAGE)).toBe(false);
+    expect(log).toContain('PGLOG draw: recognition note, by way of insertPageElements, because no selection came for the sticker after two sends');
+    expect(afterDrawLine(log)).toContain(RECOGNITION_UNDO_WARNING);
+  });
+
+  it('guides left in the middle of the page (resizeLassoRect and deleteLassoElements refused): the screen stays open and says so', async () => {
+    noteWith(frame1Marks);
+    sdk.fail('PluginCommAPI', 'resizeLassoRect', 1, 'refused');
+    sdk.fail('PluginCommAPI', 'deleteLassoElements', 1, 'refused');
+    const {screen} = await drawOn(frame1Marks);
+
+    expect(sdk.callsTo('resizeLassoRect')).toHaveLength(1);
+    expect(sdk.callsTo('insertElements')).toHaveLength(0);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
+    expect(screen.has(MISPLACED_MESSAGE)).toBe(true);
+    expect(MISPLACED_MESSAGE).toBe('The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.');
+  });
+
+  it('a refused insert after Replace took the old guides away: the screen stays open and says both, and the SDK\'s text goes to the device log', async () => {
+    noteWith(xOnly);
+    await drawFrom(xOnly);
+    unmountAll();
+    sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
+    sdk.fail('PluginFileAPI', 'insertElements', 1, 'page locked');
+    const {screen, log} = await drawOn(xOnly);
+
+    expect(sdk.lassoDeletions).toHaveLength(1);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(screen.has(INSERT_REFUSED_MESSAGE + ' The old guides were already taken away.')).toBe(true);
+    expect(screen.hasPart('page locked')).toBe(false);
+    expect(log).toContain('PGERR insertElements failed: page locked (code 1)');
+  });
+
+  it('a note that could not be reloaded keeps the screen open with the sentence that says so', async () => {
+    noteWith(xOnly);
+    sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
+    sdk.fail('PluginCommAPI', 'reloadFile', 1, 'busy');
+    const {screen} = await drawOn(xOnly);
+
+    expect(sdk.callsTo('insertElements')).toHaveLength(1);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
+    expect(screen.hasPart('Could not reload the note; close and reopen it to see the lines.')).toBe(true);
+  });
+
+  it('old guides that could not be removed in the panel: the screen closes and the device log says so', async () => {
+    noteWith(frame1Marks);
+    await drawFrom(frame1Marks);
+    unmountAll();
+    sdk.fail('PluginCommAPI', 'lassoElements', 1, 'refused');
+    sdk.fail('PluginFileAPI', 'deleteElements', 1, 'refused');
+    const {log} = await drawOn(frame1Marks);
+
+    expect(sdk.callsTo('closePluginView')).toHaveLength(2);
+    expect(afterDrawLine(log)).toContain('Could not remove the old guides in this panel.');
+  });
+
+  it('the user\'s own layer that could not be opened again: the screen closes and the device log says so', async () => {
+    noteWith(xOnly);
+    // The first modifyLayers opens the guides layer; the second, back to the user's layer, is refused.
+    sdk.fail('PluginFileAPI', 'modifyLayers', 1, 'refused', 1, 1);
+    const {log} = await drawOn(xOnly);
+
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(afterDrawLine(log)).toContain(LEFT_ON_LAYER_MESSAGE);
+  });
+
+  it('a clean draw writes no after-draw line to the device log', async () => {
+    // A blank template the plugin can read, so the page read goes right too.
+    const restore = installFileFetch();
+    try {
+      sdk.setTemplatePicture(encodePng(PAGE.width, PAGE.height, () => false));
+      noteWith(xOnly);
+      const {log} = await drawOn(xOnly);
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+      expect(afterDrawLine(log)).toBe('');
+    } finally {
+      restore();
+    }
   });
 });

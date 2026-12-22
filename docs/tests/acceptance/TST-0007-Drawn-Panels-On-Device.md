@@ -9,7 +9,7 @@ updated: 2026-12-11
 source: ["Edwin, 2026-12-11: how comic pages are made today (quoted under Goal)", "Edwin, 2026-12-11, asked whether the added lines are straight lines: \"I am not sure if I used straight lines but could do from now on if really required but ideally not, I used white pen to cover the lines.\"", "Edwin, 2026-12-11, correcting the earlier answer: \"Sorry, the panel lines are always using straight lines, I am not sure about the white pen covering the template lines though.\"", "Agreed with Edwin, 2026-12-11: fix it inside Perspective Guides first; the panel is found from the page as it looks"]
 scope: feature
 level: acceptance
-entrypoint: "Draw guides lasso button"
+entrypoint: "Perspective guides lasso button"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]"]
@@ -42,7 +42,7 @@ The plugin `PerspectiveGuides.snplg` with [[TASK-0040-Panel-Edges-From-The-Page]
 - Box 4 is left as the template draws it.
 
 ## Steps
-1. In the left half of box 1, draw two Xs. Lasso them, tap "Draw guides", open "Panel edges", tick "Main Layer" and untick "Background Layer" (so only Main Layer is ticked), tap ‹, and tap "Draw".
+1. In the left half of box 1, draw two Xs. Lasso them, tap "Perspective guides", open "Panel edges", tick "Main Layer" and untick "Background Layer" (so only Main Layer is ticked), tap ‹, and tap "Draw".
 2. In the right half of box 1, draw one X. Lasso it, draw guides with the same settings.
 3. Erase the guides' marks, draw two new Xs in the left half of box 1, lasso them and draw again.
 4. Inside the merged boxes 2 and 3, draw two Xs. Lasso them and draw guides with "Panel edges" on Main Layer only.

@@ -52,6 +52,18 @@ async function open(marks: unknown[], memory: 'fresh' | 'carry' = 'fresh'): Prom
   return screen;
 }
 
+/**
+ * Opens the screen on the marks and watches it until Draw works (TASK-0116: the page is read when the screen opens). Gives the
+ * screen and what it showed on the way, each with whether Draw could be pressed.
+ */
+async function openWatching(marks: unknown[], memory: 'fresh' | 'carry' = 'fresh'): Promise<{screen: Screen; seen: {texts: string[]; drawOn: boolean}[]}> {
+  unmountAll();
+  sdk.setLasso(marks);
+  const screen = await mountScreen({memory});
+  const seen = await screen.pressLassoWatching();
+  return {screen, seen};
+}
+
 const generateCalls = () => sdk.callsTo('generateNoteTemplatePng').length;
 const readingShown = (screens: string[][]) => screens.some(t => t.includes(READING));
 const piece = (g: Guide) => polylineLength(g.points);
@@ -71,14 +83,18 @@ describe('the template picture the tests build', () => {
 });
 
 describe('template boxes', () => {
-  it('TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar, and every inserted point lies in the box holding the X', async () => {
+  it('TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar when the screen opens, Draw is greyed out until it ends, and every inserted point lies in the box holding the X', async () => {
     const marks = noteWithX();
-    const screen = await open(marks);
+    const {screen, seen: opening} = await openWatching(marks);
     expect(screen.rows()).toContain('Panel edges');
 
-    const seen = await screen.pressWatching('Draw');
-    expect(readingShown(seen)).toBe(true);
-    const bars = seen.filter(t => t.includes(READING)).map(t => t.find(x => /^[■□]+$/.test(x)));
+    // TASK-0116: the template is read when the screen opens, with Draw greyed out, and Draw turns on when the read ends.
+    const reads = opening.filter(s => s.texts.includes(READING));
+    expect(reads.length).toBeGreaterThanOrEqual(1);
+    expect(reads.every(s => !s.drawOn)).toBe(true);
+    expect(opening[opening.length - 1].drawOn).toBe(true);
+    expect(generateCalls()).toBe(1);
+    const bars = reads.map(s => s.texts.find(x => /^[■□]+$/.test(x)));
     // How many frames with the bar the loop samples depends on the machine's speed: a fast one can read the whole picture between two samples, so one frame is enough.
     expect(bars.length).toBeGreaterThanOrEqual(1);
     for (const bar of bars) {
@@ -96,7 +112,11 @@ describe('template boxes', () => {
       expect(counts[counts.length - 1]).toBeGreaterThanOrEqual(counts[0]);
     }
 
+    // The draw reads nothing again: no "Reading the template", no second picture.
+    const seen = await screen.pressWatching('Draw');
+    expect(readingShown(seen)).toBe(false);
     expect(generateCalls()).toBe(1);
+    expect(sdk.callsTo('getNotePageTemplate')).toHaveLength(1);
     const path = sdk.callsTo('generateNoteTemplatePng')[0].args[2] as string;
     expect(path).toContain('/data/plugin/template-comic-4-panel.png');
     expect(sdk.fileAt(path)).toBeUndefined(); // read, then deleted
@@ -118,7 +138,7 @@ describe('template boxes', () => {
     expect(Math.max(...ys)).toBeGreaterThanOrEqual(PANEL.bottom - 8);
   });
 
-  it('TST-0005.10 (step 44): a second draw on a page with the same template md5 asks for no picture and shows no "Reading the template", and the guides stay in the box', async () => {
+  it('TST-0005.10 (step 44): opening the screen again on a page with the same template md5 asks for no picture and shows no "Reading the template", nor does the draw, and the guides stay in the box', async () => {
     const marks = noteWithX();
     const first = await open(marks);
     await first.press('Draw');
@@ -127,7 +147,9 @@ describe('template boxes', () => {
     const firstGuides = noteGuides().length;
     expect(firstGuides).toBeGreaterThan(5);
 
-    const second = await open(marks, 'carry');
+    const {screen: second, seen: opening} = await openWatching(marks, 'carry');
+    expect(opening.some(s => s.texts.includes(READING))).toBe(false);
+    expect(opening[opening.length - 1].drawOn).toBe(true);
     const seen = await second.pressWatching('Draw');
     await second.waitForDrawEnd();
     expect(generateCalls()).toBe(1);
@@ -147,16 +169,21 @@ describe('template boxes', () => {
     await first.waitForDrawEnd();
     expect(generateCalls()).toBe(1);
 
-    const again = await open(marks, 'fresh');
+    const {screen: again, seen: opening} = await openWatching(marks, 'fresh');
+    expect(generateCalls()).toBe(2);
+    expect(opening.some(s => s.texts.includes(READING))).toBe(true);
     const seen = await again.pressWatching('Draw');
     await again.waitForDrawEnd();
+    expect(readingShown(seen)).toBe(false);
     expect(generateCalls()).toBe(2);
-    expect(readingShown(seen)).toBe(true);
   });
 
-  it('TST-0005.12 (step 46): with nothing ticked in "Panel edges", no template is read and the guides cross the box lines and span the page', async () => {
+  it('TST-0005.12 (step 46): with nothing ticked in "Panel edges", no template is read again and the guides cross the box lines and span the page', async () => {
     const marks = noteWithX();
     const screen = await open(marks);
+    // The screen read the template once when it opened, with the starting ticks (TASK-0116).
+    expect(generateCalls()).toBe(1);
+    const templateCalls = sdk.callsTo('getNotePageTemplate').length;
     await screen.press('Panel edges');
     await screen.press('Main Layer');
     await screen.press('Background Layer');
@@ -166,8 +193,8 @@ describe('template boxes', () => {
     const seen = await screen.pressWatching('Draw');
     await screen.waitForDrawEnd();
     expect(readingShown(seen)).toBe(false);
-    expect(generateCalls()).toBe(0);
-    expect(sdk.callsTo('getNotePageTemplate')).toHaveLength(0);
+    expect(generateCalls()).toBe(1);
+    expect(sdk.callsTo('getNotePageTemplate')).toHaveLength(templateCalls);
 
     const inserted = lastInserted();
     expect(inserted.length).toBeGreaterThan(5);
@@ -179,13 +206,15 @@ describe('template boxes', () => {
     expect(inserted.filter(g => spansPage(g, COMIC_PAGE)).length).toBeGreaterThan(2);
   });
 
-  it('TASK-0075: with "Background Layer" unticked and a box of straight lines on Main Layer, "Reading the template" never shows and the guides fill the box', async () => {
+  it('TASK-0075: with "Background Layer" unticked and a box of straight lines on Main Layer, "Reading the template" does not show during the draw and the guides fill the box', async () => {
     const marks = noteWithX();
     const box = PANEL;
     for (const m of frame(box.left, box.top, box.right, box.bottom) as unknown as {points: Pt[]; penColor: number; penWidth: number}[]) {
       sdk.addElement({layerNum: 0, type: 700, thickness: m.penWidth, geometry: {type: 'straightLine', points: m.points, penColor: m.penColor, penWidth: m.penWidth, penType: 10}});
     }
     const screen = await open(marks);
+    // The screen read the template once when it opened, with the starting ticks (TASK-0116).
+    expect(generateCalls()).toBe(1);
     await screen.press('Panel edges');
     await screen.press('Background Layer');
     await screen.press('Back');
@@ -194,7 +223,7 @@ describe('template boxes', () => {
     const seen = await screen.pressWatching('Draw');
     await screen.waitForDrawEnd();
     expect(readingShown(seen)).toBe(false);
-    expect(generateCalls()).toBe(0);
+    expect(generateCalls()).toBe(1);
     const inserted = lastInserted();
     expect(inserted.length).toBeGreaterThan(5);
     expect(inserted.every(g => isInside(g, box, 12))).toBe(true);

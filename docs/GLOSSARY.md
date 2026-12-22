@@ -33,7 +33,7 @@ tags: [glossary]
 
 ## Words for the Supernote
 - **straight line**: a pen stroke the Supernote has straightened. Its name on the device is "Smart Straight Line". These are the only lines the plugin reads as marks.
-- **lasso**: the Supernote's selection tool; the "Draw guides" item is in its menu.
+- **lasso**: the Supernote's selection tool; the "Perspective guides" item is in its menu.
 - **element**: one stored item on a page: a stroke, a straight line, a picture. Each guide is one element.
 - **layer**: a sheet of a note's page that can be hidden or deleted on its own. The guides go on a layer called "Guides".
 - **Guides layer**: the layer the plugin draws on unless the user picks another.

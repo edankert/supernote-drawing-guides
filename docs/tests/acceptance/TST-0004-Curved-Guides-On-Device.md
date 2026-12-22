@@ -9,7 +9,7 @@ updated: 2026-12-17
 source: []
 scope: feature
 level: acceptance
-entrypoint: "Draw guides lasso button"
+entrypoint: "Perspective guides lasso button"
 command: "npm test -- __tests__/device-checks -t TST-0004"
 hand_steps: [13]
 last_verified: ""
@@ -42,26 +42,26 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 - A standard note is open. Page D uses the blank template, with no template lines. Page E uses a template with boxes, for example the comic template.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "A frame" is four straight lines whose ends meet at the corners. Each step that draws a frame uses a free part of page D.
-- "Draw guides from" some marks means: lasso the marks, tap "Draw guides" in the lasso menu, then tap "Draw" without changing any row.
+- "Draw guides from" some marks means: lasso the marks, tap "Perspective guides" in the lasso menu, then tap "Draw" without changing any row.
 - The guides screen starts with "Old guides: Replace", "Number of lines: 24", "Line colour: dark grey" and "Horizon: Thick". The rows "Lines", "Spokes", "Bend" and "Type" keep their last choice until the Supernote restarts the plugin.
 - Draw times come from the tablet's log, read over USB with `adb logcat -d | rg PGTIME`. The person watching over USB reads them; the person at the tablet does nothing for them. See "Timings" below.
 
 ## Steps
-1. On page D, draw a frame about half the page wide with a small X in its middle. Lasso both, tap "Draw guides", and choose "Lines: Curved".
+1. On page D, draw a frame about half the page wide with a small X in its middle. Lasso both, tap "Perspective guides", and choose "Lines: Curved".
 2. Tap "Draw".
-3. Lasso the same frame and X again, tap "Draw guides", and choose "Spokes: Bent".
+3. Lasso the same frame and X again, tap "Perspective guides", and choose "Spokes: Bent".
 4. Tap "Draw".
-5. Lasso the same frame and X again, and tap "Draw guides".
-6. Close the screen with ✕. On page D, draw a new frame with two small Xs at the same height, near its left and right edges. Lasso them with the frame and tap "Draw guides".
+5. Lasso the same frame and X again, and tap "Perspective guides".
+6. Close the screen with ✕. On page D, draw a new frame with two small Xs at the same height, near its left and right edges. Lasso them with the frame and tap "Perspective guides".
 7. Choose "Type: 4-point" and tap "Draw".
 8. In a new frame, draw two Xs with the right X a little higher than the left. Draw guides from them with "Type: 4-point".
-9. Lasso the frame of step 6 with its two Xs again, tap "Draw guides", choose "Type: 2-point" and tap "Draw".
-10. In a new frame, draw four Xs. Lasso them with the frame and tap "Draw guides".
+9. Lasso the frame of step 6 with its two Xs again, tap "Perspective guides", choose "Type: 2-point" and tap "Draw".
+10. In a new frame, draw four Xs. Lasso them with the frame and tap "Perspective guides".
 11. Choose "Lines: Straight", then "Lines: Curved" again, and close the screen with ✕.
 12. In a new frame, draw three Xs in a wide, flat triangle: two low Xs far apart and one X not far above them. Draw guides from them.
 13. On page E, draw one X inside a box of the template. Draw guides from it.
-14. On page D, draw a box in perspective with two vanishing points: one face, its top and bottom edges slanting towards each other. Lasso it, tap "Draw guides", choose "Type: 2-point" and tap "Draw".
-15. Lasso the same box again, tap "Draw guides", choose "Type: 4-point" and tap "Draw".
+14. On page D, draw a box in perspective with two vanishing points: one face, its top and bottom edges slanting towards each other. Lasso it, tap "Perspective guides", choose "Type: 2-point" and tap "Draw".
+15. Lasso the same box again, tap "Perspective guides", choose "Type: 4-point" and tap "Draw".
 16. On page D, draw a box corner that shows three faces. Draw guides from it.
 
 ## Expect
@@ -77,7 +77,7 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 - The screen says "Curved guides need one point (fish-eye), two points on a horizon, or three points (a box or crosses). Choose Lines: Straight, or change the marks." The Draw button is greyed out.
 - With "Lines: Straight" the sentence goes and the Draw button works.
 - Three sets of curves meet at the three Xs. If the screen instead says "These three points cannot be the corners of a square box", write down the triangle's shape.
-- The curves stop at the lines of the X's box. None crosses into the next box, and no tiny pieces are left over.
+- As soon as the screen opens, "Reading the template" shows above the Draw button with a bar, and Draw is greyed out until it ends. The draw after the tap shows no "Reading the template". The curves stop at the lines of the X's box. None crosses into the next box, and no tiny pieces are left over.
 - Each set of curves meets exactly at its box point, and the horizon is a darker line through both points.
 - The four-point grid passes through both of the box's points.
 - Three sets of curves meet at the three box points.
@@ -103,16 +103,16 @@ Of 16 steps, 15 are computer only, 1 are both, and 0 are tablet only.
 | 10 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0004.10 (step 33): four Xs with Curved give the "Curved guides need one point…" sentence and a greyed-out Draw" | None |
 | 11 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0004.11 (step 34): choosing Straight again removes the sentence and enables Draw" | None |
 | 12 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0004.12 (step 35, curves): three Xs in a wide, flat triangle give curves that meet at the three Xs, not the square-box sentence" | None |
-| 13 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar, and every inserted point lies in the box holding the X" | Line 23 |
+| 13 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar when the screen opens, Draw is greyed out until it ends, and every inserted point lies in the box holding the X" | Line 23 |
 | 14 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0004.14 (step 37): a level box face, 2-point curved, gives sets that meet at each box point and a darker horizon through both" | None |
 | 15 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0004.15 (step 38): the 4-point grid from the box passes through both box points" | None |
 | 16 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0004.16 (step 39): a box corner showing three faces, curved, gives three sets that meet at the three box points" | None |
 
 ## Timings
 The person watching over USB records these from `adb logcat -d | rg PGTIME` after step 13, the template draw on page C of the release test. Nothing here needs the person at the tablet. Its "insertElements" line still gives the number of curves and their time, for the 5 s target of [[FEAT-0003-Curved-Guides]]. Steps 2, 7, 14 and 16 now run on the computer, which cannot time the tablet, so their draws are no longer timed.
-- The whole draw: from the line "PGTIME awake: asked for …" to the line "PGTIME awake: released".
+- The whole draw: from the second line "PGTIME awake: asked for …" to the second line "PGTIME awake: released". Since [[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]] the first pair of these lines frames the page read that runs when the screen opens, before Draw is tapped.
 - The curves drawn: the number and the time in the line "PGTIME draw: insertElements N … ms". [[FEAT-0003-Curved-Guides]] asks for 24 curves in about 5 s or less.
-- Reading the template, on page E: the "PGTIME panel: template" line.
+- Reading the template, on page E: the "PGTIME panel: template" line. It is written when the screen opens, inside the first "awake" pair, not during the draw.
 
 ## Dropped steps
 - The old step 3 was dropped on 2026-12-10: the Supernote has no circle tool, so a user cannot draw the large circle it needs. Edwin: "you cannot draw a circle on the supernote, only with a plugin".

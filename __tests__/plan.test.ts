@@ -1,5 +1,7 @@
 import {floodFill, type CellGrid} from '../src/pixels';
-import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, closesAfterDraw, drawFailure, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, FAN_ROWS, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, showsMoreBelow, MORE_BELOW_TOLERANCE, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
+import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, closesAfterDraw, drawFailure, afterDrawLog, INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, FAN_ROWS, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, showsMoreBelow, MORE_BELOW_HEIGHT, MORE_BELOW_TOLERANCE, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
+import {NO_FIT_FRAME_MESSAGE, NO_FIT_PANEL_MESSAGE, READ_STAGES, FINDING_PANEL_STEP, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, curvedRefusal, noGuideFitsMessage, panelWithoutRead, planGuides, readProblems, type GuidesChoices, type PanelFound, type GuidesInput} from '../src/plan';
+import {curvedGuides} from '../src/guides';
 import {choiceKey, choiceLabel, isTicked, panelChoices, sourcesAfterRemember, sourcesSummary, startingSources, toggleChoice, type PanelSources} from '../src/panels';
 import * as plan from '../src/plan';
 import {GUIDE_WIDTH, HORIZON_WIDTH_THICK, isPluginGuide} from '../src/marks';
@@ -270,14 +272,14 @@ describe('guidesScreenState', () => {
     expect(NOT_A_BOX_MESSAGE).toMatch(/cannot be the corners of a square box/);
   });
   it('curved with two level points from a box: draws', () => {
-    const s = guidesScreenState([level(200), level(1200)], rect, 'curved', true);
+    const s = guidesScreenState([level(200), level(1200)], rect, 'curved');
     expect(s.canDraw).toBe(true);
     expect(s.showTwoPoints).toBe(true);
   });
   it('shows "Two points" only for Curved with exactly two level points, from crosses or a box', () => {
-    expect(guidesScreenState([level(200), level(1200)], rect, 'curved', false).showTwoPoints).toBe(true);
-    expect(guidesScreenState([level(200), level(1200)], rect, 'curved', true).showTwoPoints).toBe(true);
-    expect(guidesScreenState([level(200), level(1200)], rect, 'straight', false).showTwoPoints).toBe(false);
+    expect(guidesScreenState([level(200), level(1200)], rect, 'curved').showTwoPoints).toBe(true);
+    expect(guidesScreenState([level(200), level(1200)], rect, 'curved').showTwoPoints).toBe(true);
+    expect(guidesScreenState([level(200), level(1200)], rect, 'straight').showTwoPoints).toBe(false);
     expect(guidesScreenState([level(700)], rect, 'curved').showTwoPoints).toBe(false);
     expect(guidesScreenState([level(200), vertical], rect, 'curved').showTwoPoints).toBe(false);
     expect(guidesScreenState([], rect, 'curved').showTwoPoints).toBe(false);
@@ -553,12 +555,47 @@ describe('closesAfterDraw', () => {
   it('closes after a clean draw', () => {
     expect(closesAfterDraw(ok)).toBe(true);
   });
-  it('stays open when a line failed, nothing was drawn, or the note needs reading', () => {
+  it('TASK-0117: closes in each of the five cases where the guides reached the page', () => {
+    // 1. "Old guides: Keep".
+    expect(closesAfterDraw({...ok, note: 'Kept 57 old guides in this panel.', kept: true})).toBe(true);
+    // 2. Undo will not take the drawing away (old guides or the guides went through the note's file).
+    expect(closesAfterDraw({...ok, note: 'Made the layer. ' + UNDO_LOST_MESSAGE, undoLost: true})).toBe(true);
+    // 3. The old guides in the panel could not be removed.
+    expect(closesAfterDraw({...ok, note: 'Could not remove the old guides in this panel. ' + UNDO_LOST_MESSAGE, undoLost: true})).toBe(true);
+    // 4. The user's own layer could not be opened again.
+    expect(closesAfterDraw({...ok, note: 'Made the layer. ' + LEFT_ON_LAYER_MESSAGE})).toBe(true);
+    // 5. The page read went wrong: the read's sentence is not in the report, so the draw closes like a clean one.
+    expect(closesAfterDraw({...ok, note: 'Made the layer.'})).toBe(true);
+  });
+  it('stays open when nothing was drawn, or the note could not be reloaded', () => {
     expect(closesAfterDraw({...ok, inserted: 0, failed: 10})).toBe(false);
+    expect(closesAfterDraw({...ok, inserted: 0, failed: 10, kept: true})).toBe(false);
     expect(closesAfterDraw({...ok, requested: 0, inserted: 0})).toBe(false);
     // Fewer lines went in than asked for, with none reported failed (TASK-0091).
     expect(closesAfterDraw({...ok, inserted: ok.requested - 1, failed: 0})).toBe(false);
-    expect(closesAfterDraw({...ok, note: 'Could not reload the note; close and reopen it to see the lines.'})).toBe(false);
+    expect(closesAfterDraw({...ok, note: 'Made the layer. ' + RELOAD_FAILED_NOTE})).toBe(false);
+    expect(closesAfterDraw({...ok, note: 'Kept the old guides on this layer. ' + RELOAD_FAILED_NOTE + ' ' + UNDO_LOST_MESSAGE, kept: true, undoLost: true})).toBe(false);
+    expect(RELOAD_FAILED_NOTE).toBe('Could not reload the note; close and reopen it to see the lines.');
+    // The guides in the middle of the page are a thrown error, so that draw never reaches closesAfterDraw; the screen shows the error.
+    expect(MISPLACED_MESSAGE).toBe('The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.');
+  });
+});
+
+describe('afterDrawLog (TASK-0117)', () => {
+  const ok = {requested: 10, inserted: 10, failed: 0, note: 'Made the layer.'};
+  it('is null for a clean draw', () => {
+    expect(afterDrawLog(ok)).toBeNull();
+    expect(afterDrawLog({...ok, note: 'Removed the old guides in this panel.'})).toBeNull();
+  });
+  it('gives one PGLOG line with the sentence of each of the five cases', () => {
+    expect(afterDrawLog({...ok, note: 'Kept 57 old guides in this panel.', kept: true})).toBe('PGLOG after draw: Done. Kept 57 old guides in this panel.');
+    expect(afterDrawLog({...ok, note: 'Made the layer. ' + UNDO_LOST_MESSAGE, undoLost: true})).toBe('PGLOG after draw: Made the layer. ' + UNDO_LOST_MESSAGE);
+    expect(afterDrawLog({...ok, note: 'Could not remove the old guides in this panel.'})).toBe('PGLOG after draw: Could not remove the old guides in this panel.');
+    expect(afterDrawLog({...ok, note: 'Made the layer. ' + LEFT_ON_LAYER_MESSAGE})).toBe('PGLOG after draw: Made the layer. ' + LEFT_ON_LAYER_MESSAGE);
+    expect(afterDrawLog(ok, [TEMPLATE_FAILED_NOTE + ' getNotePageTemplate failed'])).toBe('PGLOG after draw: ' + TEMPLATE_FAILED_NOTE + ' getNotePageTemplate failed');
+    expect(afterDrawLog({...ok, note: 'Kept the old guides on this layer.', kept: true}, [STROKES_FAILED_NOTE + ', so the panel comes from the template alone.'])).toBe(
+      'PGLOG after draw: Done. Kept the old guides on this layer. ' + STROKES_FAILED_NOTE + ', so the panel comes from the template alone.',
+    );
   });
 });
 
@@ -648,15 +685,17 @@ describe('layersTopFirst', () => {
 
 describe('drawFailure', () => {
   it('is null when every line went in', () => {
-    expect(drawFailure({requested: 12, failed: 0, firstError: null})).toBeNull();
+    expect(drawFailure({requested: 12, failed: 0})).toBeNull();
   });
-  it('is one plain sentence with no times or ids', () => {
-    const text = drawFailure({requested: 12, failed: 3, firstError: 'The page is locked.'});
-    expect(text).toBe('3 of 12 lines were not drawn. The page is locked.');
-    expect(text).not.toMatch(/\bms\b|layer/i);
+  it('TASK-0117: says the Supernote refused the guides, with no count and no SDK text', () => {
+    const text = drawFailure({requested: 12, failed: 12});
+    expect(text).toBe('The Supernote refused the guides, so nothing was drawn.');
+    expect(text).toBe(INSERT_REFUSED_MESSAGE);
+    expect(text).not.toMatch(/\d|\bms\b|layer/i);
+    expect(drawFailure({requested: 12, failed: 12, removed: 0})).toBe(INSERT_REFUSED_MESSAGE);
   });
-  it('works without an error text', () => {
-    expect(drawFailure({requested: 5, failed: 5, firstError: null})).toBe('5 of 5 lines were not drawn.');
+  it('TASK-0117: says so when Replace had already taken old guides away', () => {
+    expect(drawFailure({requested: 12, failed: 12, removed: 30})).toBe('The Supernote refused the guides, so nothing was drawn. The old guides were already taken away.');
   });
 });
 
@@ -830,6 +869,13 @@ describe('pageStrokeKind: which page elements shape the panel (FEAT-0006, TASK-0
     const border = {...line(MAIN, 0, mark.points), userData: 'cp1|k3x9a2|border'};
     expect(pageStrokeKind(border, ticked(MAIN), GUIDES, [mark])).toBe('skip');
   });
+  // TASK-0119: a dark straight line under 4 px (384 pen units) is no panel border; a white one still clears walls.
+  it('skips a dark straight line of 383 pen units and keeps one of 384', () => {
+    const thick = (units: number, penColor = 0) => ({...line(MAIN, penColor), thickness: units});
+    expect(pageStrokeKind(thick(383), ticked(MAIN), GUIDES, [])).toBe('skip');
+    expect(pageStrokeKind(thick(384), ticked(MAIN), GUIDES, [])).toBe('line');
+    expect(pageStrokeKind(thick(383, 254), ticked(MAIN), GUIDES, [])).toBe('line');
+  });
   it('skips an untagged line in the guide pen, from before the tag', () => {
     expect(pageStrokeKind(line(MAIN, LINE_COLOURS[0].penColor, undefined, GUIDE_WIDTH), ticked(MAIN), GUIDES, [])).toBe('skip');
   });
@@ -893,26 +939,24 @@ describe('the "Floor grid" row', () => {
   });
   it('is hidden for the other curved guides: two level points with 2-point (crosses or a box) and three points of a box', () => {
     expect(rows([level(200), level(1200)], 'curved')).not.toContain('grid');
-    expect(guidesRows(guidesScreenState([level(200), level(1200)], rect, 'curved', true), {hasPanels: false, isNote: true})).not.toContain('grid');
+    expect(guidesRows(guidesScreenState([level(200), level(1200)], rect, 'curved'), {hasPanels: false, isNote: true})).not.toContain('grid');
     expect(rows([{x: -3000, y: 1500}, {x: 4000, y: 1700}, {x: 700, y: -2500}], 'curved')).not.toContain('grid');
     expect(rows([], 'curved')).not.toContain('grid');
   });
   it('shows for curved lines from two level points with "4-point", after "Type", and not with "2-point" (TASK-0063)', () => {
-    const curved = (fromBox: boolean, twoPoints?: 'directions' | 'ends') =>
-      guidesRows(guidesScreenState([level(200), level(1200)], rect, 'curved', fromBox, twoPoints), {hasPanels: false, isNote: true});
-    for (const fromBox of [false, true]) {
-      const keys = curved(fromBox, 'ends');
-      expect(keys).toContain('grid');
-      expect(keys.indexOf('grid')).toBe(keys.indexOf('type') + 1);
-      expect(curved(fromBox, 'directions')).not.toContain('grid');
-      expect(curved(fromBox)).not.toContain('grid');
-    }
+    const curved = (twoPoints?: 'directions' | 'ends') =>
+      guidesRows(guidesScreenState([level(200), level(1200)], rect, 'curved', twoPoints), {hasPanels: false, isNote: true});
+    const keys = curved('ends');
+    expect(keys).toContain('grid');
+    expect(keys.indexOf('grid')).toBe(keys.indexOf('type') + 1);
+    expect(curved('directions')).not.toContain('grid');
+    expect(curved()).not.toContain('grid');
     // "4-point" does not bring the row to marks the 4-point grid is not drawn for.
-    expect(guidesScreenState([level(200), vertical], rect, 'curved', false, 'ends').showGrid).toBe(false);
-    expect(guidesScreenState([{x: -3000, y: 1500}, {x: 4000, y: 1700}, {x: 700, y: -2500}], rect, 'curved', false, 'ends').showGrid).toBe(false);
-    expect(guidesScreenState([level(700)], rect, 'curved', false, 'ends').showGrid).toBe(true);
-    expect(guidesScreenState([level(1), level(2), level(3)], rect, 'straight', false, 'ends').showGrid).toBe(false);
-    expect(guidesScreenState([level(200), level(1200)], rect, 'straight', false, 'directions').showGrid).toBe(true);
+    expect(guidesScreenState([level(200), vertical], rect, 'curved', 'ends').showGrid).toBe(false);
+    expect(guidesScreenState([{x: -3000, y: 1500}, {x: 4000, y: 1700}, {x: 700, y: -2500}], rect, 'curved', 'ends').showGrid).toBe(false);
+    expect(guidesScreenState([level(700)], rect, 'curved', 'ends').showGrid).toBe(true);
+    expect(guidesScreenState([level(1), level(2), level(3)], rect, 'straight', 'ends').showGrid).toBe(false);
+    expect(guidesScreenState([level(200), level(1200)], rect, 'straight', 'directions').showGrid).toBe(true);
   });
   it('is hidden for a single vertical point, three level points, two vertical points and no points', () => {
     expect(rows([vertical])).not.toContain('grid');
@@ -977,11 +1021,11 @@ describe('the "Bend" row', () => {
   const rect = {left: 0, top: 0, right: 1400, bottom: 1800};
   const level = (x: number) => ({x, y: 900});
   const rows = (pts: Point[], lines: 'straight' | 'curved', spokes: 'straight' | 'bent', isNote = true) =>
-    guidesRows(guidesScreenState(pts, rect, lines, false, 'directions', spokes), {hasPanels: false, isNote});
+    guidesRows(guidesScreenState(pts, rect, lines, 'directions', spokes), {hasPanels: false, isNote});
   it('shows right below "Spokes" for Curved, one point, Spokes: Bent', () => {
     const keys = rows([level(700)], 'curved', 'bent');
     expect(keys.indexOf('bend')).toBe(keys.indexOf('spokes') + 1);
-    expect(guidesScreenState([level(700)], rect, 'curved', false, 'directions', 'bent')).toEqual({showSpokes: true, showBend: true, showTwoPoints: false, showVerticals: false, showGrid: true, canDraw: true, message: null});
+    expect(guidesScreenState([level(700)], rect, 'curved', 'directions', 'bent')).toEqual({showSpokes: true, showBend: true, showTwoPoints: false, showVerticals: false, showGrid: true, canDraw: true, message: null});
     // A fish-eye draw in a note with the row showing has eleven rows.
     expect(keys).toEqual(['oldGuides', 'count', 'colour', 'width', 'horizon', 'lines', 'spokes', 'bend', 'grid', 'stopAt', 'layer']);
   });
@@ -992,7 +1036,7 @@ describe('the "Bend" row', () => {
     expect(rows([level(200), level(1200)], 'curved', 'bent')).not.toContain('bend');
     expect(rows([{x: -3000, y: 1500}, {x: 4000, y: 1700}, {x: 700, y: -2500}], 'curved', 'bent')).not.toContain('bend');
     expect(rows([], 'curved', 'bent')).not.toContain('bend');
-    expect(guidesRows(guidesScreenState([level(700)], rect, 'curved', false, 'directions', 'bent'), {hasPanels: false, isNote: true, noLayers: true})).toEqual([]);
+    expect(guidesRows(guidesScreenState([level(700)], rect, 'curved', 'directions', 'bent'), {hasPanels: false, isNote: true, noLayers: true})).toEqual([]);
   });
   it('offers To vertical and To horizon, and starts on To vertical (TASK-0069: the label says "vertical")', () => {
     expect(BEND_CHOICES).toEqual([
@@ -1080,42 +1124,51 @@ describe('the line after a draw that kept the old guides', () => {
     expect(keptSentence(null, true)).toBe('Kept the old guides in this panel.');
     expect(keptSentence(null, false)).toBe('Kept the old guides on this layer.');
   });
-  it('keeps the guides screen open after a Keep draw, so a forgotten Keep shows', () => {
+  it('TASK-0117: closes the guides screen after a Keep draw; the "Done. Kept" sentence goes to the device log', () => {
     const ok = {requested: 10, inserted: 10, failed: 0, note: 'Kept 57 old guides in this panel.'};
-    expect(closesAfterDraw({...ok, kept: true})).toBe(false);
+    expect(closesAfterDraw({...ok, kept: true})).toBe(true);
     expect(closesAfterDraw({...ok, kept: false})).toBe(true);
-    expect(afterDrawMessage({...ok, kept: true})).toBe('Done. Kept 57 old guides in this panel. Close this screen to see the lines.');
-    expect(afterDrawMessage({...ok, note: 'Kept the old guides on this layer.', kept: true})).toBe(
-      'Done. Kept the old guides on this layer. Close this screen to see the lines.',
-    );
-    const unreloaded = 'Kept the old guides in this panel. Could not reload the note; close and reopen it to see the lines.';
+    expect(afterDrawMessage({...ok, kept: true})).toBe('Done. Kept 57 old guides in this panel.');
+    expect(afterDrawMessage({...ok, note: 'Kept the old guides on this layer.', kept: true})).toBe('Done. Kept the old guides on this layer.');
+    const unreloaded = 'Kept the old guides in this panel. ' + RELOAD_FAILED_NOTE;
+    expect(closesAfterDraw({...ok, note: unreloaded, kept: true})).toBe(false);
     expect(afterDrawMessage({...ok, note: unreloaded, kept: true})).toBe('Done. ' + unreloaded);
   });
   it('says what it said before for a Replace draw and for a failure', () => {
-    const ok = {requested: 10, inserted: 10, failed: 0, note: 'Removed the old guides in this panel. Could not reload the note; close and reopen it to see the lines.'};
+    const ok = {requested: 10, inserted: 10, failed: 0, note: 'Removed the old guides in this panel. ' + RELOAD_FAILED_NOTE};
     expect(afterDrawMessage(ok)).toBe(ok.note);
     expect(afterDrawMessage({...ok, kept: false})).toBe(ok.note);
-    const failed = {...ok, inserted: 0, failed: 10, firstError: 'x', kept: true};
-    expect(afterDrawMessage(failed)).toBe(drawFailure({requested: 10, failed: 10, firstError: 'x'}));
+    const failed = {...ok, inserted: 0, failed: 10, kept: true};
+    expect(afterDrawMessage(failed)).toBe(drawFailure({requested: 10, failed: 10}));
   });
 });
 
-describe('the "More below" line under a list (TASK-0065)', () => {
-  it('shows while the list is longer than its window and not scrolled to the end', () => {
+describe('the "More below" bar under a list (TASK-0065, TASK-0112)', () => {
+  it('is 40 high, and the list keeps that much empty room under its last row', () => {
+    expect(MORE_BELOW_HEIGHT).toBe(40);
+    expect(MORE_BELOW_TOLERANCE).toBe(4);
+  });
+  it('shows only while rows lie under the window', () => {
+    // 1560 of rows and 40 of room in a window of 1100: the last row is in view at 460.
     expect(showsMoreBelow(1600, 1100, 0)).toBe(true);
     expect(showsMoreBelow(1600, 1100, 400)).toBe(true);
-    expect(showsMoreBelow(1600, 1100, 500 - MORE_BELOW_TOLERANCE - 1)).toBe(true);
-  });
-  it('hides when the list fits its window', () => {
+    expect(showsMoreBelow(1600, 1100, 460 - MORE_BELOW_TOLERANCE - 1)).toBe(true);
     expect(showsMoreBelow(900, 1100, 0)).toBe(false);
-    expect(showsMoreBelow(1100, 1100, 0)).toBe(false);
-    expect(showsMoreBelow(1100 + MORE_BELOW_TOLERANCE, 1100, 0)).toBe(false);
   });
-  it('hides when the list is scrolled to its end, give or take a few pixels', () => {
+  it('does not count the empty room under the last row as a row', () => {
+    // At the end of the rows the bar goes, though the room still lies below the window.
+    expect(showsMoreBelow(1600, 1100, 460)).toBe(false);
+    expect(showsMoreBelow(1600, 1100, 460 - MORE_BELOW_TOLERANCE)).toBe(false);
     expect(showsMoreBelow(1600, 1100, 500)).toBe(false);
-    expect(showsMoreBelow(1600, 1100, 500 - MORE_BELOW_TOLERANCE)).toBe(false);
     // An overscroll past the end on the device.
     expect(showsMoreBelow(1600, 1100, 540)).toBe(false);
+    // Rows that end exactly at the window's edge, or up to the tolerance below it, show no bar.
+    expect(showsMoreBelow(1100 + MORE_BELOW_HEIGHT, 1100, 0)).toBe(false);
+    expect(showsMoreBelow(1100 + MORE_BELOW_TOLERANCE + MORE_BELOW_HEIGHT, 1100, 0)).toBe(false);
+    expect(showsMoreBelow(1100 + MORE_BELOW_TOLERANCE + 1 + MORE_BELOW_HEIGHT, 1100, 0)).toBe(true);
+    // Without the room the whole list counts.
+    expect(showsMoreBelow(1600, 1100, 490, 0)).toBe(true);
+    expect(showsMoreBelow(1600, 1100, 496, 0)).toBe(false);
   });
   it('hides before the heights are known, and treats a negative scroll (a bounce at the top) as the top', () => {
     expect(showsMoreBelow(0, 1100, 0)).toBe(false);
@@ -1142,18 +1195,20 @@ describe('keeping the tablet awake during a draw (TASK-0070)', () => {
     expect(plan.holdMs(null)).toBe(300_000);
     expect(plan.holdMs(NaN)).toBe(300_000);
   });
-  it('estimates a fan from saving, clearing the layer, making each line and placing them as one sticker (TASK-0107)', () => {
-    // 0.5 s save + 2 s clear + 145 × 0.083 s to make + 0.5 s to place; no reload step.
-    expect(plan.fanDrawSeconds(145)).toBeCloseTo(0.5 + 2 + 145 * 0.083 + 0.5, 9);
+  it('estimates a fan from saving, clearing the layer, making each line and placing them as one sticker (TASK-0107, TASK-0114)', () => {
+    // 0.5 s save + 2 s clear + 145 × 0.083 s to make + 1 s wait for the guides' layer to load + 0.5 s to place; no reload step.
+    expect(plan.fanDrawSeconds(145)).toBeCloseTo(0.5 + 2 + 145 * 0.083 + 1 + 0.5, 9);
     // Making takes at least a second.
-    expect(plan.fanDrawSeconds(0)).toBeCloseTo(4, 9);
-    expect(plan.fanDrawSeconds(-3)).toBeCloseTo(4, 9);
+    expect(plan.fanDrawSeconds(0)).toBeCloseTo(5, 9);
+    expect(plan.fanDrawSeconds(-3)).toBeCloseTo(5, 9);
     expect(plan.MAKE_SECONDS_PER_GUIDE).toBe(0.083);
-    expect(plan.PLACE_SECONDS).toBe(0.5);
+    expect(plan.LAYER_LOAD_SECONDS).toBe(1);
+    expect(plan.PLACE_SECONDS).toBe(1.5);
     expect(plan.DRAW_STAGES.map(s => s.stage)).toEqual(['template', 'strokes', 'panel', 'save', 'remove', 'make', 'draw']);
-    expect(plan.DRAW_STAGES.find(s => s.stage === 'draw')?.seconds).toBe(0.5);
+    // The placing step on the progress bar counts the wait after the guides' layer is opened.
+    expect(plan.DRAW_STAGES.find(s => s.stage === 'draw')?.seconds).toBe(1.5);
     // A full fan of 96 lines and its horizon stays under a minute.
-    expect(plan.holdMs(plan.fanDrawSeconds(145))).toBe(Math.round(2 * (3 + 145 * 0.083) * 1000 + 30_000));
+    expect(plan.holdMs(plan.fanDrawSeconds(145))).toBe(Math.round(2 * (4 + 145 * 0.083) * 1000 + 30_000));
     expect(Number.isInteger(plan.holdMs(plan.fanDrawSeconds(37)))).toBe(true);
   });
   it('plays a pattern that waits the whole hold and then vibrates 1 ms', () => {
@@ -1174,6 +1229,10 @@ describe('keeping the tablet awake during a draw (TASK-0070)', () => {
     expect(plan.awakeFailedLine("'Vibration' could not be found.")).toBe("PGTIME awake: asking failed: 'Vibration' could not be found.");
     expect(plan.AWAKE_RELEASED_LINE).toBe('PGTIME awake: released');
     expect(plan.awakeReleaseFailedLine('no vibrator')).toBe('PGTIME awake: release failed: no vibrator');
+  });
+  it('writes how long the template read took to leave out thin template lines, for each reader (TASK-0118)', () => {
+    expect(plan.templateWallsLine('native', 1404, 1872, 38.4)).toBe('PGTIME template walls: native 1404x1872, 38 ms');
+    expect(plan.templateWallsLine('JavaScript', 1920, 2560, 1210.6)).toBe('PGTIME template walls: JavaScript 1920x2560, 1211 ms');
   });
 });
 
@@ -1227,11 +1286,11 @@ describe('the sticker route helpers (TASK-0107)', () => {
     expect(plan.sameBox(rect, box)).toBe(false);
     expect(plan.sameBox(rect, {left: rect.left + 1, top: rect.top - 1, right: rect.right, bottom: rect.bottom})).toBe(true);
   });
-  it('keeps the screen open after a draw whose undo does not work', () => {
+  it('TASK-0117: closes the screen after a draw whose undo does not work, and logs the sentence', () => {
     const ok = {requested: 10, inserted: 10, failed: 0, note: 'Made the layer.'};
     expect(plan.closesAfterDraw({...ok, undoLost: false})).toBe(true);
-    expect(plan.closesAfterDraw({...ok, undoLost: true})).toBe(false);
-    expect(plan.afterDrawMessage({...ok, note: ok.note + ' ' + plan.UNDO_LOST_MESSAGE})).toContain('undo will not take this drawing away');
+    expect(plan.closesAfterDraw({...ok, undoLost: true})).toBe(true);
+    expect(plan.afterDrawLog({...ok, note: ok.note + ' ' + plan.UNDO_LOST_MESSAGE, undoLost: true})).toContain('undo will not take this drawing away');
   });
 });
 
@@ -1256,5 +1315,188 @@ describe('the lasso route for old guides (TASK-0108)', () => {
     expect(plan.lassoVerdict([tagged(4, 'bbbbbb', 50), tagged(5, 'aaaaaa', 400)], 1, lasso)).toBe('refused');
     expect(plan.lassoVerdict([tagged(4, 'aaaaaa', 50, 2), tagged(5, 'aaaaaa', 400)], 1, lasso)).toBe('refused');
     expect(plan.lassoVerdict([mixed[2], mixed[2]], 1, lasso)).toBe('refused');
+  });
+});
+
+// TASK-0116: the guides screen checks Curved with the draw's own function, on every rectangle the draw will use, and finds out
+// before a tap on Draw when no guide line fits.
+describe('the Curved check asks the draw (TASK-0116)', () => {
+  const PAGE = {width: 1920, height: 2560};
+  const page = {left: 0, top: 0, right: 1920, bottom: 2560};
+  /** A narrow template panel low on the page: points high on the page count as vertical points for it. */
+  const narrow = {left: 400, top: 1000, right: 1500, bottom: 1400};
+  /** A panel's cells, as the page read finds them: every cell inside the rectangle. */
+  const regionOf = (r: {left: number; top: number; right: number; bottom: number}) => {
+    const cell = 4;
+    const cols = Math.ceil(PAGE.width / cell);
+    const rows = Math.ceil(PAGE.height / cell);
+    const cells = new Uint8Array(cols * rows);
+    for (let row = Math.ceil(r.top / cell); row < Math.floor(r.bottom / cell); row++) {
+      for (let col = Math.ceil(r.left / cell); col < Math.floor(r.right / cell); col++) {
+        cells[row * cols + col] = 1;
+      }
+    }
+    return {cols, rows, cell, cells};
+  };
+  const narrowFound: PanelFound = {target: {region: regionOf(narrow), bounds: narrow}, notes: ['Panel: the box around your marks, from the template, x 400 to 1500, y 1000 to 1400.']};
+  const wholePage: PanelFound = {target: null, notes: []};
+  /** Two lassoed frames: a wide one around the marks, and a thin one low on the page. */
+  const frameA = {left: 300, top: 800, right: 1620, bottom: 1700};
+  const frameB = {left: 300, top: 2000, right: 1620, bottom: 2100};
+
+  const marks: [string, Point[]][] = [
+    ['one point', [{x: 960, y: 1200}]],
+    ['two level points', [{x: 500, y: 1200}, {x: 1400, y: 1200}]],
+    ['two level points high on the page (level on the page, vertical for the narrow panel)', [{x: 500, y: 300}, {x: 1400, y: 300}]],
+    ['two points half a pixel apart', [{x: 900, y: 1200}, {x: 900.5, y: 1200}]],
+    ['one level and one vertical point', [{x: 500, y: 1200}, {x: 960, y: -4000}]],
+    ['three points that fit a box', [{x: -3000, y: 1500}, {x: 4000, y: 1700}, {x: 700, y: -2500}]],
+    ['three points that do not fit a box', [{x: 300, y: 300}, {x: 300, y: 300}, {x: 1000, y: 500}]],
+    ['four points', [{x: 500, y: 800}, {x: 1400, y: 800}, {x: 500, y: 1700}, {x: 1400, y: 1700}]],
+  ];
+  const places: [string, {panels: typeof frameA[]; found: PanelFound}][] = [
+    ['the whole page', {panels: [], found: wholePage}],
+    ['a narrow panel', {panels: [], found: narrowFound}],
+    ['a lasso with two frames', {panels: [frameA, frameB], found: wholePage}],
+  ];
+  const choices = (twoPoints: 'directions' | 'ends'): GuidesChoices => ({lines: 'curved', count: 24, verticals: true, floorGrid: false, spokes: 'straight', bend: 'upright', twoPoints});
+  /** The rectangles the draw fills: the frames, or the panel found, or the page. */
+  const rectsOf = (place: {panels: typeof frameA[]; found: PanelFound}) =>
+    place.panels.length > 0 ? place.panels : [place.found.target ? place.found.target.bounds : page];
+  const curvedSentence = (s: string | null) => s === CURVED_NEEDS_MESSAGE || s === NOT_A_BOX_MESSAGE;
+
+  it('refuses on the screen exactly what the draw refuses, and lets through exactly what the draw draws, for every marks, Type, box or crosses and place', () => {
+    let refusedSomewhere = 0;
+    for (const [, points] of marks) {
+      for (const [, place] of places) {
+        for (const twoPoints of ['directions', 'ends'] as const) {
+          for (const fromBox of [false, true]) {
+            const input: GuidesInput = {points, panels: place.panels, circle: null, fromBox};
+            const screen = guidesScreenState(points, rectsOf(place), 'curved', twoPoints, 'straight', {box: fromBox});
+            const drawRefuses = rectsOf(place).some(r => curvedGuides(points, r, 24, {twoPoints, box: fromBox}) === null);
+            const planned = planGuides(input, PAGE, choices(twoPoints), place.found);
+            expect(screen.canDraw).toBe(!drawRefuses);
+            expect(curvedSentence(planned.refusal)).toBe(drawRefuses);
+            expect(screen.message).toBe(drawRefuses ? planned.refusal : null);
+            refusedSomewhere += drawRefuses ? 1 : 0;
+          }
+        }
+      }
+    }
+    expect(refusedSomewhere).toBeGreaterThan(10);
+  });
+
+  it('gap 1: two level points that pass on the whole page are refused for a narrow panel and for a lasso whose second frame refuses them', () => {
+    const pts = [{x: 500, y: 300}, {x: 1400, y: 300}];
+    expect(guidesScreenState(pts, page, 'curved').canDraw).toBe(true);
+    expect(guidesScreenState(pts, [narrow], 'curved').canDraw).toBe(false);
+    expect(guidesScreenState(pts, [narrow], 'curved').message).toBe(CURVED_NEEDS_MESSAGE);
+    // In the lasso with two frames, the first frame alone would let them through; the second refuses.
+    const inFrames = [{x: 500, y: 1250}, {x: 1420, y: 1250}];
+    expect(guidesScreenState(inFrames, [frameA], 'curved').canDraw).toBe(true);
+    expect(guidesScreenState(inFrames, [frameA, frameB], 'curved').canDraw).toBe(false);
+    expect(curvedGuides(inFrames, frameB, 24, {})).toBeNull();
+  });
+
+  it('gap 2: two crosses half a pixel apart with "2-point" are refused, as the box fit the draw needs fails', () => {
+    const pts = [{x: 900, y: 1200}, {x: 900.5, y: 1200}];
+    expect(curvedGuides(pts, page, 24, {twoPoints: 'directions'})).toBeNull();
+    expect(guidesScreenState(pts, page, 'curved', 'directions').canDraw).toBe(false);
+    expect(guidesScreenState(pts, page, 'curved', 'directions').message).toBe(CURVED_NEEDS_MESSAGE);
+  });
+
+  it('gap 3 (open question 1, its default): a box\'s two points with "4-point" may draw although the box does not fit, as the 4-point draw does not use the fit', () => {
+    const pts = [{x: 900, y: 1200}, {x: 900.5, y: 1200}];
+    expect(curvedGuides(pts, page, 24, {twoPoints: 'ends', box: true})).not.toBeNull();
+    expect(guidesScreenState(pts, page, 'curved', 'ends', 'straight', {box: true}).canDraw).toBe(true);
+    // With "2-point" the same box is refused, as that draw needs the fit.
+    expect(guidesScreenState(pts, page, 'curved', 'directions', 'straight', {box: true}).canDraw).toBe(false);
+  });
+
+  it('curvedRefusal names the square box for three points and the curved needs otherwise; null when every rectangle draws', () => {
+    expect(curvedRefusal([{x: 300, y: 300}, {x: 300, y: 300}, {x: 1000, y: 500}], [page])).toBe(NOT_A_BOX_MESSAGE);
+    expect(curvedRefusal([], [page])).toBe(CURVED_NEEDS_MESSAGE);
+    expect(curvedRefusal([{x: 960, y: 1200}], [page, narrow, frameA])).toBeNull();
+  });
+});
+
+describe('"No guide line fits", known before Draw (TASK-0116)', () => {
+  const PAGE = {width: 1920, height: 2560};
+  const straight: GuidesChoices = {lines: 'straight', count: 24, verticals: true, floorGrid: false, spokes: 'straight', bend: 'upright', twoPoints: 'directions'};
+  /** A panel only a few cells wide around (960, 1000): every cut piece is shorter than the shortest piece kept. */
+  const tiny = (() => {
+    const cell = 4;
+    const cols = Math.ceil(PAGE.width / cell);
+    const rows = Math.ceil(PAGE.height / cell);
+    const cells = new Uint8Array(cols * rows);
+    for (let row = 249; row < 251; row++) {
+      for (let col = 239; col < 241; col++) {
+        cells[row * cols + col] = 1;
+      }
+    }
+    return {cols, rows, cell, cells};
+  })();
+  const tinyFound: PanelFound = {target: {region: tiny, bounds: {left: 956, top: 996, right: 964, bottom: 1004}}, notes: ['Panel: the box around your marks, from the template, x 956 to 964, y 996 to 1004.']};
+  const xInput: GuidesInput = {points: [{x: 960, y: 1000}], panels: [], circle: null, fromBox: false};
+
+  it('the panel sentence says to select again or change the ticks under Panel edges, then names the panel', () => {
+    expect(NO_FIT_PANEL_MESSAGE).toBe('No guide line fits inside the panel around your marks. Select the marks again, or change the ticks under Panel edges.');
+    expect(noGuideFitsMessage('panel', ['Panel: the box around your marks, from the template, x 1 to 2, y 3 to 4.'])).toBe(
+      NO_FIT_PANEL_MESSAGE + ' Panel: the box around your marks, from the template, x 1 to 2, y 3 to 4.',
+    );
+    expect(noGuideFitsMessage('panel')).toBe(NO_FIT_PANEL_MESSAGE);
+  });
+
+  it('the frame sentence says to select the frame and the marks again, and does not name "Panel edges", which a frame hides', () => {
+    expect(NO_FIT_FRAME_MESSAGE).toBe('No guide line fits inside the frame you selected. Select the frame and the marks again.');
+    expect(noGuideFitsMessage('frame', ['ignored'])).toBe(NO_FIT_FRAME_MESSAGE);
+    expect(NO_FIT_FRAME_MESSAGE).not.toMatch(/Panel edges/);
+  });
+
+  it('planGuides refuses with the panel sentence when the cut leaves no line, and draws in the panel otherwise', () => {
+    // Every curve piece left in so small a panel is shorter than the shortest piece kept (20 px).
+    const none = planGuides(xInput, PAGE, {...straight, lines: 'curved'}, tinyFound);
+    expect(none.lines.horizons.length + none.lines.others.length).toBe(0);
+    expect(none.refusal).toBe(noGuideFitsMessage('panel', tinyFound.notes));
+    const wide = planGuides(xInput, PAGE, straight, {target: null, notes: []});
+    expect(wide.refusal).toBeNull();
+    expect(wide.lines.others.length).toBeGreaterThan(10);
+    expect(wide.removeIn).toEqual([{left: 0, top: 0, right: 1920, bottom: 2560}]);
+  });
+
+  it('planGuides refuses with the frame sentence when a fish-eye circle lies wholly outside the lassoed frame', () => {
+    const input: GuidesInput = {points: [{x: 300, y: 2300}], panels: [{left: 1000, top: 200, right: 1800, bottom: 800}], circle: {centre: {x: 300, y: 2300}, radius: 150}, fromBox: false};
+    const planned = planGuides(input, PAGE, {...straight, lines: 'curved'}, null);
+    expect(planned.refusal).toBe(NO_FIT_FRAME_MESSAGE);
+    expect(planned.removeIn).toEqual(input.panels);
+  });
+
+  it('planGuides keeps the page read\'s element list for "Old guides: Replace", and not for frames', () => {
+    const listed = [{numInPage: 3, layerNum: 0}];
+    expect(planGuides(xInput, PAGE, straight, {target: null, notes: [], listed}).listed).toEqual(listed);
+    expect(planGuides({...xInput, panels: [{left: 100, top: 100, right: 1800, bottom: 2400}]}, PAGE, straight, {target: null, notes: [], listed}).listed).toBeUndefined();
+  });
+
+  it('panelWithoutRead answers at once for nothing ticked, a PDF and no marks, and asks for a read otherwise', () => {
+    const ticks = {template: true, layers: [{layerId: 0, name: 'Main Layer'}]};
+    expect(panelWithoutRead('/a.note', {x: 1, y: 1}, {template: false, layers: []})).toEqual({target: null, notes: []});
+    expect(panelWithoutRead('/a.pdf', {x: 1, y: 1}, ticks)?.notes).toEqual(['PDF: no template, so the guides cover the page.']);
+    expect(panelWithoutRead('/a.note', null, ticks)?.notes).toEqual(['No marks to start from, so the guides cover the page.']);
+    expect(panelWithoutRead('/a.note', {x: 1, y: 1}, ticks)).toBeNull();
+  });
+
+  it('readProblems keeps only the notes that say the read went wrong', () => {
+    const failed = TEMPLATE_FAILED_NOTE + ' getNotePageTemplate failed: code 500';
+    const strokes = STROKES_FAILED_NOTE + ', so the panel comes from the template alone. getElements failed';
+    expect(readProblems([failed])).toEqual([failed]);
+    expect(readProblems([strokes, 'Panel: the box around your marks, from the template, x 1 to 2, y 3 to 4.'])).toEqual([strokes]);
+    expect(readProblems([TEMPLATE_SIZE_NOTE])).toEqual([TEMPLATE_SIZE_NOTE]);
+    expect(readProblems(['No panel around the marks, so the guides cover the page.', 'PDF: no template, so the guides cover the page.'])).toEqual([]);
+    expect(TEMPLATE_FAILED_NOTE).toBe('Could not read the template, so the guides cover the page.');
+  });
+
+  it('the page read has its own bar: template, strokes and panel; the draw after it starts on an empty bar', () => {
+    expect(READ_STAGES).toEqual(['template', 'strokes', 'panel']);
+    expect(FINDING_PANEL_STEP).toBe('Finding the panel');
   });
 });

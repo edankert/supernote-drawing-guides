@@ -6,11 +6,11 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-17
-source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\"", "Edwin, 2026-12-16, in chat: \"In general I think we should introduce new pen sizes 0.05 and 0.075 instead and allow all the pen sizes to be specified for the guides line width.\""]
+updated: 2026-12-19
+source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\"", "Edwin, 2026-12-16, in chat: \"In general I think we should introduce new pen sizes 0.05 and 0.075 instead and allow all the pen sizes to be specified for the guides line width.\"", "Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
 goal: "The guides screen and the fan screen let the user draw the guides at any Supernote pen size from 0.1 to 2.0, or at two thinner sizes, 0.05 and 0.075, and the plugin recognises its own lines by their tag instead of by the thinnest pen."
 requirements: []
-tasks: ["[[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]", "[[TASK-0079-Line-Width-Lists-Every-Pen-Size]]", "[[TASK-0080-Run-Line-Width-On-Device]]"]
+tasks: ["[[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]", "[[TASK-0079-Line-Width-Lists-Every-Pen-Size]]", "[[TASK-0080-Run-Line-Width-On-Device]]", "[[TASK-0113-Line-Width-Is-A-Drop-Down]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
@@ -42,7 +42,10 @@ The user can choose how wide the guide lines are drawn, from the same sizes the 
 
 ## Scope
 In scope:
-1. **A "Line width" row on the guides screen and the fan screen.** It shows the chosen size, for example "0.05", and a tap opens a "Line width" sub-page that lists every size, thinnest first, with a tick on the chosen one, like the "Layer" and "Panel edges" pages. A tap picks a size and goes back. Fourteen sizes do not fit one row of buttons, so the row is not a set of buttons.
+1. **A "Line width" row on the guides screen and the fan screen.** The row is a drop-down: a box that shows the chosen size, for example "0.05", with ▾. A tap opens the list of every size over the screen, thinnest first, with a tick on the chosen one. A pick closes the list; a tap anywhere else closes it and changes nothing. Fourteen sizes do not fit one row of buttons, so the row is not a set of buttons. The drop-down is the plugins' shared one, `src/DropDown.tsx`, copied from Composition Guides, and follows REF-0008 of the shared docs repo (`../supernote-plugins-common/docs/reference/REF-0008-Screens-Shared-By-The-Plugins.md`, "The drop-down: one value from a list, picked in place"). Build 1.2.12 ([[TASK-0079-Line-Width-Lists-Every-Pen-Size]]) opened a separate "Line width" page instead; Edwin asked on 2026-12-19 for the drop-down ([[TASK-0113-Line-Width-Is-A-Drop-Down]]).
+
+> [!quote] As requested (Edwin, 2026-12-19)
+> Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md ("More below") and REF-0008-Screens-Shared-By-The-Plugins.md ("The drop-down") in the same folder. Build the "More below" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.
 2. **The sizes and how wide each is drawn.** The labels are the Supernote's own (0.1, 1.0, 1.5), plus 0.05 and 0.075. Each size is drawn at the measured pixel width of the Supernote pen of that size, times 96 pen units a pixel (`PEN_UNITS_PER_PX`). The measured widths are used rather than 1150 × size, because the thin pens are drawn wider than their number (ADR-0001, "Measured").
 
 | Size | Width on the page | Pen units |
@@ -91,7 +94,7 @@ All are answered; Edwin's words are under "Decision record".
 4. **Which widths does the Line width choice offer?** Answered in chat on 2026-12-16: every pen size, with 0.05 and 0.075 added. This replaces Thin, Medium and Thick (100, 200, 300).
 
 ## Acceptance
-- The guides screen and the fan screen show a "Line width" row that reads "0.05" when the screen first opens. Tapping it opens a list of the fourteen sizes, 0.05 to 2.0, with a tick on the chosen one.
+- The guides screen and the fan screen show a "Line width" row that reads "0.05" when the screen first opens. Tapping it opens a list of the fourteen sizes, 0.05 to 2.0, over the screen and in place, with a tick on the chosen one. No separate "Line width" page opens.
 - With 0.05 the guides look as in 1.2.0.
 - A guide drawn at a size from 0.1 to 2.0 is as wide on the page as a line drawn with the Supernote pen of that size, side by side.
 - 0.075 is visibly wider than 0.05 and thinner than 0.1.
@@ -123,6 +126,7 @@ Checked: [[FEAT-0004-Guides-Screen-Redesign]] (`doing`) with [[TASK-0073-Guide-L
 - **FEAT-0004 open question 1 (black guides) is not reopened.** Untagged black lines at width 100 are still taken for guides, as Edwin decided on 2026-12-12.
 - **The Thick horizon at the start value gets thinner.** 0.075 (144 units) in place of 200. Visible on the device; TST-0010 looks at it.
 - **One more row on the compact screen.** See Assumptions.
+- **The drop-down (2026-12-19).** [[TASK-0113-Line-Width-Is-A-Drop-Down]] replaces the Line width page with a drop-down. It brings a third copied file, `src/DropDown.tsx`, under [[RISK-0010-Copied-Panel-Files-May-Change-In-Their-Own-Repos]]. The Layer and Panel edges pages stay pages, as REF-0008 says. [[TST-0010-Line-Width-On-Device]] step 1 and step 8 are reworded. No requirement or ADR conflicts.
 - **Phases.** No active phase; nothing depends on PHASE-999.
 
 ## Risks
@@ -133,7 +137,7 @@ Checked: [[FEAT-0004-Guides-Screen-Redesign]] (`doing`) with [[TASK-0073-Guide-L
 ## Links
 - Decision: [[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]]
 - Plan: `docs/features/line-width/plan/PLAN.md`
-- Tasks: [[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]], [[TASK-0079-Line-Width-Lists-Every-Pen-Size]], [[TASK-0080-Run-Line-Width-On-Device]]
+- Tasks: [[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]], [[TASK-0079-Line-Width-Lists-Every-Pen-Size]], [[TASK-0113-Line-Width-Is-A-Drop-Down]], [[TASK-0080-Run-Line-Width-On-Device]]
 - Tests: [[TST-0010-Line-Width-On-Device]], [[TST-0001-Geometry-Unit-Tests]]
 - Code: `src/marks.ts` (`GUIDE_WIDTH`, `HORIZON_WIDTH_THICK`, `isPluginGuide`, `readMarks`), `src/plan.ts` (`horizonWidth`, `ROW_DESCRIPTIONS`, `guidesRows`, `FAN_ROWS`, `pageStrokeKind`, `markCentre`), `src/guides.ts` (`paintGuides`, `paintCurves`), `src/supernote.ts` (`PEN_WIDTH_MIN`, `readLassoShapes`), `src/pixels.ts` (`PEN_UNITS_PER_PX`), `App.tsx`, `README.md`
 

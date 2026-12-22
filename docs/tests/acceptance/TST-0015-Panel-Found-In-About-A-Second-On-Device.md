@@ -9,7 +9,7 @@ updated: 2026-12-18
 source: ["Edwin, 2026-12-18, answering the proposal on cockpit card 8507d776400e to probe native PNG decoding: \"Make it so.\""]
 scope: feature
 level: acceptance
-entrypoint: "Draw guides lasso button, first draw on a template page after a plugin restart"
+entrypoint: "Perspective guides lasso button, first draw on a template page after a plugin restart"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0016-Panel-Found-In-About-A-Second]]"]
@@ -36,13 +36,13 @@ Shows on the device that the plugin's native module decodes the template picture
 A note page with a comic template of several panels, and the build of the 1.3.0 tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]) installed; any build from 1.2.2 on shows what is checked here. Note, from build 1.2.0 or earlier or from the tablet's notes, the panel sentence and the number of guide lines that the same page and crosses gave. The Supernote is connected by USB, so logcat (tag ReactNativeJS) can be read. Before the steps, restart the plugin, so its memory of templates read is empty; for example, restart the Supernote.
 
 ## Steps
-1. Draw two crosses inside one template box. Lasso them and tap "Draw guides".
-2. Tap the draw button and wait for the guides.
+1. Draw two crosses inside one template box. Lasso them, tap "Perspective guides", and watch the line above the draw button before tapping anything.
+2. Once the draw button is no longer greyed out, tap it and wait for the guides.
 3. Note the panel sentence on the screen.
-4. Read the PGTIME lines for this draw from logcat.
+4. Read the PGTIME lines for this draw from logcat. The lines from the screen's opening come first: "PGTIME awake: asked for …", "PGTIME panel: save note", "PGTIME panel: template" with "PGTIME panel: native decode", "PGTIME panel: getLayers", "PGTIME panel: getElements", "PGTIME panel: read strokes", "PGTIME panel: find panel", "PGTIME awake: released", then "PGTIME panel: cut guides". The lines from the draw follow, inside a second "awake" pair: the "PGTIME draw: …" lines.
 
 ## Expect
-- The screen shows "Reading the template" briefly, and the guides fill the box the crosses are in.
+- Right after the screen opens, before the draw button is tapped, it shows "Reading the template" briefly with a bar, and the draw button is greyed out until the read ends. The draw shows no "Reading the template", and the guides fill the box the crosses are in.
 - The log has "PGTIME panel: native decode N ms" with N under 2000, not "native decode unavailable".
 - The panel sentence and the number of guide lines are the same as the 1.2.0 build gave for the same page and crosses (build 1.2.0 decoded in JavaScript). The shipped build no longer runs the JavaScript decode beside the native one, so it logs no count of ink cells to compare.
 

@@ -161,6 +161,158 @@ export function inkMapFromPng(
   return {...inkMapFromRaw(raw, info.width, info.height, cell), width: info.width, height: info.height};
 }
 
+// ---- Template walls: thin template lines are not panel borders ------------------------------------------------------
+
+/**
+ * Template ink counts as a panel border only where it is at least this many pixels thick (rule R1, Edwin 2026-12-20).
+ * Rulings, dots and thin grid lines are thinner. InkCells.kt under android/app/src/main/java/ holds the same number under
+ * the same name; change both together.
+ */
+export const TEMPLATE_WALL_MIN_THICKNESS_PX = 4;
+/** Template ink counts as a panel border only where it is at least this many pixels long. Dots and text are shorter. */
+export const TEMPLATE_WALL_MIN_LENGTH_PX = 48;
+
+const ALONG_ROW = 1;
+const ALONG_COLUMN = 2;
+const KEPT = 4;
+
+/**
+ * Marks the template pixels that stay walls. `ink` holds one byte per pixel, row by row, 1 for ink. A pixel stays when it
+ * lies on a straight piece of ink at least `thick` pixels thick and `long` pixels long, level or upright:
+ * - a level piece: the pixel's run of ink along its row is at least `long`, and the pixels above and below it that also
+ *   lie on such long runs make a run at least `thick` high;
+ * - an upright piece: the same with rows and columns swapped.
+ * The thickness is counted among the pixels of long runs only. At a crossing of two 1 px grid lines both runs through the
+ * crossing pixel are long, so a count over all ink would keep a dot at every crossing; this count gives 1 and drops it.
+ * Each pass walks only the ink, so a page of mostly paper costs little. Returns the marks: bit KEPT for a pixel that stays.
+ */
+function markTemplateWalls(ink: Uint8Array, width: number, height: number, thick: number, long: number): Uint8Array {
+  const mark = new Uint8Array(width * height);
+  const total = width * height;
+  for (let y = 0; y < height; y++) {
+    const base = y * width;
+    const row = ink.subarray(base, base + width);
+    // Level runs of ink at least `long`.
+    for (let a = row.indexOf(1); a >= 0; ) {
+      const gap = row.indexOf(0, a);
+      const b = gap < 0 ? width : gap;
+      if (b - a >= long) {
+        for (let i = base + a; i < base + b; i++) {
+          mark[i] |= ALONG_ROW;
+        }
+      }
+      a = gap < 0 ? -1 : row.indexOf(1, gap);
+    }
+    // Upright runs of ink at least `long`, each walked from its top pixel.
+    for (let x = row.indexOf(1); x >= 0; x = row.indexOf(1, x + 1)) {
+      const top = base + x;
+      if (y > 0 && ink[top - width] === 1) {
+        continue;
+      }
+      let end = top;
+      while (end < total && ink[end] === 1) {
+        end += width;
+      }
+      if ((end - top) / width >= long) {
+        for (let i = top; i < end; i += width) {
+          mark[i] |= ALONG_COLUMN;
+        }
+      }
+    }
+  }
+  for (let y = 0; y < height; y++) {
+    const base = y * width;
+    const row = ink.subarray(base, base + width);
+    // Level pieces: upright runs, among pixels of long level runs, at least `thick` high.
+    for (let x = row.indexOf(1); x >= 0; x = row.indexOf(1, x + 1)) {
+      const top = base + x;
+      if ((mark[top] & ALONG_ROW) === 0 || (y > 0 && (mark[top - width] & ALONG_ROW) !== 0)) {
+        continue;
+      }
+      let end = top;
+      while (end < total && (mark[end] & ALONG_ROW) !== 0) {
+        end += width;
+      }
+      if ((end - top) / width >= thick) {
+        for (let i = top; i < end; i += width) {
+          mark[i] |= KEPT;
+        }
+      }
+    }
+    // Upright pieces: level runs, among pixels of long upright runs, at least `thick` wide.
+    for (let x = row.indexOf(1); x >= 0; ) {
+      if ((mark[base + x] & ALONG_COLUMN) === 0) {
+        x = row.indexOf(1, x + 1);
+        continue;
+      }
+      const start = x;
+      while (x < width && (mark[base + x] & ALONG_COLUMN) !== 0) {
+        x++;
+      }
+      if (x - start >= thick) {
+        for (let i = base + start; i < base + x; i++) {
+          mark[i] |= KEPT;
+        }
+      }
+      x = x < width ? row.indexOf(1, x) : -1;
+    }
+  }
+  return mark;
+}
+
+/**
+ * The template's ink pixels that are panel borders: `fine` is an ink map of one cell per pixel (`inkMapRows(raw, width,
+ * height, 1)`), and the answer is the same kind of map with thin or short ink taken out (`markTemplateWalls`). `fine` is
+ * not changed.
+ */
+export function templateWallPixels(
+  fine: CellGrid,
+  thick: number = TEMPLATE_WALL_MIN_THICKNESS_PX,
+  long: number = TEMPLATE_WALL_MIN_LENGTH_PX,
+): CellGrid {
+  if (fine.cell !== 1) {
+    throw new Error('Thin template lines can only be found in an ink map of 1 px cells.');
+  }
+  const mark = markTemplateWalls(fine.cells, fine.cols, fine.rows, thick, long);
+  const cells = new Uint8Array(mark.length);
+  for (let i = 0; i < mark.length; i++) {
+    cells[i] = (mark[i] & KEPT) === 0 ? 0 : 1;
+  }
+  return {cols: fine.cols, rows: fine.rows, cell: 1, cells};
+}
+
+/**
+ * The walls of the template: the panel-border pixels of `templateWallPixels`, in cells of `cell` pixels. A cell is a wall
+ * when any pixel in it stays, the rule of `inkMapRows`. The native reader gives the same answer (InkCells.kt).
+ */
+export function templateWalls(
+  fine: CellGrid,
+  cell: number = CELL,
+  thick: number = TEMPLATE_WALL_MIN_THICKNESS_PX,
+  long: number = TEMPLATE_WALL_MIN_LENGTH_PX,
+): CellGrid {
+  if (fine.cell !== 1) {
+    throw new Error('Thin template lines can only be found in an ink map of 1 px cells.');
+  }
+  const width = fine.cols;
+  const height = fine.rows;
+  const mark = markTemplateWalls(fine.cells, width, height, thick, long);
+  const cols = Math.ceil(width / cell);
+  const rows = Math.ceil(height / cell);
+  const cells = new Uint8Array(cols * rows);
+  for (let y = 0; y < height; y++) {
+    const base = y * width;
+    const row = fine.cells.subarray(base, base + width);
+    const rowStart = Math.floor(y / cell) * cols;
+    for (let x = row.indexOf(1); x >= 0; x = row.indexOf(1, x + 1)) {
+      if ((mark[base + x] & KEPT) !== 0) {
+        cells[rowStart + Math.floor(x / cell)] = 1;
+      }
+    }
+  }
+  return {cols, rows, cell, cells};
+}
+
 // ---- Native decode result -----------------------------------------------------------------------------------
 
 /**

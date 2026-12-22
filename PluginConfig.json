@@ -1,9 +1,9 @@
 {
   "name": "Perspective Guides",
-  "desc": "Draws perspective guide lines from the vanishing points you mark. Draw crosses or a box where the vanishing points are, lasso them and tap Draw guides.",
+  "desc": "Draws perspective guide lines from the vanishing points you mark. Draw crosses or a box where the vanishing points are, lasso them and tap Perspective guides.",
   "iconPath": "assets/icon@3x.png",
-  "versionName": "1.2.20",
-  "versionCode": "96",
+  "versionName": "1.2.25",
+  "versionCode": "101",
   "pluginID": "qy1ef10hdmy5o2cw",
   "pluginKey": "PerspectiveGuides",
   "jsMainPath": "index",

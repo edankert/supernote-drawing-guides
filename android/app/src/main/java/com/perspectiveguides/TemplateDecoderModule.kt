@@ -21,6 +21,9 @@ class TemplateDecoderModule(context: ReactApplicationContext) : ReactContextBase
   /**
    * Resolves { width, height, cols, rows, cell, bits, ms }. "bits" is a base64 string: cell index i = row * cols + col
    * is bit (i % 8) of byte (i / 8), counting from the lowest bit (src/pixels.ts, unpackInkBits, reads it back).
+   * With cell 1 the answer is every ink pixel. With a larger cell it is the walls: template ink thinner than
+   * TEMPLATE_WALL_MIN_THICKNESS_PX or shorter than TEMPLATE_WALL_MIN_LENGTH_PX is left out (InkCells.packWalls), and
+   * "wallMs" says how long that took.
    */
   @ReactMethod
   fun inkMapFromPng(path: String, cell: Int, promise: Promise) {
@@ -47,15 +50,32 @@ class TemplateDecoderModule(context: ReactApplicationContext) : ReactContextBase
       val height = bitmap.height
       val cols = InkCells.cellsAcross(width, cell)
       val rows = InkCells.cellsAcross(height, cell)
-      val bytes = ByteArray(InkCells.byteCount(width, height, cell))
       val band = 64
       val pixels = IntArray(width * band)
-      var y0 = 0
-      while (y0 < height) {
-        val n = minOf(band, height - y0)
-        bitmap.getPixels(pixels, 0, width, 0, y0, width, n)
-        InkCells.packRows(pixels, width, y0, n, cell, bytes)
-        y0 += n
+      var wallMs = -1.0
+      val bytes: ByteArray
+      if (cell == 1) {
+        bytes = ByteArray(InkCells.byteCount(width, height, cell))
+        var y0 = 0
+        while (y0 < height) {
+          val n = minOf(band, height - y0)
+          bitmap.getPixels(pixels, 0, width, 0, y0, width, n)
+          InkCells.packRows(pixels, width, y0, n, cell, bytes)
+          y0 += n
+        }
+      } else {
+        // An upright run of 48 px crosses the bands, so the whole picture's ink is kept (one byte per pixel) first.
+        val ink = ByteArray(width * height)
+        var y0 = 0
+        while (y0 < height) {
+          val n = minOf(band, height - y0)
+          bitmap.getPixels(pixels, 0, width, 0, y0, width, n)
+          InkCells.inkRows(pixels, width, y0, n, ink)
+          y0 += n
+        }
+        val wallStarted = System.nanoTime()
+        bytes = InkCells.packWalls(ink, width, height, cell)
+        wallMs = (System.nanoTime() - wallStarted) / 1_000_000.0
       }
       Arguments.createMap().apply {
         putInt("width", width)
@@ -65,6 +85,7 @@ class TemplateDecoderModule(context: ReactApplicationContext) : ReactContextBase
         putInt("cell", cell)
         putString("bits", Base64.encodeToString(bytes, Base64.NO_WRAP))
         putDouble("ms", (System.nanoTime() - started) / 1_000_000.0)
+        if (wallMs >= 0) putDouble("wallMs", wallMs)
       }
     } finally {
       bitmap.recycle()

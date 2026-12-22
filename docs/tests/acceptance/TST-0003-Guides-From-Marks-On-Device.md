@@ -9,7 +9,7 @@ updated: "2026-12-17"
 source: []
 scope: feature
 level: acceptance
-entrypoint: "Draw guides lasso button"
+entrypoint: "Perspective guides lasso button"
 command: "npm test -- __tests__/device-checks -t TST-0003"
 hand_steps: [2, 3, 4, 5, 6, 7, 8, 10, 15, 19]
 last_verified: ""
@@ -42,12 +42,12 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 - A standard note is open. Pages A, B and C use the blank template, with no template lines.
 - A PDF document with at least one blank page is on the tablet, for step 15.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
-- "Draw guides from" some marks means: lasso the marks, tap "Draw guides" in the lasso menu, then tap "Draw" without changing any row.
+- "Draw guides from" some marks means: lasso the marks, tap "Perspective guides" in the lasso menu, then tap "Draw" without changing any row.
 - The guides screen starts with these values unless a step says otherwise: "Old guides: Replace", "Number of lines: 24", "Line colour: dark grey", "Horizon: Thick", "Lines: Straight", "Vertical lines: ON", "Floor grid: OFF", "Layer: Guides".
 - Draw times come from the tablet's log, read over USB with `adb logcat -d | rg PGTIME`. The person watching over USB reads them after each draw; the person at the tablet does nothing for them. See "Timings" below.
 
 ## Steps
-1. On page A, draw a small X near the middle of the page. Lasso it and tap "Draw guides".
+1. On page A, draw a small X near the middle of the page. Lasso it and tap "Perspective guides".
 2. Tap "Draw".
 3. Open the Layers panel from the toolbar.
 4. Close the Layers panel and tap undo once.
@@ -59,10 +59,10 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 10. In the bottom quarter of page A, draw a nearly level line across the page and two lines that cross it, one far to the left and one far to the right. Draw guides from these three lines.
 11. On page B, draw a frame in the top half of the page: four straight lines whose ends meet at the corners. Draw a small X inside it. Draw guides from the frame and the X.
 12. On page B, draw a second frame in the bottom half of the page with a small X inside it. Draw guides from the second frame and its X.
-13. Lasso the first frame and its X again, tap "Draw guides", set "Number of lines" to 48 and tap "Draw".
-14. In a top corner of page C, draw two parallel lines. Lasso them and tap "Draw guides".
+13. Lasso the first frame and its X again, tap "Perspective guides", set "Number of lines" to 48 and tap "Draw".
+14. In a top corner of page C, draw two parallel lines. Lasso them and tap "Perspective guides".
 15. Open the PDF, draw a small X on a blank page and draw guides from it. Close the PDF and open it again.
-16. In the middle of page C, draw one face of a box in perspective: four lines joined end to end, with the top and bottom edges slanting towards each other. Lasso it and tap "Draw guides".
+16. In the middle of page C, draw one face of a box in perspective: four lines joined end to end, with the top and bottom edges slanting towards each other. Lasso it and tap "Perspective guides".
 17. Tap "Draw".
 18. Lower on page C, draw a box corner that shows three faces. Draw guides from it.
 19. Next to the box of step 16, write a short word by hand. At once, lasso the box together with the word and draw guides from them.
@@ -86,7 +86,7 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 - The screen says "A box: 2 vanishing points" and says whether the points are on or off the page. No question is asked.
 - The guides fan from both points, also from a point off the page, with vertical lines.
 - The screen said "A box: 3 vanishing points". The guides fan from all three points, and no separate vertical lines are added.
-- "Draw guides" was in the lasso menu. The guides come from the box alone, and the handwritten word is still on the page.
+- "Perspective guides" was in the lasso menu. The guides come from the box alone, and the handwritten word is still on the page.
 
 ## Where each step is checked
 Each step is settled by the computer test named here, by a line of [[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]], or by both. A step with a test only is not done on the tablet. A step with both has a test for what the plugin asks the tablet to do, and a line for what the tablet then shows. The tests run in `npm test` and in CI; the test names below are the Jest names.

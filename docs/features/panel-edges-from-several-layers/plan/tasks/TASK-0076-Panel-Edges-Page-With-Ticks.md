@@ -57,3 +57,8 @@ Status stays `doing`: `validate-docs` refuses `done` while the acceptance test T
 - **Done:** built in 1.2.20 (commit 4c65c00); the last 1.3.0 build task. The status stays `doing` until [[TST-0009-Panel-Edges-From-Several-Layers-On-Device]] has a tablet verdict ([[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]] inside [[TASK-0096-Run-The-Fixes-On-The-Tablet]]). 1.2.20 was copied to `MyStyle` on 2026-12-18 for Edwin's test.
 - **Open:** the row cuts "Background Layer, Main Layer" to "Background Lay…"; showing it whole needs the shared `SUMMARY_MAX` lowered or shorter names, a change to the shared file (follow-up for the other plugins, Edwin's call after he sees it).
 - **Edwin's words:** "start building 1.3.0 in the planned order".
+
+## Handoff (2026-12-19)
+- **Done:** Edwin asked to "build and install the updated plugin". `npm run build:plugin` built 1.2.21 and `npm run install:device` copied it to `MyStyle`; the md5 on the tablet matches the local file (37ad4624976119c96fcd625fc645324e). The version bump in `package.json` and `PluginConfig.json` is uncommitted.
+- **Next:** Edwin installs `PerspectiveGuides.snplg` from `MyStyle` and looks at the "Panel edges" page. The last unticked box waits on that look ([[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]], [[TASK-0096-Run-The-Fixes-On-The-Tablet]]). No code work remains in this task.
+- **Set aside:** nothing new this session.

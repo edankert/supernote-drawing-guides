@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Runs on a computer: cd android && ./gradlew :app:testDebugUnitTest (TASK-0102). Only BitmapFactory stays tablet-only. */
+/** Runs on a computer: cd android && ./gradlew :app:testDebugUnitTest (TASK-0102); the shared fixture is checked on the JavaScript side by __tests__/ink-fixture.test.ts. Only BitmapFactory stays tablet-only. */
 class InkCellsTest {
 
   private fun argb(a: Int, r: Int, g: Int, b: Int) = (a shl 24) or (r shl 16) or (g shl 8) or b
@@ -108,5 +108,81 @@ class InkCellsTest {
     }
     val expected = Base64.getDecoder().decode(lines[2])
     assertArrayEquals(expected, InkCells.pack(pixels, width, height, cell))
+    // The walls: thin and short template ink left out (TASK-0032), as templateWalls in src/pixels.ts gives them.
+    val walls = Base64.getDecoder().decode(lines[3])
+    assertArrayEquals(walls, InkCells.packWalls(pixels, width, height, cell))
+  }
+
+  // ---- Template walls (TASK-0032): thin or short template ink is no wall ----
+
+  /** One byte per pixel, 1 for ink, from rectangles x0 until x1, y0 until y1. */
+  private fun ink(width: Int, height: Int, vararg rects: IntArray): ByteArray {
+    val out = ByteArray(width * height)
+    for (r in rects) for (y in r[1] until r[3]) for (x in r[0] until r[2]) out[y * width + x] = 1
+    return out
+  }
+
+  private fun kept(ink: ByteArray, width: Int, height: Int, x: Int, y: Int) = InkCells.wallPixels(ink, width, height)[y * width + x].toInt() == 1
+
+  @Test
+  fun theTwoLimitsAreTheOnesInPixelsTs() {
+    assertEquals(4, InkCells.TEMPLATE_WALL_MIN_THICKNESS_PX)
+    assertEquals(48, InkCells.TEMPLATE_WALL_MIN_LENGTH_PX)
+  }
+
+  @Test
+  fun aRunOf47PxGoesAnd48PxStays() {
+    val w = 60
+    val h = 60
+    assertFalse(kept(ink(w, h, intArrayOf(5, 5, 52, 9)), w, h, 20, 6))
+    assertTrue(kept(ink(w, h, intArrayOf(5, 5, 53, 9)), w, h, 20, 6))
+    assertFalse(kept(ink(w, h, intArrayOf(5, 5, 9, 52)), w, h, 6, 20))
+    assertTrue(kept(ink(w, h, intArrayOf(5, 5, 9, 53)), w, h, 6, 20))
+  }
+
+  @Test
+  fun aLine3PxThickGoesAnd4PxStays() {
+    val w = 80
+    val h = 20
+    assertFalse(kept(ink(w, h, intArrayOf(5, 5, 75, 8)), w, h, 40, 6))
+    assertTrue(kept(ink(w, h, intArrayOf(5, 5, 75, 9)), w, h, 40, 6))
+  }
+
+  @Test
+  fun aDotGoesAndA9PxBorderStays() {
+    val w = 200
+    val h = 200
+    val page = ink(w, h, intArrayOf(20, 20, 26, 26), intArrayOf(100, 0, 109, 200), intArrayOf(0, 150, 200, 159))
+    assertFalse(kept(page, w, h, 22, 22))
+    assertTrue(kept(page, w, h, 104, 50))
+    assertTrue(kept(page, w, h, 50, 154))
+    assertTrue(kept(page, w, h, 104, 154))
+  }
+
+  @Test
+  fun crossing1PxGridLinesLeaveNoDot() {
+    val w = 100
+    val h = 100
+    val grid = ink(w, h, intArrayOf(0, 30, 100, 31), intArrayOf(0, 60, 100, 61), intArrayOf(30, 0, 31, 100), intArrayOf(60, 0, 61, 100))
+    assertTrue(InkCells.wallPixels(grid, w, h).all { it.toInt() == 0 })
+  }
+
+  @Test
+  fun theWallsAreReadFromBandsOfRowsAsFromTheWholePicture() {
+    val black = argb(255, 0, 0, 0)
+    val width = 20
+    val height = 130
+    // An upright bar 4 px wide from row 40 to row 100 crosses the band edge at row 64.
+    val pixels = IntArray(width * height) { i -> if (i % width in 5..8 && i / width in 40 until 100) black else paper }
+    val bandInk = ByteArray(width * height)
+    var y0 = 0
+    while (y0 < height) {
+      val n = minOf(64, height - y0)
+      InkCells.inkRows(pixels.copyOfRange(y0 * width, (y0 + n) * width), width, y0, n, bandInk)
+      y0 += n
+    }
+    val bytes = InkCells.packWalls(bandInk, width, height, 4)
+    assertArrayEquals(InkCells.packWalls(pixels, width, height, 4), bytes)
+    assertTrue(bytes.any { it.toInt() != 0 })
   }
 }

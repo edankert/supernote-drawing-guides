@@ -150,8 +150,14 @@ export class Screen {
     if (p.props.disabled === true) {
       throw new Error('"' + label + '" is greyed out; pressing it does nothing.');
     }
+    // A drop-down's box waits up to 150 ms for the screen to say where the box is before it opens its list, and the test
+    // renderer never answers, so the press is awaited to its end. Other presses are not: a draw runs on while the test watches.
+    const isBox = this.textNodes(p).some(t => this.textOf(t) === '▾');
     await this.bundle.TR.act(async () => {
-      p.props.onPress();
+      const done = p.props.onPress();
+      if (isBox) {
+        await done;
+      }
     });
     await this.settle();
   }
@@ -182,9 +188,30 @@ export class Screen {
     return value.length === 1 && value[0].props.numberOfLines === 1;
   }
 
-  /** The words at the right of a row, such as the count or the layer chosen; for a row with a tick, "✓". */
+  /** The box of a drop-down in the row (the pressable that shows the chosen value and ▾), or null when the row has none. */
+  private dropDownBox(row: ReactTestInstance): ReactTestInstance | null {
+    const boxes = row.findAll(n => n.type === this.bundle.RN.Pressable && this.textNodes(n).some(t => this.textOf(t) === '▾'));
+    return boxes[0] ?? null;
+  }
+
+  /** True when the row's control is a drop-down: a box with the chosen value and ▾. */
+  isDropDown(name: string): boolean {
+    return this.dropDownBox(this.row(name)) !== null;
+  }
+
+  /**
+   * The words at the right of a row, such as the count or the layer chosen; for a row with a tick, "✓". For a drop-down it is the
+   * value its box shows, without the ▾.
+   */
   rowValue(name: string): string {
     const row = this.row(name);
+    const box = this.dropDownBox(row);
+    if (box) {
+      return this.textNodes(box)
+        .map(t => this.textOf(t))
+        .filter(t => t !== '▾')
+        .join(' ');
+    }
     const own = new Set<string>([name]);
     const description = this.texts().find(t => t.length > name.length && row.findAll(n => n.type === this.bundle.RN.Text && this.textOf(n) === t).length > 0);
     if (description) {
@@ -194,6 +221,58 @@ export class Screen {
       .map(t => this.textOf(t))
       .filter(t => !own.has(t) && t !== '›')
       .join(' ');
+  }
+
+  /** The drop-down list that is open now (TASK-0113): its choices top to bottom and the one with the round tick; null when none is open. */
+  openList(): {labels: string[]; ticked: string[]} | null {
+    const list = this.root.findAll(n => n.props.testID === 'dropDown-list')[0];
+    if (!list) {
+      return null;
+    }
+    const choices = list.findAll(n => n.type === this.bundle.RN.Pressable);
+    const ticked = (p: ReactTestInstance) => p.findAll(n => n.props.testID === 'dropDown-tick').length > 0;
+    return {labels: choices.map(p => p.props.accessibilityLabel as string), ticked: choices.filter(ticked).map(p => p.props.accessibilityLabel as string)};
+  }
+
+  /** Taps a choice of the open drop-down list. Throws when no list is open or it has no such choice. */
+  async pickFromList(label: string): Promise<void> {
+    const list = this.root.findAll(n => n.props.testID === 'dropDown-list')[0];
+    if (!list) {
+      throw new Error('No drop-down list is open, so "' + label + '" cannot be picked. The screen shows: ' + JSON.stringify(this.texts()));
+    }
+    const choice = list.findAll(n => n.type === this.bundle.RN.Pressable && n.props.accessibilityLabel === label)[0];
+    if (!choice) {
+      throw new Error('The open list has no "' + label + '". It holds: ' + JSON.stringify(this.openList()?.labels));
+    }
+    await this.bundle.TR.act(async () => {
+      choice.props.onPress();
+    });
+    await this.settle();
+  }
+
+  /** Opens the drop-down of the row `name` with a tap on its box, then picks `label` from its list. */
+  async pickFrom(name: string, label: string): Promise<void> {
+    const box = this.dropDownBox(this.row(name));
+    if (!box) {
+      throw new Error('The row "' + name + '" has no drop-down.');
+    }
+    await this.bundle.TR.act(async () => {
+      await box.props.onPress();
+    });
+    await this.settle();
+    await this.pickFromList(label);
+  }
+
+  /** Taps the screen outside the open drop-down list, which closes it. Throws when no list is open. */
+  async pressOutside(): Promise<void> {
+    const outside = this.root.findAll(n => n.props.testID === 'dropDown-outside')[0];
+    if (!outside) {
+      throw new Error('No drop-down list is open, so there is no outside to tap.');
+    }
+    await this.bundle.TR.act(async () => {
+      outside.props.onPress();
+    });
+    await this.settle();
   }
 
   /** The line count the "Number of lines" row shows. */
@@ -281,6 +360,39 @@ export class Screen {
       p.props.onPress();
       note();
       for (let i = 0; i < maxRounds && sdk.callsTo('closePluginView').length === closed; i++) {
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+        note();
+      }
+    } finally {
+      env.IS_REACT_ACT_ENVIRONMENT = before;
+    }
+    await this.settle();
+    return seen;
+  }
+
+  /**
+   * Presses the lasso button the way the tablet does, then lets the plugin work one timer round at a time, noting after each
+   * round the screen's words and whether Draw can be pressed, until Draw works or `maxRounds` rounds have passed (TASK-0116).
+   * Gives the distinct screens seen in order, so a test can say "Reading the template showed with its bar while Draw was
+   * greyed out, then Draw turned on". `pressLasso` shows only the screen at its end.
+   */
+  async pressLassoWatching(maxRounds: number = 600): Promise<{texts: string[]; drawOn: boolean}[]> {
+    const seen: {texts: string[]; drawOn: boolean}[] = [];
+    const note = () => {
+      const texts = this.texts();
+      const drawOn = this.hasButton('Draw') && !this.isDisabled('Draw');
+      const last = seen[seen.length - 1];
+      if (!last || last.drawOn !== drawOn || last.texts.join('|') !== texts.join('|')) {
+        seen.push({texts, drawOn});
+      }
+    };
+    const env = globalThis as unknown as {IS_REACT_ACT_ENVIRONMENT?: boolean};
+    const before = env.IS_REACT_ACT_ENVIRONMENT;
+    env.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      sdk.press(BUTTON_GUIDES);
+      note();
+      for (let i = 0; i < maxRounds && !seen[seen.length - 1].drawOn; i++) {
         await new Promise<void>(resolve => setTimeout(resolve, 0));
         note();
       }

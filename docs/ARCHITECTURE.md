@@ -14,7 +14,7 @@ Perspective Guides is a Supernote plugin. A plugin is a React Native app that Pl
 
 ## The two buttons
 `index.js` registers both, and `src/buttons.ts` holds their ids. The device remembers a button by its id, so the ids never change.
-- **"Draw guides"**, in the lasso menu of notes and documents. It shows when the selection holds straight lines, with or without handwriting. It opens the guides screen.
+- **"Perspective guides"**, in the lasso menu of notes and documents. It shows when the selection holds straight lines, with or without handwriting. It opens the guides screen.
 - **"Perspective"**, in the toolbar of notes and documents. It opens a smaller screen that draws one fan of lines from a point a little above the middle of the page.
 
 ## What happens when the user draws guides

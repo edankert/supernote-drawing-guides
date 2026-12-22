@@ -7,7 +7,7 @@
  * panel that a tap is in.
  */
 import type {Point, Rect, Size} from './geometry';
-import {CELL, applyPageStrokes, cellIn, cellOf, emptyGrid, fillInkIslands, floodFill, nearestEmptyCell, regionBounds, regionRectangles, touchesAllEdges, type CellGrid, type PageStroke} from './pixels';
+import {CELL, PEN_UNITS_PER_PX, TEMPLATE_WALL_MIN_THICKNESS_PX, applyPageStrokes, cellIn, cellOf, emptyGrid, fillInkIslands, floodFill, nearestEmptyCell, regionBounds, regionRectangles, touchesAllEdges, type CellGrid, type PageStroke} from './pixels';
 
 // ---- Layers and the ticks on them ----------------------------------------------------------------------------------------
 
@@ -156,14 +156,17 @@ export function tagMarkOf(userData: unknown): string | null {
   return /^[a-z]+[0-9]+$/.test(mark ?? '') && !!id && !!part ? mark : null;
 }
 
+/** What an element is to the panel search; see `elementKind` and `wallKind`. */
+export type WallKind = 'line' | 'white-stroke' | 'skip';
+
 /**
- * What an element does to the walls. 'line': a straight line on a ticked layer, dark (a wall) or white (clears walls).
- * 'white-stroke': a white freehand stroke on a ticked layer, which clears walls. 'skip': everything else. Skipped are
- * elements on a layer that is not ticked, anything on the guides layer, a dark freehand stroke (never a wall), and a line
- * tagged by any plugin, except a panel border (`cp` and digits), which is a wall. A guide tag (`cg`, `fg`, `tf`, `pg`,
- * `tone-fill`) is never a wall.
+ * What kind of element this is, whatever its width. 'line': a straight line on a ticked layer, dark or white.
+ * 'white-stroke': a white freehand stroke on a ticked layer. 'skip': everything else. Skipped are elements on a layer that
+ * is not ticked, anything on the guides layer, a dark freehand stroke, and a line tagged by any plugin, except a panel
+ * border (`cp` and digits). A guide tag (`cg`, `fg`, `tf`, `pg`, `tone-fill`) is always skipped. The search for crosses
+ * asks this, because a cross may be made of thin lines; the walls ask `wallKind`.
  */
-export function wallKind(el: PanelElement | null | undefined, ticked: ReadonlySet<number>, guidesLayerId: number | null): 'line' | 'white-stroke' | 'skip' {
+function elementKind(el: PanelElement | null | undefined, ticked: ReadonlySet<number>, guidesLayerId: number | null): WallKind {
   if (!el || typeof el.layerNum !== 'number' || !ticked.has(el.layerNum) || el.layerNum === guidesLayerId) {
     return 'skip';
   }
@@ -177,6 +180,24 @@ export function wallKind(el: PanelElement | null | undefined, ticked: ReadonlySe
     return 'line';
   }
   return el.stroke?.penColor === WHITE_PEN ? 'white-stroke' : 'skip';
+}
+
+/**
+ * What an element does to the walls. 'line': a straight line on a ticked layer, dark (a wall) or white (clears walls).
+ * 'white-stroke': a white freehand stroke on a ticked layer, which clears walls. 'skip': everything else (`elementKind`),
+ * and a dark straight line thinner than TEMPLATE_WALL_MIN_THICKNESS_PX, the same limit as for the template's ink. The limit
+ * holds with and without a panel border's tag, because each plugin is handed only its own tags. A dark line whose element
+ * gives no width is a wall, and a white line clears walls at any width.
+ */
+export function wallKind(el: PanelElement | null | undefined, ticked: ReadonlySet<number>, guidesLayerId: number | null): WallKind {
+  const kind = elementKind(el, ticked, guidesLayerId);
+  return kind === 'line' && isThinDarkLine(el) ? 'skip' : kind;
+}
+
+/** True for a straight line that is not white and whose known width is under the limit for a wall. */
+function isThinDarkLine(el: PanelElement | null | undefined): boolean {
+  const units = el?.thickness;
+  return el?.geometry?.penColor !== WHITE_PEN && typeof units === 'number' && units > 0 && units / PEN_UNITS_PER_PX < TEMPLATE_WALL_MIN_THICKNESS_PX;
 }
 
 /** A stroke with the element it came from: `ref` is the element's position in the page's list, used to take it out. */
@@ -356,8 +377,9 @@ export function wallsAndCrosses(
   const entries: WallEntry[] = [];
   const lines: StraightLine[] = [];
   for (const r of elements) {
-    // A cross is the user's own two dark lines, on any layer except the guides layer, ticked or not; a wall needs a ticked layer.
-    if (r.straight && !r.white && r.points && r.points.length >= 2 && tagMarkOf(r.el.userData) === null && wallKind(r.el, allLayerIds, guidesLayerId) === 'line') {
+    // A cross is the user's own two dark lines of any width, on any layer except the guides layer, ticked or not; a wall needs
+    // a ticked layer and the width of a border.
+    if (r.straight && !r.white && r.points && r.points.length >= 2 && tagMarkOf(r.el.userData) === null && elementKind(r.el, allLayerIds, guidesLayerId) === 'line') {
       lines.push({a: r.points[0], b: r.points[r.points.length - 1], ref: r.ref});
     }
     const kind = wallKind(r.el, ticked, guidesLayerId);

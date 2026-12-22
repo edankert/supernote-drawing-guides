@@ -6,11 +6,11 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-18
+updated: "2026-12-19"
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 goal: "The Panel edges page lets the user tick any number of the page's layers and the template, so the panel can come from lines on several layers, or from drawn lines alone with the template left out."
 requirements: []
-tasks: ["[[TASK-0074-Panel-Edge-Choices-Become-A-Set]]", "[[TASK-0075-Panel-Read-From-The-Ticked-Layers-In-Layer-Order]]", "[[TASK-0076-Panel-Edges-Page-With-Ticks]]", "[[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]]"]
+tasks: ["[[TASK-0074-Panel-Edge-Choices-Become-A-Set]]", "[[TASK-0075-Panel-Read-From-The-Ticked-Layers-In-Layer-Order]]", "[[TASK-0076-Panel-Edges-Page-With-Ticks]]", "[[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]]", "[[TASK-0118-Thin-Template-Lines-Are-Not-Panel-Borders]]", "[[TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
@@ -135,3 +135,7 @@ No difference is kept on purpose. A fault found here in the shared code goes to 
 > 1. Panel edges from several layers (FEAT-0009): should white pen on a higher layer clear panel lines on the layers below it? → Yes, clears below: Recommended. Matches how the page looks: a line hidden under white is not a panel edge.
 > 2. What should the template's line on the "Panel edges" page be called? → Background Layer: The name the Supernote's Layers panel uses for it.
 > 3. Should the "Panel edges" page keep a separate "None" line? → No, untick all: Recommended. With nothing ticked the row shows "None" and the guides cover the whole page.
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-19 (user:edwin)
+> FEAT-0009 now builds on the panel files shared with Composition Guides and Comic Panels. Their rule: a line tagged by another plugin's guides (a Composition Guides thirds line, a Figure Guides line) is never a panel edge, while a Comic Panels border is. Perspective Guides should follow that rule too?
+> → Accept — option 1: Yes, shared rule: Recommended. Another plugin's guide line never splits a panel; the copied files stay identical to the shared ones.

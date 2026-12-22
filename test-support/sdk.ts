@@ -18,6 +18,11 @@
  *   on the open layer, whatever layer they name, as one pending selection in the middle of the page, 8 px wider on every side.
  *   `getLassoRect` answers that box, `resizeLassoRect` moves it, `setLassoBoxState(2)` closes it. `modifyLayers` makes one layer the open one.
  *   A note with no open layer in its setup opens its first layer that is not the background.
+ * - Loading after a change of layer (TASK-0114): when `modifyLayers` changes the open layer, the note loads again for
+ *   `layerLoadMs` (700 ms by default, the longest seen on the tablet). An `insertSticker` sent before that is dropped as the
+ *   tablet drops it: it answers success, places nothing and leaves no selection. The stand-in's clock moves only when the
+ *   plugin waits: under jest `wait` in src/supernote.ts waits for nothing and calls the function this file puts on
+ *   `globalThis` under WAIT_HOOK, which moves the clock on by the wait.
  * - The page template (TASK-0088): `getNotePageTemplate` answers the note's `template` (name and md5), or "blank" when it has none.
  *   `generateNoteTemplatePng` records the path and, when a test gave a picture with `setTemplatePicture`, keeps those bytes as the
  *   file at that path. The plugin reads the file with `fetch('file://' + path)`, which `installFileFetch` answers; `deleteFile` removes it.
@@ -58,10 +63,12 @@ export type Note = {
 };
 export type Call = {api: string; name: string; args: unknown[]};
 export type ButtonListener = {onButtonPress: (event: {id: number}) => void};
-type Failure = {code?: number; message?: string; throws?: string; times: number};
+type Failure = {code?: number; message?: string; throws?: string; times: number; after: number};
 
 export const BACKGROUND: NoteLayer = {name: 'Background Layer', layerId: -1, isVisible: true};
 export const MAIN: NoteLayer = {name: 'Main Layer', layerId: 0, isVisible: true};
+/** How long the note loads again after a change of layer, unless a test sets another time: the longest seen on the tablet (TASK-0114). */
+export const DEFAULT_LAYER_LOAD_MS = 700;
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const ok = <T,>(result: T) => ({success: true, result});
@@ -114,13 +121,24 @@ export function createSdk() {
   let lassoDeletions: {at: number; nums: number[]}[] = [];
   /** Whether `lassoElements` takes elements of every layer (true) or only of the open layer (false, the default). Not known on the tablet yet. */
   let lassoEveryLayer = false;
+  /** The stand-in's clock in ms, which moves only when the plugin waits; each wait with how many calls had been made then (TASK-0114). */
+  let clock = 0;
+  let waits: {at: number; ms: number}[] = [];
+  /** How long the note loads again after `modifyLayers` changes the open layer; the clock time at which it is loaded; the stickers dropped meanwhile. */
+  let layerLoadMs = DEFAULT_LAYER_LOAD_MS;
+  let loadedAt = 0;
+  let dropped = 0;
+  /** How many more stickers are dropped whatever the clock says (`dropStickers`). */
+  let dropNext = 0;
 
   /** Records the call, then fails it when a test asked for that, else runs it. */
   function call<T>(api: string, name: string, args: unknown[], run: () => T): Promise<unknown> {
     calls.push({api, name, args});
     const key = api + '.' + name;
     const f = failures.get(key);
-    if (f) {
+    if (f && f.after > 0) {
+      f.after -= 1;
+    } else if (f) {
       f.times -= 1;
       if (f.times <= 0) {
         failures.delete(key);
@@ -182,16 +200,47 @@ export function createSdk() {
     get fileCount(): number {
       return files.size;
     },
-    /** Makes the call fail with {success: false, error: {code, message}}. `times` calls fail; the default is every call. */
-    fail(api: string, name: string, code: number, message: string, times: number = Infinity): void {
-      failures.set(api + '.' + name, {code, message, times});
+    /**
+     * Makes the call fail with {success: false, error: {code, message}}. `times` calls fail; the default is every call. The
+     * first `after` calls still work, so a test can refuse the second `insertSticker` of a draw (TASK-0117).
+     */
+    fail(api: string, name: string, code: number, message: string, times: number = Infinity, after: number = 0): void {
+      failures.set(api + '.' + name, {code, message, times, after});
     },
     /** Makes the call throw, the way a native error does. */
     failByThrowing(api: string, name: string, message: string, times: number = Infinity): void {
-      failures.set(api + '.' + name, {throws: message, times});
+      failures.set(api + '.' + name, {throws: message, times, after: 0});
+    },
+    /**
+     * Drops the next `times` stickers as the tablet drops one sent while the note loads: `insertSticker` answers success,
+     * places nothing and leaves no selection. For a note with no change of layer, such as a recognition note (TASK-0117).
+     */
+    dropStickers(times: number = Infinity): void {
+      dropNext = times;
     },
     clearFailures(): void {
       failures = new Map();
+    },
+    /** How long the note loads again after `modifyLayers` changes the open layer (TASK-0114); a sticker sent meanwhile is dropped. */
+    setLayerLoadMs(ms: number): void {
+      layerLoadMs = ms;
+    },
+    /** What the plugin's `wait` calls under jest: the clock moves on by `ms`. */
+    passTime(ms: number): void {
+      waits.push({at: calls.length, ms});
+      clock += ms;
+    },
+    /** The stand-in's clock, in ms. */
+    get clock(): number {
+      return clock;
+    },
+    /** Every wait of the plugin, in order; `at` is how many calls had been made. */
+    get waits(): {at: number; ms: number}[] {
+      return waits;
+    },
+    /** How many stickers were dropped because they came while the note was loading. */
+    get droppedStickers(): number {
+      return dropped;
     },
     /** Every call so far, in order. */
     get calls(): Call[] {
@@ -228,6 +277,12 @@ export function createSdk() {
       stickers = new Map();
       box = null;
       placed = [];
+      clock = 0;
+      waits = [];
+      layerLoadMs = DEFAULT_LAYER_LOAD_MS;
+      loadedAt = 0;
+      dropped = 0;
+      dropNext = 0;
     },
 
     // ---- what the plugin calls -------------------------------------------------------------------------------------
@@ -303,6 +358,12 @@ export function createSdk() {
           if (!held || !files.has(args[0] as string)) {
             return {success: false, error: {code: 500, message: 'no such sticker file'}};
           }
+          if (clock < loadedAt || dropNext > 0) {
+            // As on the tablet: the note is still loading after a change of layer, so the sticker is answered and never placed.
+            dropNext = Math.max(0, dropNext - 1);
+            dropped += 1;
+            return ok(true);
+          }
           const open = note.layers.find(l => l.isCurrentLayer)?.layerId ?? 0;
           placed = held.map(el => sdk.addElement({...el, layerNum: open}).numInPage as number);
           const pts = held.flatMap(el => (el.geometry?.points as Pt[] | undefined) ?? []);
@@ -357,11 +418,15 @@ export function createSdk() {
       modifyLayers: (...args: unknown[]) =>
         call('PluginFileAPI', 'modifyLayers', args, () => {
           const list = args[2] as NoteLayer[];
+          const openBefore = note.layers.find(l => l.isCurrentLayer)?.layerId;
           for (const l of note.layers) {
             const given = list.find(g => g.layerId === l.layerId);
             if (given) {
               l.isCurrentLayer = !!given.isCurrentLayer;
             }
+          }
+          if (note.layers.find(l => l.isCurrentLayer)?.layerId !== openBefore) {
+            loadedAt = clock + layerLoadMs;
           }
           return ok(true);
         }),
@@ -441,6 +506,10 @@ const holder = globalThis as unknown as Record<string, Sdk | undefined>;
 
 /** The one SDK stand-in of this test file, shared by every module copy. */
 export const sdk: Sdk = holder[KEY] ?? (holder[KEY] = createSdk());
+
+/** The name of the function `wait` in src/supernote.ts calls under jest (its TEST_WAIT_HOOK); it moves the stand-in's clock on. */
+export const WAIT_HOOK = '__perspectiveGuidesWaited';
+(globalThis as unknown as Record<string, unknown>)[WAIT_HOOK] = (ms: number) => sdk.passTime(ms);
 
 /** Makes `fetch` answer file:// paths from the stand-in's files. Returns the function that puts the old `fetch` back; call it in afterAll. */
 export function installFileFetch(): () => void {

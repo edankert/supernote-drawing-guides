@@ -5,12 +5,12 @@ title: "The panel found from the page may be wrong or slow"
 status: open
 owner: user:edwin
 created: 2026-12-11
-updated: 2026-12-18
+updated: 2026-12-20
 source: ["Edwin, 2026-12-11: how comic pages are made today (quoted under Goal)", "Edwin, 2026-12-11, asked whether the added lines are straight lines: \"I am not sure if I used straight lines but could do from now on if really required but ideally not, I used white pen to cover the lines.\"", "Edwin, 2026-12-11, correcting the earlier answer: \"Sorry, the panel lines are always using straight lines, I am not sure about the white pen covering the template lines though.\"", "Agreed with Edwin, 2026-12-11: fix it inside Perspective Guides first; the panel is found from the page as it looks"]
 likelihood: medium
 impact: medium
 mitigation: ["[[TASK-0040-Panel-Edges-From-The-Page]]", "[[TASK-0041-Run-Drawn-Panels-On-Device]]"]
-related: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[RISK-0002-Line-Insert-Speed]]", "[[TASK-0017-Guides-Stop-At-Template-Lines]]", "[[FEAT-0016-Panel-Found-In-About-A-Second]]"]
+related: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[RISK-0002-Line-Insert-Speed]]", "[[TASK-0017-Guides-Stop-At-Template-Lines]]", "[[FEAT-0016-Panel-Found-In-About-A-Second]]", "[[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]]"]
 ---
 
 # The panel found from the page may be wrong or slow
@@ -39,6 +39,9 @@ Parked. Edwin, 2026-12-11, after the 1.0.10 timings: "Let's park the template sa
 - Keep the template's ink map in a file, so a restart does not cost the 24 s template read.
 - Try `batchUpdatePageElements` to delete and insert in one call.
 - Try `getElementNumList` and `getElement` in place of `getElements`, which returns every layer's strokes.
+
+## Where the read happens
+From [[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]] (1.3.0) the page is read when the guides screen opens, not after the tap on Draw, and read again each time the "Panel edges" ticks change. A screen that is closed without a draw now costs one read, and the draw itself gets shorter by the same time. Edwin's tablet log of 2026-12-20 gave the template 1.1 s (about 30 ms when remembered) and the strokes 0.7 to 1.3 s.
 
 ## Triggers
 - Guides stop at a line Edwin covered in white.

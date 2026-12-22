@@ -37,7 +37,8 @@ The fan screen's Replace uses the same rule. Today it empties its whole "Guides"
 - [x] `npm test` (17 suites, 754 tests), `npx tsc --noEmit` and eslint on the changed files pass.
 
 ## Notes
-- Not known, and tried in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]], the one 1.3.0 tablet session: whether `lassoElements` takes only the open layer. If it takes every layer, the rectangle around the guides will nearly always hold the user's marks too, and Replace will nearly always go the old way. Keep, and a first draw, are not affected.
+- Known since 2026-12-18: `lassoElements` selects only items of the current layer, and also takes items that lie only partly in the rectangle (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`; supernote-event-probe TST-0012, Nomad). So the rectangle around the guides does not catch the user's marks on other layers, but a mark on the guides' layer that crosses the rectangle's edge is caught. TASK-0110 no longer needs to try this.
+- Tablet finding, 2026-12-20 at 11:56: with Replace, the lasso around 57 old guides held 125 items on the Guides layer, so the old guides went through the file, as step 3 and 4 say they do when the lasso holds more than the old guides. What the other 68 items were was not read.
 - [[RISK-0005-Drawing-On-A-Users-Layer]]: step 4 is what keeps the user's lines safe. The read in step 2 decides, never the rectangle alone.
 
 ## Outcome

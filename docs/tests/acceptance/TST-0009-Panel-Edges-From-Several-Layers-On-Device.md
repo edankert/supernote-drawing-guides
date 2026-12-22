@@ -9,7 +9,7 @@ updated: 2026-12-16
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 scope: feature
 level: acceptance
-entrypoint: "Draw guides lasso button, Panel edges row"
+entrypoint: "Perspective guides lasso button, Panel edges row"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0009-Panel-Edges-From-Several-Layers]]"]
@@ -37,7 +37,7 @@ Shows on the device that the "Panel edges" page can tick several layers and the 
 A note page with the comic template of four horizontal panels, and three layers: Main Layer, a second layer called "Panels 2", and "Sketch" at the top. The build from [[TASK-0076-Panel-Edges-Page-With-Ticks]] installed.
 
 ## Steps
-1. Draw two crosses on Sketch inside the second template box. Lasso them and tap "Draw guides". Open "Panel edges".
+1. Draw two crosses on Sketch inside the second template box. Lasso them and tap "Perspective guides". Open "Panel edges".
 2. Look at the page: Sketch, Panels 2, Main Layer (top first), then "Background Layer". "Background Layer" and "Main Layer" are ticked. Tap ‹.
 3. On Panels 2, draw a straight line splitting the second box. Draw again with the starting choice.
 4. Open "Panel edges", tick "Panels 2", go back, and draw again.
@@ -50,7 +50,7 @@ A note page with the comic template of four horizontal panels, and three layers:
 - Step 2: the layers are listed in the order of the Layers panel, and taps tick and untick without closing the page.
 - Step 3: the guides cross the line on Panels 2, because Panels 2 is not ticked.
 - Step 4: the guides stop at the line on Panels 2, and the "Panel edges" row reads "Background Layer, Main Layer, Panels 2" or a shortened form such as "Background Layer + 2 layers".
-- Step 5: no "Reading the template" step shows, and the guides cross the template's box lines.
+- Step 5: back from "Panel edges", and during the draw, no "Reading the template" shows. The guides cross the template's box lines.
 - Step 6: the guides fill the drawn box and cross the template line inside it.
 - Step 7: the white on Main Layer does not open the line on Panels 2, because Panels 2 is above Main Layer.
 - Step 8: the row reads "None" and the guides cover the whole page.

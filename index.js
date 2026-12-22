@@ -28,7 +28,7 @@ PluginManager.registerButton(1, ['NOTE', 'DOC'], {
 // around the marks on a busy page often catches a stray sketch stroke (ISS-0002, TASK-0047).
 PluginManager.registerButton(2, ['NOTE', 'DOC'], {
   id: BUTTON_GUIDES,
-  name: 'Draw guides',
+  name: 'Perspective guides',
   icon,
   editDataTypes: [0, 5],
   showType: 1,

@@ -1,54 +1,59 @@
 /**
- * The shared panel files (FEAT-0009, TASK-0074). src/panels.ts and src/pixels.ts are byte copies of the files that
- * Composition Guides and Comic Panels share, so the three plugins pick panels by the same rules. The rules are in
- * supernote-plugins-common, docs/reference/REF-0012-Picking-A-Panel.md.
+ * The files shared with the sibling plugins, kept as byte copies.
+ * - src/panels.ts and src/pixels.ts (FEAT-0009, TASK-0074) are the files that Composition Guides and Comic Panels share, so the
+ *   three plugins pick panels by the same rules. The rules are in supernote-plugins-common, docs/reference/REF-0012-Picking-A-Panel.md.
+ * - src/DropDown.tsx and its test __tests__/dropDown.test.tsx (TASK-0113) are the drop-down control the plugins share. The rule for
+ *   when a row is a drop-down is in supernote-plugins-common, docs/reference/REF-0008-Screens-Shared-By-The-Plugins.md, "The
+ *   drop-down: one value from a list, picked in place". The test is covered too, because a copy whose test drifted from the
+ *   siblings' would no longer prove the same behaviour.
  *
  * (a) The hash of each copy is written here with the date it was copied, so CI fails when someone edits a copy in this repo.
- * (b) When a sibling repo is on this computer, each copy must be identical to the file there. CI has neither repo, so that
- *     part prints a line and skips.
+ * (b) When a sibling repo is on this computer, each copy must be identical to the file at the same path there. CI has neither
+ *     repo, so that part prints a line and skips.
  *
- * DELIBERATE_DIFFERENCES is empty. If a copy ever has to differ, name the file here with the reason, and write it in
- * FEAT-0009's "Shared picking code".
+ * DELIBERATE_DIFFERENCES is empty. If a copy ever has to differ, name the file here with the reason, and write it in the note of
+ * the feature that copied it (FEAT-0009 "Shared picking code" for the panel files, FEAT-0010 for the drop-down).
  */
 import {createHash} from 'crypto';
 import {existsSync, readFileSync} from 'fs';
 import {join} from 'path';
 
-/** Copied 2026-12-18 from supernote-composition-guides (and identical in supernote-comic-panels). */
-const COPIED_ON = '2026-12-18';
-const HASHES: Record<string, string> = {
-  'panels.ts': '385f034f50ebbc94c493b603a62b1255f90b72146f7b7582a148829e7387c455',
-  'pixels.ts': '9f53debb8486186102a197887d39ccfa7e20ac0260ce02db2e44e866fd744bb5',
-};
-const DELIBERATE_DIFFERENCES: {file: string; reason: string}[] = [];
+/** Each copy by its path from the repo root, with the date it was last copied from a sibling repo (and found identical in the other one). */
+const COPIES: {path: string; copiedOn: string; sha256: string}[] = [
+  {path: 'src/panels.ts', copiedOn: '2026-12-22', sha256: '1b854f2c9635901c7c35b45169de05218660911873f5c29ce87ac63aab02e09c'},
+  {path: 'src/pixels.ts', copiedOn: '2026-12-21', sha256: '0903876302d2855df02dc3052d18635c867650804182833ea7bd8eda79213f5c'},
+  {path: 'src/DropDown.tsx', copiedOn: '2026-12-19', sha256: '1e09111ceffbe96b9d42a58f28ca5b36fcdf15f61267daf3a002ad15e38ea9c8'},
+  {path: '__tests__/dropDown.test.tsx', copiedOn: '2026-12-19', sha256: '17f29f46bec33d3735b1f8fc1313caa82d9479c0b392f2f775a51c9412f63391'},
+];
+const DELIBERATE_DIFFERENCES: {path: string; reason: string}[] = [];
 const SIBLINGS = ['supernote-composition-guides', 'supernote-comic-panels'];
 
 const sha = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
-const here = (file: string) => join(__dirname, '..', 'src', file);
+const here = (path: string) => join(__dirname, '..', path);
 
-describe('the shared panel files', () => {
-  for (const file of Object.keys(HASHES)) {
-    it(`src/${file} is the copy made on ${COPIED_ON}`, () => {
-      expect({file, sha256: sha(readFileSync(here(file)))}).toEqual({file, sha256: HASHES[file]});
+describe('the shared files', () => {
+  for (const {path, copiedOn, sha256} of COPIES) {
+    it(`${path} is the copy made on ${copiedOn}`, () => {
+      expect({path, sha256: sha(readFileSync(here(path)))}).toEqual({path, sha256});
     });
   }
 
   for (const repo of SIBLINGS) {
-    const dir = join(__dirname, '..', '..', repo, 'src');
-    if (!existsSync(dir)) {
+    const root = join(__dirname, '..', '..', repo);
+    if (!existsSync(join(root, 'src'))) {
       it(`is the same as ${repo} (skipped: the repo is not on this computer)`, () => {
         console.log(`shared-files: ${repo} is not next to this repo, so the copies were not compared with it.`);
       });
       continue;
     }
-    for (const file of Object.keys(HASHES)) {
-      const exception = DELIBERATE_DIFFERENCES.find(d => d.file === file);
-      it(`src/${file} is identical to ${repo}/src/${file}`, () => {
+    for (const {path} of COPIES) {
+      const exception = DELIBERATE_DIFFERENCES.find(d => d.path === path);
+      it(`${path} is identical to ${repo}/${path}`, () => {
         if (exception) {
           return;
         }
-        const theirs = sha(readFileSync(join(dir, file)));
-        expect({repo, file, same: theirs === sha(readFileSync(here(file)))}).toEqual({repo, file, same: true});
+        const theirs = sha(readFileSync(join(root, path)));
+        expect({repo, path, same: theirs === sha(readFileSync(here(path)))}).toEqual({repo, path, same: true});
       });
     }
   }

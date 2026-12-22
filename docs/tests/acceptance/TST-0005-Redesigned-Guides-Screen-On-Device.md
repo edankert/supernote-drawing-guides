@@ -5,17 +5,17 @@ title: "Redesigned guides screen on a Supernote"
 status: active
 owner: user:edwin
 created: 2026-12-10
-updated: "2026-12-17"
+updated: "2026-12-19"
 source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
 scope: feature
 level: acceptance
-entrypoint: "Draw guides lasso button"
+entrypoint: "Perspective guides lasso button"
 command: "npm test -- __tests__/device-checks -t TST-0005"
 hand_steps: [7, 9, 19, 21, 23, 28, 31, 33]
 last_verified: ""
-covers: ["[[FEAT-0004-Guides-Screen-Redesign]]"]
+covers: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]"]
 issues: []
-tasks: ["[[TASK-0029-Form-Layout-And-Controls]]", "[[TASK-0030-Choose-Or-Name-The-Layer]]", "[[TASK-0031-Run-Redesigned-Screen-On-Device]]", "[[TASK-0032-Supernote-Style-Screen-With-Descriptions]]", "[[TASK-0064-Old-Guides-Row-Replace-Or-Keep]]", "[[TASK-0065-Compact-Guides-Screen-Old-Guides-First]]"]
+tasks: ["[[TASK-0029-Form-Layout-And-Controls]]", "[[TASK-0030-Choose-Or-Name-The-Layer]]", "[[TASK-0031-Run-Redesigned-Screen-On-Device]]", "[[TASK-0032-Supernote-Style-Screen-With-Descriptions]]", "[[TASK-0064-Old-Guides-Row-Replace-Or-Keep]]", "[[TASK-0065-Compact-Guides-Screen-Old-Guides-First]]", "[[TASK-0112-More-Below-Bar-Follows-The-Shared-Rule]]"]
 artifacts: []
 adequacy: ""
 mutation_score: ""
@@ -43,7 +43,7 @@ Shows that the guides screen looks like a Supernote settings page and that every
 - Step 18 adds a layer called "Sketch" to page A in the Layers panel, with a few strokes on it. Page A then has three layers to choose from: "Guides", "Main Layer" and "Sketch". Three layers are needed to check their order.
 - A real-time recognition note is on the tablet, for step 32. It is a note without layers.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
-- "Lasso the X" means: lasso the X near the middle of page A and tap "Draw guides" in the lasso menu.
+- "Lasso the X" means: lasso the X near the middle of page A and tap "Perspective guides" in the lasso menu.
 - Draw times are not part of this check; [[TST-0003-Guides-From-Marks-On-Device]] and [[TST-0004-Curved-Guides-On-Device]] record them.
 
 ## Steps
@@ -55,14 +55,14 @@ Shows that the guides screen looks like a Supernote settings page and that every
 6. Choose the black square on the "Line colour" row and tap "Draw".
 7. Lasso the X again, choose the light grey square and tap "Draw".
 8. Lasso the X again, choose "Horizon: Thin", choose the light grey square, and tap "Draw".
-9. On page E, draw one X inside a box of the template. Lasso it, tap "Draw guides", and tap "Draw".
-10. On page E, draw one X in another box. Lasso it, tap "Draw guides", and tap "Draw".
-11. On page E, draw one X in a third box. Lasso it, tap "Draw guides", and tap the "Panel edges" row.
+9. On page E, draw one X inside a box of the template. Lasso it, tap "Perspective guides", watch the line above the Draw button, and tap "Draw" once it is no longer greyed out.
+10. On page E, draw one X in another box. Lasso it, tap "Perspective guides", and tap "Draw".
+11. On page E, draw one X in a third box. Lasso it, tap "Perspective guides", and tap the "Panel edges" row.
 12. Untick "Main Layer" and "Background Layer" so that nothing is ticked, tap ‹, and tap "Draw".
-13. Lasso the X of step 11 again and tap "Draw guides".
+13. Lasso the X of step 11 again and tap "Perspective guides".
 14. Tap the "Panel edges" row, tick "Main Layer" (the page stays open), tap ‹, and close the screen with ✕.
 15. Lasso the X and choose "Old guides: Keep". Tap "Draw".
-16. Close the screen with ✕. Lasso the X again and tap "Draw guides".
+16. Lasso the X again and tap "Perspective guides".
 17. Choose "Old guides: Replace" and tap "Draw".
 18. Add the layer "Sketch" to page A and draw a few strokes on it, as under Setup. Lasso the X and tap the "Layer" row.
 19. Open the Layers panel from the toolbar and compare its order with the plugin's list from step 18. Close the Layers panel.
@@ -79,25 +79,25 @@ Shows that the guides screen looks like a Supernote settings page and that every
 29. Delete the layers added in step 28. Tap the "Perspective" button in the toolbar.
 30. Tap "Draw fan".
 31. Look at the page.
-32. Open the real-time recognition note. Draw a small X, lasso it and tap "Draw guides".
+32. Open the real-time recognition note. Draw a small X, lasso it and tap "Perspective guides".
 33. Say whether the guides screen looks right.
 
 ## Expect
 - A black bar across the top holds a white ✕ at the left and the title "Perspective guides". Under it the screen says "Found 1 vanishing point." Each row has its name at the left with one line of smaller text under it, and its control at the right. A thin line separates the rows. A full-width black "Draw" button sits at the bottom. "Old guides" is the first row. "Number of lines" shows 24, and the dark grey square is marked. "Lines" offers two text buttons, "Straight" and "Curved".
-- While rows are hidden below the Draw button, "▼ More below" shows just above it. It goes when the last row is in view. If every row fits, it never shows.
+- While part of a row is hidden below the list, "▼ More below" shows in a white bar at the foot of the list, just above the Draw button, with a black line along the bar's top across the whole screen. No row's text shows under the bar. At the end of the list the bar is gone, and a strip of empty room lies under the last row. If every row fits, it never shows.
 - The number goes up in steps of 4 and stops at 96. The "+" button is greyed out at 96.
 - The number goes down in steps of 4 and stops at 4. The "−" button is greyed out at 4.
 - "Number of lines" shows 24 again, and the dark grey square is marked again.
 - The screen closes by itself. The guides and the horizon are black. The "Line colour" text was the same with black chosen as with dark grey.
 - The screen closes by itself. Light grey guides replace the earlier ones, and the horizon is dark grey and thicker than them.
 - The horizon is dark grey and as thin as the guides.
-- While it draws, "Reading the template" shows with a bar, and this draw takes longer than others. The guides stay inside the box.
-- "Reading the template" does not show this time. The guides stay inside the second box.
+- As soon as the screen opens, "Reading the template" shows above the Draw button with a bar, and Draw is greyed out until it ends, about two seconds. Then Draw turns on. The draw after the tap shows no "Reading the template" and is about as short as the draws on page A. The guides stay inside the box.
+- "Reading the template" does not show this time, neither when the screen opens nor during the draw. The guides stay inside the second box.
 - A "Panel edges" page opens with only ‹ at the left of the bar, and no ✕. It lists the layers top first, without "Guides", then "Background Layer" (the template). There is no "None" line. "Main Layer" and "Background Layer" have the ✓. A tap on a line ticks or unticks it and the page stays open; ‹ goes back to the guides screen, where the row shows the ticked names on one line.
-- The guides fill the whole page and cross the template's box lines.
+- Back on the main screen no reading step shows, because nothing is ticked, and Draw is on at once. The guides fill the whole page and cross the template's box lines.
 - The "Panel edges" row shows "None", because nothing was ticked in step 12.
-- The "Panel edges" row showed "Main Layer" before the screen closed, the one layer ticked in step 14.
-- The screen stays open and says, for example, "Done. Kept 40 old guides in this panel. Close this screen to see the lines."
+- Back on the main screen, "Reading the strokes on Main Layer" shows briefly above Draw, because the ticks changed. The "Panel edges" row showed "Main Layer" before the screen closed, the one layer ticked in step 14.
+- The bar fills and the screen closes by itself, as after a draw with Replace (TASK-0117). With the USB cable, the device log has a `PGLOG after draw:` line that says, for example, "Done. Kept 40 old guides in this panel."
 - The page shows the old light grey guides and the new ones together. The screen opens with "Old guides: Keep" still chosen.
 - The screen closes by itself. Only one set of guides is on the page.
 - A "Layer" page opens with only ‹ at the left of the bar, and no ✕. It lists "Sketch", "Guides" and "Main Layer", with no "Background Layer". "Guides" has the ✓, and "+ New layer" is the last row.
@@ -134,13 +134,13 @@ Of 33 steps, 25 are computer only, 4 are both, and 4 are tablet only.
 | 6 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.6 (step 41): Black closes the screen and every inserted element has colour 0" | None |
 | 7 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.7 (step 42, computer part): Light grey makes guides of colour 201 and a thicker horizon of colour 157, and deletes the black guides" | Line 7 |
 | 8 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.8 (step 43): Horizon Thin with light grey gives a horizon as thin as the guides, in colour 157" | None |
-| 9 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar, and every inserted point lies in the box holding the X" | Line 23 |
-| 10 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0005.10 (step 44): a second draw on a page with the same template md5 asks for no picture and shows no "Reading the template", and the guides stay in the box"; [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0005.10 (step 44, other side): after the plugin restarts, the same template is asked for again" | None |
+| 9 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar when the screen opens, Draw is greyed out until it ends, and every inserted point lies in the box holding the X"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.9: on a page with a template box, "Reading the template" shows with its bar right after the screen opens, Draw is greyed out during the read, and Draw turns on when the read ends"; [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TASK-0116: the screen reads the template and the strokes when it opens, held awake for that read alone; Draw then asks for no template and lists no elements again, and the guides land in the box" | Line 23 |
+| 10 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0005.10 (step 44): opening the screen again on a page with the same template md5 asks for no picture and shows no "Reading the template", nor does the draw, and the guides stay in the box"; [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0005.10 (step 44, other side): after the plugin restarts, the same template is asked for again" | None |
 | 11 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.11 (step 45): the "Panel edges" page lists the layers without "Guides", then "Background Layer", with ticks on "Main Layer" and "Background Layer"" (and "TST-0005.11 (step 45, the row)": a 40-character summary is one piece of text kept to one line) | None |
-| 12 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0005.12 (step 46): with nothing ticked in "Panel edges", no template is read and the guides cross the box lines and span the page" | None |
+| 12 | [[TST-0014-Template-Tests-On-A-Built-Template-Picture]]: "TST-0005.12 (step 46): with nothing ticked in "Panel edges", no template is read again and the guides cross the box lines and span the page"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005 (no guide line fits): a panel where the cut leaves no line shows the panel sentence before any tap, with Draw greyed out; the ticks read the page again, "Number of lines" cuts again without a read" (its last part: with nothing ticked, Draw turns on with no read) | None |
 | 13 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.13 (step 47): after unticking every row, opening the screen again shows "None" on the "Panel edges" row" | None |
-| 14 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.14 (step 48): choosing "Main Layer" shows "Main Layer" on the row" | None |
-| 15 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.15 (step 49): Old guides Keep makes no delete, leaves the screen open and says "Done. Kept … old guides … Close this screen to see the lines."" | None |
+| 14 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.14 (step 48): choosing "Main Layer" shows "Main Layer" on the row"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005 (no guide line fits): a panel where the cut leaves no line shows the panel sentence before any tap, with Draw greyed out; the ticks read the page again, "Number of lines" cuts again without a read" (a change of the ticks reads the page once, on the return to the main screen) | None |
+| 15 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.15 (step 49): Old guides Keep makes no delete, closes the screen and writes "Done. Kept … old guides …" to the device log (TASK-0117)" | None |
 | 16 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.16 (step 50): "Keep" is still chosen when the screen opens again, and the layer holds the old guides and the new ones" | None |
 | 17 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.17 (step 51): Replace after Keep closes the screen and removes every guide on the page in one call" | None |
 | 18 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.18 (step 52): the "Layer" page lists Sketch, Guides and Main Layer, no background, the tick on Guides and "+ New layer" last" | None |
@@ -162,7 +162,7 @@ Of 33 steps, 25 are computer only, 4 are both, and 4 are tablet only.
 | 33 | None | Line 24 |
 
 ## Dropped steps
-- The old step 10, "make a draw fail on purpose with four Xs and Curved", is dropped: the Draw button is greyed out for those marks, so the draw cannot start. Step 15 checks instead that the screen stays open when it has something to say.
+- The old step 10, "make a draw fail on purpose with four Xs and Curved", is dropped: the Draw button is greyed out for those marks, so the draw cannot start. Step 15 checked instead that the screen stays open when it has something to say. Since TASK-0117 a draw with Keep closes the screen too, and step 15 checks that.
 - The old step 1 expectation of a fixed-width label column and a normal-width Draw button is replaced: [[TASK-0032-Supernote-Style-Screen-With-Descriptions]] changed the screen to full-width rows and a full-width Draw button, and Edwin approved it on 2026-12-10 ("I think that is perfect").
 - The old step 3 drew once with each "Lines" button: straight and curved drawing are [[TST-0003-Guides-From-Marks-On-Device]] and [[TST-0004-Curved-Guides-On-Device]].
 - The old step 4 checked the "Type" row: [[TST-0004-Curved-Guides-On-Device]] steps 6 to 9 now check it, with the same marks.
@@ -175,6 +175,7 @@ Of 33 steps, 25 are computer only, 4 are both, and 4 are tablet only.
 - Lines drawn on a layer as panel edges: [[TST-0007-Drawn-Panels-On-Device]].
 - The "Floor grid" and "Bend" rows: [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]].
 - Draw times: [[TST-0003-Guides-From-Marks-On-Device]] and [[TST-0004-Curved-Guides-On-Device]], from the device log.
+- "No guide line fits", on the tablet: there is no tablet step for it. Straight guides always pass through the marks, so the case needs "Lines: Curved" and a panel less than about 14 px across inside, where every piece of curve is shorter than the 20 px the plugin keeps. A person cannot draw so small a closed box around an X, and a lassoed frame needs a large circle, which the Supernote cannot draw. The computer tests in [[TST-0012-Screen-Tests-With-The-SDK-Mocked]] check both sentences: "TST-0005 (no guide line fits): a panel where the cut leaves no line shows the panel sentence before any tap, with Draw greyed out; the ticks read the page again, "Number of lines" cuts again without a read" and "TST-0005 (no guide line fits, a frame): a lassoed frame where no line fits shows the frame sentence at once, with no progress row".
 
 ## Evidence (fill after running)
 

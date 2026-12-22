@@ -17,6 +17,10 @@ related: ["[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0012-Guide-
 2. [[TASK-0108-Replace-Takes-Old-Guides-Away-With-The-Lasso]]: Replace and the fan screen's Replace take tagged old guides away with the lasso.
 3. [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]: all of [[TST-0017-Undo-A-Drawing-On-Device]] in the one 1.3.0 tablet session, with the device questions of FEAT-0015.
 
+[[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]] (2026-12-20) repairs the sticker route of TASK-0107: a draw from another layer than the guides' layer put nothing on the page in 1.2.22.
+
+[[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]] (2026-12-20) follows TASK-0114: a sticker the Supernote drops twice is drawn through the note's file, and the two rare draw errors are reworded as device failures. Edwin chose this (option B) on cockpit card 566c0ca88434.
+
 [[TASK-0109-Try-Undo-Of-A-Drawing-On-The-Tablet-Early]] is cancelled. Edwin chose one tablet sitting only on 2026-12-18 ("Everything is tried at the end in TASK-0096"), and its checks moved into TASK-0110.
 
 ## Dependencies

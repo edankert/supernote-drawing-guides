@@ -1,7 +1,7 @@
 /**
  * The text written into the `userData` field of every guide line the plugin draws, so the line can be told from a line
  * the user or another plugin drew with the same pen: `pg1|<drawing id>|<part>`. A drawing is everything made by one tap
- * on "Draw guides" or "Draw fan". The form is shared with the other plugins (Figure Guides writes `fg1|…`), and the Layer
+ * on a draw from the guides screen or "Draw fan". The form is shared with the other plugins (Figure Guides writes `fg1|…`), and the Layer
  * Tools plugin reads it to move or remove only some of the guides. Pure text work, unit-tested with `npm test`.
  */
 

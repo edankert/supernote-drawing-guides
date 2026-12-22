@@ -2,7 +2,7 @@
 
 ## Project Identity
 - Name: supernote-perspective-guides
-- Purpose: Supernote plugin that draws perspective guide lines on the open page. The user marks the vanishing points with straight lines (a cross, a box, lines across a horizon), lassoes the marks and taps "Draw guides". It draws straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid.
+- Purpose: Supernote plugin that draws perspective guide lines on the open page. The user marks the vanishing points with straight lines (a cross, a box, lines across a horizon), lassoes the marks and taps "Perspective guides". It draws straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid.
 - Published: public on GitHub at `https://github.com/edankert/supernote-perspective-guides`, MIT licence. Releases are the `REL-*` notes under `docs/releases/`.
 - User guide: `README.md`
 - Canonical runtime state: `SNAPSHOT.yaml`

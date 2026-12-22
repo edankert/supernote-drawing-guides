@@ -3,7 +3,19 @@
  */
 import {isPluginGuide, type MarkShape, type MarksResult} from './marks';
 import {cutPolyline, cutSegment, pointInRegion, type CellGrid} from './pixels';
-import {fitView, floorGridApplies, isVerticalPoint, partsOfOthers, type BendDirection, type CurvedLines, type GuideLines, type TwoPointsChoice} from './guides';
+import {
+  addCurvedLines,
+  addGuideLines,
+  curvedGuides,
+  floorGridApplies,
+  guideLines,
+  isVerticalPoint,
+  partsOfOthers,
+  type BendDirection,
+  type CurvedLines,
+  type GuideLines,
+  type TwoPointsChoice,
+} from './guides';
 import {isOtherPluginTag, readTag, type GuidePart, type Tag} from './tag';
 import {WHITE_PEN, tagMarkOf, wallKind, type PanelSources} from './panels';
 import {pageRect, type Point, type Rect, type Segment, type Size} from './perspective';
@@ -214,18 +226,34 @@ export function horizonWidth(choice: HorizonChoice, lineUnits: number = LINE_WID
   return i >= 0 && i < PEN_SIZES.length - 1 ? PEN_SIZES[i + 1].units : lineUnits;
 }
 
+/** The sentence when the note could not be reloaded after its file changed: the guides are in the file, but the page does not show them. */
+export const RELOAD_FAILED_NOTE = 'Could not reload the note; close and reopen it to see the lines.';
+
 /**
- * True when the screen should close by itself: every line went in and the report has nothing the user must read. A draw
- * that kept the old guides (`kept`) stays open, so the line saying so shows and a forgotten "Old guides: Keep" is seen.
+ * True when the screen should close by itself: every guide reached the page and the page shows them (TASK-0117, Edwin
+ * 2026-12-20). It closes after "Old guides: Keep", after a draw that undo will not take away, and after a "Could not"
+ * sentence about the old guides, the user's layer or the page read; `afterDrawLog` writes those sentences to the device log.
+ * It stays open when nothing was drawn, and when the note could not be reloaded, because then the user must reopen the note.
  */
 export function closesAfterDraw(report: {requested: number; inserted: number; failed: number; note: string; kept?: boolean; undoLost?: boolean}): boolean {
-  return report.requested > 0 && report.failed === 0 && report.inserted === report.requested && !/could not/i.test(report.note) && !report.kept && !report.undoLost;
+  return report.requested > 0 && report.failed === 0 && report.inserted === report.requested && !report.note.includes(RELOAD_FAILED_NOTE);
+}
+
+/**
+ * The device log line for a draw that closed the screen with something the screen used to say: kept old guides, an undo
+ * that will not take the drawing away, a "Could not" sentence, or a page read that went wrong (`readNotes`). Null for a
+ * clean draw. The screen shows none of these sentences (TASK-0117, Edwin 2026-12-20).
+ */
+export function afterDrawLog(report: {requested: number; failed: number; note: string; kept?: boolean; undoLost?: boolean; removed?: number}, readNotes: string[] = []): string | null {
+  const said = report.kept || report.undoLost || /could not/i.test(report.note) ? [afterDrawMessage(report)] : [];
+  said.push(...readNotes);
+  return said.length > 0 ? 'PGLOG after draw: ' + said.join(' ') : null;
 }
 
 /** The sentence after a draw in a note that had to go through the note's file: one undo will not take it away (TASK-0107). */
 export const UNDO_LOST_MESSAGE = "The Supernote's undo will not take this drawing away. Close this screen to see the lines.";
-/** The error when the guides are on the page but the plugin could not put them in their place. */
-export const MISPLACED_MESSAGE = 'The guides may be in the wrong place. Close this screen, tap undo to take them away, and draw again.';
+/** The error when the sticker's guides are on the page but the Supernote refused to move them into place, and to take them away again (TASK-0117). */
+export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.';
 /** The sentence when the plugin could not open the user's own layer again after the draw. */
 export const LEFT_ON_LAYER_MESSAGE = 'Could not open your own layer again, so the guides layer is still the open one.';
 
@@ -273,27 +301,31 @@ export function sameBox(a: Rect, b: Rect): boolean {
 }
 
 /**
- * The line under the screen after a draw that left it open: the failure when lines were not drawn; for a draw that kept
- * the old guides, "Done." with the sentence saying so (TASK-0064); otherwise the report's note.
+ * What a draw has to say: the failure when nothing was drawn; for a draw that kept the old guides, "Done." with the
+ * sentence saying so (TASK-0064); otherwise the report's note. The screen shows it when it stays open (a failure, or a
+ * note that could not be reloaded); after a draw that closed the screen it goes to the device log (`afterDrawLog`).
  */
-export function afterDrawMessage(report: {requested: number; failed: number; firstError?: string | null; note: string; kept?: boolean}): string {
+export function afterDrawMessage(report: {requested: number; failed: number; note: string; kept?: boolean; removed?: number}): string {
   const failure = drawFailure(report);
   if (failure) {
     return failure;
   }
-  if (report.kept) {
-    return /could not/i.test(report.note) ? `Done. ${report.note}` : `Done. ${report.note} Close this screen to see the lines.`;
-  }
-  return report.note;
+  return report.kept ? `Done. ${report.note}` : report.note;
 }
 
-/** One plain sentence for a draw that put in fewer lines than asked (no times, no ids); null when every line went in. */
-export function drawFailure(report: {requested: number; failed: number; firstError?: string | null}): string | null {
+/** The sentence when the Supernote refused the guides, which then all go in with one call. */
+export const INSERT_REFUSED_MESSAGE = 'The Supernote refused the guides, so nothing was drawn.';
+
+/**
+ * One plain sentence for a draw whose guides the Supernote refused; null when every line went in. Every route puts all the
+ * lines in with one call, so a refusal means nothing was drawn. The SDK's own text goes to the device log, not the screen
+ * (TASK-0117). When "Old guides: Replace" had already taken old guides away (`removed`), the sentence says so.
+ */
+export function drawFailure(report: {requested: number; failed: number; removed?: number}): string | null {
   if (report.failed === 0) {
     return null;
   }
-  const first = report.firstError ? ' ' + report.firstError : '';
-  return `${report.failed} of ${report.requested} lines were not drawn.${first}`;
+  return (report.removed ?? 0) > 0 ? INSERT_REFUSED_MESSAGE + ' The old guides were already taken away.' : INSERT_REFUSED_MESSAGE;
 }
 
 /** The layer to draw on: the existing one named "Guides", or the lowest free id (null when the page has no room for a new layer). */
@@ -631,8 +663,29 @@ export const NOT_A_BOX_MESSAGE = "These three points cannot be the corners of a 
 /** Which choices the guides screen shows and whether "Draw" is enabled, for the marks' points and the "Lines" choice. */
 export type GuidesScreenState = {showSpokes: boolean; showBend: boolean; showTwoPoints: boolean; showVerticals: boolean; showGrid: boolean; canDraw: boolean; message: string | null};
 
+/** The options `curvedGuides` takes besides the points, the rectangle and the count. */
+export type CurvedOptions = NonNullable<Parameters<typeof curvedGuides>[3]>;
+
 /**
- * The screen's state. `rect` is the panel (or the page) the guides will fill; it tells a level point from a vertical one.
+ * Why Curved cannot draw these points, or null when it can (TASK-0116). It asks the draw's own function, `curvedGuides`,
+ * for every rectangle the draw will use (each lassoed frame, or the panel found on the page, or the page), so the screen
+ * and the draw cannot disagree. The count is 0: whether `curvedGuides` gives lines at all does not depend on the count,
+ * and with no lines to make the question is cheap. The sentence is NOT_A_BOX_MESSAGE for three points and
+ * CURVED_NEEDS_MESSAGE for anything else.
+ */
+export function curvedRefusal(points: Point[], rects: Rect[], options: CurvedOptions = {}): string | null {
+  const refused = rects.some(rect => curvedGuides(points, rect, 0, options) === null);
+  if (!refused) {
+    return null;
+  }
+  return points.length === 3 ? NOT_A_BOX_MESSAGE : CURVED_NEEDS_MESSAGE;
+}
+
+/**
+ * The screen's state. `rects` are the rectangles the guides will fill: each lassoed frame, or the panel found on the page, or
+ * the page. The first tells a level point from a vertical one, for the rows. For Curved, "Draw" is on only when
+ * `curvedRefusal` finds that every rectangle gives curves, with `options` as the draw passes them (TASK-0116); a box's two
+ * points with "4-point" may draw whether or not the box fits, as the 4-point draw does not use the fit.
  * "Two points" shows for Curved with exactly two level points, from crosses or from a box (Edwin, 2026-12-10); "Both ends" is
  * the four-point grid. "Floor grid" shows for Straight with one or two level points plus at most one vertical point
  * (`floorGridApplies`), for Curved with one point (fish-eye, TASK-0061), and for Curved with two level points while
@@ -641,24 +694,42 @@ export type GuidesScreenState = {showSpokes: boolean; showBend: boolean; showTwo
  */
 export function guidesScreenState(
   points: Point[],
-  rect: Rect,
+  rects: Rect | Rect[],
   lines: LinesChoice,
-  fromBox: boolean = false,
   twoPoints: TwoPointsChoice = 'directions',
   spokes: SpokesChoice = 'straight',
+  options: CurvedOptions = {},
 ): GuidesScreenState {
+  const all = Array.isArray(rects) ? rects : [rects];
+  const rect = all[0];
   if (lines === 'straight') {
     return {showSpokes: false, showBend: false, showTwoPoints: false, showVerticals: true, showGrid: floorGridApplies(rect, points), canDraw: true, message: null};
   }
+  const refusal = curvedRefusal(points, all, {...options, twoPoints, spokes});
   if (points.length === 3) {
-    const ok = fitView(points, rect) !== null;
-    return {showSpokes: false, showBend: false, showTwoPoints: false, showVerticals: false, showGrid: false, canDraw: ok, message: ok ? null : NOT_A_BOX_MESSAGE};
+    return {showSpokes: false, showBend: false, showTwoPoints: false, showVerticals: false, showGrid: false, canDraw: refusal === null, message: refusal};
   }
   const fishEye = points.length === 1;
   const twoLevel = points.length === 2 && points.every(q => !isVerticalPoint(rect, q));
-  const ok = fishEye || (twoLevel && (!fromBox || fitView(points, rect) !== null));
   const fourPoint = twoLevel && twoPoints === 'ends';
-  return {showSpokes: fishEye, showBend: fishEye && spokes === 'bent', showTwoPoints: twoLevel, showVerticals: false, showGrid: fishEye || fourPoint, canDraw: ok, message: ok ? null : CURVED_NEEDS_MESSAGE};
+  return {showSpokes: fishEye, showBend: fishEye && spokes === 'bent', showTwoPoints: twoLevel, showVerticals: false, showGrid: fishEye || fourPoint, canDraw: refusal === null, message: refusal};
+}
+
+/** What the screen says above Draw when no guide line is left inside the panel found on the page (TASK-0116). */
+export const NO_FIT_PANEL_MESSAGE = 'No guide line fits inside the panel around your marks. Select the marks again, or change the ticks under Panel edges.';
+/** What the screen says above Draw when no guide line is left inside the lassoed frames; the "Panel edges" row is hidden then. */
+export const NO_FIT_FRAME_MESSAGE = 'No guide line fits inside the frame you selected. Select the frame and the marks again.';
+
+/**
+ * The sentence for "no guide line fits": `where` is 'frame' for a lassoed frame and 'panel' for a panel found on the page.
+ * The panel's sentence is followed by the notes of the page read (the "Panel: …" sentence), so the user sees which panel
+ * was found.
+ */
+export function noGuideFitsMessage(where: 'panel' | 'frame', notes: string[] = []): string {
+  if (where === 'frame') {
+    return NO_FIT_FRAME_MESSAGE;
+  }
+  return [NO_FIT_PANEL_MESSAGE, ...notes].join(' ');
 }
 
 
@@ -742,19 +813,32 @@ export function fanRows(opts: {isNote: boolean; noLayers?: boolean; layerRow?: b
   return rows;
 }
 
-/** How many pixels short of the end of a list still count as the end, so a list scrolled to its last row hides the marker. */
+/** How many pixels short of the end of a list still count as the end, so a list scrolled to its last row hides the bar. */
 export const MORE_BELOW_TOLERANCE = 4;
 
 /**
- * Whether the "▼ More below" line shows under a list (TASK-0065): true while the list (`contentHeight`) is taller than its
- * window (`windowHeight`) and is not scrolled to the end; `scrollY` is how far it is scrolled. False when it fits, and
- * false before the heights are known (zero).
+ * The height of the "▼ More below" bar at the foot of a list (TASK-0112), and of the empty room the list keeps under its
+ * last row, so at the end of the list no row lies in the bar's place.
  */
-export function showsMoreBelow(contentHeight: number, windowHeight: number, scrollY: number, tolerance: number = MORE_BELOW_TOLERANCE): boolean {
+export const MORE_BELOW_HEIGHT = 40;
+
+/**
+ * Whether the "▼ More below" bar shows under a list (TASK-0065, TASK-0112): true while part of a row lies below the list's
+ * window (`windowHeight`) by more than `tolerance`; `scrollY` is how far it is scrolled. `contentHeight` is the whole list
+ * with the empty room under its last row (`room`), which does not count as a row. False when the rows fit, and false before
+ * the heights are known (zero).
+ */
+export function showsMoreBelow(
+  contentHeight: number,
+  windowHeight: number,
+  scrollY: number,
+  room: number = MORE_BELOW_HEIGHT,
+  tolerance: number = MORE_BELOW_TOLERANCE,
+): boolean {
   if (contentHeight <= 0 || windowHeight <= 0) {
     return false;
   }
-  return contentHeight - (Math.max(0, scrollY) + windowHeight) > tolerance;
+  return contentHeight - room - (Math.max(0, scrollY) + windowHeight) > tolerance;
 }
 
 /** The "Old guides" choice: remove the plugin's old guides before drawing (as before TASK-0064), or keep them. */
@@ -878,11 +962,12 @@ export {WHITE_PEN};
  * `ticked` is the ids of the layers ticked in "Panel edges". Two things only this plugin knows are skipped first: the
  * lassoed marks, and a line with no tag in the guide pen (a guide drawn before the `pg1` tag). The rest is the shared
  * `wallKind`: a layer that is not ticked, the guides layer, a dark freehand stroke (whose points are then never read, as
- * each read is a slow device call), and any tagged line except a Comic Panels border (`cp` and digits), which is a wall.
+ * each read is a slow device call), a dark straight line thinner than 4 px (its `thickness` under 384 pen units, TASK-0119), and
+ * any tagged line except a Comic Panels border (`cp` and digits), which is a wall.
  * A guide tag (`pg`, `cg`, `fg`, `tf`, `tone-fill`) is never a wall, at any pen width.
  */
 export function pageStrokeKind(
-  el: {layerNum?: number; userData?: unknown; geometry?: {type?: string; points?: unknown; penWidth?: number; penColor?: number} | null; stroke?: {penColor?: number} | null} | null | undefined,
+  el: {layerNum?: number; userData?: unknown; thickness?: number; geometry?: {type?: string; points?: unknown; penWidth?: number; penColor?: number} | null; stroke?: {penColor?: number} | null} | null | undefined,
   ticked: ReadonlySet<number>,
   guidesLayerId: number | null,
   marks: {points?: Point[] | null}[],
@@ -953,6 +1038,117 @@ export function cutCurvedLines(lines: CurvedLines, region: CellGrid, blocked: Ui
   return {horizons: cutCurves(lines.horizons, region, blocked), others, parts};
 }
 
+// ---- The panel and the guides, found when the guides screen opens (TASK-0116) ----------------------------------------
+
+/** The panel the page read found (`prepareTemplateRegion` in src/supernote.ts): its cells and bounds, or null for the whole page. */
+export type PanelFound = {target: {region: CellGrid; bounds: Rect} | null; notes: string[]; listed?: LayerElement[]};
+
+/** The note when the template could not be read; the device's error follows it. */
+export const TEMPLATE_FAILED_NOTE = 'Could not read the template, so the guides cover the page.';
+/** The note when the template picture does not match the page. */
+export const TEMPLATE_SIZE_NOTE = 'The template picture is not the size of the page, so the guides cover the page.';
+/** How the note starts when the strokes of the ticked layers could not be read. */
+export const STROKES_FAILED_NOTE = 'Could not read the strokes on the page';
+
+/**
+ * The notes of a page read that say something went wrong, so the screen shows them above Draw once the read ends. The
+ * other notes (the panel sentence, "No panel around the marks …") show only in the "no guide line fits" sentence.
+ */
+export function readProblems(notes: string[]): string[] {
+  return notes.filter(n => n.startsWith(TEMPLATE_FAILED_NOTE) || n === TEMPLATE_SIZE_NOTE || n.startsWith(STROKES_FAILED_NOTE));
+}
+
+/**
+ * The panel when the page need not be read: nothing ticked under "Panel edges", a PDF, or no marks to start from. Null
+ * when the template or the strokes must be read. `prepareTemplateRegion` answers with this before it reads anything, and
+ * the screen uses it to cut the guides at once, with no progress row.
+ */
+export function panelWithoutRead(filePath: string, centre: Point | null, sources: PanelSources): PanelFound | null {
+  if (!sources.template && sources.layers.length === 0) {
+    // Nothing ticked: the template is not read, and the guides fill the page.
+    return {target: null, notes: []};
+  }
+  if (!isNoteFile(filePath)) {
+    return {target: null, notes: ['PDF: no template, so the guides cover the page.']};
+  }
+  if (!centre) {
+    return {target: null, notes: ['No marks to start from, so the guides cover the page.']};
+  }
+  return null;
+}
+
+/** The choices that shape the guides: every row that changes which lines are drawn, and none that changes only how they look. */
+export type GuidesChoices = {
+  lines: LinesChoice;
+  count: number;
+  verticals: boolean;
+  floorGrid: boolean;
+  spokes: SpokesChoice;
+  bend: BendChoice;
+  twoPoints: TwoPointsChoice;
+};
+
+/**
+ * The guides a draw puts on the page, cut to the panel, and whether Draw may run. `lines` holds straight segments for
+ * Straight and curves for Curved. `removeIn` is where "Old guides: Replace" removes the earlier guides; `region` the
+ * panel's cells; `listed` the page's elements the read listed. `refusal` is the sentence the screen shows when Draw stays off.
+ */
+export type GuidesPlan = {
+  curved: boolean;
+  lines: GuideLines | CurvedLines;
+  removeIn: Rect[];
+  region: CellGrid | null;
+  listed?: LayerElement[];
+  refusal: string | null;
+};
+
+/**
+ * Makes the guides for the marks, the choices and the panel (TASK-0116). With lassoed frames (`input.panels`) the guides
+ * fill each frame and `found` is ignored. Without, they fill the panel the page read found (`found.target`) and are cut
+ * to it, or the page when it found none. Curved refuses marks `curvedGuides` cannot draw, with the screen's sentence. When
+ * no line is left, `refusal` is the "no guide line fits" sentence for a frame or a panel. Pure: the screen calls it when the
+ * read ends and again when a row that shapes the guides changes, and Draw draws what it gives.
+ */
+export function planGuides(input: GuidesInput, page: Size, choices: GuidesChoices, found: PanelFound | null): GuidesPlan {
+  const frames = input.panels.length > 0;
+  const target = frames ? null : (found?.target ?? null);
+  const rects = frames ? targetRects(input.panels, page) : [target ? target.bounds : pageRect(page)];
+  const region = target ? target.region : null;
+  const removeIn = frames ? input.panels : rects;
+  const base = {removeIn, region, ...(found?.listed && !frames ? {listed: found.listed} : {})};
+  const curved = choices.lines === 'curved';
+  let lines: GuideLines | CurvedLines;
+  if (curved) {
+    const options: CurvedOptions = {
+      spokes: choices.spokes,
+      bend: choices.bend,
+      circle: input.circle,
+      box: input.fromBox,
+      twoPoints: choices.twoPoints,
+      floorGrid: choices.floorGrid,
+      tilt: input.tilt,
+    };
+    const curves: CurvedLines = {horizons: [], others: []};
+    for (const rect of rects) {
+      const one = curvedGuides(input.points, rect, choices.count, options);
+      if (!one) {
+        return {curved, lines: curves, ...base, refusal: input.points.length === 3 ? NOT_A_BOX_MESSAGE : CURVED_NEEDS_MESSAGE};
+      }
+      addCurvedLines(curves, region ? cutCurvedLines(one, region, null) : one);
+    }
+    lines = curves;
+  } else {
+    const straight: GuideLines = {horizons: [], others: []};
+    for (const rect of rects) {
+      const one = guideLines(input.points, rect, choices.count, {verticals: choices.verticals, tilt: input.tilt, floorGrid: choices.floorGrid});
+      addGuideLines(straight, region ? cutGuideLines(one, input.points, region, null) : one);
+    }
+    lines = straight;
+  }
+  const empty = lines.horizons.length + lines.others.length === 0;
+  return {curved, lines, ...base, refusal: empty ? noGuideFitsMessage(frames ? 'frame' : 'panel', found?.notes ?? []) : null};
+}
+
 /** How many blocks the draw's progress bar has; Edwin found 10 too few (2026-12-11). */
 export const PROGRESS_BLOCKS = 20;
 
@@ -964,18 +1160,33 @@ export const TEMPLATE_SECONDS_NATIVE = 1;
 export const TEMPLATE_SECONDS_JS = 26;
 /** How long making one guide with createElement takes, in seconds (83 ms; supernote-event-probe TST-0007). */
 export const MAKE_SECONDS_PER_GUIDE = 0.083;
-/** How long putting the sticker on the page, with its move and its close, takes, in seconds (0.5 s; supernote-event-probe TST-0007). */
-export const PLACE_SECONDS = 0.5;
+/**
+ * How long a draw waits after it opens another layer, before its next step on the page, in seconds (TASK-0114). The note app
+ * loads the note again after the change, which took 0.5 to 0.7 s on the tablet, and drops a sticker sent before it is done.
+ */
+export const LAYER_LOAD_SECONDS = 1;
+/**
+ * How long putting the sticker on the page takes, in seconds: the wait after the guides' layer is opened (TASK-0114), then
+ * the sticker with its move and its close (0.5 s; supernote-event-probe TST-0007).
+ */
+export const PLACE_SECONDS = LAYER_LOAD_SECONDS + 0.5;
 export const DRAW_STAGES: {stage: DrawStage; seconds: number}[] = [
   {stage: 'template', seconds: TEMPLATE_SECONDS_NATIVE},
   {stage: 'strokes', seconds: 6.5},
   {stage: 'panel', seconds: 1},
   {stage: 'save', seconds: 0.5},
   {stage: 'remove', seconds: 3},
-  // TASK-0107: making the guides takes about 83 ms each (8 s for 96), and putting them on the page as one sticker about 0.5 s.
+  // TASK-0107: making the guides takes about 83 ms each (8 s for 96), and putting them on the page as one sticker about 0.5 s,
+  // after the 1 s wait for the guides' layer to load (TASK-0114).
   {stage: 'make', seconds: 8},
   {stage: 'draw', seconds: PLACE_SECONDS},
 ];
+
+/** The name of the step that finds the panel in the ink, and what the guides screen shows before the read names a step (TASK-0116). */
+export const FINDING_PANEL_STEP = 'Finding the panel';
+
+/** The steps of the page read the guides screen runs when it opens, before Draw is tapped (TASK-0116). */
+export const READ_STAGES: DrawStage[] = ['template', 'strokes', 'panel'];
 
 /**
  * How much of the whole draw is done, 0 to 1, for the one progress bar that runs over the whole draw (TASK-0046).
@@ -987,7 +1198,9 @@ export const DRAW_STAGES: {stage: DrawStage; seconds: number}[] = [
  * the draw ends. Edwin, 2026-12-11: "can we have all the blocks visible when starting and increase throughout and have
  * the text then achored to the right?" The removing step counts only when old guides are removed (`withRemove`;
  * "Old guides: Keep" skips it, TASK-0064). `templateSeconds` is how long this draw's template step is planned to take: the
- * native figure unless the JavaScript decode ran, which takes 26.
+ * native figure unless the JavaScript decode ran, which takes 26. `part` (TASK-0116) limits the bar to the page read the guides
+ * screen runs when it opens ('read': the template, the strokes and the panel) or to the draw after it ('draw': the rest), so
+ * each bar starts empty; 'whole' counts every step.
  */
 export function drawShare(
   stage: DrawStage,
@@ -997,9 +1210,14 @@ export function drawShare(
   withTemplate: boolean,
   withRemove: boolean = true,
   templateSeconds: number = TEMPLATE_SECONDS_NATIVE,
+  part: 'whole' | 'read' | 'draw' = 'whole',
 ): number {
+  const inPart = (s: DrawStage) => part === 'whole' || (part === 'read') === READ_STAGES.includes(s);
   const counted = DRAW_STAGES.filter(
-    s => (s.stage !== 'template' || withTemplate || stage === 'template') && (s.stage !== 'remove' || withRemove || stage === 'remove'),
+    s =>
+      (inPart(s.stage) || s.stage === stage) &&
+      (s.stage !== 'template' || withTemplate || stage === 'template') &&
+      (s.stage !== 'remove' || withRemove || stage === 'remove'),
   );
   const index = counted.findIndex(s => s.stage === stage);
   const own = Math.max(0.1, stepSeconds);
@@ -1045,7 +1263,8 @@ export const CLEAR_LAYER_SECONDS = 2;
 
 /**
  * How long a draw of the "Draw fan" button usually takes, in seconds: saving the note, clearing the old guides, making
- * `guides` lines and placing them as one sticker (TASK-0107). No reload follows; holdMs doubles the estimate and adds 30 s.
+ * `guides` lines and placing them as one sticker (TASK-0107), with the wait after the guides' layer is opened (TASK-0114).
+ * No reload follows; holdMs doubles the estimate and adds 30 s.
  */
 export function fanDrawSeconds(guides: number): number {
   const save = DRAW_STAGES.find(s => s.stage === 'save')?.seconds ?? 0;
@@ -1073,6 +1292,14 @@ export function holdPattern(ms: number): number[] {
 /** Whether the draw asks again: less than HOLD_REARM_MS is left of the pattern that ends at `heldUntilMs`. */
 export function asksAgain(heldUntilMs: number, nowMs: number): boolean {
   return heldUntilMs - nowMs < HOLD_REARM_MS;
+}
+
+/**
+ * The device log line with how long the template read took to leave out thin template lines (TASK-0118), for the native
+ * reader and for the JavaScript one, for example "PGTIME template walls: native 1404x1872, 38 ms".
+ */
+export function templateWallsLine(reader: 'native' | 'JavaScript', width: number, height: number, ms: number): string {
+  return `PGTIME template walls: ${reader} ${width}x${height}, ${Math.round(ms)} ms`;
 }
 
 /** The device log line when the vibration service took the request, for example "PGTIME awake: asked for 300 s". */

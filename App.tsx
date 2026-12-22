@@ -4,31 +4,28 @@
  */
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
+import {Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import {PluginManager} from 'sn-plugin-lib';
 import {BUTTON_GUIDES} from './src/buttons';
-import {addCurvedLines, addGuideLines, curvedGuides, fanWithHorizon, guideLines, paintCurves, paintGuides, type CurvedLines, type GuideLines, type TwoPointsChoice} from './src/guides';
+import {DropDown, DropDownHost, type DropDownChoice} from './src/DropDown';
+import {ListWindow} from './src/ListWindow';
+import {fanWithHorizon, paintCurves, paintGuides, type CurvedLines, type GuideLines, type TwoPointsChoice} from './src/guides';
 import {readMarks, type MarksResult} from './src/marks';
-import {fanTowardHorizon, pageRect, type Rect} from './src/perspective';
+import {fanTowardHorizon, pageRect} from './src/perspective';
 import {
-  CURVED_NEEDS_MESSAGE,
   HORIZON_CHOICES,
   LINE_WIDTH_DEFAULT,
   PEN_SIZES,
-  penSizeLabel,
   LINES_CHOICES,
   LINE_COLOURS,
   LINE_COUNT_DEFAULT,
   LINE_COUNT_MAX,
   LINE_COUNT_MIN,
-  READING_TEMPLATE_MESSAGE,
   SPOKES_CHOICES,
   BEND_CHOICES,
   BEND_DEFAULT,
   type BendChoice,
   TWO_POINTS_CHOICES,
-  cutCurvedLines,
-  cutGuideLines,
   describeMarks,
   guidesInput,
   guidesScreenState,
@@ -48,6 +45,11 @@ import {
   resolveLayerChoice,
   stepLineCount,
   targetRects,
+  FINDING_PANEL_STEP,
+  planGuides,
+  panelWithoutRead,
+  readProblems,
+  type PanelFound,
   GUIDES_LAYER_NAME,
   freshLayerName,
   isNoteFile,
@@ -63,10 +65,10 @@ import {
   type DrawStage,
   OLD_GUIDES_CHOICES,
   OLD_GUIDES_DEFAULT,
+  afterDrawLog,
   afterDrawMessage,
   fanRows,
   type OldGuidesChoice,
-  showsMoreBelow,
   fanDrawSeconds,
   holdMs,
 } from './src/plan';
@@ -76,17 +78,17 @@ import {
   readCurrentPage,
   readLayers,
   prepareTemplateRegion,
-  timed,
+  timedNow,
   closeScreen,
   setProgressListener,
   readLassoShapes,
   whileAwake,
   type DrawReport,
+  type Drawable,
   type PageInfo,
 } from './src/supernote';
 import {choiceKey, choiceLabel, isTicked, panelChoices, sourcesAfterRemember, sourcesSummary, startingSources, toggleChoice, type PanelSources} from './src/panels';
 import type {MarkShape} from './src/marks';
-import type {Point} from './src/perspective';
 
 /** Dark grey is the colour the screen opens with, since the first device run (light grey was too faint). */
 const DEFAULT_SHADE = LINE_COLOURS.find(c => c.penColor === PEN_COLOR.darkGray) ?? LINE_COLOURS[0];
@@ -109,6 +111,8 @@ let twoPointsMemory: TwoPointsChoice = 'directions';
 let horizonMemory: HorizonChoice = 'thick';
 /** The last "Line width" choice, in pen units, kept the same way; 0.05 until the user chooses another. */
 let lineWidthMemory = LINE_WIDTH_DEFAULT;
+/** The "Line width" drop-down's choices: every pen size, its pen units as the value and its size as the label. */
+const LINE_WIDTH_CHOICES: DropDownChoice<number>[] = PEN_SIZES.map(s => ({value: s.units, label: s.label}));
 /** The last "Old guides" choice (Replace or Keep), kept the same way; Replace until the user chooses Keep (TASK-0064). */
 let oldGuidesMemory: OldGuidesChoice = OLD_GUIDES_DEFAULT;
 
@@ -177,42 +181,6 @@ function SettingRow({
   );
 }
 
-/**
- * A scrolling list that fills the space above the footer. While the list is longer than its window and not scrolled to the
- * end, "▼ More below" shows over its bottom edge (`showsMoreBelow`, TASK-0065), so a row below the Draw button is not missed.
- */
-function ListWindow({children}: {children: React.ReactNode}): React.JSX.Element {
-  const sizes = useRef({content: 0, window: 0, y: 0});
-  const [more, setMore] = useState(false);
-  const update = () => setMore(showsMoreBelow(sizes.current.content, sizes.current.window, sizes.current.y));
-  return (
-    <View style={styles.scroll}>
-      <ScrollView
-        style={styles.scroll}
-        scrollEventThrottle={100}
-        onLayout={e => {
-          sizes.current.window = e.nativeEvent.layout.height;
-          update();
-        }}
-        onContentSizeChange={(_w, h) => {
-          sizes.current.content = h;
-          update();
-        }}
-        onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
-          sizes.current.y = e.nativeEvent.contentOffset.y;
-          update();
-        }}>
-        {children}
-      </ScrollView>
-      {more && (
-        <View style={styles.moreBelow} pointerEvents="none">
-          <Text style={styles.moreBelowText}>▼ More below</Text>
-        </View>
-      )}
-    </View>
-  );
-}
-
 /** The round black ✓ that marks the chosen row of a choice list. */
 function Tick(): React.JSX.Element {
   return (
@@ -235,7 +203,7 @@ function Toggle({on, onPress}: {on: boolean; onPress: () => void}): React.JSX.El
 }
 
 function App(): React.JSX.Element {
-  const [subPage, setSubPage] = useState<'main' | 'layer' | 'edges' | 'width'>('main');
+  const [subPage, setSubPage] = useState<'main' | 'layer' | 'edges'>('main');
   const [mode, setMode] = useState<'draw' | 'guides'>('draw');
   const [page, setPage] = useState<PageInfo | null>(null);
   const [count, setCount] = useState(LINE_COUNT_DEFAULT);
@@ -263,24 +231,23 @@ function App(): React.JSX.Element {
   /** Whether this draw reads the template, so the bar counts its share; and the fullest the bar has been, so it never goes back. */
   const drawRun = useRef({withTemplate: false, templateSeconds: TEMPLATE_SECONDS_NATIVE, peak: 0, full: false});
   const [, setTick] = useState(0);
+  /**
+   * The panel the page read found when the guides screen opened (TASK-0116), with the key of the settings it was read for: the
+   * opening, the page and the "Panel edges" ticks. A result for other settings is not used.
+   */
+  const [panelRead, setPanelRead] = useState<{key: string; found: PanelFound} | null>(null);
   useEffect(() => {
     setProgressListener((stage, label, fraction, expected) =>
       setStep(prev => ({stage, label, fraction, expected, since: prev && prev.label === label ? prev.since : Date.now()})),
     );
     return () => setProgressListener(null);
   }, []);
-  useEffect(() => {
-    drawRun.current = {withTemplate: false, templateSeconds: TEMPLATE_SECONDS_NATIVE, peak: 0, full: false};
-    if (!busy) {
-      setStep(null);
-      return;
-    }
-    // Redraw each second, so the bar of a slow device call keeps filling and never looks stuck.
-    const id = setInterval(() => setTick(t => t + 1), 1000);
-    return () => clearInterval(id);
-  }, [busy]);
   const [marks, setMarks] = useState<MarksResult | null>(null);
   const [lasso, setLasso] = useState<MarkShape[]>([]);
+  /** True once the page's layers are read for this opening, so the "Panel edges" ticks are known and the page can be read. */
+  const [layersKnown, setLayersKnown] = useState(false);
+  /** How many times the screen was opened; part of the page read's key, so a new opening reads again. */
+  const openings = useRef(0);
   /** What was picked on the "Panel edges" sub-page (or remembered from last time); the row shows it only if this page offers it. */
   const [stopAtPick, setStopAtPick] = useState<PanelSources | null>(stopAtMemory);
   const setStopAt = (v: PanelSources) => {
@@ -329,6 +296,10 @@ function App(): React.JSX.Element {
         setSubPage('main');
         setMessage('');
         setMarks(null);
+        // Each opening reads the page for the panel afresh (TASK-0116).
+        openings.current += 1;
+        setPanelRead(null);
+        setLayersKnown(false);
         if (event.id === BUTTON_GUIDES) {
           setMode('guides');
           setPage(null);
@@ -349,6 +320,7 @@ function App(): React.JSX.Element {
                   const first = defaultLayerChoice(found ?? []);
                   setLayerPick(first.kind === 'existing' ? first.layerId : 'new');
                   setNewName(freshLayerName(found ?? []));
+                  setLayersKnown(true);
                 },
                 (e: Error) => setMessage(e.message),
               );
@@ -382,9 +354,17 @@ function App(): React.JSX.Element {
     return () => sub.remove();
   }, []);
 
-  /** A clean draw closes the screen; a failure or a note to read keeps it open with one plain sentence. */
-  const finishDraw = useCallback(async (drawn: DrawReport) => {
+  /**
+   * A draw whose guides reached the page closes the screen, and what the screen used to say about it goes to the device log
+   * (`readNotes`: a page read that went wrong). A failure, or a note that could not be reloaded, keeps the screen open with
+   * one plain sentence (TASK-0117).
+   */
+  const finishDraw = useCallback(async (drawn: DrawReport, readNotes: string[] = []) => {
     if (closesAfterDraw(drawn)) {
+      const logged = afterDrawLog(drawn, readNotes);
+      if (logged) {
+        console.log(logged);
+      }
       // Show the bar full for a moment, so the draw visibly ends before the screen closes (Edwin: "the last block never filled").
       drawRun.current.full = true;
       setTick(t => t + 1);
@@ -451,126 +431,171 @@ function App(): React.JSX.Element {
     [recognition, stopChoices, stopAtPick],
   );
 
+  /** The marks as input for the guides; one object per change of the marks or the "Lines" choice, so the guides below are cut only when needed. */
+  const input = useMemo(() => (marks ? guidesInput(marks, linesChoice) : null), [marks, linesChoice]);
+  const centre = useMemo(() => markCentre(lasso), [lasso]);
+  const onMainGuides = mode === 'guides' && subPage === 'main';
   /**
-   * "Lines: Curved": fish-eye for one point, four-point for two level points; each curve is one element. `tilt` is the
-   * lean of a lone cross (radians); the fish-eye guides turn with it, the others ignore it (TASK-0066).
+   * The panel when the page need not be read (lassoed frames, a PDF, a recognition note, nothing ticked under "Panel edges"),
+   * so the guides are cut at once (TASK-0116). Null while the page must be read.
    */
-  const drawCurved = useCallback(async (p: PageInfo, points: Point[], panels: Rect[], circle: {centre: Point; radius: number} | null, box: boolean, tilt: number | undefined) => {
-    const opts = {spokes, bend, circle, box, twoPoints, floorGrid: grid, tilt};
-    const curves: CurvedLines = {horizons: [], others: []};
-    let removeIn: Rect[] = panels.length > 0 ? panels : [pageRect(p.size)];
-    let found: Awaited<ReturnType<typeof prepareTemplateRegion>> | null = null;
-    if (panels.length > 0) {
-      for (const rect of targetRects(panels, p.size)) {
-        const one = curvedGuides(points, rect, count, opts);
-        if (!one) {
-          setMessage(CURVED_NEEDS_MESSAGE);
-          return;
-        }
-        addCurvedLines(curves, one);
-      }
-    } else {
-      found = await prepareTemplateRegion(p, markCentre(lasso), lasso, stopAt, () => setMessage(READING_TEMPLATE_MESSAGE));
-      const rect = found.target ? found.target.bounds : pageRect(p.size);
-      const whole = curvedGuides(points, rect, count, opts);
-      if (!whole) {
-        setMessage(CURVED_NEEDS_MESSAGE);
+  const unread = useMemo<PanelFound | null>(() => {
+    if (!page || !input) {
+      return null;
+    }
+    if (input.panels.length > 0) {
+      return {target: null, notes: []};
+    }
+    return panelWithoutRead(page.filePath, centre, stopAt);
+  }, [page, input, centre, stopAt]);
+  /**
+   * The key of the page read the screen needs now: the opening, the page and the "Panel edges" ticks (a change of the "Layer"
+   * row that hides a layer from "Panel edges" changes the ticks). Null when no read is needed or the layers are not read yet.
+   */
+  const readKey =
+    mode === 'guides' && page && input && layersKnown && layerVerdict.canDraw && !unread
+      ? JSON.stringify([openings.current, page.filePath, page.page, stopAt.template, stopAt.layers.map(l => [l.layerId, l.name])])
+      : null;
+  /** What the read needs, kept for the read that starts when the key changes. */
+  const readArgs = useRef({page, centre, lasso, stopAt});
+  readArgs.current = {page, centre, lasso, stopAt};
+  /** The key the screen wants now, so a read that ends for older settings is thrown away. */
+  const wantedKey = useRef<string | null>(null);
+  wantedKey.current = readKey;
+  /** The reads run one after another, so two never talk to the device at once; the key of the last read asked for and of the last read done. */
+  const readQueue = useRef<Promise<void>>(Promise.resolve());
+  const readAsked = useRef<string | null>(null);
+  const readDone = useRef<string | null>(null);
+  /** True once a draw from this screen changed the page, so the next draw lists the page's elements again. */
+  const pageChanged = useRef(false);
+  // Reads the page for the panel once the screen knows the lasso and the layers, and again when the "Panel edges" ticks change.
+  // It starts only on the main screen, so ticks changed on the "Panel edges" page are read once, on return (TASK-0116).
+  useEffect(() => {
+    if (!readKey || !onMainGuides || busy || readAsked.current === readKey) {
+      return;
+    }
+    readAsked.current = readKey;
+    const key = readKey;
+    readQueue.current = readQueue.current.then(async () => {
+      const args = readArgs.current;
+      // A read whose settings were changed before it started, or that an earlier read already did, is skipped.
+      if (wantedKey.current !== key || readDone.current === key || !args.page) {
         return;
       }
-      if (found.target) {
-        const {region} = found.target;
-        addCurvedLines(curves, cutCurvedLines(whole, region, null));
-        removeIn = [found.target.bounds];
-      } else {
-        addCurvedLines(curves, whole);
+      const p = args.page;
+      let result: PanelFound;
+      try {
+        // The read can take seconds; the tablet is held awake for it and let go when it ends (TASK-0070, ISS-0003).
+        result = await whileAwake(holdMs(null), () => prepareTemplateRegion(p, args.centre, args.lasso, args.stopAt));
+      } catch (e) {
+        result = {target: null, notes: [(e as Error).message]};
       }
-    }
-    if (curves.horizons.length + curves.others.length === 0) {
-      setMessage('No guide line fits inside the box. ' + (found ? found.notes.join(' ') : ''));
+      readDone.current = key;
+      if (readAsked.current === key) {
+        readAsked.current = null;
+      }
+      // A result for settings the screen no longer shows is thrown away.
+      if (wantedKey.current === key) {
+        pageChanged.current = false;
+        setPanelRead({key, found: result});
+      }
+    });
+  }, [readKey, onMainGuides, busy]);
+  /** The panel the guides fill: found at once, or by the read for the settings shown now; null while the read runs. */
+  const found = unread ?? (readKey !== null && panelRead?.key === readKey ? panelRead.found : null);
+  /** True from the moment the screen needs a page read until it ends: the screen shows the read's steps and keeps Draw off. */
+  const reading = readKey !== null && found === null;
+  /** What the progress row is showing: the page read when the screen opens, a draw, or nothing. */
+  const phase = busy ? 'draw' : reading ? 'read' : null;
+  useEffect(() => {
+    drawRun.current = {withTemplate: false, templateSeconds: TEMPLATE_SECONDS_NATIVE, peak: 0, full: false};
+    if (phase === null) {
+      setStep(null);
       return;
     }
-    setMessage('Drawing…');
-    const painted = paintCurves(curves, shade.penColor, horizonColour(shade.penColor), horizonWidth(horizon, lineWidth), lineWidth);
-    const drawn = await drawSegments(
-      painted.map(c => c.points),
-      p,
-      removeIn,
-      {penColor: shade.penColor, penWidth: lineWidth},
-      painted.map(c => c.penColor),
-      {widths: painted.map(c => c.penWidth), parts: painted.map(c => c.part), layer: layerChoice, region: found?.target?.region ?? null, listed: found?.listed, oldGuides},
-    );
-    await finishDraw(drawn);
-  }, [count, spokes, bend, twoPoints, grid, shade, horizon, lineWidth, lasso, stopAt, layerChoice, oldGuides, finishDraw]);
+    // Redraw each second, so the bar of a slow device call keeps filling and never looks stuck.
+    const id = setInterval(() => setTick(t => t + 1), 1000);
+    return () => clearInterval(id);
+  }, [phase]);
+  const pageSize = page?.size ?? null;
+  /** The guides Draw will put on the page, cut to the panel; made again only when a row that shapes them changes. */
+  const plan = useMemo(() => {
+    if (!input || !pageSize || !found) {
+      return null;
+    }
+    const make = () => planGuides(input, pageSize, {lines: linesChoice, count, verticals, floorGrid: grid, spokes, bend, twoPoints}, found);
+    return found.target ? timedNow('panel: cut guides', make) : make();
+  }, [input, pageSize, found, linesChoice, count, verticals, grid, spokes, bend, twoPoints]);
+  /** The rectangles the guides fill, for the screen's check: the frames, the panel found, or the page until the read ends. */
+  const checkRects = useMemo(
+    () => {
+      const size = pageSize ?? {width: 1920, height: 2560};
+      if (input && input.panels.length > 0) {
+        return targetRects(input.panels, size);
+      }
+      return [found?.target ? found.target.bounds : pageRect(size)];
+    },
+    [input, pageSize, found],
+  );
+  const screen = useMemo(
+    () =>
+      input
+        ? guidesScreenState(input.points, checkRects, linesChoice, twoPoints, spokes, {bend, circle: input.circle, box: input.fromBox, floorGrid: grid, tilt: input.tilt})
+        : null,
+    [input, checkRects, linesChoice, twoPoints, spokes, bend, grid],
+  );
+  /** The sentence above Draw when no guide line fits, or when the page read went wrong (the guides then cover the page). */
+  const planNotice = plan?.refusal && plan.refusal !== screen?.message ? plan.refusal : found ? readProblems(found.notes).join(' ') : '';
 
   const drawGuides = useCallback(async () => {
-    const input = marks ? guidesInput(marks, linesChoice) : null;
-    if (!page || !marks || !input) {
+    if (!page || !plan) {
       return;
     }
-    const points = input.points;
-    const panels = input.panels;
-    const curved = linesChoice === 'curved';
-    // A lone cross whose flatter bar leans tilts the one-point horizon, straight or fish-eye (TASK-0066).
-    const tilt = input.tilt;
+    // A second guard: Draw is off while the plan refuses, so this is not reached (TASK-0116).
+    if (plan.refusal) {
+      setMessage(plan.refusal);
+      return;
+    }
     setBusy(true);
     setMessage('Drawing…');
     try {
-      // The tablet is held awake from before the first device call, the template read (TASK-0070). The number of guides
-      // is known only after it, so the draw's time cannot be estimated here.
+      // The tablet is held awake from before the first device call (TASK-0070). The panel was found when the screen opened, so
+      // the draw starts with its first drawing step.
       await whileAwake(holdMs(null), async () => {
-        if (curved) {
-          await drawCurved(page, points, panels, input.circle, input.fromBox, tilt);
-          return;
-        }
-        let lines: GuideLines = {horizons: [], others: []};
-        let removeIn: Rect[] = panels.length > 0 ? panels : [pageRect(page.size)];
-        let found: Awaited<ReturnType<typeof prepareTemplateRegion>> | null = null;
-        if (panels.length > 0) {
-          // Frames drawn by hand win over template boxes.
-          for (const rect of targetRects(panels, page.size)) {
-            const one = guideLines(points, rect, count, {verticals, tilt, floorGrid: grid});
-            addGuideLines(lines, one);
-          }
-        } else {
-          found = await prepareTemplateRegion(page, markCentre(lasso), lasso, stopAt, () => setMessage(READING_TEMPLATE_MESSAGE));
-          if (found.target) {
-            const whole = guideLines(points, found.target.bounds, count, {verticals, tilt, floorGrid: grid});
-            const region = found.target.region;
-            lines = await timed('panel: cut guides', async () => cutGuideLines(whole, points, region, null));
-            removeIn = [found.target.bounds];
-          } else {
-            lines = guideLines(points, targetRects([], page.size)[0], count, {verticals, tilt, floorGrid: grid});
-          }
-          if (lines.horizons.length + lines.others.length === 0) {
-            setMessage('No guide line fits inside the box. ' + found.notes.join(' '));
-            return;
-          }
-          setMessage('Drawing…');
-        }
-        const painted = paintGuides(lines, shade.penColor, horizonColour(shade.penColor), horizonWidth(horizon, lineWidth), lineWidth);
+        const look = [shade.penColor, horizonColour(shade.penColor), horizonWidth(horizon, lineWidth), lineWidth] as const;
+        const painted: {shape: Drawable; penColor: number; penWidth: number; part: string}[] = plan.curved
+          ? paintCurves(plan.lines as CurvedLines, ...look).map(c => ({shape: c.points, penColor: c.penColor, penWidth: c.penWidth, part: c.part}))
+          : paintGuides(plan.lines as GuideLines, ...look).map(g => ({shape: g.segment, penColor: g.penColor, penWidth: g.penWidth, part: g.part}));
         const drawn = await drawSegments(
-          painted.map(p => p.segment),
+          painted.map(p => p.shape),
           page,
-          removeIn,
+          plan.removeIn,
           {penColor: shade.penColor, penWidth: lineWidth},
           painted.map(p => p.penColor),
-          {widths: painted.map(p => p.penWidth), parts: painted.map(p => p.part), layer: layerChoice, region: found?.target?.region ?? null, listed: found?.listed, oldGuides},
+          {widths: painted.map(p => p.penWidth), parts: painted.map(p => p.part), layer: layerChoice, region: plan.region, listed: pageChanged.current ? undefined : plan.listed, oldGuides},
         );
-        await finishDraw(drawn);
+        await finishDraw(drawn, found ? readProblems(found.notes) : []);
       });
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
+      // The page changed: a next draw from this screen lists the page's elements again (the panel stays as it was).
+      pageChanged.current = true;
       setBusy(false);
     }
-  }, [page, marks, count, shade, horizon, lineWidth, lasso, stopAt, verticals, grid, linesChoice, drawCurved, layerChoice, oldGuides, finishDraw]);
+  }, [page, plan, found, shade, horizon, lineWidth, layerChoice, oldGuides, finishDraw]);
 
-  const input = marks ? guidesInput(marks, linesChoice) : null;
-  const screen = input
-    ? guidesScreenState(input.points, input.panels[0] ?? pageRect(page?.size ?? {width: 1920, height: 2560}), linesChoice, input.fromBox, twoPoints, spokes)
-    : null;
   const canDraw =
-    !!page && !busy && !!input && !!screen && screen.canDraw && layerVerdict.canDraw && (!isNote || layerTarget !== null);
+    !!page &&
+    !busy &&
+    !reading &&
+    !!input &&
+    !!screen &&
+    screen.canDraw &&
+    !!plan &&
+    plan.refusal === null &&
+    layerVerdict.canDraw &&
+    (!isNote || layerTarget !== null);
 
   const choiceButton = (key: string, label: string, on: boolean, onPress: () => void) => (
     <Pressable key={key} style={[styles.choice, on && styles.choiceOn]} onPress={onPress}>
@@ -622,15 +647,8 @@ function App(): React.JSX.Element {
       ))}
     </View>,
   );
-  const widthRow = described(
-    'width',
-    'Line width',
-    <View style={styles.controls}>
-      <Text style={styles.value}>{penSizeLabel(lineWidth)}</Text>
-      <Text style={styles.chevron}>›</Text>
-    </View>,
-    () => setSubPage('width'),
-  );
+  // A drop-down that opens the pen sizes over the screen (TASK-0113, REF-0008 "The drop-down"); no page of its own.
+  const widthRow = described('width', 'Line width', <DropDown name="Line width" value={lineWidth} choices={LINE_WIDTH_CHOICES} onChange={setLineWidth} />);
   const horizonRow = described(
     'horizon',
     'Horizon',
@@ -658,7 +676,6 @@ function App(): React.JSX.Element {
   const layerValue = layerPick === 'new' ? (newName.trim() === '' ? 'New layer' : newName.trim()) : (layerTarget?.name ?? '');
   const onLayerPage = subPage === 'layer' && (mode === 'guides' || fanLayerRow);
   const onEdgesPage = mode === 'guides' && subPage === 'edges';
-  const onWidthPage = subPage === 'width';
   const edgesValue = sourcesSummary(stopAt);
 
   /** How full the draw's one bar is: never less than it has been during this draw. */
@@ -671,25 +688,31 @@ function App(): React.JSX.Element {
       // The step says how long it expects: 1 s in the native module, 26 s once the JavaScript decode has taken over.
       drawRun.current.templateSeconds = step.expected ?? drawRun.current.templateSeconds;
     }
+    // The page read when the screen opens has its own bar, and the draw after it starts on an empty one (TASK-0116).
+    const part = phase === 'read' ? 'read' : 'draw';
     const share = step
-      ? drawShare(step.stage, step.fraction, (Date.now() - step.since) / 1000, step.expected ?? 1, drawRun.current.withTemplate, oldGuides !== 'keep', drawRun.current.templateSeconds)
+      ? drawShare(step.stage, step.fraction, (Date.now() - step.since) / 1000, step.expected ?? 1, drawRun.current.withTemplate, oldGuides !== 'keep', drawRun.current.templateSeconds, part)
       : 0;
     drawRun.current.peak = Math.max(drawRun.current.peak, share);
     return progressBar(drawRun.current.peak);
   };
 
-  /** The pinned bottom of the screen: while drawing, the step's name at the left and one bar for the whole draw at the right; otherwise a message from the last draw. Then the full-width black button. */
-  const footer = (label: string, enabled: boolean, onPress: () => void) => (
+  /**
+   * The pinned bottom of the screen: while the page is read for the panel or a draw runs, the step's name at the left and one bar
+   * at the right; otherwise a message from the last draw, or `notice` (the guides screen's "no guide line fits" sentence or a
+   * failed page read, TASK-0116). Then the full-width black button.
+   */
+  const footer = (label: string, enabled: boolean, onPress: () => void, notice: string = '') => (
     <View style={styles.footer}>
-      {busy ? (
+      {phase !== null ? (
         <View style={styles.progressRow}>
           <Text style={styles.progressLabel} numberOfLines={1}>
-            {step ? step.label : message}
+            {step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP}
           </Text>
           <Text style={styles.progressBar}>{drawBar()}</Text>
         </View>
       ) : (
-        message !== '' && <Text style={styles.footerMessage}>{message}</Text>
+        (message !== '' || notice !== '') && <Text style={styles.footerMessage}>{message !== '' ? message : notice}</Text>
       )}
       <Pressable style={[styles.drawButton, !enabled && styles.disabled]} disabled={!enabled} onPress={onPress}>
         <Text style={styles.drawButtonText}>{label}</Text>
@@ -697,192 +720,179 @@ function App(): React.JSX.Element {
     </View>
   );
 
-  const title =
-    onWidthPage ? 'Line width' : onLayerPage ? 'Layer' : mode === 'guides' ? (onEdgesPage ? 'Panel edges' : 'Perspective guides') : 'One-point perspective';
+  const title = onLayerPage ? 'Layer' : mode === 'guides' ? (onEdgesPage ? 'Panel edges' : 'Perspective guides') : 'One-point perspective';
 
   return (
     <View style={styles.container}>
-      <TitleBar title={title} onBack={onWidthPage || onLayerPage || onEdgesPage ? () => setSubPage('main') : undefined} />
+      {/* The host lets the Line width drop-down open its list over the whole screen, list and footer included (TASK-0113). */}
+      <DropDownHost>
+        <TitleBar title={title} onBack={onLayerPage || onEdgesPage ? () => setSubPage('main') : undefined} />
 
-      {onWidthPage ? (
-        <ListWindow>
-          {PEN_SIZES.map(s => (
-            <SettingRow
-              key={s.label}
-              name={s.label}
-              bold
-              onPress={() => {
-                setLineWidth(s.units);
-                setSubPage('main');
-              }}>
-              {lineWidth === s.units && <Tick />}
-            </SettingRow>
-          ))}
-        </ListWindow>
-      ) : mode === 'guides' && onEdgesPage ? (
-        <ListWindow>
-          {stopChoices.map(c => (
-            <SettingRow key={choiceKey(c)} name={choiceLabel(c)} bold onPress={() => setStopAt(toggleChoice(stopAt, c, stopChoices))}>
-              {isTicked(stopAt, c) && <Tick />}
-            </SettingRow>
-          ))}
-        </ListWindow>
-      ) : onLayerPage ? (
-        <ListWindow>
-          {layersTopFirst(layers ?? []).map(l => (
-            <SettingRow
-              key={l.layerId}
-              name={l.name}
-              bold
-              onPress={() => {
-                setLayerPick(l.layerId);
-                setSubPage('main');
-              }}>
-              {layerPick === l.layerId && <Tick />}
-            </SettingRow>
-          ))}
-          <SettingRow name="+ New layer" bold disabled={!canMakeLayer(layers ?? [])} onPress={() => setLayerPick('new')}>
-            {layerPick === 'new' && <Tick />}
-          </SettingRow>
-          {!canMakeLayer(layers ?? []) && <Text style={styles.found}>{PAGE_FULL_MESSAGE}</Text>}
-          {layerPick === 'new' && (
-            <View style={styles.nameBox}>
-              <TextInput
-                style={styles.nameInput}
-                value={newName}
-                onChangeText={setNewName}
-                placeholder="Layer name"
-                placeholderTextColor="#777777"
-                autoCorrect={false}
-              />
-            </View>
-          )}
-        </ListWindow>
-      ) : mode === 'guides' ? (
-        <>
+        {mode === 'guides' && onEdgesPage ? (
           <ListWindow>
-            <Text style={styles.found}>
-              {marks ? describeMarks(marks, page?.size) : message !== '' ? '' : 'Reading the selection…'}
-            </Text>
-
-            {marks && marks.kind === 'error' && input && (
-              <Text style={styles.found}>
-                {`A large circle: radius ${Math.round(input.circle?.radius ?? 0)} px. Curved guides use it as the fish-eye circle.`}
-              </Text>
+            {stopChoices.map(c => (
+              <SettingRow key={choiceKey(c)} name={choiceLabel(c)} bold onPress={() => setStopAt(toggleChoice(stopAt, c, stopChoices))}>
+                {isTicked(stopAt, c) && <Tick />}
+              </SettingRow>
+            ))}
+          </ListWindow>
+        ) : onLayerPage ? (
+          <ListWindow>
+            {layersTopFirst(layers ?? []).map(l => (
+              <SettingRow
+                key={l.layerId}
+                name={l.name}
+                bold
+                onPress={() => {
+                  setLayerPick(l.layerId);
+                  setSubPage('main');
+                }}>
+                {layerPick === l.layerId && <Tick />}
+              </SettingRow>
+            ))}
+            <SettingRow name="+ New layer" bold disabled={!canMakeLayer(layers ?? [])} onPress={() => setLayerPick('new')}>
+              {layerPick === 'new' && <Tick />}
+            </SettingRow>
+            {!canMakeLayer(layers ?? []) && <Text style={styles.found}>{PAGE_FULL_MESSAGE}</Text>}
+            {layerPick === 'new' && (
+              <View style={styles.nameBox}>
+                <TextInput
+                  style={styles.nameInput}
+                  value={newName}
+                  onChangeText={setNewName}
+                  placeholder="Layer name"
+                  placeholderTextColor="#777777"
+                  autoCorrect={false}
+                />
+              </View>
             )}
-
-            {settingsShown && showRow('oldGuides') && oldGuidesRow}
-            {settingsShown && countRow}
-            {settingsShown && colourRow}
-            {settingsShown && widthRow}
-            {settingsShown && horizonRow}
-
-            {settingsShown &&
-              described(
-                'lines',
-                'Lines',
-                <View style={styles.choiceGroup}>
-                  {LINES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === linesChoice, () => setLinesChoice(c.value)))}
-                </View>,
-              )}
-
-            {input &&
-              showRow('spokes') &&
-              described(
-                'spokes',
-                'Spokes',
-                <View style={styles.choiceGroup}>
-                  {SPOKES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === spokes, () => setSpokes(c.value)))}
-                </View>,
-              )}
-
-            {input &&
-              showRow('bend') &&
-              described(
-                'bend',
-                'Bend',
-                <View style={styles.choiceGroup}>
-                  {BEND_CHOICES.map(c => choiceButton(c.value, c.label, c.value === bend, () => setBend(c.value)))}
-                </View>,
-              )}
-
-            {input &&
-              showRow('type') &&
-              described(
-                'type',
-                'Type',
-                <View style={styles.choiceGroup}>
-                  {TWO_POINTS_CHOICES.map(c => choiceButton(c.value, c.label, c.value === twoPoints, () => setTwoPoints(c.value)))}
-                </View>,
-              )}
-
-            {screen?.message && <Text style={styles.found}>{screen.message}</Text>}
-
-            {input &&
-              showRow('verticals') &&
-              described('verticals', 'Vertical lines', <Toggle on={verticals} onPress={() => setVerticals(!verticals)} />, () => setVerticals(!verticals))}
-
-            {input &&
-              showRow('grid') &&
-              described('grid', 'Floor grid', <Toggle on={grid} onPress={() => setGrid(!grid)} />, () => setGrid(!grid))}
-
-            {input &&
-              showRow('stopAt') &&
-              described(
-                'stopAt',
-                'Panel edges',
-                <View style={styles.controls}>
-                  <Text style={[styles.value, styles.valueOneLine]} numberOfLines={1}>
-                    {edgesValue}
-                  </Text>
-                  <Text style={styles.chevron}>›</Text>
-                </View>,
-                () => setSubPage('edges'),
-              )}
-
-            {input &&
-              layers &&
-              showRow('layer') &&
-              described(
-                'layer',
-                'Layer',
-                <View style={styles.controls}>
-                  <Text style={styles.value}>{layerValue}</Text>
-                  <Text style={styles.chevron}>›</Text>
-                </View>,
-                () => setSubPage('layer'),
-              )}
-            {layerVerdict.message && (input || (page && (isNote || recognition))) && <Text style={styles.found}>{layerVerdict.message}</Text>}
-
           </ListWindow>
-          {footer('Draw', canDraw, drawGuides)}
-        </>
-      ) : (
-        <>
-          <ListWindow>
-            <Text style={styles.found}>
-              {page ? `Page ${page.page + 1}: ${page.size.width} × ${page.size.height} px` : 'Reading the current page…'}
-            </Text>
-            {fanShown.includes('oldGuides') && oldGuidesRow}
-            {!noLayers && countRow}
-            {!noLayers && colourRow}
-            {!noLayers && widthRow}
-            {!noLayers && horizonRow}
-            {fanLayerRow &&
-              described(
-                'layer',
-                'Layer',
-                <View style={styles.controls}>
-                  <Text style={styles.value}>{layerValue}</Text>
-                  <Text style={styles.chevron}>›</Text>
-                </View>,
-                () => setSubPage('layer'),
+        ) : mode === 'guides' ? (
+          <>
+            <ListWindow>
+              <Text style={styles.found}>
+                {marks ? describeMarks(marks, page?.size) : message !== '' ? '' : 'Reading the selection…'}
+              </Text>
+
+              {marks && marks.kind === 'error' && input && (
+                <Text style={styles.found}>
+                  {`A large circle: radius ${Math.round(input.circle?.radius ?? 0)} px. Curved guides use it as the fish-eye circle.`}
+                </Text>
               )}
-            {(noLayers || recognition) && <Text style={styles.found}>{layerVerdict.message}</Text>}
-          </ListWindow>
-          {footer('Draw fan', !!page && !busy && !noLayers, draw)}
-        </>
-      )}
+
+              {settingsShown && showRow('oldGuides') && oldGuidesRow}
+              {settingsShown && countRow}
+              {settingsShown && colourRow}
+              {settingsShown && widthRow}
+              {settingsShown && horizonRow}
+
+              {settingsShown &&
+                described(
+                  'lines',
+                  'Lines',
+                  <View style={styles.choiceGroup}>
+                    {LINES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === linesChoice, () => setLinesChoice(c.value)))}
+                  </View>,
+                )}
+
+              {input &&
+                showRow('spokes') &&
+                described(
+                  'spokes',
+                  'Spokes',
+                  <View style={styles.choiceGroup}>
+                    {SPOKES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === spokes, () => setSpokes(c.value)))}
+                  </View>,
+                )}
+
+              {input &&
+                showRow('bend') &&
+                described(
+                  'bend',
+                  'Bend',
+                  <View style={styles.choiceGroup}>
+                    {BEND_CHOICES.map(c => choiceButton(c.value, c.label, c.value === bend, () => setBend(c.value)))}
+                  </View>,
+                )}
+
+              {input &&
+                showRow('type') &&
+                described(
+                  'type',
+                  'Type',
+                  <View style={styles.choiceGroup}>
+                    {TWO_POINTS_CHOICES.map(c => choiceButton(c.value, c.label, c.value === twoPoints, () => setTwoPoints(c.value)))}
+                  </View>,
+                )}
+
+              {screen?.message && <Text style={styles.found}>{screen.message}</Text>}
+
+              {input &&
+                showRow('verticals') &&
+                described('verticals', 'Vertical lines', <Toggle on={verticals} onPress={() => setVerticals(!verticals)} />, () => setVerticals(!verticals))}
+
+              {input &&
+                showRow('grid') &&
+                described('grid', 'Floor grid', <Toggle on={grid} onPress={() => setGrid(!grid)} />, () => setGrid(!grid))}
+
+              {input &&
+                showRow('stopAt') &&
+                described(
+                  'stopAt',
+                  'Panel edges',
+                  <View style={styles.controls}>
+                    <Text style={[styles.value, styles.valueOneLine]} numberOfLines={1}>
+                      {edgesValue}
+                    </Text>
+                    <Text style={styles.chevron}>›</Text>
+                  </View>,
+                  () => setSubPage('edges'),
+                )}
+
+              {input &&
+                layers &&
+                showRow('layer') &&
+                described(
+                  'layer',
+                  'Layer',
+                  <View style={styles.controls}>
+                    <Text style={styles.value}>{layerValue}</Text>
+                    <Text style={styles.chevron}>›</Text>
+                  </View>,
+                  () => setSubPage('layer'),
+                )}
+              {layerVerdict.message && (input || (page && (isNote || recognition))) && <Text style={styles.found}>{layerVerdict.message}</Text>}
+
+            </ListWindow>
+            {footer('Draw', canDraw, drawGuides, planNotice)}
+          </>
+        ) : (
+          <>
+            <ListWindow>
+              <Text style={styles.found}>
+                {page ? `Page ${page.page + 1}: ${page.size.width} × ${page.size.height} px` : 'Reading the current page…'}
+              </Text>
+              {fanShown.includes('oldGuides') && oldGuidesRow}
+              {!noLayers && countRow}
+              {!noLayers && colourRow}
+              {!noLayers && widthRow}
+              {!noLayers && horizonRow}
+              {fanLayerRow &&
+                described(
+                  'layer',
+                  'Layer',
+                  <View style={styles.controls}>
+                    <Text style={styles.value}>{layerValue}</Text>
+                    <Text style={styles.chevron}>›</Text>
+                  </View>,
+                  () => setSubPage('layer'),
+                )}
+              {(noLayers || recognition) && <Text style={styles.found}>{layerVerdict.message}</Text>}
+            </ListWindow>
+            {footer('Draw fan', !!page && !busy && !noLayers, draw)}
+          </>
+        )}
+      </DropDownHost>
     </View>
   );
 }
@@ -898,9 +908,6 @@ const styles = StyleSheet.create({
   barIcon: {fontSize: 34, color: '#ffffff'},
   /** The ‹ of a sub-page: a square's left and bottom borders turned 45 degrees, about as big as the ✕. */
   backChevron: {width: 22, height: 22, marginLeft: 8, borderLeftWidth: 2, borderBottomWidth: 2, borderColor: '#ffffff', transform: [{rotate: '45deg'}]},
-  scroll: {flex: 1},
-  moreBelow: {position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 28, paddingVertical: 6, backgroundColor: '#ffffff'},
-  moreBelowText: {fontSize: 20, color: '#000000'},
   found: {fontSize: 20, color: '#000000', marginHorizontal: 28, marginTop: 16},
   setting: {marginHorizontal: 28, paddingVertical: 16, borderBottomWidth: 2, borderBottomColor: '#000000', flexDirection: 'row', alignItems: 'flex-start'},
   settingText: {flex: 1, marginRight: 24, minHeight: 44, justifyContent: 'center'},

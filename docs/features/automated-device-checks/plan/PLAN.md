@@ -85,7 +85,7 @@ Counts: 48 computer only, 9 computer + manual, 9 manual only, 1 none. By task: T
 | 46 | TST-0005.12 | Computer (TASK-0088) | None: no template call is made, and the inserted guides span the whole page and cross the box lines. |
 | 47 | TST-0005.13 | Computer (TASK-0082) | Mount the screen again: the row shows "None". |
 | 48 | TST-0005.14 | Computer (TASK-0082) | Choose Main Layer: the row shows "Main Layer". |
-| 49 | TST-0005.15 | Computer (TASK-0087) | Keep: no `deleteElements` call, the screen stays open, and the "Done. Kept … old guides …" sentence shows. |
+| 49 | TST-0005.15 | Computer (TASK-0087) | Keep: no `deleteElements` call, the screen closes, and the "Done. Kept … old guides …" sentence goes to the device log (TASK-0117). |
 | 50 | TST-0005.16 | Computer (TASK-0087) | "Keep" is still chosen, and "Guides" in the note holds the old guides plus the new ones. |
 | 51 | TST-0005.17 | Computer (TASK-0087) | Replace after Keep: the close call, and one removal of every guide on the page. |
 | 52 | TST-0005.18 | Computer (TASK-0082) | Layers Sketch, Guides, Main Layer and the background: the "Layer" page order, no background, the tick on Guides, and "+ New layer" last. |
@@ -100,7 +100,7 @@ Counts: 48 computer only, 9 computer + manual, 9 manual only, 1 none. By task: T
 | 61 | TST-0005.27 | Computer (TASK-0082) | Open the screen again: the row shows "Guides". |
 | 62 | TST-0005.28 | Computer (TASK-0087) + manual | Computer: when `insertLayer` fails, nothing is drawn and the screen shows the error sentence. Manual: the tablet's own layer limit, and what the screen says with the tablet's real error. Only the tablet knows both. |
 | 63 | TST-0005.29 | Computer (TASK-0082) | Render with the toolbar button's id: the title, the page size, the four rows and "Draw fan". |
-| 64 | TST-0005.30 | Computer (TASK-0087) | Draw fan: the screen stays open with "Done. Close this screen to see the lines." |
+| 64 | TST-0005.30 | Computer (TASK-0087) | Draw fan: the screen closes by itself after a good draw, and the note holds the fan (TASK-0117; a failed fan draw stays open and says what failed). |
 | 65 | TST-0005.31 | Computer (TASK-0087) + manual | Computer: the fan screen calls `clearLayerElements` on "Guides", and the note keeps only the fan, which meets near (960, 1024). Manual: the earlier guides disappear from the screen; no other step uses `clearLayerElements`. |
 | 66 | TST-0005.32 | Computer (TASK-0082) | `getLayers` fails with code 804: the sentence, no rows, and Draw disabled. Code 804 was measured on the tablet earlier. |
 | 67 | TST-0005.33 | Manual | A judgement of how the screen looks. |
