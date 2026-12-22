@@ -9,7 +9,7 @@ import {CELL, PEN_UNITS_PER_PX, emptyGrid, inkMapRows, parsePng, templateWalls, 
 import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
 import {findPanel, stackRanks, wallsFromEntries, type PanelSources, type WallEntry} from './panels';
 import type {Point, Rect, Segment, Size} from './perspective';
-import {newDrawingId, writeTag} from './tag';
+import {isCompositionTag, newDrawingId, writeTag} from './tag';
 
 /** Pen colours the SDK accepts. */
 export const PEN_COLOR = {black: 0, darkGray: 157, lightGray: 201, white: WHITE_PEN} as const;
@@ -27,8 +27,8 @@ export const FILE_READ = 'plugin.permission.FILE:READ';
 export const FILE_WRITE = 'plugin.permission.FILE:WRITE';
 
 const WHY: Record<string, string> = {
-  [FILE_READ]: 'Perspective Guides reads the page size and lassoed shapes of the open note.',
-  [FILE_WRITE]: 'Perspective Guides adds guide lines to the open note.',
+  [FILE_READ]: 'Drawing Guides reads the page size and lassoed shapes of the open note.',
+  [FILE_WRITE]: 'Drawing Guides adds guide lines to the open note.',
 };
 
 /**
@@ -532,6 +532,25 @@ export async function drawSegments(
     switched = res.switched;
     return res.deleted;
   };
+  /** Takes the old guides numbered `nums` away, with the lasso when it can and else in the note's file; true when they are gone. */
+  const takeOff = async (listed: LayerElement[], nums: number[]): Promise<boolean> => {
+    say('remove', nums.length === 1 ? 'Removing 1 old guide' : 'Removing ' + nums.length + ' old guides', undefined, Math.max(1, nums.length * 0.065));
+    if (await lassoOff(listed, nums)) {
+      removed = nums.length;
+      lassoed = true;
+      console.log('PGLOG removed ' + nums.length + ' old guides with the lasso, ' + taggedAmong(listed, nums) + ' with the pg1 tag');
+      return true;
+    }
+    oldWay = true;
+    const del = (await timed('draw: deleteElements ' + nums.length, () => PluginFileAPI.deleteElements(page.filePath, page.page, nums))) as ApiResponse<boolean>;
+    if (!del?.success || del.result === false) {
+      return false;
+    }
+    removed = nums.length;
+    changedFile = true;
+    console.log('PGLOG removed ' + nums.length + ' old guides, ' + taggedAmong(listed, nums) + ' with the pg1 tag');
+    return true;
+  };
   const action = oldGuidesAction(exists, panels !== null, extra.oldGuides);
   if (action === 'keep') {
     // Nothing is removed. The guides in the panel are counted only from a list already read for the panel.
@@ -541,11 +560,27 @@ export async function drawSegments(
   } else if (action === 'clear-layer') {
     say('remove', 'Removing the old guides', undefined, CLEAR_LAYER_SECONDS);
     // The fan screen's layer holds the plugin's guides; they go with the lasso when every element on it is one of them.
+    // Composition guides may share the layer (TASK-0121): then only the perspective guides go, and the layer is never cleared.
     const listed = await listElements(page);
     const onLayer = (listed ?? []).filter(el => el?.layerNum === layerId && typeof el.numInPage === 'number').map(el => el.numInPage as number);
-    if (listed && onLayer.length === 0) {
+    if (!listed) {
+      // What the layer holds is not known, so nothing on it is removed.
+      note = 'Could not remove the old guides.';
+    } else if (listed.some(el => el?.layerNum === layerId && isCompositionTag(el.userData))) {
+      note = 'Could not remove the old guides.';
+      try {
+        const nums = guideElementsToRemove(listed, layerId, [WHOLE_LAYER]);
+        if (nums.length === 0) {
+          note = 'No old guides on this layer.';
+        } else if (await takeOff(listed, nums)) {
+          note = 'Removed the old guides.';
+        }
+      } catch {
+        // keep the sentence above
+      }
+    } else if (onLayer.length === 0) {
       note = 'No old guides on this layer.';
-    } else if (listed && (await lassoOff(listed, onLayer))) {
+    } else if (await lassoOff(listed, onLayer)) {
       removed = onLayer.length;
       lassoed = true;
       note = 'Removed the old guides.';
@@ -569,23 +604,8 @@ export async function drawSegments(
         const nums = guideElementsToRemove(listed.result, layerId, panels, undefined, extra.region);
         if (nums.length === 0) {
           note = 'No old guides in this panel.';
-        } else {
-          say('remove', nums.length === 1 ? 'Removing 1 old guide' : 'Removing ' + nums.length + ' old guides', undefined, Math.max(1, nums.length * 0.065));
-          if (await lassoOff(listed.result, nums)) {
-            removed = nums.length;
-            lassoed = true;
-            note = 'Removed the old guides in this panel.';
-            console.log('PGLOG removed ' + nums.length + ' old guides with the lasso, ' + taggedAmong(listed.result, nums) + ' with the pg1 tag');
-          } else {
-            oldWay = true;
-            const del = (await timed('draw: deleteElements ' + nums.length, () => PluginFileAPI.deleteElements(page.filePath, page.page, nums))) as ApiResponse<boolean>;
-            if (del?.success && del.result !== false) {
-              removed = nums.length;
-              changedFile = true;
-              note = 'Removed the old guides in this panel.';
-              console.log('PGLOG removed ' + nums.length + ' old guides, ' + taggedAmong(listed.result, nums) + ' with the pg1 tag');
-            }
-          }
+        } else if (await takeOff(listed.result, nums)) {
+          note = 'Removed the old guides in this panel.';
         }
       }
     } catch {
@@ -674,6 +694,8 @@ export async function drawSegments(
 
 // ---- Putting the guides on the page as one sticker (TASK-0107) ----------------------------------------------------------
 
+/** A rectangle that holds every line of a layer, wherever it lies: a draw has no need of the page's size for it. */
+const WHOLE_LAYER: Rect = {left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity};
 /** setLassoBoxState's number for taking the selection away. */
 const LASSO_GONE = 2;
 /** How often the plugin asks for the selection of a newly placed sticker, and how long it waits before each ask. It came after about 0.4 s. */
@@ -1122,7 +1144,7 @@ export async function readLassoShapes(): Promise<MarkShape[]> {
   }
   try {
     const found = lassoMarks(geometries, elements);
-    console.log('PGLOG lasso: ' + elements.length + ' elements in ' + (Date.now() - t0) + ' ms, ' + found.tagged + ' with the pg1 tag left out; ' + found.shapes.length + ' shapes from ' + found.how);
+    console.log('PGLOG lasso: ' + elements.length + ' elements in ' + (Date.now() - t0) + ' ms, ' + found.tagged + ' guide lines of the plugin left out; ' + found.shapes.length + ' shapes from ' + found.how);
     return found.shapes;
   } finally {
     await releaseLassoElements(elements);

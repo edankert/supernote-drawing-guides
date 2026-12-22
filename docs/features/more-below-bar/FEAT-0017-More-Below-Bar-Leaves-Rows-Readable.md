@@ -6,7 +6,7 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-22
 source: ["Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
 goal: "On every list of the plugin, \"▼ More below\" sits in a bar at the foot of the list with a black line along its top, shows only while part of a row is hidden, and never covers a row's text, as supernote-plugins-common REF-0009 sets for every plugin."
 requirements: []
@@ -25,7 +25,7 @@ related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[TASK-0065-Compact-Guides-Sc
 # The "▼ More below" bar sits under the list's last visible row instead of over a row's text
 
 ## Goal
-Planned for 1.3.0, as step 15 of the build order in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]].
+Planned for 2.0.0, as step 15 of the build order in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]].
 
 On the guides screen, the fan screen and their sub-pages, "▼ More below" no longer lies over a row's description. It sits in its own white bar at the foot of the list, under a black line that runs across the screen, and it shows only while part of a row is really hidden. This is the rule every one of Edwin's plugins follows from 2026-12-19. The rule is written in REF-0009 of the shared docs repo (`../supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md`), section "The rule: on a smaller screen a page may scroll", in the bullets dated 2026-12-19. This note links that rule and does not copy it.
 

@@ -1,12 +1,12 @@
 ---
 type: "[[task]]"
 id: TASK-0110
-title: "Run undo of a drawing on the Supernote, in the 1.3.0 tablet session"
+title: "Run undo of a drawing on the Supernote, in the 2.0.0 tablet session"
 status: backlog
 phase:
 owner: user:edwin
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
@@ -17,9 +17,9 @@ related: ["[[TASK-0096-Run-The-Fixes-On-The-Tablet]]", "[[TASK-0109-Try-Undo-Of-
 tests: ["[[TST-0017-Undo-A-Drawing-On-Device]]"]
 ---
 
-# Run undo of a drawing on the Supernote, in the 1.3.0 tablet session
+# Run undo of a drawing on the Supernote, in the 2.0.0 tablet session
 
-Edwin runs every step of [[TST-0017-Undo-A-Drawing-On-Device]] on the one 1.3.0 build, in the same session as [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. This closes [[FEAT-0015-Undo-A-Drawing-With-One-Tap]].
+Edwin runs every step of [[TST-0017-Undo-A-Drawing-On-Device]] on the one 2.0.0 build, in the same session as [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. This closes [[FEAT-0015-Undo-A-Drawing-With-One-Tap]].
 
 This is the first time the sticker route runs inside Perspective Guides on the tablet. It passed before only in supernote-event-probe (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo"). Edwin chose one sitting only on 2026-12-18, so the checks of the cancelled early try, [[TASK-0109-Try-Undo-Of-A-Drawing-On-The-Tablet-Early]], are part of this task.
 
@@ -34,7 +34,7 @@ This is the first time the sticker route runs inside Perspective Guides on the t
   4. Do guides at 0.05 and at 2.0 keep their width? TST-0017 step 8 draws at 2.0; draw once more at 0.05.
   5. Does `lassoElements` on the "Guides" layer catch only that layer's lines?
   6. On a PDF page: what does one undo take away after a draw with `insertPageElements`? ([[RISK-0003-New-SDK-Calls]] lists this as never tried.) The result is recorded; it does not fail this task.
-- [ ] If question 1 or 2 fails: the sticker route is switched off (the draw goes the old way), and Edwin decides whether FEAT-0015 moves to 1.3.1. If only question 5 fails, Replace keeps the old way and FEAT-0015 ships for Keep and first draws; Edwin is told.
+- [ ] If question 1 or 2 fails: the sticker route is switched off (the draw goes the old way), and Edwin decides whether FEAT-0015 moves to 2.0.1. If only question 5 fails, Replace keeps the old way and FEAT-0015 ships for Keep and first draws; Edwin is told.
 - [ ] Step 10, a full page where the guides go on the user's layer, is run on the page TASK-0096 uses for [[TASK-0095-New-Layer-Only-When-The-Page-Has-Room]].
 - [ ] Anything that does not hold is fixed in this feature, or filed as an issue when its cause is not known.
 

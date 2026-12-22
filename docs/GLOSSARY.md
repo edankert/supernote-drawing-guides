@@ -11,6 +11,9 @@ tags: [glossary]
 # Glossary
 
 ## Words for the drawing
+- **Drawing Guides**: the plugin, which draws both kinds of guides below.
+- **perspective guides**: lines that run to vanishing points the user marks.
+- **composition guides**: lines inside a panel that help place things, such as the rule of thirds.
 - **vanishing point**: the point on the page where parallel lines in the scene appear to meet.
 - **horizon**: the line through the vanishing points at eye level. It is level unless the marks tilt it.
 - **guide**: one line the plugin draws to sketch along.
@@ -33,7 +36,7 @@ tags: [glossary]
 
 ## Words for the Supernote
 - **straight line**: a pen stroke the Supernote has straightened. Its name on the device is "Smart Straight Line". These are the only lines the plugin reads as marks.
-- **lasso**: the Supernote's selection tool; the "Perspective guides" item is in its menu.
+- **lasso**: the Supernote's selection tool; the "Perspective guides" and "Composition" items are in its menu.
 - **element**: one stored item on a page: a stroke, a straight line, a picture. Each guide is one element.
 - **layer**: a sheet of a note's page that can be hidden or deleted on its own. The guides go on a layer called "Guides".
 - **Guides layer**: the layer the plugin draws on unless the user picks another.

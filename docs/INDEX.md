@@ -13,6 +13,8 @@ tags: [index]
 Primary entrypoints for this documentation system.
 
 ## This project
+The plugin is Drawing Guides: perspective guides and composition guides in one. A build writes it to `build/outputs/DrawingGuides.snplg`. The repo keeps its old name, `supernote-perspective-guides`.
+
 - User guide, with pictures: `../README.md`
 - What is released, what is being worked on, and what may come later: `../ROADMAP.md`
 - How the code is put together: `ARCHITECTURE.md`

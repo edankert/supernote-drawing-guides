@@ -2,7 +2,7 @@
 
 ## Project Identity
 - Name: supernote-perspective-guides
-- Purpose: Supernote plugin that draws perspective guide lines on the open page. The user marks the vanishing points with straight lines (a cross, a box, lines across a horizon), lassoes the marks and taps "Perspective guides". It draws straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid.
+- Purpose: Drawing Guides, a Supernote plugin that draws perspective guides and composition guides on the open page. The repo keeps its old name. For composition guides the user picks panels on a picture of the page and ticks guides such as the rule of thirds. For perspective guides the user marks the vanishing points with straight lines (a cross, a box, lines across a horizon), lassoes the marks and taps "Perspective guides". It draws straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid.
 - Published: public on GitHub at `https://github.com/edankert/supernote-perspective-guides`, MIT licence. Releases are the `REL-*` notes under `docs/releases/`.
 - User guide: `README.md`
 - Canonical runtime state: `SNAPSHOT.yaml`
@@ -16,7 +16,7 @@
 6. `ROADMAP.md`
 
 ## High-Value Paths
-- Core implementation entrypoints: `index.js` (the two buttons), `App.tsx` (the two screens), `src/marks.ts` (reads the lassoed lines as vanishing points and frames), `src/guides.ts` with `src/perspective.ts` and `src/grid.ts` (the guide lines, the fans and the floor grid), `src/pixels.ts` (finds the panel from a picture of the page), `src/plan.ts` (the screen's choices, texts and rules), `src/supernote.ts` (every device call)
+- Core implementation entrypoints: `index.js` (the four buttons), `App.tsx` (only picks the screen for the button pressed), `src/PerspectiveScreen.tsx` (the perspective screens), `src/composition/` (the composition guides: `CompositionScreen.tsx`, `GuidePage.tsx`, `Preview.tsx`, `guides.ts`, `plan.ts`, `supernote.ts`), `src/PanelPicker.tsx` and `src/geometry.ts` (used by the composition screens), `src/marks.ts` (reads the lassoed lines as vanishing points and frames), `src/guides.ts` with `src/perspective.ts` and `src/grid.ts` (the guide lines, the fans and the floor grid), `src/pixels.ts` (finds the panel from a picture of the page), `src/plan.ts` (the screen's choices, texts and rules), `src/supernote.ts` (the perspective half's device calls)
 - Tests: `__tests__/`, run with `npm test`
 - Pictures used by the README: `docs/images/`. Plugin icon: `assets/icon.svg` and the PNG sizes made from it
 - Operational tooling: `tools/`
@@ -31,13 +31,13 @@
 - Prefer repo-relative paths in docs and logs.
 - Do not introduce secrets or proprietary binaries.
 - `pluginID` in `PluginConfig.json` never changes, or the device treats a rebuild as a different plugin.
-- Only `src/supernote.ts` imports `sn-plugin-lib`, apart from the button registration in `index.js` and the button listener in `App.tsx`. Everything else is plain maths that the unit tests run on a computer.
-- The plugin recognises its own guides by pen: the thinnest width in black, dark grey or light grey. Changing how guides are drawn changes what a redraw removes.
+- Only `src/supernote.ts` and `src/composition/supernote.ts` import `sn-plugin-lib`, apart from the button registration in `index.js` and the button listener in `App.tsx`. Everything else is plain maths that the unit tests run on a computer.
+- The plugin recognises a guide it draws by the hidden tag on the line (`pg1|` perspective, `cg1|` composition). Perspective guides without a tag, drawn by 1.2.0 and older, are recognised by pen: the two thinnest widths in black, dark grey or light grey. Changing the tag or that pen rule changes what a redraw removes.
 - In text a user reads, the lines a Supernote straightens are "straight lines". The Supernote has no tool called a shape tool.
 
 ## Typical Commands
 - Unit tests: `npm test`
-- Build the plugin package: `npm run build:plugin` (raises the version, then writes `build/outputs/PerspectiveGuides.snplg`). Never `./buildPlugin.sh` alone.
+- Build the plugin package: `npm run build:plugin` (raises the version, then writes `build/outputs/DrawingGuides.snplg`). Never `./buildPlugin.sh` alone.
 - Copy the package to a Supernote on USB: `npm run install:device`
 - Read the plugin's timing lines while it draws: `adb logcat -s ReactNativeJS`
 - Bootstrap context: `bash tools/agents/bootstrap.sh`

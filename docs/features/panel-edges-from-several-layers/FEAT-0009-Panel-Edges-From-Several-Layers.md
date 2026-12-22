@@ -25,7 +25,7 @@ related: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[FEAT-0004-Guides-Screen-R
 # Panel edges from several layers, with the template as one choice that can be left out
 
 ## Goal
-Planned for 1.3.0 (Edwin, 2026-12-17, cockpit card 99d4db789a1d). The build order across all of 1.3.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: this feature is built last, after the fixes and [[FEAT-0010-Line-Width]], on the shared panel files (see "Shared picking code").
+Planned for 2.0.0 (Edwin, 2026-12-17, cockpit card 99d4db789a1d). The build order across all of 2.0.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: this feature is built last, after the fixes and [[FEAT-0010-Line-Width]], on the shared panel files (see "Shared picking code").
 
 The "Panel edges" page will let the user tick several sources at once: any of the page's layers, and the template. The guides then stop at panel lines drawn on more than one layer, and a page whose template boxes are not the panels can leave the template out. Today the page offers exactly one choice: one layer (with the template always added), "Template only", or "None".
 

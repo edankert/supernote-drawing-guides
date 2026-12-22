@@ -3,65 +3,10 @@
  * Coordinates are page pixels: origin top-left, x to the right, y down.
  */
 
-export type Point = {x: number; y: number};
-export type Size = {width: number; height: number};
-export type Segment = {a: Point; b: Point};
-export type Rect = {left: number; top: number; right: number; bottom: number};
+import {clipToPage, pageRect, type Point, type Rect, type Segment, type Size} from './geometry';
 
-/** The page as a rectangle from (0, 0) to its width and height. */
-export function pageRect(page: Size): Rect {
-  return {left: 0, top: 0, right: page.width, bottom: page.height};
-}
-
-function toRect(area: Size | Rect): Rect {
-  return 'left' in area ? area : pageRect(area);
-}
-
-/**
- * Clips the segment p0-p1 to a rectangle (Liang-Barsky). A Size means the page: (0, 0) to its width and height.
- * Returns null when no part of the segment lies inside the rectangle.
- */
-export function clipToPage(p0: Point, p1: Point, area: Size | Rect): Segment | null {
-  const r0 = toRect(area);
-  const dx = p1.x - p0.x;
-  const dy = p1.y - p0.y;
-  let t0 = 0;
-  let t1 = 1;
-  const edges: Array<[number, number]> = [
-    [-dx, p0.x - r0.left],
-    [dx, r0.right - p0.x],
-    [-dy, p0.y - r0.top],
-    [dy, r0.bottom - p0.y],
-  ];
-  for (const [p, q] of edges) {
-    if (p === 0) {
-      if (q < 0) {
-        return null;
-      }
-      continue;
-    }
-    const r = q / p;
-    if (p < 0) {
-      if (r > t1) {
-        return null;
-      }
-      if (r > t0) {
-        t0 = r;
-      }
-    } else {
-      if (r < t0) {
-        return null;
-      }
-      if (r < t1) {
-        t1 = r;
-      }
-    }
-  }
-  return {
-    a: {x: p0.x + t0 * dx, y: p0.y + t0 * dy},
-    b: {x: p0.x + t1 * dx, y: p0.y + t1 * dy},
-  };
-}
+export {clipToPage, pageRect};
+export type {Point, Rect, Segment, Size};
 
 /**
  * One-point perspective: `count` rays from the vanishing point, evenly spaced around the full circle and starting

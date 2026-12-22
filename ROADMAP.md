@@ -15,6 +15,7 @@ tags: [roadmap]
 - **1.1.0, 2026-12-11** ([[REL-0002-v1.1.0]]). Guides fill the panel as the page looks: a line drawn across a template box splits it, and white pen over a template line merges two boxes ([[FEAT-0006-Panels-Drawn-On-The-Page]]). The guides screen got its present layout.
 
 ## Now
+- **2.0.0: one plugin, Drawing Guides** ([[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]). It draws the perspective guides and the composition guides, and its package is `DrawingGuides.snplg`. It is installed over Perspective Guides as an update. Not released yet.
 - A floor grid in perspective, and upright lines that lean with a tilted horizon ([[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]). It is built, as build 1.1.14, and waits for a run on the Supernote with Edwin ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]).- The listing in InkHub, the plugin directory on the Supernote. Edwin, 2026-12-10: "the intention is for it to be available using the supernote plugin directory in inkhub." The form is filled in; sending it is Edwin's step ([[TASK-0036-Publish-On-GitHub]]).
 - Checks on the Supernote that are still open for parts already released: guides from marks ([[FEAT-0002-Two-And-Three-Point]]), curved guides ([[FEAT-0003-Curved-Guides]]) and the guides screen ([[FEAT-0004-Guides-Screen-Redesign]]).
 

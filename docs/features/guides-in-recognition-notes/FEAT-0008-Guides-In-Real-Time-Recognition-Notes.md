@@ -6,7 +6,7 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-15
-updated: 2026-12-18
+updated: 2026-12-22
 source: ["Edwin, 2026-12-15: \"We should probably enable it for realtime notes as well, since PDF doesn't have layers either.\"", "Edwin, 2026-12-15: \"Not to do now, only to consider and maybe create a future feature.\"", "Edwin, 2026-12-17, during the release test of 1.2.0, TST-0005 step 32: \"I think if we allow to use guides on a pdf then we should also allow on a real-time note with the same layer limitations, suggest and create feature.\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\"", "Edwin, 2026-12-18, cockpit card 54e942c19747: \"One sitting only: Everything is tried at the end in TASK-0096\" and \"Accept, say so: ... Ship it, tell the user on screen that undo is cleared, and move to the sticker route later.\""]
 goal: "The plugin draws guides in a real-time recognition note the way it does in a PDF, on the page's only layer, instead of refusing the note."
 requirements: []
@@ -24,7 +24,7 @@ related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[TASK-0038-Recognition-Notes
 
 # Guides in real-time recognition notes, drawn as in a PDF
 
-Today the plugin refuses to draw in a real-time recognition note. This feature lets it draw there the same way it draws in a PDF. Edwin asked on 2026-12-18 to bring it into 1.3.0, so it is planned there, with its tasks in the build order of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]'s plan.
+Today the plugin refuses to draw in a real-time recognition note. This feature lets it draw there the same way it draws in a PDF. Edwin asked on 2026-12-18 to bring it into this release (now 2.0.0), so it is planned there, with its tasks in the build order of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]'s plan.
 
 > [!quote] Brought into 1.3.0 (Edwin, 2026-12-18)
 > Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release?
@@ -58,14 +58,14 @@ Today the plugin refuses to draw in a real-time recognition note. This feature l
 1. **Does the Supernote accept inserted lines in a recognition note at all?** `insertPageElements` has only been tried in a PDF. The device may refuse it in a recognition note, as it refuses `getLayers`.
 2. **Does the Supernote try to read the guide lines as handwriting?** If the recognition engine treats the guides as pen strokes, it may turn them into text, or mix them into the text already recognised on the page. That would spoil the note the user is writing in.
 
-Both are tried in the one 1.3.0 tablet session ([[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]), on the build that ships. Edwin chose one sitting only on 2026-12-18, so the early try, [[TASK-0105-Try-Guides-In-A-Recognition-Note-On-The-Tablet-Early]], is cancelled. If the answer to either is bad, [[TASK-0104-A-Recognition-Note-Draws-Guides-As-A-PDF-Does]] is taken back out and the refusal stays as it is.
+Both are tried in the one 2.0.0 tablet session ([[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]), on the build that ships. Edwin chose one sitting only on 2026-12-18, so the early try, [[TASK-0105-Try-Guides-In-A-Recognition-Note-On-The-Tablet-Early]], is cancelled. If the answer to either is bad, [[TASK-0104-A-Recognition-Note-Draws-Guides-As-A-PDF-Does]] is taken back out and the refusal stays as it is.
 
-**Undo.** The PDF path draws with `insertPageElements`. In a standard note that call empties the undo list and greys out the undo button, so the user's own stroke from just before the draw cannot be undone either (supernote-event-probe TST-0006, in `../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo"). A recognition note is a note, so the same may happen there, and the user would lose the undo of their own writing. What undo does after `insertPageElements` in a PDF has never been tried on the tablet either; REF-0004 records the claim that one undo removes the lines as unchecked. The sticker route of [[FEAT-0015-Undo-A-Drawing-With-One-Tap]] keeps undo in a standard note, and a sticker lands on the open layer, which in a recognition note is the only layer. So the sticker route could serve recognition notes too, if it works there. Edwin decided on 2026-12-18 (open question 4): if a draw empties the undo history, ship it in 1.3.0 and say so on the screen; the sticker route comes later. TASK-0104 shows the sentence, and TASK-0106 records what undo does on the tablet.
+**Undo.** The PDF path draws with `insertPageElements`. In a standard note that call empties the undo list and greys out the undo button, so the user's own stroke from just before the draw cannot be undone either (supernote-event-probe TST-0006, in `../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo"). A recognition note is a note, so the same may happen there, and the user would lose the undo of their own writing. What undo does after `insertPageElements` in a PDF has never been tried on the tablet either; REF-0004 records the claim that one undo removes the lines as unchecked. The sticker route of [[FEAT-0015-Undo-A-Drawing-With-One-Tap]] keeps undo in a standard note, and a sticker lands on the open layer, which in a recognition note is the only layer. So the sticker route could serve recognition notes too, if it works there. Edwin decided on 2026-12-18 (open question 4): if a draw empties the undo history, ship it in this release and say so on the screen; the sticker route comes later. TASK-0104 shows the sentence, and TASK-0106 records what undo does on the tablet.
 
-## Plan for 1.3.0
-The build order across all of 1.3.0 is in FEAT-0013's plan; this feature's own order is in `plan/PLAN.md`.
+## Plan for 2.0.0
+The build order across all of 2.0.0 is in FEAT-0013's plan; this feature's own order is in `plan/PLAN.md`.
 1. [[TASK-0104-A-Recognition-Note-Draws-Guides-As-A-PDF-Does]]: the screen, the fan screen and the draw treat a recognition note like a PDF, with computer tests and the README.
-2. [[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]: [[TST-0016-Guides-In-A-Recognition-Note-On-Device]] on the 1.3.0 build, in the one tablet session. It answers the two device questions and records what undo does.
+2. [[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]: [[TST-0016-Guides-In-A-Recognition-Note-On-Device]] on the 2.0.0 build, in the one tablet session. It answers the two device questions and records what undo does.
 
 [[TASK-0105-Try-Guides-In-A-Recognition-Note-On-The-Tablet-Early]], an early try in a second sitting, is cancelled: Edwin chose one sitting only on 2026-12-18. Its checks moved into TASK-0106.
 
@@ -73,7 +73,7 @@ The build order across all of 1.3.0 is in FEAT-0013's plan; this feature's own o
 - In a real-time recognition note, "Draw guides" and "Draw fan" draw the guides on the page, with the same rows as in a PDF and a sentence that says why.
 - The note's recognised text does not change because of the guides.
 - A draw in a recognition note puts its guides on the page as one sticker (the route of [[FEAT-0015-Undo-A-Drawing-With-One-Tap]], without layer switching), so one undo takes them away. If the device refuses a sticker step, one `insertPageElements` call follows and the screen then says, in the exact sentence of [[TASK-0104-A-Recognition-Note-Draws-Guides-As-A-PDF-Does]], that drawing clears undo. Computer tests check both routes, and that a standard note and a PDF do not show the sentence. The tablet shows which route the device accepts ([[TST-0016-Guides-In-A-Recognition-Note-On-Device]]).
-- If a draw by way of `insertPageElements` in a recognition note empties the undo history, that is accepted for 1.3.0 (Edwin, 2026-12-18, open question 4). If it does not, the undo sentence is taken out before the release.
+- If a draw by way of `insertPageElements` in a recognition note empties the undo history, that is accepted for this release (Edwin, 2026-12-18, open question 4). If it does not, the undo sentence is taken out before the release.
 - In a standard note and in a PDF nothing changes.
 - `npm test` passes, and CI is green.
 

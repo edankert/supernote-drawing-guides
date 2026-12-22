@@ -1,4 +1,4 @@
-# Project: supernote-perspective-guides
+# Project: supernote-perspective-guides (the plugin is called Drawing Guides)
 
 Read SNAPSHOT.yaml at session start to understand current project state and focus.
 Read CONTEXT.md for the full edit policy and invariants.
@@ -59,4 +59,4 @@ These files contain detailed rules. Read them when performing the related operat
 
 ## Project-specific notes
 
-A Supernote plugin: a React Native 0.79.2 app built with Supernote's `sn-plugin-lib` and packaged into `build/outputs/PerspectiveGuides.snplg` by `npm run build:plugin`, which raises the plugin version and then runs `./buildPlugin.sh`. Always build with `npm run build:plugin`, never `./buildPlugin.sh` alone, so every build that reaches the device has a new version. `npm run install:device` copies the package to `MyStyle` on a Supernote connected by USB. Line maths lives in `src/perspective.ts` (unit-tested with `npm test`); every device call lives in `src/supernote.ts`. Plugin API docs: https://docs.supernote.com/llms.txt.
+A Supernote plugin: a React Native 0.79.2 app built with Supernote's `sn-plugin-lib` and packaged into `build/outputs/DrawingGuides.snplg` by `npm run build:plugin`, which raises the plugin version and then runs `./buildPlugin.sh`. Always build with `npm run build:plugin`, never `./buildPlugin.sh` alone, so every build that reaches the device has a new version. `npm run install:device` copies the package to `MyStyle` on a Supernote connected by USB. Line maths lives in `src/perspective.ts` (unit-tested with `npm test`); every device call lives in `src/supernote.ts`, and those of the composition guides in `src/composition/supernote.ts`. Never delete `PluginConfig.json` or change its `pluginID`: the Supernote would then see a different plugin. Plugin API docs: https://docs.supernote.com/llms.txt.

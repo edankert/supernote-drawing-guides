@@ -1,5 +1,5 @@
 /**
- * Plugin entry: registers the UI and the two buttons.
+ * Plugin entry: registers the UI and the four buttons.
  * @format
  */
 
@@ -7,13 +7,14 @@ import {AppRegistry, Image} from 'react-native';
 import App from './App';
 import {name as appName} from './app.json';
 import {PluginManager} from 'sn-plugin-lib';
-import {BUTTON_DRAW, BUTTON_GUIDES} from './src/buttons';
+import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL} from './src/buttons';
 
 AppRegistry.registerComponent(appName, () => App);
 
 PluginManager.init();
 
 const icon = Image.resolveAssetSource(require('./assets/icon.png')).uri;
+const compositionIcon = Image.resolveAssetSource(require('./assets/composition-icon.png')).uri;
 
 // Toolbar button in NOTE and DOC: opens the screen that draws a one-point fan.
 PluginManager.registerButton(1, ['NOTE', 'DOC'], {
@@ -31,5 +32,23 @@ PluginManager.registerButton(2, ['NOTE', 'DOC'], {
   name: 'Perspective guides',
   icon,
   editDataTypes: [0, 5],
+  showType: 1,
+});
+
+// Button in the toolbar, in notes only: opens the composition guides screen with no panel picked.
+PluginManager.registerButton(1, ['NOTE'], {
+  id: BUTTON_PICK_PANEL,
+  name: 'Composition guides',
+  icon: compositionIcon,
+  showType: 1,
+});
+
+// Lasso toolbar button in notes, enabled when the selection holds handwriting (0), pictures (2) or straight lines and
+// shapes (5): opens the composition guides screen with the panel under the selection picked.
+PluginManager.registerButton(2, ['NOTE'], {
+  id: BUTTON_COMPOSITION,
+  name: 'Composition',
+  icon: compositionIcon,
+  editDataTypes: [0, 2, 5],
   showType: 1,
 });

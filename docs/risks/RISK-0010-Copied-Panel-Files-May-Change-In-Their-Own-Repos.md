@@ -5,7 +5,7 @@ title: "The copied panel files may change in their own repos, which have no comm
 status: open
 owner: user:edwin
 created: 2026-12-18
-updated: 2026-12-19
+updated: 2026-12-22
 source: ["Edwin, 2026-12-18, cockpit card d3f206582ddb: \"Wait in 1.3.0: Keep it in 1.3.0 and wait until the shared picker files are finished, then build on them\"; condition met 2026-12-18"]
 likelihood: high
 impact: medium
@@ -20,8 +20,9 @@ FEAT-0009 copies `src/panels.ts` and `src/pixels.ts` from supernote-composition-
 - **The files can change after the copy.** There is no commit to name as the version that was copied; only the file's hash and the date say which version this plugin has.
 - **The files can be lost.** An uncommitted file can be overwritten or deleted, and then nothing records what this plugin copied except this plugin's own copy.
 - **The two repos can drift apart.** If one session changes its copy and the other does not, "the shared file" has two versions.
-- **The code has not run on a Supernote.** Both repos' device checks (their TST-0003) are drafts, so this plugin's 1.3.0 tablet session is the first device run of the row-at-a-time flood fill and of the bounded island fill. A fault there affects all three plugins.
+- **The code has not run on a Supernote.** Both repos' device checks (their TST-0003) are drafts, so this plugin's 2.0.0 tablet session is the first device run of the row-at-a-time flood fill and of the bounded island fill. A fault there affects all three plugins.
 - **The rules are in an uncommitted note.** REF-0012 in supernote-plugins-common is not committed either.
+- **From 2026-12-22 one of the two other repos stops.** The composition guides move into this repo ([[TASK-0120-Composition-Guides-Move-Into-This-Plugin]]), so `supernote-composition-guides` gets no new work, and only `supernote-comic-panels` still holds its own copy. `src/PanelPicker.tsx` and `src/geometry.ts` join the list of shared files.
 - **A third copied file.** From [[TASK-0113-Line-Width-Is-A-Drop-Down]] (planned 2026-12-19), `src/DropDown.tsx` is copied the same way from supernote-composition-guides, where it is also uncommitted; Comic Panels has an identical copy. Everything above applies to it, except that it draws the Line width list rather than finding a panel. Its rules are in REF-0008 of supernote-plugins-common, "The drop-down".
 
 ## Mitigation

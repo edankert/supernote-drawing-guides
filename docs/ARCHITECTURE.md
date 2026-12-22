@@ -4,32 +4,37 @@ id: ARCH
 status: active
 owner: group:maintainers
 created: 2026-01-26
-updated: 2026-12-12
+updated: 2026-12-22
 tags: [architecture]
 ---
 
 # Architecture (Reference)
 
-Perspective Guides is a Supernote plugin. A plugin is a React Native app that PluginHost, a Supernote system app, runs inside the NOTE and DOC apps. The plugin talks to the device through `sn-plugin-lib`. It has no server and no internet access; everything happens on the tablet.
+Drawing Guides is a Supernote plugin that draws perspective guides and composition guides. A plugin is a React Native app that PluginHost, a Supernote system app, runs inside the NOTE and DOC apps. The plugin talks to the device through `sn-plugin-lib`. It has no server and no internet access; everything happens on the tablet.
 
-## The two buttons
-`index.js` registers both, and `src/buttons.ts` holds their ids. The device remembers a button by its id, so the ids never change.
+## The four buttons
+`index.js` registers them, and `src/buttons.ts` holds their ids. `App.tsx` holds the only button listener and only picks the screen: `src/PerspectiveScreen.tsx` for the two perspective buttons, `src/composition/CompositionScreen.tsx` for the two composition buttons. Each press reaches the screen as the button's number and a counter, so a second press of the same button opens the page afresh. The device remembers a button by its id, so the ids never change.
 - **"Perspective guides"**, in the lasso menu of notes and documents. It shows when the selection holds straight lines, with or without handwriting. It opens the guides screen.
 - **"Perspective"**, in the toolbar of notes and documents. It opens a smaller screen that draws one fan of lines from a point a little above the middle of the page.
+- **"Composition"** (lasso, notes only, id 410) and **"Composition guides"** (toolbar, notes only, id 110). Both open a picture of the page where panels are picked and given composition guides; the lasso button also picks the panel under the lasso.
 
 ## What happens when the user draws guides
 1. **Read the selection.** `readLassoShapes` in `src/supernote.ts` asks the device for the straight lines inside the lasso.
 2. **Read the marks.** `readMarks` in `src/marks.ts` turns those lines into vanishing points and frames. A mark is a cross, a box in perspective, two long lines that cross, or a horizon with lines across it. A frame is a level rectangle of four lines. Lines the plugin drew itself are left out.
-3. **Show the screen.** `guidesScreenState` in `src/plan.ts` decides which rows show for these marks and what each text says. `App.tsx` only lays the rows out.
+3. **Show the screen.** `guidesScreenState` in `src/plan.ts` decides which rows show for these marks and what each text says. `src/PerspectiveScreen.tsx` only lays the rows out.
 4. **Find the panel.** When the user drew no frame, `prepareTemplateRegion` in `src/supernote.ts` finds the panel around the marks. It reads the template's picture, a PNG unpacked with `pako`, and the lines on the layer chosen under "Panel edges". `src/pixels.ts` turns both into a grid of cells and floods outward from the marks until it meets ink. The first draw on a page with a template takes about 45 seconds instead of about 20 because of this read; later draws reuse it until the Supernote restarts the plugin.
 5. **Make the lines.** `guideLines` (straight) or `curvedGuides` (curved) in `src/guides.ts` make the guides for the rectangle of the panel. They use the fans in `src/perspective.ts` and the floor grid in `src/grid.ts`. `paintGuides` and `paintCurves` give each line its colour and width, and `cutGuides` and `cutCurves` in `src/plan.ts` cut the lines at the panel's edges.
 6. **Draw them.** `drawSegments` in `src/supernote.ts` saves the note, removes the plugin's old guides in the panel when "Old guides" is Replace, makes the layer when it is new, makes one element per line, inserts them in one call and reloads the note. A curve is one element with many points.
 
 ## Source files
-- `index.js`: plugin entry; registers the screens and the two buttons.
-- `App.tsx`: the guides screen and the toolbar button's screen.
+- `index.js`: plugin entry; registers the view and the four buttons.
+- `App.tsx`: the only button listener; picks the screen for the button pressed.
+- `src/PerspectiveScreen.tsx`: the perspective guides screen and the fan screen.
+- `src/composition/`: the composition guides. `CompositionScreen.tsx` is the main page, `GuidePage.tsx` the guide page, `Preview.tsx` the lines over a picture, `guides.ts` the lines of each guide, `plan.ts` the choices, texts and rules, `supernote.ts` its calls to `sn-plugin-lib`.
+- `src/PanelPicker.tsx`: the picture of the page and its rows, used by the composition screens.
+- `src/geometry.ts`: points, rectangles and the fitting of a picture, used by both halves.
 - `src/marks.ts`: reads lassoed lines as vanishing points and frames, and tells the plugin's own guides from the user's lines.
-- `src/perspective.ts`: points, rectangles, and the fan of lines from one vanishing point.
+- `src/perspective.ts`: the fan of lines from one vanishing point.
 - `src/guides.ts`: the guides for any number of vanishing points inside one rectangle, straight and curved.
 - `src/grid.ts`: the lines across the floor for the floor grid.
 - `src/pixels.ts`: reads a PNG into a grid of cells, finds the region around a point, and cuts lines against it.
@@ -42,9 +47,9 @@ Perspective Guides is a Supernote plugin. A plugin is a React Native app that Pl
 - `docs/`, `tools/`: project-os documentation system.
 
 ## Rules the code keeps
-- **Device calls stay in one file.** Only `src/supernote.ts` imports `sn-plugin-lib`, apart from the button registration in `index.js` and the button listener in `App.tsx`. The other files are plain maths, so the unit tests run them on a computer.
+- **Device calls stay in one file.** Only `src/supernote.ts` and `src/composition/supernote.ts` import `sn-plugin-lib`, apart from the button registration in `index.js` and the button listener in `App.tsx`. The other files are plain maths, so the unit tests run them on a computer.
 - **Coordinates are page pixels.** The origin is the top-left corner, x runs right and y runs down. The page is 1920 × 2560 pixels. `sn-plugin-lib` is pinned to 0.2.5, because 0.1.65 and earlier use the pen digitiser's units instead.
-- **Guides are recognised by their pen.** The plugin draws guides in the thinnest pen width, in black, dark grey or light grey. A line with that pen is taken for a guide: it is ignored as a mark, and a redraw with Replace removes it when it lies in the panel on the guides' layer.
+- **Guides are recognised by their hidden tag, and old untagged ones by their pen.** Every new guide line carries a tag in its `userData`, `pg1|` for perspective and `cg1|` for composition. Each half removes only its own tagged lines, and neither reads a tagged guide as a mark. Perspective guides from 1.2.0 and older have no tag: an untagged line 100 or 200 wide in black, dark grey or light grey is taken for one (`isPluginGuide` in `src/marks.ts`), and Replace removes it when it lies in the panel on the guides' layer.
 - **Everything is a line.** A plugin can add lines and a few closed shapes, and cannot fill an area. Each line is one element, and each element costs time: a draw takes about 20 seconds.
 - **Permissions.** File read and file write only (`SECURITY.md`).
 
@@ -53,7 +58,7 @@ Perspective Guides is a Supernote plugin. A plugin is a React Native app that Pl
 - Checks on a Supernote: the acceptance notes under `docs/tests/acceptance/`, run with Edwin.
 
 ## Build and install
-- Build the plugin package: `npm run build:plugin`. It raises the plugin version (`versionCode` by one and the last number of `versionName` by one, in `PluginConfig.json` and `package.json`), then runs `./buildPlugin.sh`, which writes `build/outputs/PerspectiveGuides.snplg`. Every build gets a new version, so the device always sees an update. `PLUGIN_VERSION=1.0.0 npm run build:plugin` sets an exact version name instead (not lower than the current one); `versionCode` still rises by one.
+- Build the plugin package: `npm run build:plugin`. It raises the plugin version (`versionCode` by one and the last number of `versionName` by one, in `PluginConfig.json` and `package.json`), then runs `./buildPlugin.sh`, which writes `build/outputs/DrawingGuides.snplg`. Every build gets a new version, so the device always sees an update. `PLUGIN_VERSION=1.0.0 npm run build:plugin` sets an exact version name instead (not lower than the current one); `versionCode` still rises by one.
 - Copy the package to a Supernote connected by USB: `npm run install:device` (`adb push` to `MyStyle`, then compares checksums).
 - Install: copy the `.snplg` file to `MyStyle` on the device, then Settings → Apps → Plugins → Select Plugin Package.
 - A release is a `REL-*` note under `docs/releases/`, a git tag such as `v1.1.0`, and a GitHub release with the `.snplg` file attached.

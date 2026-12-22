@@ -1381,7 +1381,7 @@ describe('the lasso skips the plugin\'s tagged guides at any width (TASK-0078)',
       const screen = await open([...crossing, wide]);
       expect(screen.texts()).toEqual(baseline);
       const logged = log.mock.calls.map(c => String(c[0]));
-      expect(logged.some(l => l.startsWith('PGLOG lasso: 4 elements in ') && l.includes('1 with the pg1 tag left out; 3 shapes'))).toBe(true);
+      expect(logged.some(l => l.startsWith('PGLOG lasso: 4 elements in ') && l.includes('1 guide lines of the plugin left out; 3 shapes'))).toBe(true);
     } finally {
       log.mockRestore();
     }

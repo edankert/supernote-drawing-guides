@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <title>Composition Guides</title>
+  <!-- A panel frame cut by the two lines across and the two down of the rule of thirds. Black on transparent, 3-unit round strokes like the Supernote's own icons. -->
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="9" width="38" height="30" rx="2"/>
+    <line x1="17.7" y1="9" x2="17.7" y2="39"/>
+    <line x1="30.3" y1="9" x2="30.3" y2="39"/>
+    <line x1="5" y1="19" x2="43" y2="19"/>
+    <line x1="5" y1="29" x2="43" y2="29"/>
+  </g>
+</svg>

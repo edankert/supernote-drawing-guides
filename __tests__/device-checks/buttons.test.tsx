@@ -1,38 +1,49 @@
 /**
- * The buttons the plugin registers when it starts (TASK-0115): the lasso menu item is "Perspective guides", so it can be
- * told apart from the Composition Guides plugin's item, and it keeps id 400, because the Supernote remembers buttons by id.
+ * The buttons the plugin registers when it starts: the two perspective buttons keep their ids and labels (TASK-0115),
+ * because the Supernote remembers buttons by id, and the two composition buttons follow them (TASK-0120).
  */
-import {BUTTON_DRAW, BUTTON_GUIDES} from '../../src/buttons';
+import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL} from '../../src/buttons';
 import {sdk} from '../../test-support/sdk';
 
 beforeEach(() => sdk.reset());
 
-/** Loads the plugin entry, `index.js`, afresh and returns the options of each `registerButton` call by button type. */
-function registeredButtons(): Map<number, {id: number; name: string; editDataTypes?: number[]; showType: number}> {
+type Options = {id: number; name: string; icon: string; editDataTypes?: number[]; showType: number};
+
+/** Loads the plugin entry, `index.js`, afresh and returns the type, note types and options of each `registerButton` call by button id. */
+function registeredButtons(): Map<number, Options & {type: number; in: string[]}> {
   jest.isolateModules(() => {
     require('../../index');
   });
   const found = new Map();
   for (const call of sdk.callsTo('registerButton')) {
-    const [type, , options] = call.args as [number, string[], {id: number; name: string; editDataTypes?: number[]; showType: number}];
-    found.set(type, options);
+    const [type, notes, options] = call.args as [number, string[], Options];
+    found.set(options.id, {...options, type, in: notes});
   }
   return found;
 }
 
 describe('the buttons the plugin registers', () => {
+  it('registers the two perspective buttons and then the two composition buttons', () => {
+    expect([...registeredButtons().keys()]).toEqual([BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, BUTTON_COMPOSITION]);
+    expect([BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, BUTTON_COMPOSITION]).toEqual([100, 400, 110, 410]);
+  });
+
   it('the lasso button keeps id 400 and is named "Perspective guides"', () => {
-    const lasso = registeredButtons().get(2);
-    expect(lasso).toBeDefined();
-    expect(lasso?.id).toBe(BUTTON_GUIDES);
-    expect(lasso?.id).toBe(400);
-    expect(lasso?.name).toBe('Perspective guides');
-    expect(lasso?.editDataTypes).toEqual([0, 5]);
+    const lasso = registeredButtons().get(400);
+    expect(lasso).toMatchObject({type: 2, in: ['NOTE', 'DOC'], name: 'Perspective guides', editDataTypes: [0, 5], showType: 1});
   });
 
   it('the toolbar button keeps id 100 and is named "Perspective"', () => {
-    const toolbar = registeredButtons().get(1);
-    expect(toolbar?.id).toBe(BUTTON_DRAW);
-    expect(toolbar?.name).toBe('Perspective');
+    expect(registeredButtons().get(100)).toMatchObject({type: 1, in: ['NOTE', 'DOC'], name: 'Perspective', showType: 1});
+  });
+
+  it('the composition toolbar button is 110, in notes only', () => {
+    const toolbar = registeredButtons().get(110);
+    expect(toolbar).toMatchObject({type: 1, in: ['NOTE'], name: 'Composition guides', showType: 1});
+    expect(toolbar?.editDataTypes).toBeUndefined();
+  });
+
+  it('the composition lasso button is 410, in notes only', () => {
+    expect(registeredButtons().get(410)).toMatchObject({type: 2, in: ['NOTE'], name: 'Composition', editDataTypes: [0, 2, 5], showType: 1});
   });
 });

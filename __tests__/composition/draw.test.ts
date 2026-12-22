@@ -1,0 +1,742 @@
+/**
+ * Runs a whole draw against a stand-in for the Supernote: a page with layers, an open layer, a selection and an undo
+ * list. Calls that work on the note's file empty the undo list, as they do on the device. As on the device, getElements gives
+ * the list from before an insertElements until reloadFile is called.
+ */
+type El = {numInPage: number; layerNum: number; userData: string; geometry: {points: {x: number; y: number}[]}};
+type Box = {left: number; top: number; right: number; bottom: number};
+
+const mockNote = {
+  layers: [] as {layerId: number; name: string; isCurrentLayer: boolean; isVisible: boolean}[],
+  page: [] as El[],
+  sticker: [] as El[],
+  held: null as El[] | null,
+  box: null as Box | null,
+  /** What the page held before each step that undo can take back. */
+  undo: [] as El[][],
+  before: null as El[] | null,
+  /** What getElements gives between an insertElements and the next reloadFile. */
+  stale: null as El[] | null,
+  /** How many reads after a reloadFile still give the list from before the insert. */
+  lateReads: 0,
+  reloadedLate: false,
+  calls: [] as string[],
+  refuse: [] as string[],
+  next: 100,
+  /** How many of the next stickers the device answers with success and places nothing, as when the note is still loading. */
+  dropStickers: 0,
+};
+const mockOpen = () => mockNote.layers.find(l => l.isCurrentLayer)!.layerId;
+const mockBounds = (els: El[]): Box => {
+  const pts = els.flatMap(e => e.geometry.points);
+  const xs = pts.map(p => p.x);
+  const ys = pts.map(p => p.y);
+  return {left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys)};
+};
+const mockAnswer = (name: string, run: () => unknown = () => true) => {
+  mockNote.calls.push(name);
+  if (mockNote.refuse.includes(name)) {
+    return {success: false, error: {code: 1, message: 'refused'}};
+  }
+  const result = run();
+  return result === undefined ? {success: false, error: {code: 904, message: 'no lasso'}} : {success: true, result};
+};
+const mockShift = (el: El, dx: number, dy: number): El => ({...el, geometry: {points: el.geometry.points.map(p => ({x: p.x + dx, y: p.y + dy}))}});
+
+jest.mock('sn-plugin-lib', () => ({
+  PluginManager: {hasPermission: async () => 1, getDeviceType: async () => 5, getPluginDirPath: async () => '/plugin'},
+  FileUtils: {},
+  PluginNoteAPI: {saveCurrentNote: async () => mockAnswer('saveCurrentNote')},
+  PluginCommAPI: {
+    createElement: async () => ({success: true, result: {}}),
+    reloadFile: async () =>
+      mockAnswer('reloadFile', () => {
+        mockNote.undo = [];
+        if (mockNote.lateReads > 0) {
+          mockNote.reloadedLate = true;
+        } else {
+          mockNote.stale = null;
+        }
+        return true;
+      }),
+    convertElement2Sticker: async (p: {elements: El[]; stickerPath: string}) =>
+      mockAnswer('convertElement2Sticker', () => {
+        mockNote.sticker = p.elements;
+        // As on the device: a sticker whose marks name a layer other than the main layer is refused.
+        return p.stickerPath === '/plugin/guides.sticker' && p.elements.every(e => e.layerNum === 0);
+      }),
+    insertSticker: async () =>
+      mockAnswer('insertSticker', () => {
+        if (mockNote.dropStickers > 0) {
+          mockNote.dropStickers--;
+          return true;
+        }
+        mockNote.before = mockNote.page;
+        // In the middle of the page, on the open layer, whatever layer the elements name.
+        const b = mockBounds(mockNote.sticker);
+        const dx = 960 - (b.left + b.right) / 2;
+        const dy = 1280 - (b.top + b.bottom) / 2;
+        mockNote.held = mockNote.sticker.map(e => ({...mockShift(e, dx, dy), layerNum: mockOpen(), numInPage: mockNote.next++}));
+        mockNote.page = [...mockNote.page, ...mockNote.held];
+        mockNote.box = {left: b.left + dx - 8, top: b.top + dy - 8, right: b.right + dx + 8, bottom: b.bottom + dy + 8};
+        return true;
+      }),
+    getLassoRect: async () => mockAnswer('getLassoRect', () => mockNote.box ?? undefined),
+    resizeLassoRect: async (to: Box) =>
+      mockAnswer('resizeLassoRect', () => {
+        const dx = to.left - mockNote.box!.left;
+        const dy = to.top - mockNote.box!.top;
+        const moved = mockNote.held!.map(e => mockShift(e, dx, dy));
+        mockNote.page = mockNote.page.map(e => moved.find(m => m.numInPage === e.numInPage) ?? e);
+        mockNote.box = to;
+        return true;
+      }),
+    setLassoBoxState: async () =>
+      mockAnswer('setLassoBoxState', () => {
+        if (!mockNote.held) {
+          return undefined;
+        }
+        if (mockNote.before) {
+          mockNote.undo.push(mockNote.before);
+        }
+        Object.assign(mockNote, {held: null, box: null, before: null});
+        return true;
+      }),
+    lassoElements: async (r: Box) =>
+      mockAnswer('lassoElements', () => {
+        const inside = (e: El) => e.geometry.points.every(p => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
+        mockNote.held = mockNote.page.filter(e => e.layerNum === mockOpen() && inside(e));
+        mockNote.box = r;
+        return true;
+      }),
+    getLassoElements: async () => mockAnswer('getLassoElements', () => mockNote.held ?? undefined),
+    deleteLassoElements: async () =>
+      mockAnswer('deleteLassoElements', () => {
+        const gone = mockNote.held!;
+        const left = mockNote.page.filter(e => !gone.some(g => g.numInPage === e.numInPage));
+        mockNote.undo.push(mockNote.before ?? mockNote.page);
+        Object.assign(mockNote, {page: left, held: null, box: null, before: null});
+        return true;
+      }),
+  },
+  PluginFileAPI: {
+    getLayers: async () => mockAnswer('getLayers', () => [...mockNote.layers, {layerId: -1, name: 'Background Layer', isCurrentLayer: false, isVisible: true}]),
+    modifyLayers: async (_f: string, _p: number, layers: typeof mockNote.layers) =>
+      mockAnswer('modifyLayers', () => {
+        if (layers.some(l => l.layerId < 0)) {
+          return false;
+        }
+        mockNote.layers = layers;
+        return true;
+      }),
+    insertLayer: async (_f: string, _p: number, layer: (typeof mockNote.layers)[0]) =>
+      mockAnswer('insertLayer', () => {
+        mockNote.layers = [layer, ...mockNote.layers];
+        return true;
+      }),
+    getElements: async () =>
+      mockAnswer('getElements', () => {
+        const list = mockNote.stale ?? mockNote.page;
+        if (mockNote.reloadedLate && --mockNote.lateReads === 0) {
+          Object.assign(mockNote, {stale: null, reloadedLate: false});
+        }
+        return list;
+      }),
+    insertElements: async (_f: string, _p: number, els: El[]) =>
+      mockAnswer('insertElements', () => {
+        mockNote.stale ??= mockNote.page;
+        mockNote.page = [...mockNote.page, ...els.map(e => ({...e, numInPage: mockNote.next++}))];
+        return true;
+      }),
+    deleteElements: async (_f: string, _p: number, nums: number[]) =>
+      mockAnswer('deleteElements', () => {
+        mockNote.page = mockNote.page.filter(e => !nums.includes(e.numInPage));
+        return true;
+      }),
+  },
+}));
+
+import type {Rect} from '../../src/geometry';
+import {guideLines, type GuideLine} from '../../src/composition/guides';
+import {CLEAR_FAILED_MESSAGE, MISPLACED_MESSAGE, drawOutcomeLine, panelsGuideLines, readTag, roundGuideLines} from '../../src/composition/plan';
+import {PLUS_PX, SPIRAL_DEFAULT, type GuideSettings} from '../../src/composition/guides';
+import {LAYER_LOAD_MS, drawGuideLines, removeGuides} from '../../src/composition/supernote';
+
+const PAGE = {filePath: '/a.note', page: 0, size: {width: 1920, height: 2560}};
+const LEFT: Rect = {left: 100, top: 200, right: 900, bottom: 1200};
+const RIGHT: Rect = {left: 930, top: 200, right: 1800, bottom: 1200};
+const STYLE = {penColor: 201, penWidth: 200};
+const guide = (rect: Rect, kind: 'thirds' | 'golden' = 'thirds') => roundGuideLines(guideLines(kind, rect));
+const draw = (lines: GuideLine[], rects: Rect[], opts: {layerId?: number; keep?: boolean} = {}) =>
+  drawGuideLines(lines, PAGE, {
+    layer: opts.layerId === undefined ? {kind: 'new', name: 'Guides'} : {kind: 'existing', layerId: opts.layerId},
+    targets: rects.map(rect => ({rect, region: null})),
+    oldGuides: opts.keep ? 'keep' : 'replace',
+    style: STYLE,
+  });
+const stroke = (numInPage: number, layerNum: number): El => ({numInPage, layerNum, userData: '', geometry: {points: [{x: 400, y: 600}, {x: 450, y: 650}]}});
+const tagged = () => mockNote.page.filter(e => readTag(e.userData));
+const onlyFileCalls = ['insertElements', 'deleteElements', 'reloadFile'];
+const undoOnce = () => {
+  mockNote.page = mockNote.undo.pop()!;
+};
+
+describe('a draw on the Supernote', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void) => {
+      Promise.resolve().then(fn);
+      return 0;
+    }) as never);
+    Object.assign(mockNote, {
+      layers: [{layerId: 0, name: 'Main Layer', isCurrentLayer: true, isVisible: true}],
+      page: [stroke(1, 0)],
+      undo: [[]],
+      held: null,
+      box: null,
+      before: null,
+      stale: null,
+      lateReads: 0,
+      reloadedLate: false,
+      calls: [],
+      refuse: [],
+      next: 100,
+      dropStickers: 0,
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('puts the lines in their place on a new layer as one undo step, and goes back to the layer of the user', async () => {
+    const lines = guide(LEFT);
+    const report = await draw(lines, [LEFT]);
+    expect(report).toMatchObject({inserted: 4, failed: 0, undo: 'works', leftOnLayer: false, layerCreated: true, old: 'none'});
+    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(tagged().every(e => e.layerNum === 1)).toBe(true);
+    expect(mockOpen()).toBe(0);
+    expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+    expect(mockNote.undo).toHaveLength(2);
+    undoOnce();
+    expect(mockNote.page).toEqual([stroke(1, 0)]);
+    expect(drawOutcomeLine(report)).toBe('CGTIME draw: outcome: drew 4 of 4 lines on Guides (a new layer), old guides none, removed 0, undo works, reloaded yes, left on the guides layer no, ' + report.totalMs + ' ms');
+  });
+
+  it('writes only main-layer marks to the sticker, and the lines still end on the guides layer', async () => {
+    const report = await draw(guide(LEFT), [LEFT]);
+    expect(report).toMatchObject({inserted: 4, undo: 'works'});
+    expect(mockNote.sticker).toHaveLength(4);
+    expect(mockNote.sticker.every(e => e.layerNum === 0)).toBe(true);
+    expect(tagged().every(e => e.layerNum === 1)).toBe(true);
+  });
+
+  it('by way of the file, the elements name the guides layer', async () => {
+    mockNote.refuse = ['insertSticker'];
+    const report = await draw(guide(LEFT), [LEFT]);
+    expect(report).toMatchObject({inserted: 4, undo: 'refused'});
+    expect(tagged()).toHaveLength(4);
+    expect(tagged().every(e => e.layerNum === 1)).toBe(true);
+  });
+
+  it('several ticked guides go down as one sticker, and one undo takes them all away', async () => {
+    const settings: GuideSettings = {guides: ['thirds', 'centre', 'grid', 'spiral'], options: {grid: {across: 6, down: 6}}, show: 'lines'};
+    const lines = panelsGuideLines([{bounds: LEFT, region: null, spiral: SPIRAL_DEFAULT, settings}]);
+    // Thirds 4, centre 4, the spiral and its 8 squares 9, and the grid 10, of which 6 are already there (thirds 4, centre 2).
+    expect(lines).toHaveLength(4 + 4 + 9 + 4);
+    const report = await draw(lines, [LEFT]);
+    expect(report).toMatchObject({inserted: lines.length, failed: 0, undo: 'works'});
+    expect(mockNote.calls.filter(c => c === 'convertElement2Sticker')).toHaveLength(1);
+    expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(1);
+    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(mockNote.undo).toHaveLength(2);
+    undoOnce();
+    expect(mockNote.page).toEqual([stroke(1, 0)]);
+  });
+
+  it('pluses carry the tag, and Replace removes the pluses of an older drawing like any other old guide', async () => {
+    const pluses = panelsGuideLines([{bounds: LEFT, region: null, spiral: SPIRAL_DEFAULT, settings: {guides: ['thirds'], options: {}, show: 'points'}}]);
+    expect(pluses).toHaveLength(8);
+    await draw(pluses, [LEFT]);
+    expect(tagged()).toHaveLength(8);
+    for (const e of tagged()) {
+      expect(readTag(e.userData)).toMatchObject({mark: 'cg1', part: 'thirds'});
+      const [a, b] = e.geometry.points;
+      expect(Math.hypot(b.x - a.x, b.y - a.y)).toBe(PLUS_PX);
+    }
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(report).toMatchObject({undo: 'works', old: 'removed', removed: 8, inserted: 4});
+    expect(tagged()).toHaveLength(4);
+    expect(tagged().every(e => readTag(e.userData)?.part === 'golden')).toBe(true);
+  });
+
+  it('saves the note between placing the lines and changing the layer back', async () => {
+    await draw(guide(LEFT), [LEFT]);
+    const {calls} = mockNote;
+    expect(calls.lastIndexOf('saveCurrentNote')).toBeGreaterThan(calls.lastIndexOf('insertSticker'));
+    expect(calls.lastIndexOf('modifyLayers')).toBeGreaterThan(calls.lastIndexOf('saveCurrentNote'));
+  });
+
+  it('changes no layer when the chosen layer is the open one', async () => {
+    const report = await draw(guide(LEFT), [LEFT], {layerId: 0});
+    expect(report.undo).toBe('works');
+    expect(mockNote.calls).not.toContain('modifyLayers');
+  });
+
+  it('a selection that is still open is not taken for the new lines', async () => {
+    mockNote.held = [stroke(1, 0)];
+    mockNote.box = {left: 390, top: 590, right: 460, bottom: 660};
+    const lines = guide(LEFT);
+    await draw(lines, [LEFT]);
+    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+  });
+
+  it('Replace: the first undo takes the new guides away, the second brings the old ones back', async () => {
+    await draw(guide(LEFT), [LEFT]);
+    const old = mockNote.page;
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(report).toMatchObject({undo: 'works', old: 'removed', removed: 4});
+    expect(tagged()).toHaveLength(4);
+    undoOnce();
+    expect(tagged()).toHaveLength(0);
+    undoOnce();
+    expect(mockNote.page).toEqual(old);
+  });
+
+  it('Replace leaves the guides of a panel next to it alone', async () => {
+    await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(report.removed).toBe(4);
+    expect(tagged().filter(e => e.geometry.points[0].x >= RIGHT.left)).toHaveLength(4);
+    expect(tagged()).toHaveLength(8);
+  });
+
+  it('Replace in two panels takes the old guides of both', async () => {
+    await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);
+    const report = await draw([...guide(LEFT, 'golden'), ...guide(RIGHT, 'golden')], [LEFT, RIGHT], {layerId: 1});
+    expect(report).toMatchObject({undo: 'works', removed: 8, inserted: 8});
+    expect(tagged()).toHaveLength(8);
+  });
+
+  it('a stroke of the user between the old guides stays, and the log says that undo does not work', async () => {
+    await draw(guide(LEFT), [LEFT]);
+    const mine = {...stroke(50, 1), userData: ''};
+    mockNote.page = [...mockNote.page, mine];
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(mockNote.calls).not.toContain('deleteLassoElements');
+    expect(mockNote.page).toContainEqual(mine);
+    expect(report).toMatchObject({undo: 'strokes', removed: 4, inserted: 4, leftOnLayer: false});
+    expect(tagged()).toHaveLength(4);
+    expect(mockOpen()).toBe(0);
+    expect(drawOutcomeLine(report)).toContain('removed 4, undo strokes,');
+  });
+
+  it('Keep lassoes nothing', async () => {
+    await draw(guide(LEFT), [LEFT]);
+    await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1, keep: true});
+    expect(mockNote.calls).not.toContain('lassoElements');
+    expect(tagged()).toHaveLength(8);
+  });
+
+  it.each(['convertElement2Sticker', 'modifyLayers', 'insertSticker', 'resizeLassoRect'])('draws by way of the file when %s is refused', async name => {
+    mockNote.refuse = [name];
+    const lines = guide(LEFT);
+    const report = await draw(lines, [LEFT]);
+    expect(report).toMatchObject({inserted: 4, undo: 'refused', reloaded: true});
+    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(tagged().every(e => e.layerNum === 1)).toBe(true);
+    expect(mockNote.calls).toContain('reloadFile');
+    expect(drawOutcomeLine(report)).toContain('undo refused, reloaded yes,');
+  });
+
+  it.each(['lassoElements', 'getLassoElements', 'deleteLassoElements'])('replaces by way of the file when %s is refused', async name => {
+    await draw(guide(LEFT), [LEFT]);
+    mockNote.refuse = [name];
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(report).toMatchObject({undo: 'refused', removed: 4, old: 'removed'});
+    expect(tagged()).toHaveLength(4);
+  });
+
+  it('by way of the file, Replace removes the old guides of the picked panel and leaves those of the panel next to it', async () => {
+    await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);
+    const oldLeft = tagged().filter(e => e.geometry.points[0].x < RIGHT.left);
+    const oldRight = tagged().filter(e => e.geometry.points[0].x >= RIGHT.left);
+    expect([oldLeft.length, oldRight.length]).toEqual([4, 4]);
+    mockNote.refuse = ['lassoElements'];
+    mockNote.calls = [];
+    const lines = guide(LEFT, 'golden');
+    const report = await draw(lines, [LEFT], {layerId: 1});
+    expect(report).toMatchObject({undo: 'refused', inserted: 4, removed: 4, old: 'removed', reloaded: true});
+    const nums = mockNote.page.map(e => e.numInPage);
+    expect(oldLeft.filter(e => nums.includes(e.numInPage))).toEqual([]);
+    expect(mockNote.page).toEqual(expect.arrayContaining(oldRight));
+    expect(tagged()).toHaveLength(8);
+    expect(tagged().filter(e => e.geometry.points[0].x < RIGHT.left).map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    // The last reload shows the user's own layer, opened again.
+    const fileSteps = mockNote.calls.slice(mockNote.calls.indexOf('insertElements')).filter(c => [...onlyFileCalls, 'getElements', 'modifyLayers'].includes(c));
+    expect(fileSteps).toEqual(['insertElements', 'reloadFile', 'getElements', 'deleteElements', 'reloadFile', 'modifyLayers', 'reloadFile']);
+  });
+
+  it('by way of the file, Replace reads the page again until the new lines are there', async () => {
+    await draw(guide(LEFT), [LEFT]);
+    mockNote.refuse = ['lassoElements'];
+    mockNote.lateReads = 2;
+    mockNote.calls = [];
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(report).toMatchObject({removed: 4, old: 'removed'});
+    expect(tagged()).toHaveLength(4);
+    const afterInsert = mockNote.calls.slice(mockNote.calls.indexOf('insertElements'));
+    expect(afterInsert.filter(c => c === 'getElements')).toHaveLength(3);
+  });
+
+  it('by way of the file, Replace removes nothing when the new lines are never found, and the log says the old ones stay', async () => {
+    await draw(guide(LEFT), [LEFT]);
+    const old = tagged();
+    mockNote.refuse = ['lassoElements'];
+    mockNote.lateReads = 100;
+    mockNote.calls = [];
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(mockNote.calls).not.toContain('deleteElements');
+    expect(report).toMatchObject({inserted: 4, removed: 0, old: 'failed'});
+    expect(mockNote.page).toEqual(expect.arrayContaining(old));
+    expect(tagged()).toHaveLength(8);
+    expect(drawOutcomeLine(report)).toContain('old guides failed, removed 0,');
+  });
+
+  it('says so when the lines are on the page but their selection never comes', async () => {
+    mockNote.refuse = ['getLassoRect'];
+    await expect(draw(guide(LEFT), [LEFT])).rejects.toThrow(MISPLACED_MESSAGE);
+    expect(mockNote.calls).not.toContain('insertElements');
+  });
+
+  describe('when the layer changes, as on 2026-12-19 when the first draw lost its lines', () => {
+    /** Every wait of the draw, in milliseconds, written into the list of device calls as "wait N". */
+    const recordWaits = () =>
+      jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+        mockNote.calls.push('wait ' + ms);
+        Promise.resolve().then(fn);
+        return 0;
+      }) as never);
+    const logged = () => (console.log as jest.Mock).mock.calls.map(c => String(c[0]));
+    const pageSteps = ['setLassoBoxState', 'lassoElements', 'insertSticker'];
+
+    it('waits after opening the guides layer, before the next step on the page', async () => {
+      recordWaits();
+      await draw(guide(LEFT), [LEFT]);
+      const {calls} = mockNote;
+      const opened = calls.indexOf('modifyLayers');
+      expect(calls[opened + 1]).toBe('wait ' + LAYER_LOAD_MS);
+      expect(calls.slice(0, opened).some(c => pageSteps.includes(c))).toBe(false);
+      expect(LAYER_LOAD_MS).toBe(1000);
+      expect(logged()).toContain('CGTIME layer: opened 1, waiting 1000 ms for the note to load');
+    });
+
+    it('waits before the lasso around old guides too', async () => {
+      mockNote.layers = [
+        {layerId: 1, name: 'Guides', isCurrentLayer: true, isVisible: true},
+        {layerId: 0, name: 'Main Layer', isCurrentLayer: false, isVisible: true},
+      ];
+      await draw(guide(LEFT), [LEFT], {layerId: 1});
+      mockNote.layers = mockNote.layers.map(l => ({...l, isCurrentLayer: l.layerId === 0}));
+      mockNote.calls = [];
+      recordWaits();
+      const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+      expect(report).toMatchObject({undo: 'works', removed: 4});
+      const {calls} = mockNote;
+      expect(calls.indexOf('wait ' + LAYER_LOAD_MS)).toBe(calls.indexOf('modifyLayers') + 1);
+      expect(calls.indexOf('lassoElements')).toBeGreaterThan(calls.indexOf('wait ' + LAYER_LOAD_MS));
+    });
+
+    it('does not wait, and sends one sticker, when the guides layer is already open', async () => {
+      recordWaits();
+      const report = await draw(guide(LEFT), [LEFT], {layerId: 0});
+      expect(report.undo).toBe('works');
+      const waits = mockNote.calls.filter(c => c.startsWith('wait '));
+      // One ask for the selection box (0.2 s) and the time for the undo list (1.5 s): as before the wait was added.
+      expect(waits).toEqual(['wait 200', 'wait 1500']);
+      expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(1);
+      expect(logged().some(l => l.includes('waiting'))).toBe(false);
+    });
+
+    it('sends the sticker again when the first brings no selection box, and the lines are drawn as one undo step', async () => {
+      mockNote.dropStickers = 1;
+      const lines = guide(LEFT);
+      const report = await draw(lines, [LEFT]);
+      expect(report).toMatchObject({inserted: 4, failed: 0, undo: 'works', leftOnLayer: false});
+      expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(2);
+      expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+      expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+      expect(tagged().every(e => e.layerNum === 1)).toBe(true);
+      expect(logged()).toContain('CGTIME sticker: no selection box after 10 asks, so the sticker is sent again');
+      undoOnce();
+      expect(mockNote.page).toEqual([stroke(1, 0)]);
+    });
+
+    it('says the guides may be in the wrong place when neither sticker brings a box, after exactly two tries', async () => {
+      mockNote.dropStickers = 99;
+      await expect(draw(guide(LEFT), [LEFT])).rejects.toThrow(MISPLACED_MESSAGE);
+      expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(2);
+      expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+    });
+  });
+
+  it('logs that the user is left on the guides layer when their own layer cannot be opened again', async () => {
+    const ask = draw(guide(LEFT), [LEFT]);
+    const push = mockNote.calls.push.bind(mockNote.calls);
+    mockNote.calls.push = (name: string) => {
+      if (name === 'insertSticker') {
+        mockNote.refuse = ['modifyLayers'];
+      }
+      return push(name);
+    };
+    const report = await ask;
+    expect(report).toMatchObject({undo: 'works', leftOnLayer: true});
+    expect(drawOutcomeLine(report)).toContain('left on the guides layer yes,');
+  });
+});
+
+describe('Clear takes guides already drawn off the note (TASK-0028)', () => {
+  const clear = (rects: Rect[], layerId = 1) => removeGuides(PAGE, {layerId, targets: rects.map(rect => ({rect, region: null}))});
+  /** This plugin's lines in each panel; another plugin's tag does not count. */
+  const ours = () => tagged().filter(e => e.userData.startsWith('cg'));
+  const leftOf = () => ours().filter(e => e.geometry.points[0].x < RIGHT.left);
+  const rightOf = () => ours().filter(e => e.geometry.points[0].x >= RIGHT.left);
+
+  beforeEach(async () => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+      mockNote.calls.push('wait ' + ms);
+      Promise.resolve().then(fn);
+      return 0;
+    }) as never);
+    Object.assign(mockNote, {
+      layers: [{layerId: 0, name: 'Main Layer', isCurrentLayer: true, isVisible: true}],
+      page: [stroke(1, 0)],
+      undo: [[]],
+      held: null,
+      box: null,
+      before: null,
+      stale: null,
+      lateReads: 0,
+      reloadedLate: false,
+      calls: [],
+      refuse: [],
+      next: 100,
+      dropStickers: 0,
+    });
+    // Guides in two panels on the new layer "Guides" (1); the user is back on Main Layer.
+    await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);
+    mockNote.calls = [];
+    mockNote.undo = [[]];
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("removes exactly the picked panel's tagged lines by a lasso, after opening the guides layer and waiting, and goes back", async () => {
+    const right = rightOf();
+    const report = await clear([LEFT]);
+    expect(report).toEqual({removed: 4, failed: false, undo: 'works', reloaded: true, leftOnLayer: false, layerName: 'Guides'});
+    expect(leftOf()).toEqual([]);
+    expect(rightOf()).toEqual(right);
+    expect(mockNote.page).toContainEqual(stroke(1, 0));
+    const {calls} = mockNote;
+    expect(calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+    expect(calls.indexOf('wait ' + LAYER_LOAD_MS)).toBe(calls.indexOf('modifyLayers') + 1);
+    expect(calls.indexOf('lassoElements')).toBeGreaterThan(calls.indexOf('wait ' + LAYER_LOAD_MS));
+    expect(calls.filter(c => c === 'deleteLassoElements')).toHaveLength(1);
+    // Saved after the lasso, then the user's layer opened again.
+    expect(calls.lastIndexOf('saveCurrentNote')).toBeGreaterThan(calls.indexOf('deleteLassoElements'));
+    expect(calls.lastIndexOf('modifyLayers')).toBeGreaterThan(calls.lastIndexOf('saveCurrentNote'));
+    expect(mockOpen()).toBe(0);
+    // The note's undo brings them back.
+    undoOnce();
+    expect(tagged()).toHaveLength(8);
+  });
+
+  it('Clear all takes the guides of every panel, one lasso per panel, and no untagged line', async () => {
+    const mine = {...stroke(60, 1), geometry: {points: [{x: 120, y: 1300}, {x: 300, y: 1400}]}};
+    mockNote.page = [...mockNote.page, mine];
+    const report = await clear([LEFT, RIGHT]);
+    expect(report).toMatchObject({removed: 8, failed: false, undo: 'works'});
+    expect(tagged()).toEqual([]);
+    expect(mockNote.page).toEqual([stroke(1, 0), mine]);
+    expect(mockNote.calls.filter(c => c === 'lassoElements')).toHaveLength(2);
+    expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+  });
+
+  it('changes no layer when the guides layer is the open one', async () => {
+    mockNote.layers = mockNote.layers.map(l => ({...l, isCurrentLayer: l.layerId === 1}));
+    const report = await clear([LEFT]);
+    expect(report).toMatchObject({removed: 4, undo: 'works', leftOnLayer: false});
+    expect(mockNote.calls).not.toContain('modifyLayers');
+  });
+
+  it('when the lasso holds something else too, the lasso deletes nothing and the lines go through the file', async () => {
+    const mine = {...stroke(50, 1), userData: ''};
+    const other = {...stroke(51, 1), userData: 'cp1|abcdef|border'};
+    mockNote.page = [...mockNote.page, mine, other];
+    const right = rightOf();
+    const report = await clear([LEFT]);
+    expect(mockNote.calls).not.toContain('deleteLassoElements');
+    expect(report).toMatchObject({removed: 4, failed: false, undo: 'strokes', reloaded: true, leftOnLayer: false});
+    expect(leftOf()).toEqual([]);
+    expect(rightOf()).toEqual(right);
+    expect(mockNote.page).toEqual(expect.arrayContaining([stroke(1, 0), mine, other]));
+    // Saved before the file is read, then deleted in the file, the user's layer opened again, and the note loaded again.
+    const steps = mockNote.calls.slice(mockNote.calls.lastIndexOf('setLassoBoxState')).filter(c => [...onlyFileCalls, 'saveCurrentNote', 'getElements', 'modifyLayers'].includes(c));
+    expect(steps).toEqual(['saveCurrentNote', 'getElements', 'deleteElements', 'modifyLayers', 'reloadFile']);
+    expect(mockOpen()).toBe(0);
+  });
+
+  it.each(['lassoElements', 'getLassoElements', 'deleteLassoElements', 'modifyLayers'])('goes through the file when %s is refused', async name => {
+    mockNote.refuse = [name];
+    const report = await clear([LEFT]);
+    expect(report).toMatchObject({removed: 4, failed: false, undo: 'refused', reloaded: true});
+    expect(leftOf()).toEqual([]);
+    expect(rightOf()).toHaveLength(4);
+    expect(mockNote.calls).toContain('reloadFile');
+  });
+
+  it('reports a failure, and the guides stay, when the file will not delete them', async () => {
+    mockNote.refuse = ['lassoElements', 'deleteElements'];
+    const report = await clear([LEFT]);
+    expect(report).toMatchObject({removed: 0, failed: true});
+    expect(tagged()).toHaveLength(8);
+  });
+
+  it('says so, and changes nothing, when the note cannot be saved first', async () => {
+    mockNote.refuse = ['saveCurrentNote'];
+    await expect(clear([LEFT])).rejects.toThrow(CLEAR_FAILED_MESSAGE);
+    expect(tagged()).toHaveLength(8);
+  });
+
+  // ---- Clear marks panels on the main page; their guides go at Draw (TASK-0029) ------------------------------------------
+
+  /** A draw on the layer "Guides" (1) of new lines in `rects`, with the panels `cleared` on the main page. */
+  const drawCleared = (lines: GuideLine[], rects: Rect[], cleared: Rect[], keep = false) =>
+    drawGuideLines(lines, PAGE, {
+      layer: {kind: 'existing', layerId: 1},
+      targets: rects.map(rect => ({rect, region: null})),
+      oldGuides: keep ? 'keep' : 'replace',
+      style: STYLE,
+      cleared: cleared.map(rect => ({rect, region: null})),
+    });
+
+  it("with Replace, a cleared panel's guides go by the lasso before the sticker, with the old guides of the panel drawn in", async () => {
+    const report = await drawCleared(guide(RIGHT, 'golden'), [RIGHT], [LEFT]);
+    expect(report).toMatchObject({inserted: 4, removed: 8, old: 'removed', undo: 'works', leftOnLayer: false});
+    expect(leftOf()).toEqual([]);
+    expect(rightOf()).toHaveLength(4);
+    expect(rightOf().every(e => e.userData.endsWith('golden'))).toBe(true);
+    const {calls} = mockNote;
+    expect(calls.filter(c => c === 'deleteLassoElements')).toHaveLength(2);
+    expect(calls.lastIndexOf('deleteLassoElements')).toBeLessThan(calls.indexOf('insertSticker'));
+    expect(calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+    expect(drawOutcomeLine(report)).toContain('drew 4 of 4 lines on Guides, old guides removed, removed 8, undo works,');
+  });
+
+  it("with Keep, a cleared panel's guides go while another panel's old guides stay", async () => {
+    const right = rightOf();
+    const report = await drawCleared(guide(RIGHT, 'golden'), [RIGHT], [LEFT], true);
+    expect(report).toMatchObject({inserted: 4, removed: 4, old: 'kept', undo: 'works'});
+    expect(leftOf()).toEqual([]);
+    expect(rightOf()).toHaveLength(8);
+    expect(rightOf()).toEqual(expect.arrayContaining(right));
+    const {calls} = mockNote;
+    expect(calls.filter(c => c === 'deleteLassoElements')).toHaveLength(1);
+    expect(calls.indexOf('deleteLassoElements')).toBeLessThan(calls.indexOf('insertSticker'));
+    expect(calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
+  });
+
+  it('a cleared panel that gets new guides loses its old ones with Keep picked', async () => {
+    const report = await drawCleared(guide(LEFT, 'golden'), [LEFT], [LEFT], true);
+    expect(report).toMatchObject({inserted: 4, removed: 4, undo: 'works'});
+    expect(leftOf()).toHaveLength(4);
+    expect(leftOf().every(e => e.userData.endsWith('golden'))).toBe(true);
+    expect(rightOf()).toHaveLength(4);
+  });
+
+  it("by way of the file, with Keep, the cleared panel's guides still go and the others stay", async () => {
+    mockNote.refuse = ['lassoElements'];
+    const report = await drawCleared(guide(RIGHT, 'golden'), [RIGHT], [LEFT], true);
+    expect(report).toMatchObject({inserted: 4, removed: 4, old: 'kept', undo: 'refused'});
+    expect(leftOf()).toEqual([]);
+    expect(rightOf()).toHaveLength(8);
+    expect(mockNote.calls).toContain('deleteElements');
+  });
+
+  it('a draw with no cleared panel and Keep still lassoes nothing', async () => {
+    await drawCleared(guide(RIGHT, 'golden'), [RIGHT], [], true);
+    expect(mockNote.calls).not.toContain('lassoElements');
+    expect(mockNote.calls).not.toContain('getElements');
+  });
+
+  it('makes no lasso and no file call when the panel holds no guides on that layer', async () => {
+    const empty: Rect = {left: 100, top: 1300, right: 900, bottom: 2300};
+    expect(await clear([empty])).toMatchObject({removed: 0, failed: false});
+    expect(await clear([LEFT], 0)).toMatchObject({removed: 0, failed: false});
+    expect(mockNote.calls.filter(c => ['lassoElements', 'modifyLayers', ...onlyFileCalls].includes(c))).toEqual([]);
+    expect(tagged()).toHaveLength(8);
+  });
+});
+
+describe('perspective guides on the same layer are left alone (TASK-0121, already right)', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void) => {
+      Promise.resolve().then(fn);
+      return 0;
+    }) as never);
+    Object.assign(mockNote, {
+      layers: [
+        {layerId: 1, name: 'Guides', isCurrentLayer: false, isVisible: true},
+        {layerId: 0, name: 'Main Layer', isCurrentLayer: true, isVisible: true},
+      ],
+      page: [],
+      undo: [[]],
+      held: null,
+      box: null,
+      before: null,
+      stale: null,
+      lateReads: 0,
+      reloadedLate: false,
+      calls: [],
+      refuse: [],
+      next: 100,
+      dropStickers: 0,
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  /** A perspective line inside the left panel, and one as 1.2.0 drew it, with no tag. */
+  const theirs = (): El[] => [
+    {...stroke(50, 1), userData: 'pg1|k3x9a2|guide'},
+    {...stroke(51, 1), userData: ''},
+  ];
+  const onLeft = () => ({layerId: 1, targets: [{rect: LEFT, region: null}]});
+
+  it.each([[[] as string[]], [['lassoElements']]])('Clear keeps them, with these calls refused: %j', async refuse => {
+    await draw(guide(LEFT), [LEFT], {layerId: 1});
+    mockNote.page = [...mockNote.page, ...theirs()];
+    mockNote.refuse = refuse;
+    mockNote.calls = [];
+    const report = await removeGuides(PAGE, onLeft());
+    expect(report).toMatchObject({removed: 4, failed: false});
+    expect(mockNote.calls).not.toContain('deleteLassoElements');
+    expect(mockNote.page).toEqual(theirs());
+  });
+
+  it.each([[[] as string[]], [['lassoElements']]])('Replace keeps them, with these calls refused: %j', async refuse => {
+    await draw(guide(LEFT), [LEFT], {layerId: 1});
+    mockNote.page = [...mockNote.page, ...theirs()];
+    mockNote.refuse = refuse;
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(report).toMatchObject({removed: 4});
+    expect(mockNote.page).toEqual(expect.arrayContaining(theirs()));
+    expect(tagged().filter(e => e.userData.startsWith('cg'))).toHaveLength(4);
+  });
+
+  it('with no composition guides there, Clear takes nothing', async () => {
+    mockNote.page = theirs();
+    const report = await removeGuides(PAGE, onLeft());
+    expect(report).toMatchObject({removed: 0, failed: false});
+    expect(mockNote.calls).not.toContain('lassoElements');
+    expect(mockNote.page).toEqual(theirs());
+  });
+});

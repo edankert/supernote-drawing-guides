@@ -1,7 +1,7 @@
 {
-  "name": "PerspectiveGuides",
-  "version": "1.2.25",
-  "description": "Supernote plugin that draws straight and curved perspective guide lines from vanishing points you mark",
+  "name": "DrawingGuides",
+  "version": "1.2.26",
+  "description": "Supernote plugin that draws perspective guides from vanishing points you mark, and composition guides inside panels",
   "license": "MIT",
   "author": "Edwin Dankert",
   "homepage": "https://github.com/edankert/supernote-perspective-guides#readme",
@@ -16,6 +16,7 @@
     "supernote",
     "supernote-plugin",
     "perspective",
+    "composition",
     "vanishing-point",
     "drawing",
     "comics",
@@ -29,7 +30,7 @@
     "start": "react-native start",
     "test": "jest",
     "build:plugin": "node scripts/bump-version.js && ./buildPlugin.sh",
-    "install:device": "adb push build/outputs/PerspectiveGuides.snplg /sdcard/MyStyle/PerspectiveGuides.snplg && adb shell md5sum /sdcard/MyStyle/PerspectiveGuides.snplg && md5 -q build/outputs/PerspectiveGuides.snplg"
+    "install:device": "adb push build/outputs/DrawingGuides.snplg /sdcard/MyStyle/DrawingGuides.snplg && adb shell md5sum /sdcard/MyStyle/DrawingGuides.snplg && md5 -q build/outputs/DrawingGuides.snplg"
   },
   "dependencies": {
     "pako": "1.0.11",

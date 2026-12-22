@@ -6,7 +6,7 @@ status: doing
 phase:
 owner: unassigned
 created: 2026-12-20
-updated: 2026-12-21
+updated: 2026-12-22
 source: ["Edwin, 2026-12-20, in the cockpit (recorded in comic-panels TASK-0021, \"Decision record\"): ISS-0003 → \"R1 (recommended): Template ink counts only where it is at least 4 px thick and 48 px long. Panel templates with borders under 4 px lose their panels. Changes three plugins at once.\" Asked whether he uses a panel template with borders under 4 px or turns 3 px panels into a template with Layer Tools: \"No: R1 is safe on this point.\"", "Edwin, 2026-12-20: \"I have the page open. (on the other open questions: yes if it would not cause unforeseen issues and yes, The panel lines also need to work like this for the other plugins but they cannot depend on the userdata as we have seen in the layers plugin)\""]
 parent: "[[FEAT-0009-Panel-Edges-From-Several-Layers]]"
 effort: "M"
@@ -43,7 +43,7 @@ The design, the two constants and the unit tests are in supernote-comic-panels, 
 
 ## Notes
 - **What a user of this plugin notices.** On a ruled, dotted or grid page, the guides no longer stop at a ruling or a grid line. The panel search finds a region that reaches all four page edges, and the guides cover the page with the note "No panel around the marks, so the guides cover the page." (`src/supernote.ts`).
-- **Where it goes in the 1.3.0 build order.** This repo builds 1.3.0 in the order of the plan of FEAT-0013, and 1.2.25 waits on the tablet. This task is not in that order yet. Edwin decides whether it goes into 1.3.0 or after it.
+- **Where it goes in the 2.0.0 build order.** This repo builds 2.0.0 in the order of the plan of FEAT-0013, and 1.2.26 waits on the tablet. This task is not in that order yet. Edwin decides whether it goes into 2.0.0 or after it.
 - **Building raises the version here.** `npm run build:plugin` raises the plugin version before it builds. The tests above do not build.
 - **Focus.** This note does not change `focus` in `SNAPSHOT.yaml`: TASK-0114 to TASK-0117 are in flight there, and the document-first gate only needs some `focus.task` to be set. Set `focus.task` to this task when the work starts here.
 - **No version change, no build in planning.** This note was written in preflight only. Building and installing follow this repo's own rules in CLAUDE.md.
@@ -70,4 +70,4 @@ A change to a test from the work in flight: the "tiny box" template in `__tests_
 Not done here:
 - `npm run lint` (`eslint .`) exits 1 with 34 errors, all in `tools/cockpit/src/project_os_cockpit/static/cockpit.js` (32) and `sse-reload.js` (2). This task did not touch those files, so the fourth box stays open. `npx eslint` on the files this task changed gives no errors.
 - The tablet step. No build or install was made, and the version is unchanged.
-- Where this goes in the 1.3.0 build order: Edwin wrote on 2026-12-21, as relayed by the agent that started this work, "Updated perspective and composition guides need to be released together with the panels plugin, so that should go in now as well."
+- Where this goes in the 2.0.0 build order: Edwin wrote on 2026-12-21, as relayed by the agent that started this work, "Updated perspective and composition guides need to be released together with the panels plugin, so that should go in now as well."

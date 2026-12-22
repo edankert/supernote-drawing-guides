@@ -10,7 +10,7 @@ tags: [security]
 
 # Security
 
-The plugin runs on the user's Supernote with access to the open note. It asks for two permissions in `PluginConfig.json`, file read and file write (`plugin.permission.FILE:READ` and `plugin.permission.FILE:WRITE`), to read the page and the lasso selection and to add shapes to the current page. It asks for no internet access. Keep it that way unless a feature needs more, and record that need in a `RISK-*` note.
+Drawing Guides, which draws perspective guides and composition guides, runs on the user's Supernote with access to the open note. It is packaged as `build/outputs/DrawingGuides.snplg`. It asks for two permissions in `PluginConfig.json`, file read and file write (`plugin.permission.FILE:READ` and `plugin.permission.FILE:WRITE`), to read the page, its layers and template and the lasso selection, and to add guide lines to the current page. It asks for no internet access. Keep it that way unless a feature needs more, and record that need in a `RISK-*` note.
 
 Guidelines:
 - Do not commit secrets, credentials, or proprietary tool binaries.

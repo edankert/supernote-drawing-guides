@@ -5,7 +5,7 @@
  * Tools plugin reads it to move or remove only some of the guides. Pure text work, unit-tested with `npm test`.
  */
 
-export const TAG_MARK = 'pg'; // Perspective Guides
+export const TAG_MARK = 'pg'; // perspective guides
 export const TAG_VERSION = 1; // the format below
 export const TAG_SEPARATOR = '|';
 export const DRAWING_ID_LENGTH = 6;
@@ -67,6 +67,14 @@ export function readTag(userData: unknown): Tag | null {
     return null;
   }
   return {drawingId, part};
+}
+
+/**
+ * True for a composition guide's line: its userData starts with "cg", a format version and "|", such as "cg1|k3x9a2|spiral".
+ * Only the start is checked, so a line that might be a composition guide is kept.
+ */
+export function isCompositionTag(userData: unknown): boolean {
+  return typeof userData === 'string' && /^cg[0-9]+\|/.test(userData);
 }
 
 /** True when the userData holds another plugin's tag of the shared form, such as "fg1|k3x9a2|ball" or "tf1|…": a line to leave alone. */

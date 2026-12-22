@@ -1,12 +1,29 @@
-# <img src="assets/icon.svg" alt="" width="40" height="40"> Perspective Guides for Supernote
+# <img src="assets/icon.svg" alt="" width="40" height="40"> Drawing Guides for Supernote
 
-Perspective Guides is a plugin for Supernote tablets that draws perspective guide lines on the page you are working on. You mark where the vanishing points are, select the marks with the lasso, and tap "Perspective guides". The plugin then draws light grey lines that fan out from each vanishing point, plus a darker horizon line, so you can sketch a room, a street or a box with the right angles. The lines go on their own layer, so you can hide or delete them in one go. It works in notes, in real-time recognition notes (a note that turns handwriting into text) and in documents, with straight guides for ordinary perspective, curved guides for a fish-eye look, and an optional floor grid.
+Drawing Guides is a plugin for Supernote tablets that draws two kinds of guide lines on the page you are working on: perspective guides and composition guides. Perspective guides fan out from vanishing points that you mark, so you can sketch a room, a street or a box with the right angles. Composition guides, such as the rule of thirds or the golden spiral, go inside each comic or picture panel you pick, to help place what you draw.
+
+In a note, each kind of guides goes on the "Guides" layer unless you pick another, so you can hide them with one tap in the Layers panel. Each kind replaces and clears only its own guides, so both can share a panel.
+
+Composition guides come with version 2.0.0, which is not released yet. The latest release is 1.2.0, under the plugin's old name, Perspective Guides, and it draws perspective guides only.
+
+## The four buttons
+
+| Button | Where | What it opens |
+|---|---|---|
+| Perspective guides | lasso menu, notes and documents | perspective guides from the marks you selected |
+| Perspective | toolbar, notes and documents | a quick one-point fan, with no marks needed |
+| Composition guides | toolbar, notes only | a picture of the page, to pick panels on |
+| Composition | lasso menu, notes only | the same picture, with the panel you lassoed in already picked |
+
+## Perspective guides
+
+You mark where the vanishing points are, select the marks with the lasso, and tap "Perspective guides". The plugin then draws grey lines that fan out from each vanishing point, plus a darker horizon line. It works in notes, in real-time recognition notes (a note that turns handwriting into text) and in documents, with straight guides for ordinary perspective, curved guides for a fish-eye look, and an optional floor grid.
 
 ![A box drawn in two-point perspective, with grey guide lines fanning out from its two vanishing points, vertical lines, and lines across the floor](docs/images/two-point-box.png)
 
 *Guides drawn from a box: the plugin found the box's two vanishing points and drew the lines that run to them, with vertical lines and a floor grid.*
 
-## Draw guides from your marks
+### Draw guides from your marks
 
 1. Draw the vanishing points as marks on the page, made of straight lines (see "Marks the plugin understands" below).
 2. Select the marks with the lasso. When the selection holds straight lines, the lasso menu has a "Perspective guides" item (in the "⋯" list when the menu is full). The lasso may also catch some of your sketch lines: the plugin reads only the straight lines and ignores the rest.
@@ -18,11 +35,11 @@ Perspective Guides is a plugin for Supernote tablets that draws perspective guid
 5. While it draws, the line above the Draw button says what the plugin is doing ("Reading the strokes on Main Layer", "Drawing 47 guides") with a bar of blocks that fills up. A draw takes about 20 seconds. The first draw on a page with a template takes about 45 seconds, because the plugin reads the template first; later draws reuse it until the Supernote restarts the plugin.
 6. The screen closes and the guides appear on the page. It also closes after a draw with "Old guides" set to Keep. If the Supernote refused the guides, nothing is drawn, and the screen stays open and says so. The screen also stays open when the note could not be reloaded after the draw; close and reopen the note to see the guides.
 
-In a note, one tap on the Supernote's undo takes a whole drawing away, and your own strokes from before the draw can still be undone. The plugin puts the guides on the page as one sticker, and the Supernote counts that as one step. With "Old guides: Replace", the plugin takes the old guides away with the lasso, so the first undo takes the new guides away and the second brings the old ones back. It does this only when the lasso around the old guides holds nothing but the plugin's own guides. If it also holds a stroke of yours, or an old guide was drawn by version 1.2.0 or earlier (those have no tag), the old guides go through the note's file, which empties the undo list, so undo will not take this drawing away. A draw in a document or a real-time recognition note also cannot be undone this way. If the Supernote refuses a step of the sticker, or drops the sticker (no selection appears after two tries), the plugin draws the old way, through the note's file. The guides still reach the page and the screen closes, but undo will not take this drawing away.
+In a note, one tap on the Supernote's undo takes a whole drawing away, and your own strokes from before the draw can still be undone. The plugin puts the guides on the page as one sticker, and the Supernote counts that as one step. With "Old guides: Replace", the plugin takes the old perspective guides away with the lasso, so the first undo takes the new guides away and the second brings the old ones back. It does this only when the lasso around the old guides holds nothing but the plugin's own guides. If it also holds a stroke of yours or a composition guide, or an old guide was drawn by version 1.2.0 or earlier (those have no tag), the old guides go through the note's file, which empties the undo list, so undo will not take this drawing away. A draw in a document or a real-time recognition note also cannot be undone this way. If the Supernote refuses a step of the sticker, or drops the sticker (no selection appears after two tries), the plugin draws the old way, through the note's file. The guides still reach the page and the screen closes, but undo will not take this drawing away.
 
-Drawing again with the same marks replaces the plugin's old guides in that area, unless "Old guides" is set to Keep (see below). Your own lines stay where they are.
+Drawing again with the same marks replaces the old perspective guides in that area, unless "Old guides" is set to Keep (see below). Your own lines stay where they are.
 
-### Marks the plugin understands
+#### Marks the plugin understands
 
 Every mark is made of straight lines, because straight lines are the only shapes a Supernote draws.
 
@@ -44,13 +61,13 @@ Every guide the plugin draws carries a hidden tag, and that tag is how it recogn
 
 *A cube seen from above gives three vanishing points. The vertical lines lean toward the third point, below the page.*
 
-## The guides screen
+### The guides screen
 
 The screen opens when you tap "Perspective guides". At the top it says what it found. Below that is one row for each setting, with its name and one line of explanation. The bullets below explain each row in full. Some rows only appear when they apply to your marks. "Number of lines" and "Line colour" start at 24 and dark grey each time the screen opens; the other rows, apart from Layer, keep your last choice until the Supernote restarts the plugin. When the rows do not all fit on the screen, "▼ More below" shows in a bar at the foot of the list while part of a row is hidden.
 
 ![The guides screen: old guides, number of lines, line colour, horizon, straight or curved lines, vertical lines, floor grid, panel edges and the layer, with the Draw button at the bottom](docs/images/guides-screen.png)
 
-- **Old guides.** Shown in notes, as the first row. Replace removes the plugin's old guides in the same area on the layer first. Keep adds the new guides to them, to combine guides from several sets of marks in one panel. A later draw with Replace removes all of them at once, because the plugin cannot tell one set of its guides from another; put a set you want to redraw alone on its own layer. Drawing the same marks twice with Keep draws every line twice. After a draw with Keep the screen closes, as after any draw whose guides reached the page. It starts on Replace, and a choice of Keep stays until the Supernote restarts the plugin. In a document (a PDF) and in a real-time recognition note there is no Old guides row, because nothing is removed there.
+- **Old guides.** Shown in notes, as the first row. Replace removes the old perspective guides in the same area on the layer first; composition guides stay. Keep adds the new guides to them, to combine guides from several sets of marks in one panel. A later draw with Replace removes all of them at once, because the plugin cannot tell one set of its guides from another; put a set you want to redraw alone on its own layer. Drawing the same marks twice with Keep draws every line twice. After a draw with Keep the screen closes, as after any draw whose guides reached the page. It starts on Replace, and a choice of Keep stays until the Supernote restarts the plugin. In a document (a PDF) and in a real-time recognition note there is no Old guides row, because nothing is removed there.
 - **Number of lines.** Sets how many guide lines fan out from each vanishing point. A point on the horizon gets about a third more lines than this number when it is inside the panel, and fewer when it is outside, closer together near the horizon. More lines make a denser grid. The upright lines use this number. Use the − and + buttons; the number goes from 4 to 96 in steps of 4, and starts at 24.
 - **Line colour.** The colour of the guide lines: black, dark grey or light grey. It starts on dark grey. Light grey is the easiest to draw over. A line of yours drawn with the thinnest pen in black or grey is still taken for an old guide, so draw your marks with another pen.
 - **Line width.** How wide the guides are drawn, chosen from a list that opens on the row when you tap its box; it lists the Supernote's pen sizes: 0.05, 0.075, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.5 and 2.0. It starts on 0.05, the thinnest, and keeps your last choice until the Supernote restarts the plugin. 0.05 and 0.075 are thinner than the Supernote's own pens. New guides carry the hidden tag, so they are recognised at every width.
@@ -62,7 +79,7 @@ The screen opens when you tap "Perspective guides". At the top it says what it f
 - **Vertical lines.** Shown for straight guides, and starts On. Adds evenly spaced vertical lines for walls and posts. When the horizon tilts, because two vanishing points sit at different heights or one cross leans, the vertical lines lean with it and stay at right angles to the horizon. With three vanishing points the third point has its own lines, so none are added.
 - **Floor grid.** Shown for straight guides when your marks give one or two vanishing points on the horizon, with at most one more point above or below the panel (as a box can give). On adds lines across the floor below the horizon. They get closer together toward the horizon, the way equal steps on a floor do, so figures standing on one line are the same size. A higher number of lines puts them closer together. The lines from the vanishing points, the horizon and the upright lines are the same with the grid on or off. The lines across stop a little below the horizon, where they would run into each other. When the horizon is below the whole panel there is no floor to draw on, so the lines go on the ceiling instead. The row also shows for curved guides from one point (fish-eye), and for the 4-point curved grid (two points on the horizon with Type: 4-point, not 2-point). There the lines across are arcs through the far left and right of the view, and they take the place of the evenly spread arcs across below the horizon. In the 4-point grid only the arcs inside the circle through the two points are replaced; the arcs beyond it stay evenly spread. It starts Off.
 - **Panel edges.** Shown in notes when you did not draw a frame. The row shows what is ticked, on one line ("None" when nothing is); tap it to open a list in the order of the Layers panel, top layer first, then "Background Layer", the template (named as in the Layers panel). Tap a line to tick or untick it; the page stays open and ‹ goes back. The guides stop at the edges of the panel around your marks, made of the straight lines drawn on every ticked layer (a dark line counts only when it is at least 4 px wide; thinner ones are ignored, and a white line clears at any width) and, when "Background Layer" is ticked, the template's boxes. The layers count in the order of the Layers panel: white pen on a layer removes the panel lines on the template and on the layers below it, but not on the layers above it, so you can split or merge the template's boxes. Lines on unticked layers do not stop the guides. With nothing ticked the guides cover the whole page. It starts with "Background Layer" and Main Layer ticked. The screenshot `docs/images/guides-screen.png` is out of date: it shows the old "Panel edges" row and has not been retaken.
-- **Layer.** Shown in notes. The layer the guides go on. It starts on a layer called "Guides", or on a new layer of that name if the page has none. Tap the row to pick another layer or to type the name of a new one. With "Old guides" on Replace, drawing again removes the plugin's old guides in the same area on that layer; your own lines always stay. Hide the layer in the Layers panel to see your drawing alone. In a document (a PDF) and in a real-time recognition note there is no layer row and the guides go on the current layer; a recognition note draws the way a PDF does. When the sticker does not work there, the guides still go on the page, but that draw clears undo, so writing from before the guides can't be undone.
+- **Layer.** Shown in notes. The layer the guides go on. It starts on a layer called "Guides", or on a new layer of that name if the page has none. Tap the row to pick another layer or to type the name of a new one. With "Old guides" on Replace, drawing again removes the old perspective guides in the same area on that layer; your own lines always stay. Hide the layer in the Layers panel to see your drawing alone. In a document (a PDF) and in a real-time recognition note there is no layer row and the guides go on the current layer; a recognition note draws the way a PDF does. When the sticker does not work there, the guides still go on the page, but that draw clears undo, so writing from before the guides can't be undone.
 
 ![Four panels with curved guides: two crosses on a horizon, one cross, two crosses off the horizon, and three crosses](docs/images/curved-guides.png)
 
@@ -72,13 +89,63 @@ The screen opens when you tap "Perspective guides". At the top it says what it f
 
 *One cross with "Lines" set to "Curved" gives fish-eye guides: the lines bend away from the cross like a wide-angle lens.*
 
-The Layers panel of the Supernote shows the plugin's layer. Hide it to see your drawing without the guides.
+The Layers panel of the Supernote shows the "Guides" layer. Hide it to see your drawing without the guides.
 
 ![The Supernote Layers panel listing the layers Guides, Main Layer and Background Layer](docs/images/layers-panel.png)
 
-## The "Perspective" button in the toolbar
+### The "Perspective" button in the toolbar
 
-The toolbar has a "Perspective" button in notes and in documents. It opens a smaller screen that draws one fan of lines for one-point perspective, from a vanishing point in the middle of the page, a little above the centre. In a real-time recognition note it draws the same way as in a PDF, with the same effect on undo. It has the same "Number of lines", "Line colour", "Line width" and "Horizon" rows, and a "Draw fan" button. In a note it also has the "Old guides" row, at the top: Replace clears the plugin's "Guides" layer before the fan is drawn, and Keep adds the fan to what is already on that layer. Use it when you want a quick one-point fan and have no marks to draw.
+The toolbar has a "Perspective" button in notes and in documents. It opens a smaller screen that draws one fan of lines for one-point perspective, from a vanishing point in the middle of the page, a little above the centre. In a real-time recognition note it draws the same way as in a PDF, with the same effect on undo. It has the same "Number of lines", "Line colour", "Line width" and "Horizon" rows, and a "Draw fan" button. In a note it also has the "Old guides" row, at the top: Replace clears the "Guides" layer before the fan is drawn; when composition guides are on that layer, it takes away only the perspective guides. Keep adds the fan to what is already on that layer. Use it when you want a quick one-point fan and have no marks to draw.
+
+## Composition guides
+
+Composition guides work in notes. You open a picture of the page, tap one or more panels to select them, tap "Guides", tick the guides you want, go back, and tap "Draw". Each panel gets its own guides, and they all go in at once.
+
+### The guides
+
+- **Rule of thirds:** two lines across and two down, dividing the panel into nine equal parts.
+- **Golden section:** the same four lines at 0.382 and 0.618 of each side.
+- **Golden spiral:** a spiral of quarter circles through eight squares. Draw chooses spiral and squares, spiral only, or squares only. Corner chooses where it starts, unless a cross in the panel sets it; Direction chooses whether the first square is cut off the long or the short side.
+- **Squares from each end:** a square laid in from each end of the panel, with its diagonals and centre lines.
+- **Centre and diagonals:** one line across and one down through the middle, and the two diagonals.
+- **Golden triangles:** one diagonal and, from each of the other two corners, the line that meets it at a right angle.
+- **Armature:** 14 lines: the two diagonals, the lines from each corner to the middles of the two sides it does not touch, and the lines that join the middles of neighbouring sides.
+- **Grid:** equal parts, from 2 to 12 across and from 2 to 12 down.
+
+You can tick several guides for one panel, and each panel has its own. A line that two guides share is drawn once. Golden section and Centre and diagonals ticked together give the phi grid with diagonals.
+
+### Draw composition guides
+
+1. Open the note page and tap "Composition guides" in the toolbar. Or lasso something inside a panel and tap "Composition": the main page opens with the panel under the middle of the lasso box already selected.
+2. The main page shows a picture of the page. Tap a panel to select it: it is shaded. Tap more panels to select them too; a second tap on a selected panel takes it out of the selection. The row right under the picture says how many panels are selected.
+3. Tap "Guides" in that row. With one panel selected the page is called "Guides for this panel" and its preview shows that panel. With several it is called, for example, "Guides for 3 panels", and the preview shows the first panel you selected as a plain white shape, because each panel gets the guides in its own shape. A panel that you set up before opens with its own settings. When the selected panels have different settings, the page opens with those of the panel you set up last; when none has a guide yet, with a copy of the panel you set up last anywhere. The first panel starts with Rule of thirds.
+4. Tick the guides you want. Under each ticked guide sit its own options. A small preview of the panel stays at the top and changes with each option. ‹ goes back to the main page and gives every selected panel its own copy of what you set. The selection is then cleared.
+5. Back on the main page, each panel that has guides shows them over the picture. Select panels again and tap "Guides" to change them. "Clear" takes the guides away from the selected panels; with nothing selected the button reads "Clear all". Composition guides already drawn in those panels, on the layer picked under Layer, are painted over in white on the picture. The note does not change until you tap Draw: Draw then takes those guides off the note, together with any new guides it puts in. ✕ leaves the note as it was.
+6. "Panel layers" lists the layers of the page, top first, then "Background Layer", the template. Tick the layers that hold the panel borders. "Background Layer", "Main Layer" and "Panels" start ticked when the page has them. Ticking changes the outlines at once, and the ticks are remembered until the Supernote restarts the plugin. With nothing ticked, the whole page is one panel.
+7. Four rows sit under Panel layers. "Layer" starts on the layer called "Guides", or makes it; a page has room for three extra layers, and when all are used, pick an existing layer. "Old guides" starts on Replace: the composition guides drawn earlier in each panel you set up, on the same layer, are taken away first; Keep adds the new guides to them. "Line width" is a list of pen sizes and starts at 0.1. "Line colour" is Black, Dark grey, Light grey or White and starts on Light grey. White is for drawing over dark areas.
+8. Tap "Draw". Every panel that has guides gets them, whether it is selected or not, all as one draw, and the plugin closes. The tablet is kept awake while it works. The plugin also closes when something fails, so look at the page to see that the guides are there.
+9. To take the drawing away, tap the Supernote's own undo once. After a draw with Replace, the next undo brings the old guides back, one panel at a time. Undo works until you turn the page.
+
+### The options under each guide
+
+Rows with three or more choices are lists: the row shows its value and ▾, a tap opens the list, and a tap on a choice or outside closes it.
+
+- **Show** (lines or points) is under Rule of thirds, Golden section, Grid and Golden triangles. Points draws a small plus where their lines cross and no lines.
+- **Flip** (one way, other way, both) is under Golden triangles.
+- **Across and Down,** with − and +, are under Grid.
+- **Ends** (both, top or left, bottom or right) is under Squares from each end.
+- **Golden spiral** has Draw, Corner, Direction, Fit and Size. Fit is Fill panel, which stretches the spiral to the panel; True shape, which keeps the golden rectangle in its real proportion, as large as fits, centred; or On the cross, which shows only in a panel with a cross. Size (Full, Three quarters or Half) shows only with On the cross.
+- **A cross sets where the spiral ends.** A cross is two straight lines, each 30 to 250 pixels long, that cross each other near the middle of both. The spiral ends at the corner nearest the cross. A panel with several crosses uses the one inside the lasso box; with several crosses and no lasso box, the panel uses no cross. A corner you choose by hand wins over the cross. On the cross puts the eye of the spiral, the point it winds in to, on the cross. Unless you set Corner or Direction by hand, the plugin takes the corner and direction that give the largest spiral.
+
+Replace and Clear remove only composition guides, and only inside the panels concerned. Your own lines, your crosses and the perspective guides stay.
+
+### Limits of composition guides
+
+- Notes only, and one page at a time. A PDF or other document is not drawn on.
+- Real-time recognition notes have no layers, so composition guides cannot be drawn in them.
+- A tap finds a panel only where lines close it in. Lines of the page's template thinner than 4 pixels or shorter than 48 pixels are not panel borders. So on a ruled, dotted or grid page a tap finds an area that reaches all four edges of the page, and the plugin says that area is not a panel.
+- Undo does not take a drawing away when other lines lie between the old guides on the same layer, or when the Supernote refuses a step. The guides still reach the page.
+- Reading a page's template for the first time usually takes about a second. If the fast reader cannot run, it takes about 25 seconds on a full page.
 
 ## A long draw and the tablet's sleep
 
@@ -86,7 +153,13 @@ The Supernote goes to sleep 20 seconds after the last touch, even with the plugi
 
 ## Install
 
-Install Perspective Guides from InkHub, the Supernote plugin directory. You can also download `PerspectiveGuides.snplg` from the [latest release](https://github.com/edankert/supernote-perspective-guides/releases/latest) and install it like any other Supernote plugin.
+The package file is called `DrawingGuides.snplg` from version 2.0.0 on. Version 2.0.0 is not released yet. Until it is, the [latest release](https://github.com/edankert/supernote-perspective-guides/releases/latest) offers `PerspectiveGuides.snplg`, version 1.2.0, with perspective guides only.
+
+Download the package from the release and install it like any other Supernote plugin: copy it to the `MyStyle` folder, then on the Supernote open Settings → Apps → Plugins → Select Plugin Package and pick the file. The plugin can also be installed from InkHub, the Supernote plugin directory, which may still list it under its old name.
+
+**If you have Perspective Guides:** install Drawing Guides over it. It replaces Perspective Guides, and you do not need to uninstall anything first.
+
+**If you have the separate Composition Guides test plugin:** first clear its guides with that plugin ("Clear all", then "Draw", on each page that has them), then uninstall it. Drawing Guides cannot clear or replace guides that the old plugin drew.
 
 ## Build from source
 
@@ -95,7 +168,7 @@ You need Node 18 or newer, JDK 19 or newer and the Android SDK 35 (see the [Supe
 ```bash
 npm install
 npm test                  # unit tests for the geometry and the screen logic
-npm run build:plugin      # raises the version, then writes build/outputs/PerspectiveGuides.snplg
+npm run build:plugin      # raises the version, then writes build/outputs/DrawingGuides.snplg
 npm run install:device    # copies the package to MyStyle on a Supernote connected by USB (needs adb)
 ```
 
@@ -113,17 +186,19 @@ Where things are:
 
 - `src/perspective.ts` and `src/guides.ts`: the geometry, with no device calls. Unit-tested in `__tests__/`.
 - `src/marks.ts`: reads the lasso's shapes as vanishing points, frames and circles.
-- `src/plan.ts`: the screen's choices, texts and rules, also unit-tested.
-- `src/supernote.ts`: every call to `sn-plugin-lib`.
-- `App.tsx`: the plugin screens. `index.js`: registers the two buttons.
+- `src/plan.ts`: the perspective screens' choices, texts and rules, also unit-tested.
+- `src/supernote.ts`: the perspective calls to `sn-plugin-lib`.
+- `src/composition/`: the composition guides, their screens and their calls to `sn-plugin-lib`.
+- `App.tsx`: picks the screen for the button pressed. `index.js`: registers the four buttons.
 - `PluginConfig.json`: the plugin's identity. Keep `pluginID` unchanged, or the device treats a rebuild as a different plugin.
 
-`sn-plugin-lib` is pinned to 0.2.5. Versions 0.1.65 and earlier use digitiser (EMR) coordinates instead of page pixels, and this code assumes pixels. The plugin asks the device for file read and write permission, to read the page and the lasso selection and to add the guides; it has no internet access (see `SECURITY.md`).
+`sn-plugin-lib` is pinned to 0.2.5. Versions 0.1.65 and earlier use digitiser (EMR) coordinates instead of page pixels, and this code assumes pixels. The plugin asks the device for file read and write permission, to read the page and the lasso selection and to add and remove guides; it has no internet access (see `SECURITY.md`).
 
 ## Versions
 
 Each release is listed on the [releases page](https://github.com/edankert/supernote-perspective-guides/releases) with what changed in it. `ROADMAP.md` says what is being worked on and what may come later.
 
+- **2.0.0, not released yet.** The plugin is now called Drawing Guides and draws composition guides as well as perspective guides. The package is `DrawingGuides.snplg`.
 - **1.2.0.** A "Floor grid" row for straight guides from one or two vanishing points, for fish-eye guides and for the 4-point curved grid. One leaning cross tilts the horizon, and the vertical lines stay at right angles to a tilted horizon. More guide lines near the horizon, also for curved guides. A "Bend" row for bent fish-eye spokes. An "Old guides" row to keep the guides already in a panel. A shorter guides screen, with one line of explanation per row. The tablet stays awake during a draw.
 - **1.1.0, 11 December 2026.** Guides fill the panel as you drew it: a line across a template box splits it, and white pen over a template line merges two boxes. A "Panel edges" row, a progress bar while drawing, and a tidier guides screen.
 - **1.0.0, 10 December 2026.** The first public release: guides from your marks for one, two and three vanishing points, curved guides for fish-eye and four-point views, and the toolbar's "Perspective" fan.
@@ -136,4 +211,4 @@ Report a problem or suggest something on the [issues page](https://github.com/ed
 
 MIT. See `LICENSE`. Copyright (c) 2026 Edwin Dankert.
 
-Perspective Guides was developed using an LLM.
+Drawing Guides was developed using an LLM.

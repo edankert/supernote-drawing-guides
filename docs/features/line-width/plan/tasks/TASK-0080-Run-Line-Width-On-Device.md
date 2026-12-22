@@ -6,7 +6,7 @@ status: backlog
 phase:
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-19
+updated: 2026-12-22
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 parent: "[[FEAT-0010-Line-Width]]"
 effort: "S"
@@ -21,7 +21,7 @@ tests: ["[[TST-0010-Line-Width-On-Device]]"]
 
 ## Definition of Done
 - [ ] Before the session, [[TST-0010-Line-Width-On-Device]] is set from `draft` to `active`, and its steps match the screen TASK-0079 and [[TASK-0113-Line-Width-Is-A-Drop-Down]] built: the Line width row is a drop-down, with no page of its own.
-- [ ] Edwin runs every step of [[TST-0010-Line-Width-On-Device]] on the 1.3.0 build of [[TASK-0096-Run-The-Fixes-On-The-Tablet]], in the same session, and its Evidence holds what he saw, with the build version.
+- [ ] Edwin runs every step of [[TST-0010-Line-Width-On-Device]] on the 2.0.0 build of [[TASK-0096-Run-The-Fixes-On-The-Tablet]], in the same session, and its Evidence holds what he saw, with the build version.
 - [ ] Anything that does not hold is fixed in this feature, or filed as an issue when its cause is not known.
 
 - [ ] Plugin lines at 0.1, 0.5 and 2.0 sit beside lines Edwin draws with the Supernote pen at the same sizes, and look the same width. A screenshot over USB is kept as evidence.

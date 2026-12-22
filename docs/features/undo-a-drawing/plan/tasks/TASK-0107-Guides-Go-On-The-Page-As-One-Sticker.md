@@ -6,7 +6,7 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "L"
@@ -33,7 +33,7 @@ No `reloadFile` follows. Both "Draw guides" and "Draw fan" use the route.
 
 ## What stays as it is
 - **Removing old guides with "Old guides: Replace"** still goes through the file before the sticker, so the history before the draw is lost for that one draw. [[TASK-0108-Replace-Takes-Old-Guides-Away-With-The-Lasso]] changes that.
-- **A PDF and a recognition note** keep `insertPageElements`. Whether a sticker can be undone there is not known; a sticker there is not part of 1.3.0. [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]] records what undo does on a PDF page with today's path.
+- **A PDF and a recognition note** keep `insertPageElements`. Whether a sticker can be undone there is not known; a sticker there is not part of 2.0.0. [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]] records what undo does on a PDF page with today's path.
 - **When a sticker call fails,** the draw goes the old way and the screen's sentence after the draw says that undo will not take this drawing away. The device log names the call that failed.
 
 ## Definition of Done
@@ -46,7 +46,7 @@ No `reloadFile` follows. Both "Draw guides" and "Draw fan" use the route.
 
 ## Notes
 - Built after TASK-0073 (the tag), TASK-0079 (the width, which changes the same `drawSegments`), [[TASK-0095-New-Layer-Only-When-The-Page-Has-Room]] (the fan on a user's layer) and [[TASK-0104-A-Recognition-Note-Draws-Guides-As-A-PDF-Does]] (the PDF branch of the same function).
-- Not measured, and tried in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]], the one 1.3.0 tablet session: whether `modifyLayers` before and after the sticker leaves the undo list alone; whether a curve of 33 points keeps its shape in a sticker; whether a wide line keeps its width.
+- Not measured, and tried in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]], the one 2.0.0 tablet session: whether `modifyLayers` before and after the sticker leaves the undo list alone; whether a curve of 33 points keeps its shape in a sticker; whether a wide line keeps its width.
 - Tablet finding, 2026-12-19: `convertElement2Sticker` answered `result: false` because the sticker's marks named the guides' layer; the Supernote accepts only layer 0 marks ("sticker trails must be on main layer"). `prepare` in `src/supernote.ts` now makes the elements with `STICKER_LAYER` (0), and the old way sets each element's `layerNum` to the guides' layer just before `insertElements`; the sticker still lands on the open guides layer.
 - The sticker file in the plugin's own folder is a new file path. It is overwritten by every draw and deleted after it, so nothing is left in `MyStyle`.
 - CI failed on 3cd4c1a (2026-12-19) with a different set of draw checks each run (TST-0004 alone, then TST-0001, TST-0004 and TST-0005), though every check passes on the Mac. The draw tests waited a fixed 760 ms for the screen to close, and the screen closes 700 ms after the draw ends, so a draw that ended more than 60 ms late made them read the note too early (measured on the Mac: the close came 635 to 729 ms after the wait began). `Screen.waitForDrawEnd` in `test-support/screen.ts` now waits until the screen has closed or the Draw button works again, and `draw.test.tsx` and `template.test.tsx` use it. The app code is unchanged.

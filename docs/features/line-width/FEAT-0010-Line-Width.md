@@ -6,7 +6,7 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-19
+updated: 2026-12-22
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\"", "Edwin, 2026-12-16, in chat: \"In general I think we should introduce new pen sizes 0.05 and 0.075 instead and allow all the pen sizes to be specified for the guides line width.\"", "Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
 goal: "The guides screen and the fan screen let the user draw the guides at any Supernote pen size from 0.1 to 2.0, or at two thinner sizes, 0.05 and 0.075, and the plugin recognises its own lines by their tag instead of by the thinnest pen."
 requirements: []
@@ -25,7 +25,7 @@ related: ["[[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]]", "[[TASK-0073
 # A Line width choice with every Supernote pen size, plus two thinner ones
 
 ## Goal
-Planned for 1.3.0 (Edwin, 2026-12-17, cockpit card 99d4db789a1d). The build order across all of 1.3.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: this feature comes after the fixes and [[FEAT-0012-Guide-Lines-Carry-A-Tag]], and before [[FEAT-0009-Panel-Edges-From-Several-Layers]].
+Planned for 2.0.0 (Edwin, 2026-12-17, cockpit card 99d4db789a1d). The build order across all of 2.0.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: this feature comes after the fixes and [[FEAT-0012-Guide-Lines-Carry-A-Tag]], and before [[FEAT-0009-Panel-Edges-From-Several-Layers]].
 
 The user can choose how wide the guide lines are drawn, from the same sizes the Supernote's pens offer (0.1 to 2.0), plus two sizes thinner than any pen: 0.05 and 0.075. Each size is drawn as wide on the page as the Supernote pen of that size. The list is the shared standard of Edwin's drawing plugins, version 2. It lives in supernote-plugins-common ADR-0001, and [[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]] links to it. Because guides may now be as wide as a user's own lines, the plugin stops relying on the thinnest pen to know its own lines and uses the tag every guide gets from [[TASK-0073-Guide-Lines-Carry-A-Tag]].
 

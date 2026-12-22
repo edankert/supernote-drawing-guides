@@ -452,7 +452,7 @@ describe('layersVerdict', () => {
   it('refuses a note whose page has no layer but the background', () => {
     expect(layersVerdict([], true)).toEqual({canDraw: false, message: NO_LAYERS_MESSAGE});
     expect(layersVerdict([{name: 'Background', layerId: -1}], true)).toEqual({canDraw: false, message: NO_LAYERS_MESSAGE});
-    expect(NO_LAYERS_MESSAGE).toBe("This note has no layer to draw on, so Perspective Guides can't draw in it. Use a standard note instead.");
+    expect(NO_LAYERS_MESSAGE).toBe("This note has no layer to draw on, so Drawing Guides can't draw in it. Use a standard note instead.");
     expect(NO_LAYERS_MESSAGE).not.toMatch(/recognition/);
   });
   it('lets a real-time recognition note draw, with a sentence of its own and the undo warning worded as the task says (TASK-0104)', () => {

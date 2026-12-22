@@ -6,7 +6,7 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-20
-updated: 2026-12-22
+updated: "2026-12-22"
 source: ["Edwin, 2026-12-20, on cockpit card 566c0ca88434: \"N of M lines and The guides being in the wrong place. I think are crazy errors that we should not even consider. Review and suggest options.\"", "Edwin, 2026-12-20, in the terminal while cockpit card 566c0ca88434 was open: \"I will also go with option b\""]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
@@ -63,7 +63,7 @@ These follow the other refused-call errors, such as `Could not make the layer "G
 - [x] README: the paragraph on undo (line 21, "If the Supernote refuses a step of the sticker, the plugin draws the old way …") also covers a sticker the Supernote drops.
 - [x] `npm test`, `npx tsc --noEmit` and eslint on the changed files pass.
 
-No tablet box: Edwin cannot make the Supernote drop a sticker on purpose, so the computer tests with the stand-in SDK are the evidence. A recovered draw seen by chance in the 1.3.0 tablet session is recorded in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].
+No tablet box: Edwin cannot make the Supernote drop a sticker on purpose, so the computer tests with the stand-in SDK are the evidence. A recovered draw seen by chance in the 2.0.0 tablet session is recorded in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].
 
 ## Acceptance checks reopened
 - None of the acceptance check notes quotes either old sentence. Searched `docs/tests/` and every `plan/tests/` for "were not drawn" and "wrong place".
@@ -81,7 +81,7 @@ No tablet box: Edwin cannot make the Supernote drop a sticker on purpose, so the
 - Neither can be forced on the tablet. The stand-in SDK (`test-support/sdk.ts`) can drop a sticker (`setLayerLoadMs`, `droppedStickers`) but cannot place one late. If Edwin ever sees guides twice after a draw, the device log's `PGLOG` line from step 1 of "The change" says this route ran.
 
 ## Notes
-- Order: after [[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]] in the 1.3.0 build order, because both change the tests of `App.tsx` (the draw and screen tests). It depends on [[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]], which added the second send.
+- Order: after [[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]] in the 2.0.0 build order, because both change the tests of `App.tsx` (the draw and screen tests). It depends on [[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]], which added the second send.
 - Assumption: way 2 (the second send refused) is treated like way 1. Option B says "when no selection comes after the second send", and none came.
 - Assumption: in a recognition note the "old way" is `insertPageElements`, the route that note already takes after a refused sticker.
 - Risk scan: no trigger applies. No new SDK call (`insertElements`, `insertPageElements` and `reloadFile` are already used and listed in [[RISK-0003-New-SDK-Calls]]), no new setting, path, dependency or longer step. The two unknowns above are recorded here, not as a new `RISK-*`, until a tablet shows one of them.
@@ -135,3 +135,13 @@ Built on 2026-12-20; not yet seen on the tablet. A draw whose sticker the Supern
 - **Next:** unchanged for this task. Edwin installs 1.2.25 on the Supernote and draws, and the task stays `doing` until TST-0017 has a tablet verdict. The worktree `.claude/worktrees/feat-0009-shared-rule-confirmed` still holds the 5.5 pins until its branch takes this sync.
 - **Set aside:** changing `~/.claude/settings.json`, because Claude Code's `opus` alias already resolves to `claude-opus-5-6`.
 - **Edwin's words:** "Make sure to update the settings to use opus 5.6 from now on for opus tasks.", then, answering cockpit card e4ab7a14cd65, "Yes, change the template and also update sonnet", then "Do 1, 2 and 3 now." (commit and push the template, write the change note, sync the repos).
+
+### Handoff update (2026-12-22, the plugin is now Drawing Guides)
+- **Done:** build 1.2.26, `DrawingGuides.snplg`, is in the tablet's `MyStyle` folder. It holds this task's work.
+- **Next:** Edwin installs 1.2.27, which replaced 1.2.26 the same day, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until TST-0017 has a tablet verdict.
+
+## Decision record
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-22 (user:edwin)
+> The project-os template still pins Opus 5.5, so your other repos keep running Opus tasks on 5.5. Should the pin change in project-os-dev too?
+> → Accept — option 1: Yes, change the template: I make the same change in project-os-dev under its own task, without committing until you say so. Other repos get it at their next template sync.

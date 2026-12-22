@@ -16,7 +16,7 @@ import {
   type GuideLines,
   type TwoPointsChoice,
 } from './guides';
-import {isOtherPluginTag, readTag, type GuidePart, type Tag} from './tag';
+import {isCompositionTag, isOtherPluginTag, readTag, type GuidePart, type Tag} from './tag';
 import {WHITE_PEN, tagMarkOf, wallKind, type PanelSources} from './panels';
 import {pageRect, type Point, type Rect, type Segment, type Size} from './perspective';
 
@@ -125,7 +125,7 @@ export function resolveLayerChoice(layers: Layer[], choice: LayerChoice): {layer
   return free === null ? null : {layerId: free, name, exists: false};
 }
 
-export const NO_LAYERS_MESSAGE = "This note has no layer to draw on, so Perspective Guides can't draw in it. Use a standard note instead.";
+export const NO_LAYERS_MESSAGE = "This note has no layer to draw on, so Drawing Guides can't draw in it. Use a standard note instead.";
 
 /** What a real-time recognition note shows in place of the layer row: it has no layers, and the guides go on the page with the writing (TASK-0104). */
 export const RECOGNITION_NOTE_MESSAGE = 'This is a real-time recognition note. It has no layers, so the guides go on the page with your writing.';
@@ -498,9 +498,9 @@ export type LassoMarks = {shapes: MarkShape[]; tagged: number; how: string};
 
 /**
  * The shapes of a lasso without this plugin's own guides (TASK-0078). `getLassoGeometries` gives shapes with no tag, and
- * `getLassoElements` gives tags with the shapes, so each element that carries a `pg1` tag takes out the first geometry that
+ * `getLassoElements` gives tags with the shapes, so each element that carries a `pg1` or `cg` tag (TASK-0121) takes out the first geometry that
  * is the same shape, at any pen width. When a tagged element matches no geometry, the shapes come from the untagged
- * type 700 elements instead. A line with another plugin's tag has no `pg1` tag, so it stays a mark. With no elements
+ * type 700 elements instead. A line with another plugin's tag has neither, so it stays a mark. With no elements
  * (`getLassoElements` failed, or `null`) the geometries are used as they are and the pen rule in `readMarks` applies.
  * With no geometries (`null`, `getLassoGeometries` failed) the shapes come from the untagged type 700 elements.
  */
@@ -508,8 +508,9 @@ export function lassoMarks(geometries: MarkShape[] | null, elements: LassoElemen
   if (!elements) {
     return {shapes: geometries ?? [], tagged: 0, how: 'the geometries alone'};
   }
-  const taggedEls = elements.filter(el => readTag(el?.userData) !== null);
-  const untaggedShapes = elements.filter(el => readTag(el?.userData) === null && el?.type === SHAPE_ELEMENT_TYPE && el.geometry).map(el => el.geometry as MarkShape);
+  const isGuide = (el: LassoElement) => readTag(el?.userData) !== null || isCompositionTag(el?.userData);
+  const taggedEls = elements.filter(isGuide);
+  const untaggedShapes = elements.filter(el => !isGuide(el) && el?.type === SHAPE_ELEMENT_TYPE && el.geometry).map(el => el.geometry as MarkShape);
   if (!geometries) {
     return {shapes: untaggedShapes, tagged: taggedEls.length, how: 'the type 700 elements'};
   }
@@ -854,7 +855,7 @@ export const OLD_GUIDES_DEFAULT: OldGuidesChoice = 'replace';
  * What a draw in a note does with old guides before it draws (TASK-0064). 'make-layer': the layer is new, so it is made
  * and there is nothing to remove. 'keep': nothing is removed and the layer is not cleared. 'remove-in-panel': the guides
  * screen deletes the plugin's own guides inside the panel (`guideElementsToRemove`). 'clear-layer': the fan screen
- * (`inPanel` false) clears its whole layer. A fan on a layer the user picked (TASK-0095) counts as in a panel, the whole page.
+ * (`inPanel` false) clears its whole layer, or, when composition guides are on it, only the perspective guides (TASK-0121). A fan on a layer the user picked (TASK-0095) counts as in a panel, the whole page.
  */
 export type OldGuidesAction = 'make-layer' | 'keep' | 'remove-in-panel' | 'clear-layer';
 export function oldGuidesAction(layerExists: boolean, inPanel: boolean, choice: OldGuidesChoice = OLD_GUIDES_DEFAULT): OldGuidesAction {

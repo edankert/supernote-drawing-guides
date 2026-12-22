@@ -6,7 +6,7 @@ status: fixed
 phase:
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-18
+updated: 2026-12-22
 source: ["Edwin, 2026-12-16: \"Another idea, not a perspective guide but still a drawing guide, introduce different ideal composition guides, like the golden rule and I just saw Frazetta squares, there might be more? Should this be its own plugin?\"", "Edwin, 2026-12-16, cockpit card 6f839c6beb40: \"Own plugin, later\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 reported_by: "user:edwin"
 question: ""
@@ -22,6 +22,8 @@ waiver_expires: 2027-03-18
 # Composition guides go in their own plugin, later (Composition Guides)
 
 Done for Perspective Guides: the Composition Guides plugin exists in its own repo, `/Users/Edwin/Dev/repos/supernote-composition-guides`, and nothing in this plugin has to change. Set to `fixed` on 2026-12-18, after Edwin said "ISS-0006 has also been implemented now?".
+
+**2026-12-22:** Edwin reversed "Own plugin, later". The composition guides move into this plugin, which is then called Drawing Guides: [[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]].
 
 ## Where it stands (2026-12-18)
 - **The plugin is built.** That repo holds a whole plugin (`App.tsx`, `src/`, tests) and four features: the first version (rule of thirds, golden section, golden spiral, squares from each end), picking a panel on the page, undo of a drawing with one tap, and more guides and settings. Version 0.0.4 is built as `build/outputs/CompositionGuides.snplg` and, by that repo's `ROADMAP.md`, copied to `MyStyle`.

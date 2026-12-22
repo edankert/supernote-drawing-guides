@@ -24,7 +24,7 @@ related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[FEAT-0013-Fixes-From-The-1-
 
 # Every guide line carries a tag that names its drawing and its part
 
-This feature holds [[TASK-0073-Guide-Lines-Carry-A-Tag]]. Edwin planned it into 1.3.0 on 2026-12-17. The build order across all of 1.3.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: TASK-0073 comes after the four fixes and before [[FEAT-0010-Line-Width]], which needs the tag to know its own wide lines. The look on the tablet is in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. The task was first filed under [[FEAT-0004-Guides-Screen-Redesign]]. It moved here on 2026-12-17, when FEAT-0004 was finished, because the tag is not part of the guides screen.
+This feature holds [[TASK-0073-Guide-Lines-Carry-A-Tag]]. Edwin planned it into this release on 2026-12-17. The build order across all of 2.0.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: TASK-0073 comes after the four fixes and before [[FEAT-0010-Line-Width]], which needs the tag to know its own wide lines. The look on the tablet is in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. The task was first filed under [[FEAT-0004-Guides-Screen-Redesign]]. It moved here on 2026-12-17, when FEAT-0004 was finished, because the tag is not part of the guides screen.
 
 ## Findings
 - The form, the parts and what must keep working are in TASK-0073.

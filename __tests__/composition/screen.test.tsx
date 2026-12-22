@@ -1,0 +1,1588 @@
+/** Drives the real screens with a stand-in for the device: no Supernote is needed. */
+import React from 'react';
+import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import TestRenderer, {act} from 'react-test-renderer';
+
+let mockPress: ((e: {id: number}) => void) | null = null;
+jest.mock('sn-plugin-lib', () => ({
+  PluginManager: {
+    registerButtonListener: (l: {onButtonPress: (e: {id: number}) => void}) => {
+      mockPress = l.onButtonPress;
+      return {remove: () => {}};
+    },
+  },
+}));
+const mockDevice = {
+  lasso: null as null | {left: number; top: number; right: number; bottom: number},
+  picture: 'file:///page.png' as string | null,
+  elements: [] as unknown[],
+  templateReads: 0,
+  elementReads: 0,
+  draws: [] as {lines: {points?: unknown[]}[]; opts: {targets: {rect: unknown; region: unknown}[]; oldGuides: string; style: {penColor: number; penWidth: number}}}[],
+  /** What the stand-in draw reports, besides the counts of lines: by default every line went in and undo works. */
+  report: {failed: 0} as Record<string, unknown> & {failed: number},
+  /** True when the page has a layer "Guides" (3), which the Layer row then picks. */
+  guidesLayer: false,
+  pictureReads: 0,
+  /** Each Clear that asked the device to take guides off the note, and the numbers of the lines it took. */
+  clears: [] as {layerId: number; targets: {rect: unknown; region: unknown}[]}[],
+  removed: [] as number[],
+  /** While set, the stand-in removal waits for it. */
+  clearGate: null as Promise<void> | null,
+  /** What the stand-in removal reports instead of taking the lines; an Error is thrown. */
+  clearOutcome: null as null | Error | Record<string, unknown>,
+  /** The screen's listener for the steps of a draw or a Clear. */
+  progress: null as ((...a: unknown[]) => void) | null,
+  /** While set, the stand-in draw waits for it. */
+  drawGate: null as Promise<void> | null,
+  /** While set, the stand-in draw throws it. */
+  drawError: null as Error | null,
+};
+/** A draw in which every line went in, the note was reloaded and the Supernote's undo works. */
+const FULL_REPORT = {failed: 0, totalMs: 10, layerName: 'Guides', layerId: 1, layerCreated: false, removed: 0, old: 'nothing', reloaded: true, undo: 'works', leftOnLayer: false};
+jest.mock('../../src/composition/supernote', () => {
+  const {emptyGrid} = jest.requireActual('../../src/pixels');
+  return {
+    closeScreen: jest.fn(),
+    setProgressListener: jest.fn((l: ((...a: unknown[]) => void) | null) => {
+      mockDevice.progress = l;
+    }),
+    timed: (_l: string, run: () => unknown) => run(),
+    whileAwake: (_ms: number, run: () => unknown) => run(),
+    readCurrentPage: async () => ({filePath: '/a.note', page: 0, size: {width: 1920, height: 2560}}),
+    readLassoBox: async () => mockDevice.lasso,
+    readLayers: async () => [
+      ...(mockDevice.guidesLayer ? [{layerId: 3, name: 'Guides'}] : []),
+      {layerId: 2, name: 'Panels'},
+      {layerId: 1, name: 'Sketch'},
+      {layerId: 0, name: 'Main Layer'},
+      {layerId: -1, name: 'Background Layer'},
+    ],
+    readPageElements: async () => {
+      mockDevice.elementReads++;
+      return mockDevice.elements;
+    },
+    readTemplateMap: async (page: {size: unknown}) => {
+      mockDevice.templateReads++;
+      return {map: emptyGrid(page.size), note: null, timings: null};
+    },
+    makePagePicture: async () => {
+      mockDevice.pictureReads++;
+      return mockDevice.picture;
+    },
+    /** Takes the tagged lines on the layer in the targets off the stand-in page, chosen as the real one chooses them. */
+    removeGuides: async (_page: unknown, opts: {layerId: number; targets: {rect: unknown; region: unknown}[]}) => {
+      mockDevice.clears.push(opts);
+      mockDevice.progress?.('remove', 'Removing the old guides', undefined, 3);
+      if (mockDevice.clearGate) {
+        await mockDevice.clearGate;
+      }
+      const outcome = mockDevice.clearOutcome;
+      if (outcome instanceof Error) {
+        throw outcome;
+      }
+      if (outcome) {
+        return outcome;
+      }
+      const {oldGuideGroups} = jest.requireActual('../../src/composition/plan');
+      const els = mockDevice.elements as {el: {numInPage?: number}}[];
+      const nums: number[] = oldGuideGroups(
+        els.map(r => r.el),
+        opts.layerId,
+        opts.targets,
+        null,
+      ).flatMap((g: {nums: number[]}) => g.nums);
+      mockDevice.removed.push(...nums);
+      mockDevice.elements = els.filter(r => !nums.includes(r.el.numInPage as number));
+      return {removed: nums.length, failed: false, undo: 'works', reloaded: true, leftOnLayer: false, layerName: 'Guides'};
+    },
+    drawGuideLines: async (lines: unknown[], _page: unknown, opts: never) => {
+      mockDevice.draws.push({lines: lines as never, opts});
+      if (mockDevice.drawGate) {
+        await mockDevice.drawGate;
+      }
+      if (mockDevice.drawError) {
+        throw mockDevice.drawError;
+      }
+      return {...mockDevice.report, requested: lines.length, inserted: lines.length - mockDevice.report.failed};
+    },
+  };
+});
+
+import App from '../../App';
+import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_PICK_PANEL} from '../../src/buttons';
+import {CONTROL_WIDTH, TICK_SIZE, Tick} from '../../src/PanelPicker';
+import {
+  CLEAR_FAILED_MESSAGE,
+  CROSS_EYE_MESSAGE,
+  DRAWING_MESSAGE,
+  REMOVING_GUIDES_LABEL,
+  CROSS_USED_MESSAGE,
+  GUIDE_CHOICES,
+  GUIDE_PAGE_TITLE,
+  GUIDE_PREVIEW_HEIGHT,
+  DEFAULT_WIDTH,
+  LINE_WIDTHS,
+  MAIN_PAGE_ROWS,
+  PANEL_LAYERS_DESCRIPTION,
+  SEVERAL_PANELS_SENTENCE,
+  WHOLE_PAGE_MESSAGE,
+  CORNER_CHOICES,
+  defaultPanelSettings,
+  guidePanelOf,
+  panelCorner,
+  panelPreview,
+  panelsGuideLines,
+  type PanelSettings,
+  previewLines,
+  paintThickness,
+  previewThickness,
+  segmentBox,
+  type GuidePanel,
+} from '../../src/composition/plan';
+import {closeScreen} from '../../src/composition/supernote';
+import type {GuideId} from '../../src/composition/guides';
+import type {CellGrid} from '../../src/pixels';
+import type {Rect} from '../../src/geometry';
+
+const line = (ref: number, layerNum: number, x0: number, y0: number, x1: number, y1: number) => {
+  const points = [{x: x0, y: y0}, {x: x1, y: y1}];
+  return {ref, el: {layerNum, geometry: {points, penColor: 0}}, points, white: false, order: ref, straight: true};
+};
+/** A box of four lines on one layer. */
+const box = (ref: number, layer: number, l: number, t: number, r: number, b: number) => [
+  line(ref, layer, l, t, r, t),
+  line(ref + 1, layer, r, t, r, b),
+  line(ref + 2, layer, r, b, l, b),
+  line(ref + 3, layer, l, b, l, t),
+];
+const cross = (x: number, y: number, ref = 30) => [line(ref, 1, x - 40, y - 40, x + 40, y + 40), line(ref + 1, 1, x - 40, y + 40, x + 40, y - 40)];
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 20; i++) {
+      await Promise.resolve();
+    }
+  });
+const closed = closeScreen as jest.Mock;
+
+describe('the screens', () => {
+  let tree: TestRenderer.ReactTestRenderer;
+  const texts = () => tree.root.findAllByType(Text).map(t => [t.props.children].flat().join('')).join(' | ');
+  const buttonWith = (label: string) => tree.root.findAllByType(Pressable).find(p => p.findAllByType(Text).some(t => t.props.children === label));
+  const pressText = async (label: string) => {
+    const hit = buttonWith(label);
+    if (!hit || hit.props.disabled) {
+      throw new Error('no button "' + label + '" in: ' + texts());
+    }
+    await act(async () => {
+      await hit.props.onPress();
+    });
+    await settle();
+  };
+  const byLabel = (label: string) => tree.root.findAllByType(Pressable).find(p => p.props.accessibilityLabel === label);
+  const pressLabel = async (label: string) => {
+    await act(async () => {
+      await byLabel(label)!.props.onPress();
+    });
+    await settle();
+  };
+  const layOut = () => {
+    const area = tree.root.findAllByType(View).find(v => v.props.onLayout && v.props.style?.alignItems === 'center')!;
+    act(() => area.props.onLayout({nativeEvent: {layout: {width: 960, height: 1280}}}));
+  };
+  /**
+   * A touch that reaches the screen, with no wait for the panel search: the search waits a frame and a timer first.
+   * The picture is half the page's size, so a page point is tapped at half its position. `time` is the touch's time.
+   */
+  const touch = (x: number, y: number, time?: number) => {
+    const pic = tree.root.findAllByType(Pressable).find(p => p.props.style?.width === 960)!;
+    act(() => pic.props.onPress({nativeEvent: {locationX: x / 2, locationY: y / 2, timestamp: time}}));
+  };
+  /** Lets a panel search that is waiting for the screen run to its end. */
+  const searchDone = () =>
+    act(async () => {
+      await new Promise<void>(resolve => setTimeout(() => resolve(), 20));
+    });
+  const tap = async (x: number, y: number, time?: number) => {
+    touch(x, y, time);
+    await settle();
+    await searchDone();
+  };
+  const onGuidePage = () => texts().includes(GUIDE_PAGE_TITLE) || /Guides for \d+ panels/.test(texts());
+  /** What the row under the picture says, and its two buttons, each with whether it is on. */
+  const selectionRow = () => byTestId('selection-row').find(n => n.type === View)!;
+  const selectedLine = () => selectionRow().findAllByType(Text)[0].props.children as string;
+  const rowButtons = () => selectionRow().findAllByType(Pressable).map(p => [p.props.accessibilityLabel as string, !p.props.disabled]);
+  /** Presses a button of the selection row; it must be on. */
+  const pressRow = async (label: string) => {
+    const hit = selectionRow().findAllByType(Pressable).find(p => p.props.accessibilityLabel === label);
+    if (!hit || hit.props.disabled) {
+      throw new Error('no button "' + label + '" on in: ' + JSON.stringify(rowButtons()));
+    }
+    await act(async () => {
+      await hit.props.onPress();
+    });
+    await settle();
+  };
+  /** Taps a panel to select it, then Guides: the guide page of that panel opens. */
+  const guidesFor = async (x: number, y: number, time?: number) => {
+    await tap(x, y, time);
+    await pressRow('Guides');
+  };
+  /** The guides ticked on the guide page, by name. */
+  const ticked = () =>
+    GUIDE_CHOICES.filter(g => {
+      const row = buttonWith(g.label)!;
+      return row.findAllByType(Tick).length > 0;
+    }).map(g => g.label);
+  /** On the guide page: ticks exactly the guides named, by pressing the rows whose tick is wrong. */
+  const tickOnly = async (labels: string[]) => {
+    for (const g of GUIDE_CHOICES) {
+      if ((buttonWith(g.label)!.findAllByType(Tick).length > 0) !== labels.includes(g.label)) {
+        await pressText(g.label);
+      }
+    }
+  };
+  /** ‹ on a page, back to the main page, which is laid out again. */
+  const back = async () => {
+    await pressLabel('Back');
+    layOut();
+  };
+  /** Selects a panel, opens its guide page with Guides, ticks exactly these guides, and goes back to the main page. */
+  const setUp = async (x: number, y: number, labels: string[]) => {
+    await guidesFor(x, y);
+    expect(onGuidePage()).toBe(true);
+    await tickOnly(labels);
+    await back();
+  };
+  const drawButton = () => buttonWith('Draw')!;
+  /** True when the message line just above Draw is empty. */
+  const noHintAboveDraw = () => {
+    const all = tree.root.findAllByType(Text).map(t => [t.props.children].flat().join(''));
+    return all[all.indexOf('Draw') - 1] === '';
+  };
+  const shades = () => tree.root.findAllByType(View).filter(v => JSON.stringify(v.props.style ?? '').includes('0.3)')).length;
+  const byTestId = (id: string) => tree.root.findAll(n => n.props.testID === id && typeof n.type !== 'string');
+  const pictureLines = () => tree.root.findAll(n => n.props.testID === 'picture-line' && n.type === View);
+  const open = async (id: number) => {
+    act(() => mockPress!({id}));
+    await settle();
+    layOut();
+    const img = tree.root.findAllByType(Image)[0];
+    if (img) {
+      act(() => img.props.onLoad());
+    }
+    await settle();
+  };
+  /** Lets a draw that closes the plugin wait out its last moment. */
+  const drawEnds = () =>
+    act(async () => {
+      await new Promise<void>(resolve => setTimeout(() => resolve(), 800));
+    });
+
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    // The spy outlives each test; each test reads only its own log lines.
+    (console.log as jest.Mock).mockClear();
+    closed.mockClear();
+    Object.assign(mockDevice, {
+      lasso: null,
+      picture: 'file:///page.png',
+      templateReads: 0,
+      elementReads: 0,
+      draws: [],
+      report: {...FULL_REPORT},
+      guidesLayer: false,
+      pictureReads: 0,
+      clears: [],
+      removed: [],
+      clearGate: null,
+      clearOutcome: null,
+      drawError: null,
+      drawGate: null,
+    });
+    // A box on Main Layer and one on "Sketch", which is not ticked at the start.
+    mockDevice.elements = [...box(0, 0, 200, 200, 800, 1000), ...box(10, 1, 1000, 200, 1700, 1000)];
+    act(() => {
+      tree = TestRenderer.create(<App />);
+    });
+  });
+  afterEach(async () => {
+    await drawEnds();
+    act(() => tree.unmount());
+  });
+
+  // The first test runs first: no panel has been set up in this run yet, so the first panel starts with Rule of thirds.
+  it('the first panel opens its guide page with Rule of thirds ticked; ‹ goes back with the ticks kept and the lines shown', async () => {
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(400, 400);
+    expect(onGuidePage()).toBe(true);
+    expect(ticked()).toEqual(['Rule of thirds']);
+    // No ✕ and no button: only ‹ leaves the page.
+    expect(byLabel('Close')).toBeUndefined();
+    expect(byLabel('Back')).toBeDefined();
+    expect(buttonWith('Draw')).toBeUndefined();
+    expect(GUIDE_CHOICES.every(g => buttonWith(g.label))).toBe(true);
+    // Several can be ticked.
+    await tickOnly(['Rule of thirds', 'Centre and diagonals']);
+    expect(ticked()).toEqual(['Rule of thirds', 'Centre and diagonals']);
+    await back();
+    expect(onGuidePage()).toBe(false);
+    expect(pictureLines().length).toBe(8);
+    expect(shades()).toBe(0);
+    await guidesFor(500, 500);
+    expect(ticked()).toEqual(['Rule of thirds', 'Centre and diagonals']);
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it('the main page holds, from the top, the picture, Panel layers, Layer, Old guides, Line width, Line colour, the message and Draw', async () => {
+    await open(BUTTON_PICK_PANEL);
+    const names = ['Panel layers', 'Layer', 'Old guides', 'Line width', 'Line colour', 'Draw'];
+    const shown = tree.root.findAllByType(Text).map(t => [t.props.children].flat().join('')).filter(t => names.includes(t));
+    expect(shown).toEqual(names);
+    // The picture comes first, and the message line sits just above Draw.
+    const all = tree.root.findAll(n => typeof n.type !== 'string' && (n.type === Image || (n.type === Text && [n.props.children].flat().join('') === 'Panel layers')));
+    expect(all[0].type).toBe(Image);
+    expect(noHintAboveDraw()).toBe(true);
+    // The settings screen, Next, the Guide row and the Line width page are gone.
+    for (const gone of ['Next', 'Guide', 'Draw guide', 'Pick a panel']) {
+      expect(buttonWith(gone)).toBeUndefined();
+    }
+    // Each of the five rows has its one line of description from the plan.
+    const rows = tree.root.findAll(n => typeof n.type === 'function' && (n.type as {name?: string}).name === 'SettingRow');
+    const five = rows.filter(r => ['Panel layers', 'Layer', 'Old guides', 'Line width', 'Line colour'].includes(r.props.name));
+    expect(five.map(r => [r.props.name, r.props.description])).toEqual([['Panel layers', PANEL_LAYERS_DESCRIPTION], ...MAIN_PAGE_ROWS.map(r => [r.name, r.description])]);
+    // Old guides is two buttons.
+    expect(buttonWith('Replace')).toBeDefined();
+    expect(buttonWith('Keep')).toBeDefined();
+  });
+
+  it('the main page shows a description under Panel layers, Layer, Old guides, Line width and Line colour', async () => {
+    await open(BUTTON_PICK_PANEL);
+    const shown = tree.root.findAllByType(Text).map(t => [t.props.children].flat().join(''));
+    const pairs: [string, string][] = [['Panel layers', PANEL_LAYERS_DESCRIPTION], ...MAIN_PAGE_ROWS.map((r): [string, string] => [r.name, r.description])];
+    for (const [name, description] of pairs) {
+      // The description is the text right after the row's name.
+      expect([name, shown[shown.indexOf(name) + 1]]).toEqual([name, description]);
+    }
+    // The rows of the main page keep their wide control column.
+    const rows = tree.root.findAll(n => typeof n.type === 'function' && (n.type as {name?: string}).name === 'SettingRow');
+    for (const row of rows) {
+      const column = row.findAll(n => n.type === View && StyleSheet.flatten(n.props.style)?.alignSelf === 'center');
+      expect([row.props.name, StyleSheet.flatten(column[0].props.style).width]).toEqual([row.props.name, CONTROL_WIDTH]);
+    }
+  });
+
+  it("a guide's own row has a right column only as wide as the tick", async () => {
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(400, 400);
+    await tickOnly(GUIDE_CHOICES.map(g => g.label));
+    const rows = tree.root.findAll(n => typeof n.type === 'function' && (n.type as {name?: string}).name === 'SettingRow');
+    const guideRows = rows.filter(r => GUIDE_CHOICES.some(g => g.label === r.props.name));
+    expect(guideRows.map(r => r.props.name)).toEqual(GUIDE_CHOICES.map(g => g.label));
+    for (const row of guideRows) {
+      const column = row.findAll(n => n.type === View && StyleSheet.flatten(n.props.style)?.alignSelf === 'center');
+      expect(column).toHaveLength(1);
+      expect([row.props.name, StyleSheet.flatten(column[0].props.style).width]).toEqual([row.props.name, TICK_SIZE]);
+      expect(column[0].findAllByType(Tick)).toHaveLength(1);
+    }
+    expect(TICK_SIZE).toBe(36);
+    // The option rows under a ticked guide keep their 340-wide control column.
+    let options = 0;
+    for (const g of GUIDE_CHOICES) {
+      const group = byTestId('options-' + g.value).find(n => n.type === View);
+      const controls = group ? group.findAll(n => n.type === View && StyleSheet.flatten(n.props.style)?.width === 340 && StyleSheet.flatten(n.props.style)?.alignItems === 'flex-end') : [];
+      const names = group ? group.findAll(n => typeof n.type === 'function' && (n.type as {name?: string}).name === 'OptionRow') : [];
+      expect([g.value, controls.length]).toEqual([g.value, names.length]);
+      options += controls.length;
+    }
+    expect(options).toBeGreaterThan(10);
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it('the Layer row shows the layer and ›, and opens the layer page', async () => {
+    await open(BUTTON_PICK_PANEL);
+    const layerRow = buttonWith('Layer')!;
+    expect(layerRow.findAllByType(Text).map(t => t.props.children)).toEqual(['Layer', MAIN_PAGE_ROWS[0].description, 'Guides', '›']);
+    await pressText('Layer');
+    expect(texts()).toContain('+ New layer');
+    await pressText('Sketch');
+    layOut();
+    expect(buttonWith('Layer')!.findAllByType(Text).map(t => t.props.children)).toEqual(['Layer', MAIN_PAGE_ROWS[0].description, 'Sketch', '›']);
+  });
+
+  it('Line width is a drop-down of every pen size, Line colour has four swatches with White outlined, and a White draw uses pen colour 254', async () => {
+    await open(BUTTON_PICK_PANEL);
+    const control = byLabel('Line width')!;
+    expect(control.findAllByType(Text).map(t => t.props.children)).toEqual(['0.1', '▾']);
+    await pressLabel('Line width');
+    const list = byTestId('dropDown-list')[0];
+    expect(list.findAllByType(Pressable).map(p => p.props.accessibilityLabel)).toEqual(LINE_WIDTHS.map(w => w.label));
+    await pressLabel('0.5');
+    expect(byTestId('dropDown-list')).toHaveLength(0);
+    expect(byLabel('Line width')!.findAllByType(Text)[0].props.children).toBe('0.5');
+    // The swatches, close together and right-aligned; only White has an outline.
+    const swatches = ['Black', 'Dark grey', 'Light grey', 'White'].map(l => byLabel(l)!);
+    const outline = (p: TestRenderer.ReactTestInstance) => StyleSheet.flatten(p.findAll(n => n.props.testID === 'swatch' && typeof n.type !== 'string')[0].props.style).borderWidth ?? 0;
+    expect(swatches.map(outline).map(w => w > 0)).toEqual([false, false, false, true]);
+    const row = swatches[0].parent!;
+    expect(StyleSheet.flatten(row.props.style).justifyContent).toBe('flex-end');
+    const frame = (p: TestRenderer.ReactTestInstance) => StyleSheet.flatten(p.props.style).borderColor;
+    expect(swatches.map(frame)).toEqual(['#ffffff', '#ffffff', '#000000', '#ffffff']);
+    await pressLabel('White');
+    expect(swatches.map(l => frame(byLabel(l.props.accessibilityLabel)!))).toEqual(['#ffffff', '#ffffff', '#ffffff', '#000000']);
+    await pressText('Keep');
+    await setUp(400, 400, ['Rule of thirds']);
+    await pressText('Draw');
+    expect(mockDevice.draws[0].opts.style).toEqual({penColor: 254, penWidth: LINE_WIDTHS.find(w => w.label === '0.5')!.units});
+    expect(mockDevice.draws[0].opts.oldGuides).toBe('keep');
+    // Put the rows back for the other tests: they are remembered while the plugin runs.
+    await open(BUTTON_PICK_PANEL);
+    await pressLabel('Line width');
+    await pressLabel('0.1');
+    await pressLabel('Light grey');
+    await pressText('Replace');
+  });
+
+  it('the main page opens on line width 0.1, and a draw with nothing changed uses the pen width of 0.1', async () => {
+    await open(BUTTON_PICK_PANEL);
+    expect(byLabel('Line width')!.findAllByType(Text).map(t => t.props.children)).toEqual(['0.1', '▾']);
+    await setUp(400, 400, ['Rule of thirds']);
+    await pressText('Draw');
+    expect(mockDevice.draws[0].opts.style.penWidth).toBe(LINE_WIDTHS.find(w => w.size === 0.1)!.units);
+    expect(mockDevice.draws[0].opts.style.penWidth).toBe(192);
+  });
+
+  it('the first tap shows "Looking for the panel…", then selects the panel and opens no page; a tap outside every panel keeps its sentence', async () => {
+    await open(BUTTON_PICK_PANEL);
+    touch(400, 400);
+    await settle();
+    expect(texts()).toContain('Looking for the panel…');
+    expect(onGuidePage()).toBe(false);
+    await searchDone();
+    expect(onGuidePage()).toBe(false);
+    expect(selectedLine()).toBe('1 panel selected');
+    // The box on "Sketch" is not ticked, so this tap is in no panel: today's sentence, and the selection stays.
+    await tap(1300, 500);
+    expect(texts()).toContain(WHOLE_PAGE_MESSAGE);
+    expect(selectedLine()).toBe('1 panel selected');
+    expect(onGuidePage()).toBe(false);
+  });
+
+  it('a tap made during a panel search changes no selection', async () => {
+    await open(BUTTON_PICK_PANEL);
+    // Each look at the clock moves it on a second, so the search seems to take seconds, as it did on the tablet.
+    let clock = 1_000_000;
+    const now = jest.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
+    try {
+      touch(400, 400, 5000);
+      await settle();
+      // A tap that arrives while the search waits for the screen.
+      touch(1100, 1500, 5100);
+      await settle();
+      await searchDone();
+      expect(selectedLine()).toBe('1 panel selected');
+      expect(texts()).not.toContain(WHOLE_PAGE_MESSAGE);
+      // A tap made during the search, which the device held back until the search ended: its time is inside the search.
+      // Were it answered, it would take the panel out of the selection again.
+      await tap(500, 500, 5900);
+      expect(selectedLine()).toBe('1 panel selected');
+      // A tap made after the search is answered: a second tap in the panel takes it out of the selection.
+      await tap(500, 500, 60_000);
+      expect(selectedLine()).toBe('No panel selected');
+      expect(onGuidePage()).toBe(false);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it('a search that still waits when the main page opens again selects nothing on the new page', async () => {
+    await open(BUTTON_PICK_PANEL);
+    touch(400, 400, 5000);
+    act(() => mockPress!({id: BUTTON_PICK_PANEL}));
+    await settle();
+    await searchDone();
+    layOut();
+    const img = tree.root.findAllByType(Image)[0];
+    if (img) {
+      act(() => img.props.onLoad());
+    }
+    await settle();
+    expect(onGuidePage()).toBe(false);
+    expect(selectedLine()).toBe('No panel selected');
+    expect(shades()).toBe(0);
+  });
+
+  it('a tap made while the page is read is kept and answered after the read', async () => {
+    act(() => mockPress!({id: BUTTON_PICK_PANEL}));
+    await settle();
+    layOut();
+    // The reads start once the picture is shown, so this tap comes before the walls are built.
+    touch(400, 400, 100);
+    await settle();
+    const img = tree.root.findAllByType(Image)[0];
+    if (img) {
+      act(() => img.props.onLoad());
+    }
+    await settle();
+    await searchDone();
+    expect(onGuidePage()).toBe(false);
+    expect(selectedLine()).toBe('1 panel selected');
+  });
+
+  it('the lasso button opens the main page with the panel under the middle of the lasso box selected, and no other page', async () => {
+    mockDevice.lasso = {left: 300, top: 300, right: 340, bottom: 340};
+    await open(BUTTON_COMPOSITION);
+    await searchDone();
+    expect(onGuidePage()).toBe(false);
+    expect(selectedLine()).toBe('1 panel selected');
+    expect(shades()).toBeGreaterThan(0);
+    await pressRow('Guides');
+    expect(texts()).toContain(GUIDE_PAGE_TITLE);
+    await tickOnly(['Rule of thirds']);
+    await back();
+    await pressText('Draw');
+    expect(mockDevice.draws[0].opts.targets).toHaveLength(1);
+    expect(mockDevice.draws[0].opts.targets[0].rect).toEqual(expect.objectContaining({left: expect.any(Number)}));
+    const rect = mockDevice.draws[0].opts.targets[0].rect as Rect;
+    expect(rect.left).toBeLessThan(320);
+    expect(rect.right).toBeGreaterThan(320);
+    expect(rect.right).toBeLessThan(1000);
+  });
+
+  it('a second panel opens with the ticks of the panel set up last; each panel keeps its own', async () => {
+    // A second box on Main Layer, so both panels are found with the starting ticks.
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Golden section', 'Grid']);
+    await guidesFor(1300, 500);
+    expect(ticked()).toEqual(['Golden section', 'Grid']);
+    await tickOnly(['Armature']);
+    await back();
+    await guidesFor(400, 400);
+    expect(ticked()).toEqual(['Golden section', 'Grid']);
+    await back();
+    await guidesFor(1300, 500);
+    expect(ticked()).toEqual(['Armature']);
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it('two panels with different guides: the lines over the picture are those of panelsGuideLines, and one Draw puts both in and closes', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    await setUp(1300, 500, ['Grid', 'Centre and diagonals']);
+    const drawn = pictureLines();
+    expect(drawn.length).toBeGreaterThan(0);
+    await pressText('Draw');
+    expect(mockDevice.draws).toHaveLength(1);
+    const {opts} = mockDevice.draws[0];
+    expect(opts.targets).toHaveLength(2);
+    // The same lines worked out here from the two panels and their settings, as the main page shows them at half size.
+    const panelWith = (target: {rect: unknown; region: unknown}, guides: GuideId[]): GuidePanel =>
+      guidePanelOf({bounds: target.rect as Rect, region: target.region as CellGrid}, {...defaultPanelSettings(), guides}, [], null);
+    const lines = panelsGuideLines([panelWith(opts.targets[0], ['thirds']), panelWith(opts.targets[1], ['centre', 'grid'])]);
+    expect(mockDevice.draws[0].lines).toEqual(lines);
+    const segments = previewLines(lines, {left: 0, top: 0, right: 1920, bottom: 2560}, 0.5);
+    const thickness = previewThickness(DEFAULT_WIDTH.units, 0.5);
+    expect(drawn).toHaveLength(segments.length);
+    segments.forEach((s, i) => {
+      const b = segmentBox(s, thickness);
+      const style = StyleSheet.flatten(drawn[i].props.style);
+      expect([style.left, style.top, style.width, style.height]).toEqual([b.left, b.top, b.width, b.height]);
+    });
+    // Every line went in and undo works, so the plugin closes.
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('a panel whose guides were all unticked is left out of the draw and of Replace', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, []);
+    await setUp(1300, 500, ['Rule of thirds']);
+    await pressText('Draw');
+    const {opts} = mockDevice.draws[0];
+    expect(opts.oldGuides).toBe('replace');
+    expect(opts.targets).toHaveLength(1);
+    expect((opts.targets[0].rect as Rect).left).toBeGreaterThan(900);
+    expect(mockDevice.draws[0].lines).toHaveLength(4);
+  });
+
+  /** The line just above Draw. After a draw it still holds the progress words the run showed, and nothing else. */
+  const aboveDraw = () => {
+    const all = tree.root.findAllByType(Text).map(t => [t.props.children].flat().join(''));
+    return all[all.indexOf('Draw') - 1];
+  };
+  /** The device log lines that start with "CGTIME draw: outcome" or "CGTIME draw: failed". */
+  const drawLog = () => (console.log as jest.Mock).mock.calls.map(c => String(c[0])).filter(l => /^CGTIME draw: (outcome|failed)/.test(l));
+
+  it('after every draw the page closes with no sentence about the draw, and the log has its outcome (TASK-0030)', async () => {
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    await pressText('Draw');
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(aboveDraw()).toBe(DRAWING_MESSAGE);
+    expect(drawLog()).toEqual(['CGTIME draw: outcome: drew 4 of 4 lines on Guides, old guides nothing, removed 0, undo works, reloaded yes, left on the guides layer no, 10 ms']);
+  });
+
+  it.each([
+    ['Keep', {old: 'kept'}, 'old guides kept'],
+    ['a partial draw', {failed: 1}, 'drew 3 of 4 lines'],
+    ['undo refused', {undo: 'refused', reloaded: false}, 'undo refused, reloaded no'],
+    ['undo blocked by strokes', {undo: 'strokes'}, 'undo strokes'],
+    ['old guides not removed', {old: 'failed'}, 'old guides failed'],
+    ['left on the guides layer', {leftOnLayer: true}, 'left on the guides layer yes'],
+  ])('a draw with %s closes the page too, says nothing about it, and the log has the outcome', async (choice, report, logged) => {
+    mockDevice.report = {...FULL_REPORT, ...report};
+    await open(BUTTON_PICK_PANEL);
+    if (choice === 'Keep') {
+      await pressText('Keep');
+    }
+    await setUp(400, 400, ['Rule of thirds']);
+    await pressText('Draw');
+    await drawEnds();
+    if (choice === 'Keep') {
+      expect(mockDevice.draws[0].opts.oldGuides).toBe('keep');
+      // The Old guides row goes back to Replace, which the other tests expect.
+      await pressText('Replace');
+    }
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(aboveDraw()).toBe(DRAWING_MESSAGE);
+    for (const gone of ['Done.', 'Kept the old guides', 'undo', 'did not take', 'You are on the layer', 'could not be removed']) {
+      expect(texts()).not.toContain(gone);
+    }
+    expect(drawLog()).toHaveLength(1);
+    expect(drawLog()[0]).toContain(logged);
+  });
+
+  it('a draw that throws closes the page, puts no sentence on it, and the log has the reason', async () => {
+    mockDevice.drawError = new Error('The Supernote did not list the layers of this page, so nothing was drawn.');
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    await pressText('Draw');
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(aboveDraw()).toBe(DRAWING_MESSAGE);
+    expect(texts()).not.toContain('did not list');
+    expect(drawLog()).toEqual(['CGTIME draw: failed: The Supernote did not list the layers of this page, so nothing was drawn.']);
+  });
+
+  it('Draw is off, with no sentence above it, until a panel has a guide; a panel with nothing ticked shows no lines', async () => {
+    await open(BUTTON_PICK_PANEL);
+    expect(drawButton().props.disabled).toBe(true);
+    expect(noHintAboveDraw()).toBe(true);
+    expect(texts()).not.toContain('No panel has a guide');
+    await setUp(400, 400, []);
+    expect(pictureLines()).toHaveLength(0);
+    expect(shades()).toBe(0);
+    expect(drawButton().props.disabled).toBe(true);
+    // Clear all is off: no panel has a guide.
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', false],
+    ]);
+    await guidesFor(400, 400);
+    await tickOnly(['Rule of thirds']);
+    await back();
+    expect(drawButton().props.disabled).toBe(false);
+    expect(noHintAboveDraw()).toBe(true);
+    expect(pictureLines()).toHaveLength(4);
+  });
+
+  it('✕ on the main page closes the plugin and draws nothing; ‹ on the guide page draws nothing', async () => {
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    expect(mockDevice.draws).toHaveLength(0);
+    await pressLabel('Close');
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(mockDevice.draws).toHaveLength(0);
+  });
+
+  it('ticking a layer finds its panels with no new read, and unticking it leaves that panel out of the draw', async () => {
+    await open(BUTTON_PICK_PANEL);
+    await tap(1300, 500);
+    expect(onGuidePage()).toBe(false);
+    expect(selectedLine()).toBe('No panel selected');
+    await pressText('Panel layers');
+    await pressText('Sketch');
+    await back();
+    await setUp(1300, 500, ['Rule of thirds']);
+    await setUp(400, 400, ['Rule of thirds']);
+    const both = pictureLines().length;
+    expect(both).toBe(8);
+    await pressText('Panel layers');
+    await pressText('Sketch');
+    await back();
+    expect(pictureLines().length).toBe(4);
+    expect(texts()).toContain('The guides of 1 panel are not drawn');
+    expect([mockDevice.elementReads, mockDevice.templateReads]).toEqual([1, 1]);
+  });
+
+  it('with nothing ticked under Panel layers a tap selects the whole page as one panel', async () => {
+    await open(BUTTON_PICK_PANEL);
+    // The ticks are remembered from one opening to the next, so this test puts them back at its end.
+    await pressText('Panel layers');
+    await pressText('Main Layer');
+    await pressText('Panels');
+    await pressText('Background Layer');
+    await back();
+    expect(texts()).toContain('Nothing is ticked, so the whole page is one panel.');
+    await tap(1100, 1500);
+    expect(selectedLine()).toBe('1 panel selected');
+    expect(onGuidePage()).toBe(false);
+    await tap(300, 300);
+    expect(selectedLine()).toBe('No panel selected');
+    await setUp(1100, 1500, ['Rule of thirds']);
+    await pressText('Draw');
+    expect(mockDevice.draws[0].opts.targets).toEqual([{rect: {left: 0, top: 0, right: 1920, bottom: 2560}, region: null}]);
+    // A draw into the whole page closes the plugin too.
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+    await pressText('Panel layers');
+    await pressText('Main Layer');
+    await pressText('Panels');
+    await pressText('Background Layer');
+    await back();
+  });
+
+  it('with no picture the panel lines are drawn and a tap and Guides still open the guide page', async () => {
+    mockDevice.picture = null;
+    await open(BUTTON_PICK_PANEL);
+    expect(texts()).toContain('could not be shown');
+    await guidesFor(400, 400);
+    expect(onGuidePage()).toBe(true);
+  });
+
+  it('a cross sets where the spiral ends, in each panel with its own cross', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...cross(360, 420), ...box(40, 0, 1000, 200, 1700, 1000), ...cross(1500, 800, 60)];
+    await open(BUTTON_PICK_PANEL);
+    await setUp(600, 800, ['Golden spiral']);
+    await setUp(1100, 300, ['Golden spiral']);
+    await pressText('Draw');
+    const {lines, opts} = mockDevice.draws[0];
+    expect(opts.targets).toHaveLength(2);
+    const ends = lines
+      .map(l => (l.points as {x: number; y: number}[]) ?? [])
+      .filter(p => p.length > 20)
+      .map(p => p[p.length - 1]);
+    expect(ends).toHaveLength(2);
+    expect(ends[0].x).toBeLessThan(500);
+    expect(ends[0].y).toBeLessThan(600);
+    expect(ends[1].x).toBeGreaterThan(1350);
+    expect(ends[1].y).toBeGreaterThan(600);
+    // Put the guides back for the other tests.
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+  });
+
+  // ---- Select panels, then Guides, Clear or Clear all (TASK-0024) -------------------------------------------------------
+
+  /** Three panels on Main Layer: A at the top left, B at the top right and C across the bottom. */
+  const threePanels = () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000), ...box(50, 0, 200, 1200, 1700, 2400)];
+  };
+  const previewPanel = () => byTestId('preview-panel').find(n => n.type === View)!;
+
+  it('a tap shades the panel, opens no page and updates the selection row; a second tap takes the shade away', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    expect(selectedLine()).toBe('No panel selected');
+    expect(shades()).toBe(0);
+    await tap(400, 400);
+    expect(onGuidePage()).toBe(false);
+    expect(selectedLine()).toBe('1 panel selected');
+    const one = shades();
+    expect(one).toBeGreaterThan(0);
+    await tap(1300, 500);
+    expect(selectedLine()).toBe('2 panels selected');
+    expect(shades()).toBeGreaterThan(one);
+    // A second tap anywhere in a selected panel takes it out of the selection.
+    await tap(700, 900);
+    expect(selectedLine()).toBe('1 panel selected');
+    await tap(1400, 700);
+    expect(selectedLine()).toBe('No panel selected');
+    expect(shades()).toBe(0);
+    expect(onGuidePage()).toBe(false);
+  });
+
+  it('the selection row sits directly under the picture, above Panel layers', async () => {
+    await open(BUTTON_PICK_PANEL);
+    const order = tree.root.findAll(
+      n => typeof n.type !== 'string' && (n.type === Image || (n.type === View && n.props.testID === 'selection-row') || (n.type === Text && [n.props.children].flat().join('') === 'Panel layers')),
+    );
+    expect(order.map(n => (n.type === Image ? 'picture' : n.type === View ? 'selection' : 'Panel layers'))).toEqual(['picture', 'selection', 'Panel layers']);
+    expect(selectedLine()).toBe('No panel selected');
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', false],
+    ]);
+  });
+
+  it('lines stay over a panel with guides whether it is selected or not', async () => {
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    expect(pictureLines()).toHaveLength(4);
+    await tap(400, 400);
+    expect(selectedLine()).toBe('1 panel selected');
+    expect(pictureLines()).toHaveLength(4);
+    await tap(400, 400);
+    expect(selectedLine()).toBe('No panel selected');
+    expect(pictureLines()).toHaveLength(4);
+  });
+
+  it('Guides with one panel opens "Guides for this panel" with that panel cut out of the picture', async () => {
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(400, 400);
+    expect(texts()).toContain(GUIDE_PAGE_TITLE);
+    expect(previewPanel().findAllByType(Image)).toHaveLength(1);
+    expect(byTestId('preview-shape')).toHaveLength(0);
+    expect(texts()).not.toContain(SEVERAL_PANELS_SENTENCE);
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it('Guides with three panels opens "Guides for 3 panels" with a plain preview in the first panel\'s shape and the sentence under it', async () => {
+    threePanels();
+    await open(BUTTON_PICK_PANEL);
+    // B first, so the preview has B's shape: about as wide as it is high, unlike A or C.
+    await tap(1300, 500);
+    await tap(400, 400);
+    await tap(900, 1800);
+    expect(selectedLine()).toBe('3 panels selected');
+    await pressRow('Guides');
+    expect(texts()).toContain('Guides for 3 panels');
+    expect(texts()).not.toContain(GUIDE_PAGE_TITLE);
+    // No picture of the page; the panel's shape in white, and the sentence under the preview.
+    expect(previewPanel().findAllByType(Image)).toHaveLength(0);
+    expect(byTestId('preview-shape').length).toBeGreaterThan(0);
+    expect(texts()).toContain(SEVERAL_PANELS_SENTENCE);
+    // The sentence sits right under the preview, above the list of guides.
+    const holder = byTestId('guide-preview').find(n => n.type === View)!;
+    const under = holder.findAll(n => typeof n.type !== 'string' && (n.props.testID === 'preview' || n.props.testID === 'several-sentence'));
+    expect(under.map(n => n.props.testID)).toEqual(['preview', 'several-sentence']);
+    const style = StyleSheet.flatten(previewPanel().props.style);
+    const ratio = style.width / style.height;
+    // B with the preview's margin is about 732 by 832 page pixels; A is 632 by 832 and C 1532 by 1232.
+    expect(ratio).toBeCloseTo(732 / 832, 1);
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it('‹ applies the settings to every selected panel, each its own copy, clears the selection and shows their lines', async () => {
+    threePanels();
+    await open(BUTTON_PICK_PANEL);
+    await tap(400, 400);
+    await tap(1300, 500);
+    await tap(900, 1800);
+    await pressRow('Guides');
+    await tickOnly(['Centre and diagonals']);
+    await back();
+    expect(selectedLine()).toBe('No panel selected');
+    expect(shades()).toBe(0);
+    expect(onGuidePage()).toBe(false);
+    const all = pictureLines().length;
+    expect(all).toBeGreaterThan(0);
+    // Each panel has its own copy: B changed alone leaves A and C as they were.
+    await guidesFor(1300, 500);
+    expect(texts()).toContain(GUIDE_PAGE_TITLE);
+    expect(ticked()).toEqual(['Centre and diagonals']);
+    await tickOnly(['Rule of thirds']);
+    await back();
+    await guidesFor(400, 400);
+    expect(ticked()).toEqual(['Centre and diagonals']);
+    await back();
+    await pressText('Draw');
+    const {lines, opts} = mockDevice.draws[0];
+    expect(opts.targets).toHaveLength(3);
+    const guidesOf = (t: {rect: unknown}) => ((t.rect as Rect).left > 900 ? (['thirds'] as GuideId[]) : (['centre'] as GuideId[]));
+    const expected = panelsGuideLines(opts.targets.map(t => guidePanelOf({bounds: t.rect as Rect, region: t.region as CellGrid}, panelSettings({guides: guidesOf(t)}), [], null)));
+    expect(lines).toEqual(expected);
+  });
+
+  it('‹ with nothing ticked leaves the selected panels without guides', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    await tap(400, 400);
+    await tap(1300, 500);
+    await pressRow('Guides');
+    await tickOnly([]);
+    await back();
+    expect(pictureLines()).toHaveLength(0);
+    expect(drawButton().props.disabled).toBe(true);
+    expect(noHintAboveDraw()).toBe(true);
+  });
+
+  it('Clear and Clear all are on and off as the rules say, and change no element on the note', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', false],
+    ]);
+    await setUp(400, 400, ['Rule of thirds']);
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', true],
+    ]);
+    // B has no guide: Clear reads Clear and is off.
+    await tap(1300, 500);
+    expect(rowButtons()).toEqual([
+      ['Guides', true],
+      ['Clear', false],
+    ]);
+    await tap(400, 400);
+    expect(rowButtons()).toEqual([
+      ['Guides', true],
+      ['Clear', true],
+    ]);
+    await pressRow('Clear');
+    expect(selectedLine()).toBe('No panel selected');
+    expect(pictureLines()).toHaveLength(0);
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', false],
+    ]);
+    // Clear takes away only the selected panels' guides.
+    await setUp(400, 400, ['Rule of thirds']);
+    await setUp(1300, 500, ['Rule of thirds']);
+    expect(pictureLines()).toHaveLength(8);
+    await tap(400, 400);
+    await pressRow('Clear');
+    expect(pictureLines()).toHaveLength(4);
+    await pressRow('Clear all');
+    expect(pictureLines()).toHaveLength(0);
+    expect(drawButton().props.disabled).toBe(true);
+    // Nothing was drawn on the note or taken from it, and the plugin is still open.
+    expect(mockDevice.draws).toHaveLength(0);
+    expect(closed).not.toHaveBeenCalled();
+    // The panel set up last is unchanged: a panel with no guide opens with its ticks.
+    await guidesFor(1300, 500);
+    expect(ticked()).toEqual(['Rule of thirds']);
+    await back();
+  });
+
+  it('Draw with a selection draws every panel with guides and closes', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    await setUp(1300, 500, ['Rule of thirds']);
+    await tap(400, 400);
+    expect(selectedLine()).toBe('1 panel selected');
+    await pressText('Draw');
+    expect(mockDevice.draws).toHaveLength(1);
+    expect(mockDevice.draws[0].opts.targets).toHaveLength(2);
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  // ---- Clear takes away guides already drawn on the note (TASK-0028) ----------------------------------------------------
+
+  /** A line this plugin drew: tagged, numbered, on a layer (3 is "Guides"). */
+  const drawnLine = (num: number, layerNum: number, x0: number, y0: number, x1: number, y1: number, userData = 'cg1|aaaaaa|thirds') => {
+    const points = [{x: x0, y: y0}, {x: x1, y: y1}];
+    return {ref: num, el: {layerNum, numInPage: num, userData, geometry: {points, penColor: 0}}, points, white: false, order: num, straight: true};
+  };
+  /** The thirds of a rectangle as four drawn lines, numbered from `num`. */
+  const drawnThirds = (num: number, layerNum: number, l: number, t: number, r: number, b: number) => {
+    const x1 = l + (r - l) / 3;
+    const x2 = l + (2 * (r - l)) / 3;
+    const y1 = t + (b - t) / 3;
+    const y2 = t + (2 * (b - t)) / 3;
+    return [drawnLine(num, layerNum, x1, t + 30, x1, b - 30), drawnLine(num + 1, layerNum, x2, t + 30, x2, b - 30), drawnLine(num + 2, layerNum, l + 30, y1, r - 30, y1), drawnLine(num + 3, layerNum, l + 30, y2, r - 30, y2)];
+  };
+  /** Panel A (200-800 by 200-1000) and panel B (1000-1700 by 200-1000) on Main Layer, and the layer "Guides". */
+  const twoPanelsWithGuidesLayer = () => {
+    mockDevice.guidesLayer = true;
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+  };
+  const inA = () => drawnThirds(500, 3, 200, 200, 800, 1000);
+  const inB = () => drawnThirds(600, 3, 1000, 200, 1700, 1000);
+  const numsOf = (els: {el: {numInPage: number}}[]) => els.map(r => r.el.numInPage);
+  const lineAboveDraw = () => {
+    const all = tree.root.findAllByType(Text).map(t => [t.props.children].flat().join(''));
+    return all[all.indexOf('Draw') - 1];
+  };
+
+  /** The white paint over the picture: one view per straight piece. */
+  const paintLines = () => tree.root.findAll(n => n.props.testID === 'paint-line' && n.type === View);
+  /** The middle of a piece of paint, in screen units, rounded; the picture is half the page's size. */
+  const middleOf = (v: TestRenderer.ReactTestInstance) => {
+    const s = StyleSheet.flatten(v.props.style) as {left: number; top: number; width: number; height: number};
+    return {x: Math.round(s.left + s.width / 2), y: Math.round(s.top + s.height / 2)};
+  };
+  const middlesOf = (els: {points: {x: number; y: number}[]}[]) => els.map(r => ({x: Math.round((r.points[0].x + r.points[1].x) / 4), y: Math.round((r.points[0].y + r.points[1].y) / 4)}));
+  const drawOpts = (k: number) => mockDevice.draws[k].opts as unknown as {targets: {rect: Rect}[]; cleared: {rect: Rect}[]; oldGuides: string};
+
+  it('Clear on a panel whose guides are drawn makes no device call: the selection empties, Draw turns on, and white paint covers those guides', async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB()];
+    await open(BUTTON_PICK_PANEL);
+    // Nothing is set up in this opening, yet Clear all is on, and Clear on panel A. Draw is off.
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', true],
+    ]);
+    expect(drawButton().props.disabled).toBe(true);
+    expect(paintLines()).toHaveLength(0);
+    await tap(400, 400);
+    expect(rowButtons()).toEqual([
+      ['Guides', true],
+      ['Clear', true],
+    ]);
+    await pressRow('Clear');
+    // No device call, no new read of the note, and the plugin stays open.
+    expect(mockDevice.clears).toEqual([]);
+    expect(mockDevice.draws).toEqual([]);
+    expect(closed).not.toHaveBeenCalled();
+    expect([mockDevice.elementReads, mockDevice.pictureReads]).toEqual([1, 1]);
+    expect(selectedLine()).toBe('No panel selected');
+    expect(drawButton().props.disabled).toBe(false);
+    expect(noHintAboveDraw()).toBe(true);
+    // The paint lies on exactly A's four drawn guides, in white, wider than a line of the draw.
+    expect(paintLines().map(middleOf)).toEqual(middlesOf(inA()));
+    expect(paintLines().every(v => StyleSheet.flatten(v.props.style).backgroundColor === '#ffffff')).toBe(true);
+    expect(StyleSheet.flatten(paintLines()[0].props.style).height).toBe(paintThickness(DEFAULT_WIDTH.units, 0.5));
+    expect(paintThickness(DEFAULT_WIDTH.units, 0.5)).toBeGreaterThan(previewThickness(DEFAULT_WIDTH.units, 0.5));
+    expect(pictureLines()).toHaveLength(0);
+    // A is cleared, so selected again Clear is off; B still holds its guides, so Clear all is on.
+    await tap(400, 400);
+    expect(rowButtons()[1]).toEqual(['Clear', false]);
+    await tap(400, 400);
+    expect(rowButtons()[1]).toEqual(['Clear all', true]);
+    // With nothing ticked on its guide page, A stays cleared.
+    await setUp(400, 400, []);
+    expect(drawButton().props.disabled).toBe(false);
+    expect(paintLines()).toHaveLength(4);
+    expect(mockDevice.clears).toEqual([]);
+  });
+
+  it("Draw after that Clear asks the device to remove exactly that panel's tagged lines, draws nothing and closes", async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB()];
+    await open(BUTTON_PICK_PANEL);
+    await tap(400, 400);
+    await pressRow('Clear');
+    // While the device works, the page says so with the bar and takes no tap.
+    let release = () => {};
+    mockDevice.clearGate = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    let pending: Promise<void> = Promise.resolve();
+    act(() => {
+      pending = drawButton().props.onPress();
+    });
+    await settle();
+    expect(texts()).toMatch(new RegExp(REMOVING_GUIDES_LABEL + ' [■□]{20}'));
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', false],
+    ]);
+    release();
+    await act(async () => {
+      await pending;
+    });
+    await settle();
+    // One call, on the layer Guides, for panel A alone; it took exactly A's four tagged lines. Nothing was drawn.
+    expect(mockDevice.clears).toHaveLength(1);
+    expect(mockDevice.clears[0].layerId).toBe(3);
+    expect(mockDevice.clears[0].targets).toHaveLength(1);
+    expect((mockDevice.clears[0].targets[0].rect as Rect).right).toBeLessThan(900);
+    expect(mockDevice.removed).toEqual(numsOf(inA()));
+    expect(mockDevice.draws).toEqual([]);
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect((console.log as jest.Mock).mock.calls.map(c => String(c[0]))).toContain(
+      'CGTIME draw: outcome: drew 0 lines, removed 4 old guides, undo works, reloaded yes, left on the guides layer no',
+    );
+  });
+
+  it.each(['Replace', 'Keep'])("one panel cleared and another given guides: one Draw takes the first panel's guides and draws the second's (%s)", async choice => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB()];
+    await open(BUTTON_PICK_PANEL);
+    await pressText(choice);
+    await tap(400, 400);
+    await pressRow('Clear');
+    await setUp(1300, 500, ['Rule of thirds']);
+    expect(paintLines()).toHaveLength(4);
+    expect(pictureLines()).toHaveLength(4);
+    await pressText('Draw');
+    // The Old guides row goes back to Replace, which the other tests expect.
+    await pressText('Replace');
+    expect(mockDevice.clears).toEqual([]);
+    expect(mockDevice.draws).toHaveLength(1);
+    const o = drawOpts(0);
+    expect(o.oldGuides).toBe(choice.toLowerCase());
+    expect(o.cleared).toHaveLength(1);
+    expect(o.cleared[0].rect.right).toBeLessThan(900);
+    expect(o.targets).toHaveLength(1);
+    expect(o.targets[0].rect.left).toBeGreaterThan(900);
+    expect(mockDevice.draws[0].lines).toHaveLength(4);
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('a cleared panel that then gets guides stays cleared, with Keep picked too', async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inA()];
+    await open(BUTTON_PICK_PANEL);
+    await pressText('Keep');
+    await tap(400, 400);
+    await pressRow('Clear');
+    await setUp(400, 400, ['Rule of thirds']);
+    // Its drawn guides stay painted over, under the new guides' lines.
+    expect(paintLines()).toHaveLength(4);
+    expect(pictureLines()).toHaveLength(4);
+    await pressText('Draw');
+    await pressText('Replace');
+    const o = drawOpts(0);
+    expect(o.oldGuides).toBe('keep');
+    expect(o.cleared.map(t => t.rect.right < 900)).toEqual([true]);
+    expect(o.targets.map(t => t.rect.right < 900)).toEqual([true]);
+  });
+
+  it('the guide page of one cleared panel paints its drawn guides over in white too; a panel not cleared shows them as before', async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB()];
+    await open(BUTTON_PICK_PANEL);
+    const previewPaint = () => tree.root.findAll(n => n.props.testID === 'preview-paint' && n.type === View);
+    // Before any Clear, A's guide page paints nothing.
+    await guidesFor(400, 400);
+    expect(previewPaint()).toHaveLength(0);
+    await back();
+    await tap(400, 400);
+    await pressRow('Clear');
+    await guidesFor(400, 400);
+    expect(onGuidePage()).toBe(true);
+    // A's four drawn guides are painted white, under the preview's own lines, and nothing changed on the note.
+    expect(previewPaint()).toHaveLength(4);
+    expect(previewPaint().every(v => StyleSheet.flatten(v.props.style).backgroundColor === '#ffffff')).toBe(true);
+    const views = tree.root.findAll(n => (n.props.testID === 'preview-paint' || n.props.testID === 'preview-line') && n.type === View).map(n => n.props.testID);
+    expect(views.indexOf('preview-line')).toBeGreaterThan(views.lastIndexOf('preview-paint'));
+    await back();
+    // B is not cleared: its preview paints nothing.
+    await guidesFor(1300, 500);
+    expect(previewPaint()).toHaveLength(0);
+    await back();
+    // Two panels at once give a plain preview with no picture, so nothing is painted there.
+    await tap(400, 400);
+    await guidesFor(1300, 500);
+    expect(previewPaint()).toHaveLength(0);
+    await back();
+    expect(mockDevice.clears).toEqual([]);
+    expect(mockDevice.draws).toEqual([]);
+  });
+
+  it('✕ after Clear makes no device call that changes the note', async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB()];
+    await open(BUTTON_PICK_PANEL);
+    await pressRow('Clear all');
+    await pressLabel('Close');
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(mockDevice.clears).toEqual([]);
+    expect(mockDevice.draws).toEqual([]);
+    expect(mockDevice.removed).toEqual([]);
+  });
+
+  it('Clear all marks every panel with drawn guides; Draw then takes their tagged lines on the picked layer and no other line', async () => {
+    twoPanelsWithGuidesLayer();
+    const untagged = drawnLine(700, 3, 300, 300, 500, 300, '');
+    const otherLayer = drawnLine(701, 0, 1100, 300, 1300, 300);
+    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB(), untagged, otherLayer];
+    await open(BUTTON_PICK_PANEL);
+    await pressRow('Clear all');
+    expect(mockDevice.clears).toEqual([]);
+    expect(paintLines().map(middleOf)).toEqual(middlesOf([...inA(), ...inB()]));
+    expect(rowButtons()).toEqual([
+      ['Guides', false],
+      ['Clear all', false],
+    ]);
+    expect(drawButton().props.disabled).toBe(false);
+    await pressText('Draw');
+    expect(mockDevice.clears).toHaveLength(1);
+    expect(mockDevice.clears[0].targets).toHaveLength(2);
+    expect([...mockDevice.removed].sort((a, b) => a - b)).toEqual([...numsOf(inA()), ...numsOf(inB())]);
+    expect(mockDevice.elements).toEqual(expect.arrayContaining([untagged, otherLayer]));
+    expect(mockDevice.draws).toEqual([]);
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('when the removal at Draw fails or throws, the page still closes with no sentence, and the log has the outcome', async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inA()];
+    mockDevice.clearOutcome = {removed: 0, failed: true, undo: 'refused', reloaded: true, leftOnLayer: false, layerName: 'Guides'};
+    await open(BUTTON_PICK_PANEL);
+    await tap(400, 400);
+    await pressRow('Clear');
+    await pressText('Draw');
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(lineAboveDraw()).toBe(REMOVING_GUIDES_LABEL);
+    expect(drawLog()).toEqual(['CGTIME draw: outcome: drew 0 lines, removed 0 old guides, some could not be removed, undo refused, reloaded yes, left on the guides layer no']);
+    // The note is not read again: the page closed.
+    expect([mockDevice.elementReads, mockDevice.pictureReads]).toEqual([1, 1]);
+    // A thrown error goes to the log too, and the page closes again.
+    closed.mockClear();
+    (console.log as jest.Mock).mockClear();
+    mockDevice.clearOutcome = new Error(CLEAR_FAILED_MESSAGE);
+    await pressText('Draw');
+    await drawEnds();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(lineAboveDraw()).toBe(REMOVING_GUIDES_LABEL);
+    expect(mockDevice.clears).toHaveLength(2);
+    expect(drawLog()).toEqual(['CGTIME draw: failed: ' + CLEAR_FAILED_MESSAGE]);
+  });
+
+  it('Clear on a panel with only a set-up makes no device call', async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...inB()];
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    await tap(400, 400);
+    await pressRow('Clear');
+    expect(mockDevice.clears).toEqual([]);
+    expect([mockDevice.elementReads, mockDevice.pictureReads]).toEqual([1, 1]);
+    expect(pictureLines()).toHaveLength(0);
+  });
+
+  it('guides on another layer than the picked one do not turn Clear on', async () => {
+    twoPanelsWithGuidesLayer();
+    mockDevice.elements = [...mockDevice.elements, ...drawnThirds(500, 1, 200, 200, 800, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    expect(rowButtons()[1]).toEqual(['Clear all', false]);
+    await tap(400, 400);
+    expect(rowButtons()[1]).toEqual(['Clear', false]);
+  });
+
+  it('the main page fits a screen 1365 high with the picture at least 600 high (heights from the styles)', async () => {
+    await open(BUTTON_PICK_PANEL);
+    const flat = (n: TestRenderer.ReactTestInstance) => StyleSheet.flatten(n.props.style) ?? {};
+    // A text with no lineHeight of its own takes about 1.17 times its font size on Android; rounded up.
+    const lineOf = (s: {fontSize?: number; lineHeight?: number; minHeight?: number}) => Math.max(s.minHeight ?? 0, s.lineHeight ?? Math.ceil((s.fontSize ?? 14) * 1.17));
+    const vertical = (s: Record<string, number>) => 2 * (s.paddingVertical ?? s.padding ?? 0) + (s.paddingTop ?? 0) + (s.paddingBottom ?? 0) + (s.borderBottomWidth ?? 0) + 2 * (s.borderWidth ?? 0);
+    const title = tree.root.findAll(n => n.type === View && flat(n).height === 72 && flat(n).backgroundColor === '#000000')[0];
+    const area = tree.root.findAllByType(View).find(v => v.props.onLayout && flat(v).alignItems === 'center')!;
+    const sel = selectionRow();
+    const selText = sel.findAllByType(Text)[0];
+    const selButton = sel.findAllByType(Pressable)[0];
+    const selection = vertical(flat(sel) as never) + Math.max(lineOf(flat(selText)), flat(selButton).minHeight);
+    // The tallest control in a row: the colour swatch, 44 high in a frame with padding 3 and a border of 3.
+    const tallestControl = 44 + 2 * 3 + 2 * 3;
+    const rows = tree.root.findAll(n => typeof n.type === 'function' && (n.type as {name?: string}).name === 'SettingRow');
+    expect(rows).toHaveLength(5);
+    const rowHeights = rows.map(r => {
+      const outer = r.findAll(n => typeof n.type !== 'string' && (n.type === View || n.type === Pressable))[0];
+      const [name, description] = r.findAllByType(Text);
+      const textColumn = Math.max(44, lineOf(flat(name)) + flat(description).marginTop + lineOf(flat(description)));
+      return vertical(flat(outer) as never) + Math.max(textColumn, tallestControl);
+    });
+    const draw = drawButton();
+    const footer = draw.parent!;
+    const message = footer.findAllByType(Text)[0];
+    const footerHeight = vertical(flat(footer) as never) + lineOf(flat(message)) + flat(message).marginBottom + vertical(flat(draw) as never) + lineOf(flat(draw.findAllByType(Text)[0]));
+    const taken = flat(title).height + flat(area).marginTop + selection + rowHeights.reduce((a, b) => a + b, 0) + footerHeight;
+    const picture = 1365 - taken;
+    expect({selection, rows: rowHeights, footer: footerHeight, taken, picture}).toEqual({selection: 66, rows: [95, 95, 95, 95, 95], footer: 131, taken: 756, picture: 609});
+    expect(picture).toBeGreaterThanOrEqual(600);
+  });
+
+  // ---- The guide page: the preview at the top and each guide's rows under it (TASK-0020) ------------------------------
+  // These come last: each panel set up here is copied into the next new panel, so they set every row they read.
+
+  /** The rows under a guide on the guide page, or undefined when it shows none. */
+  const group = (guide: GuideId) => tree.root.findAll(n => n.props.testID === 'options-' + guide && n.type === View)[0];
+  /** The names of the rows under a guide, top to bottom. */
+  const rowNames = (guide: GuideId) => {
+    const g = group(guide);
+    return g ? g.findAll(n => typeof n.type === 'function' && (n.type as {name?: string}).name === 'OptionRow').map(r => r.props.name as string) : [];
+  };
+  const rowOf = (guide: GuideId, name: string) => group(guide).findAll(n => typeof n.type === 'function' && (n.type as {name?: string}).name === 'OptionRow' && n.props.name === name)[0];
+  /** What a row's control is: a drop-down (its value and ▾), two buttons, or − and +. */
+  const kindOf = (guide: GuideId, name: string) => {
+    const t = rowOf(guide, name).findAllByType(Text).map(x => [x.props.children].flat().join(''));
+    return t.includes('▾') ? 'dropDown' : t.includes('−') ? 'stepper' : 'buttons';
+  };
+  /** The value a drop-down row shows. */
+  const shownValue = (guide: GuideId, name: string) => rowOf(guide, name).findAll(n => n.props.accessibilityLabel === name && n.type === Pressable)[0].findAllByType(Text)[0].props.children;
+  /** The labels of a two-button row, and which one is chosen. */
+  const buttons = (guide: GuideId, name: string) => rowOf(guide, name).findAllByType(Pressable).map(p => p.findAllByType(Text)[0].props.children as string);
+  const chosenButton = (guide: GuideId, name: string) => rowOf(guide, name).findAllByType(Pressable).find(p => p.props.accessibilityState?.selected)!.findAllByType(Text)[0].props.children;
+  const pressIn = async (guide: GuideId, name: string, label: string) => {
+    const hit = rowOf(guide, name).findAllByType(Pressable).find(p => p.props.accessibilityLabel === label || p.findAllByType(Text).some(x => x.props.children === label))!;
+    await act(async () => {
+      await hit.props.onPress();
+    });
+    await settle();
+  };
+  /** Opens a drop-down row and gives the choices of its list, with the one ticked. */
+  const openList = async (guide: GuideId, name: string) => {
+    await pressIn(guide, name, name);
+    const list = byTestId('dropDown-list')[0];
+    const items = list.findAllByType(Pressable);
+    return {labels: items.map(p => p.props.accessibilityLabel as string), ticked: items.filter(p => p.findAll(n => n.props.testID === 'dropDown-tick').length > 0).map(p => p.props.accessibilityLabel as string)};
+  };
+  const choose = async (guide: GuideId, name: string, label: string) => {
+    await openList(guide, name);
+    await pressLabel(label);
+    expect(byTestId('dropDown-list')).toHaveLength(0);
+  };
+  /** The count a − and + row shows. */
+  const countIn = (guide: GuideId, name: string) => Number(rowOf(guide, name).findAllByType(Text).find(x => /^\d+$/.test(String(x.props.children)))!.props.children);
+  const previewViews = () => tree.root.findAll(n => n.props.testID === 'preview-line' && n.type === View).map(v => StyleSheet.flatten(v.props.style));
+  const boxesOf = (segments: ReturnType<typeof previewLines>, scale: number) =>
+    segments.map(s => {
+      const b = segmentBox(s, previewThickness(DEFAULT_WIDTH.units, scale));
+      return [b.left, b.top, b.width, b.height];
+    });
+  const panelSettings = (over: Partial<PanelSettings>): PanelSettings => ({...defaultPanelSettings(), ...over});
+
+  it('the preview at the top shows this panel with the lines the draw puts down, and redraws after each change', async () => {
+    const log = console.log as jest.Mock;
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(400, 400);
+    await tickOnly(['Rule of thirds', 'Grid']);
+    await pressIn('thirds', 'Show', 'Lines');
+    await pressIn('grid', 'Show', 'Lines');
+    while (rowOf('grid', 'Across').findAllByType(Pressable)[1].props.disabled !== true) {
+      await pressIn('grid', 'Across', 'Across +');
+    }
+    await pressIn('grid', 'Across', 'Across −');
+    const down = countIn('grid', 'Down');
+    // The preview sits above the list of guides.
+    const order = tree.root.findAll(n => n.type === View && (n.props.testID === 'guide-preview' || n.props.testID === 'options-thirds'));
+    expect(order.map(n => n.props.testID)).toEqual(['guide-preview', 'options-thirds']);
+    const before = previewViews().map(s => [s.left, s.top, s.width, s.height]);
+    log.mockClear();
+    await pressIn('thirds', 'Show', 'Points');
+    const after = previewViews().map(s => [s.left, s.top, s.width, s.height]);
+    expect(after).not.toEqual(before);
+    expect(log.mock.calls.some(c => /^CGTIME preview: \d+ ms$/.test(String(c[0])))).toBe(true);
+    await back();
+    await pressText('Draw');
+    const target = mockDevice.draws[0].opts.targets[0];
+    const settings = panelSettings({guides: ['thirds', 'grid'], grid: {across: 11, down}, show: {thirds: 'points', golden: 'lines', grid: 'lines', triangles: 'lines'}});
+    const expected = panelPreview(guidePanelOf({bounds: target.rect as Rect, region: target.region as CellGrid}, settings, [], null), {width: 1920, height: 2560}, {width: 900, height: GUIDE_PREVIEW_HEIGHT});
+    // The draw put down exactly the lines the preview showed, and the preview's views are those lines' pieces.
+    expect(mockDevice.draws[0].lines).toEqual(expected.lines);
+    expect(after).toEqual(boxesOf(expected.segments, expected.scale));
+  });
+
+  it("a ticked guide's rows sit under it, indented with a line down the left side; an unticked guide shows none", async () => {
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(400, 400);
+    const own: Record<GuideId, string[]> = {
+      thirds: ['Show'],
+      golden: ['Show'],
+      spiral: ['Draw', 'Corner', 'Direction', 'Fit'],
+      squares: ['Ends'],
+      centre: [],
+      triangles: ['Flip', 'Show'],
+      armature: [],
+      grid: ['Across', 'Down', 'Show'],
+    };
+    for (const g of GUIDE_CHOICES) {
+      await tickOnly([g.label]);
+      for (const other of GUIDE_CHOICES) {
+        expect([other.value, rowNames(other.value)]).toEqual([other.value, other.value === g.value ? own[g.value] : []]);
+      }
+    }
+    await tickOnly(GUIDE_CHOICES.map(g => g.label));
+    for (const g of GUIDE_CHOICES) {
+      expect(rowNames(g.value)).toEqual(own[g.value]);
+      const options = group(g.value);
+      if (own[g.value].length === 0) {
+        expect(options).toBeUndefined();
+        continue;
+      }
+      // Directly under the guide's own row, indented, with a line down its left side.
+      const siblings = options.parent!.children as TestRenderer.ReactTestInstance[];
+      expect(siblings[0].props.name).toBe(g.label);
+      const style = StyleSheet.flatten(options.props.style);
+      expect(style.marginLeft).toBeGreaterThan(28);
+      expect(style.borderLeftWidth).toBeGreaterThan(0);
+    }
+    // Each kind of control as the design says.
+    const kinds = {Draw: 'dropDown', Corner: 'dropDown', Direction: 'buttons', Fit: 'dropDown', Flip: 'dropDown', Ends: 'dropDown', Across: 'stepper', Down: 'stepper', Show: 'buttons'};
+    for (const g of GUIDE_CHOICES) {
+      for (const name of own[g.value]) {
+        expect([g.value, name, kindOf(g.value, name)]).toEqual([g.value, name, kinds[name as keyof typeof kinds]]);
+      }
+    }
+    // Unticking a guide takes its rows away.
+    await pressText('Golden spiral');
+    expect(group('spiral')).toBeUndefined();
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it('the golden spiral: Draw, Corner set by a cross, Direction, Fit with On the cross only in a panel with a cross, and Size', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...cross(360, 420), ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(600, 800);
+    await tickOnly(['Golden spiral']);
+    await choose('spiral', 'Draw', 'Spiral and squares');
+    await choose('spiral', 'Fit', 'Fill panel');
+    expect(await openList('spiral', 'Draw')).toEqual({labels: ['Spiral and squares', 'Spiral only', 'Squares only'], ticked: ['Spiral and squares']});
+    await pressLabel('Squares only');
+    expect(shownValue('spiral', 'Draw')).toBe('Squares only');
+    // The cross in this panel sets the Corner the page opens with.
+    const corner = shownValue('spiral', 'Corner');
+    expect(texts()).toContain(CROSS_USED_MESSAGE);
+    expect((await openList('spiral', 'Corner')).labels).toEqual(CORNER_CHOICES.map(c => c.label));
+    await pressLabel('Close the list');
+    expect(buttons('spiral', 'Direction')).toEqual(['Long side', 'Short side']);
+    expect(await openList('spiral', 'Fit')).toEqual({labels: ['Fill panel', 'True shape', 'On the cross'], ticked: ['Fill panel']});
+    await pressLabel('Close the list');
+    expect(rowNames('spiral')).toEqual(['Draw', 'Corner', 'Direction', 'Fit']);
+    await choose('spiral', 'Fit', 'On the cross');
+    expect(rowNames('spiral')).toEqual(['Draw', 'Corner', 'Direction', 'Fit', 'Size']);
+    expect(texts()).toContain(CROSS_EYE_MESSAGE);
+    expect(await openList('spiral', 'Size')).toEqual({labels: ['Full', 'Three quarters', 'Half'], ticked: ['Full']});
+    await pressLabel('Half');
+    await choose('spiral', 'Fit', 'Fill panel');
+    expect(rowNames('spiral')).toEqual(['Draw', 'Corner', 'Direction', 'Fit']);
+    await back();
+    await pressText('Draw');
+    const first = mockDevice.draws[0].opts.targets[0];
+    const nearest = panelCorner({bounds: first.rect as Rect, region: null}, ['spiral'], {corner: 'bottomLeft', direction: 'long'}, false, [{centre: {x: 360, y: 420}, refs: [30, 31]}], null);
+    expect(corner).toBe(CORNER_CHOICES.find(c => c.value === nearest.corner)!.label);
+    // A Corner chosen by hand stays for this panel: the cross no longer sets it.
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(600, 800);
+    const other = CORNER_CHOICES.find(c => c.label !== corner)!.label;
+    await choose('spiral', 'Corner', other);
+    expect(texts()).not.toContain(CROSS_USED_MESSAGE);
+    await pressIn('spiral', 'Direction', 'Short side');
+    expect(chosenButton('spiral', 'Direction')).toBe('Short side');
+    await back();
+    await guidesFor(600, 800);
+    expect(shownValue('spiral', 'Corner')).toBe(other);
+    // A new panel with no cross: Fit has no On the cross, and On the cross copied from the last panel shows as True shape.
+    await choose('spiral', 'Fit', 'On the cross');
+    await back();
+    await guidesFor(1300, 500);
+    expect(shownValue('spiral', 'Fit')).toBe('True shape');
+    expect(rowNames('spiral')).toEqual(['Draw', 'Corner', 'Direction', 'Fit']);
+    expect((await openList('spiral', 'Fit')).labels).toEqual(['Fill panel', 'True shape']);
+    await pressLabel('Close the list');
+    await choose('spiral', 'Draw', 'Spiral and squares');
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it('the other guides: Flip, Ends, Across and Down with − and +, and Show as Lines or Points for each guide', async () => {
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(400, 400);
+    await tickOnly(['Rule of thirds', 'Golden section', 'Squares from each end', 'Golden triangles', 'Grid']);
+    expect((await openList('triangles', 'Flip')).labels).toEqual(['One way', 'Other way', 'Both']);
+    await pressLabel('Both');
+    expect(shownValue('triangles', 'Flip')).toBe('Both');
+    expect((await openList('squares', 'Ends')).labels).toEqual(['Both', 'Top or left', 'Bottom or right']);
+    await pressLabel('Top or left');
+    expect(shownValue('squares', 'Ends')).toBe('Top or left');
+    for (const g of ['thirds', 'golden', 'triangles', 'grid'] as GuideId[]) {
+      expect(buttons(g, 'Show')).toEqual(['Lines', 'Points']);
+    }
+    await pressIn('golden', 'Show', 'Points');
+    expect(['thirds', 'golden', 'triangles', 'grid'].map(g => chosenButton(g as GuideId, 'Show'))).toEqual([expect.any(String), 'Points', expect.any(String), expect.any(String)]);
+    await pressIn('golden', 'Show', 'Lines');
+    // Across: − is off at 2, + is off at 12.
+    const count = () => countIn('grid', 'Across');
+    while (count() > 2) {
+      await pressIn('grid', 'Across', 'Across −');
+    }
+    expect(rowOf('grid', 'Across').findAllByType(Pressable).map(p => !!p.props.disabled)).toEqual([true, false]);
+    while (count() < 12) {
+      await pressIn('grid', 'Across', 'Across +');
+    }
+    expect(rowOf('grid', 'Across').findAllByType(Pressable).map(p => !!p.props.disabled)).toEqual([false, true]);
+    await pressIn('grid', 'Down', 'Down −');
+    await tickOnly(['Rule of thirds']);
+    await back();
+  });
+
+  it("a change on one panel's page changes neither another panel's settings nor its lines on the main page", async () => {
+    mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
+    await open(BUTTON_PICK_PANEL);
+    // Panel A: Rule of thirds as points.
+    await guidesFor(400, 400);
+    await tickOnly(['Rule of thirds']);
+    await pressIn('thirds', 'Show', 'Points');
+    await back();
+    const aOnly = pictureLines().length;
+    // Panel B opens with A's settings; it gets a 3 by 5 grid as lines instead.
+    await guidesFor(1300, 500);
+    expect(chosenButton('thirds', 'Show')).toBe('Points');
+    await tickOnly(['Grid']);
+    await pressIn('grid', 'Show', 'Lines');
+    while (countIn('grid', 'Across') > 3) {
+      await pressIn('grid', 'Across', 'Across −');
+    }
+    while (countIn('grid', 'Across') < 3) {
+      await pressIn('grid', 'Across', 'Across +');
+    }
+    while (countIn('grid', 'Down') > 5) {
+      await pressIn('grid', 'Down', 'Down −');
+    }
+    while (countIn('grid', 'Down') < 5) {
+      await pressIn('grid', 'Down', 'Down +');
+    }
+    await back();
+    // A's lines on the main page are as they were; B's are added.
+    expect(pictureLines().length).toBeGreaterThan(aOnly);
+    // Each panel kept its own settings.
+    await guidesFor(400, 400);
+    expect(ticked()).toEqual(['Rule of thirds']);
+    expect(chosenButton('thirds', 'Show')).toBe('Points');
+    await back();
+    await guidesFor(1300, 500);
+    expect(ticked()).toEqual(['Grid']);
+    expect([countIn('grid', 'Across'), countIn('grid', 'Down'), chosenButton('grid', 'Show')]).toEqual([3, 5, 'Lines']);
+    await back();
+    const drawn = pictureLines().map(v => StyleSheet.flatten(v.props.style)).map(s => [s.left, s.top, s.width, s.height]);
+    await pressText('Draw');
+    const {lines, opts} = mockDevice.draws[0];
+    expect(opts.targets).toHaveLength(2);
+    const show = {thirds: 'points', golden: 'lines', grid: 'lines', triangles: 'lines'} as const;
+    const a = guidePanelOf({bounds: opts.targets[0].rect as Rect, region: opts.targets[0].region as CellGrid}, panelSettings({guides: ['thirds'], show: {...show}}), [], null);
+    const b = guidePanelOf({bounds: opts.targets[1].rect as Rect, region: opts.targets[1].region as CellGrid}, panelSettings({guides: ['grid'], grid: {across: 3, down: 5}, show: {...show}}), [], null);
+    const expected = panelsGuideLines([a, b]);
+    expect(lines).toEqual(expected);
+    // Every line over the picture is one of these panels' own lines: A's pluses and B's grid.
+    expect(drawn).toEqual(boxesOf(previewLines(expected, {left: 0, top: 0, right: 1920, bottom: 2560}, 0.5), 0.5));
+    expect(panelsGuideLines([a]).every(l => l.part !== 'grid')).toBe(true);
+    // Leave Rule of thirds as lines as the settings a new panel copies.
+    await open(BUTTON_PICK_PANEL);
+    await guidesFor(400, 400);
+    await tickOnly(['Rule of thirds']);
+    await pressIn('thirds', 'Show', 'Lines');
+    await back();
+  });
+
+  it.each([
+    ['the perspective toolbar button', BUTTON_DRAW],
+    ['the same button again', BUTTON_PICK_PANEL],
+  ])('a draw still running when %s is pressed does not close the plugin when it ends', async (_what, next) => {
+    let end!: () => void;
+    mockDevice.drawGate = new Promise<void>(resolve => (end = resolve));
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+    // Not `pressText`: it waits for the draw to end.
+    await act(async () => {
+      buttonWith('Draw')!.props.onPress();
+    });
+    await settle();
+    expect(mockDevice.draws).toHaveLength(1);
+    act(() => mockPress!({id: next}));
+    await settle();
+    await act(async () => end());
+    await drawEnds();
+    expect(closed).not.toHaveBeenCalled();
+  });
+});

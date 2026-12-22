@@ -91,7 +91,7 @@ These notes record what happened before the rename, so their words stay: the run
 - Every acceptance check listed above: only the words of the step that taps the menu item change. Nothing on the guides screen moves.
 
 ## Notes
-- Parent: [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]], because it is the feature that holds small changes for 1.3.0 and its tablet session, [[TASK-0096-Run-The-Fixes-On-The-Tablet]], is where the new label is seen.
+- Parent: [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]], because it is the feature that holds small changes for 2.0.0 and its tablet session, [[TASK-0096-Run-The-Fixes-On-The-Tablet]], is where the new label is seen.
 - The working tree holds uncommitted changes to `README.md`, `PluginConfig.json`, `TST-0005` and `TST-0010` from [[TASK-0112-More-Below-Bar-Follows-The-Shared-Rule]] and [[TASK-0113-Line-Width-Is-A-Drop-Down]]. Make this change on top of them and keep it in its own commit.
 - Unknown until the tablet shows it: whether the Supernote shows a new `name` for a button id it already knows at once, or only after the plugin is restarted. If the old label stays after the install, restart the plugin before calling it a fault.
 - Risk scan: no trigger applies. There is no new dependency, setting, path, slower step or exposure, and the button id is unchanged.
@@ -100,6 +100,7 @@ These notes record what happened before the rename, so their words stay: the run
 - **Done:** every box but the tablet one is ticked. Built as 1.2.24 and copied to `MyStyle` on the tablet (the md5 matches). The code was written by an implementer agent on Opus 5.5. The change note is [[CHG-20261220-Lasso-Menu-Item-Says-Perspective-Guides]]. Nothing is committed.
 - **Next:** Edwin installs 1.2.24. One draw from Main Layer checks both this label and [[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]]. If the lasso menu still shows "Draw guides", restart the plugin before calling it a fault. `docs/images/lasso-draw-guides.png` is retaken in [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
 - **Set aside:** renaming the plugin itself. Edwin chose to keep "Perspective Guides".
+- **2026-12-22:** Edwin reversed that part: the plugin is called Drawing Guides from 2.0.0 on ([[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]]). The lasso label "Perspective guides" stays.
 - **Edwin's words:** "Keep name, rename lasso item".
 
 ## Decision record
