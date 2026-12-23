@@ -24,6 +24,5 @@ The release test prints each line under its screen, in the section that tests th
 - [[SUR-0006-Note-Page]]: "Old guides: Replace" no longer deletes a line of the Figure Guides plugin that is on the same layer. ([[CHG-20261218-Guide-Lines-Carry-A-Tag]])
 - [[SUR-0006-Note-Page]]: The guides also reach the page when you draw from another layer than the guides' layer. ([[CHG-20261220-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]])
 - [[SUR-0006-Note-Page]]: Replacing perspective guides leaves the composition guides, and replacing or clearing composition guides leaves the perspective guides. ([[CHG-20261222-Composition-Guides-Join-The-Plugin-Now-Called-Drawing-Guides]])
-- [[SUR-0006-Note-Page]]: The guides reach the page faster and look the same as before. ([[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]])
-- [[SUR-0006-Note-Page]]: The lasso selects a guide only when the whole guide lies inside it. ([[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]])
+- [[SUR-0006-Note-Page]]: The guides reach the page faster and look the same as before. The lasso selects a guide only when the whole guide lies inside it. ([[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]])
 - [[SUR-0003-Composition-Guides-Screen]]: This screen is new here. It shows a picture of the page, where you pick panels and the guides for each. ([[CHG-20261222-Composition-Guides-Join-The-Plugin-Now-Called-Drawing-Guides]])
