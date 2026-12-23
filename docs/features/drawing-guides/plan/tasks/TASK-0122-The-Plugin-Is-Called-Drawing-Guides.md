@@ -54,7 +54,7 @@ The page titles stay: "Perspective guides", "One-point perspective" and "Composi
 - Add the composition parts of C's `README.md`: the guides, how to draw one, the settings, and the limits. Drop its install and build parts.
 - Installing: the file is `DrawingGuides.snplg` from 2.0.0 on. Until 2.0.0 is released, the latest GitHub release still offers `PerspectiveGuides.snplg`, so say which file belongs to which version.
 - Say that it replaces Perspective Guides when installed over it. For users of the separate Composition Guides test plugin: clear its guides with that plugin first, then uninstall it, because Drawing Guides cannot clear them.
-- The GitHub address stays, because the repo keeps its name.
+- The GitHub address stays, because the repo keeps its name. (Edwin decided on 2026-12-23 to rename it with the 2.0.0 release: [[ADR-0003-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]].)
 
 ### 4. What stays
 The pluginID, the pluginKey, `name` and `displayName` in `app.json`, the Kotlin package `com.perspectiveguides`, the check for it in `buildPlugin.sh` (about line 738), `ios/`, the repo folder and the GitHub repo. The pluginKey must equal the name in `app.json`, or the plugin does not start. Never delete `PluginConfig.json`: the build would then make a new pluginID, and the Supernote would see a different plugin.

@@ -15,6 +15,7 @@ supersedes: ""
 superseded: ""
 amends: ""
 related: ["[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]", "[[RISK-0011-One-Plugin-Holds-Both-Kinds-Of-Guides]]", "[[ISS-0006-Composition-Guides-Plugin-For-Later]]", "[[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]]"]
+amended_by: ["[[ADR-0003]]"]
 ---
 
 # One plugin, Drawing Guides, holds the perspective and the composition guides, under the Perspective Guides pluginID

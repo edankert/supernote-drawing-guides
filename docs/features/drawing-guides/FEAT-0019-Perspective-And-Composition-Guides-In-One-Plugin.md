@@ -10,7 +10,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-22: \"Should we merge the composition guides with the perspective guides plugin, keeping the separate sets of functionality pages and buttons but only one plugin (Guides) using the perspective guides plugin-id? This would limit the number of plugins to provide to the inkhub and would help with the issue of only being allowed to install 10 different plugins at most.\"", "Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
 goal: "The user installs one plugin, Drawing Guides, and gets both the perspective guides and the composition guides. Each keeps its own buttons and its own pages, and neither removes or misreads the guides of the other."
 requirements: []
-tasks: ["[[TASK-0120-Composition-Guides-Move-Into-This-Plugin]]", "[[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]]", "[[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]", "[[TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File]]"]
+tasks: ["[[TASK-0120-Composition-Guides-Move-Into-This-Plugin]]", "[[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]]", "[[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]", "[[TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File]]", "[[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]", "[[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
