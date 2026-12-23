@@ -363,21 +363,33 @@ export type SpokeStyle = 'straight' | 'bent';
  */
 export type BendDirection = 'upright' | 'horizon';
 
-/** Every curved guide has this many points (the device probe drew a 17-point element smoothly). */
-export const CURVE_POINTS = 33;
+/**
+ * A curve's straight pieces stay within this many pixels of the true curve. A curved guide has as many points as that
+ * takes and not more: a pen stroke may be drawn straight from point to point, and points that lie close together are
+ * rounded to whole pixels and look jagged.
+ */
+export const CURVE_WITHIN_PX = 0.25;
 /** The largest turn of a bent spoke at the circle, in radians (about 14 degrees), reached 45 degrees from the horizon. */
 export const BEND_MAX_TURN = 0.25;
-/** Points along one bent spoke. */
-const BENT_SPOKE_POINTS = 17;
 /** A middle point closer than this many pixels to its chord makes a straight line, not an arc. */
 const STRAIGHT_WITHIN_PX = 0.5;
 
 /**
- * The arc from `a` to `b` through `m`: the circle through the three points, sampled at CURVE_POINTS evenly spaced
- * angles. `m` must be the arc's middle (on the perpendicular bisector of `a` and `b`), which is how every curve here is
- * made. When `m` lies on the chord, or the points coincide, the result is the straight pair [a, b].
+ * How many straight pieces a turn of `angle` radians on a circle of `radius` pixels needs. A piece that turns by `a`
+ * is off by radius x (1 - cos(a / 2)), and that may be CURVE_WITHIN_PX at most.
  */
-export function arcThrough(a: Point, m: Point, b: Point, count: number = CURVE_POINTS): Point[] {
+export function curveSteps(radius: number, angle: number): number {
+  const widest = 2 * Math.acos(Math.max(-1, 1 - CURVE_WITHIN_PX / radius));
+  return Math.max(1, Math.ceil(angle / widest));
+}
+
+/**
+ * The arc from `a` to `b` through `m`: the circle through the three points, sampled at evenly spaced angles, as many
+ * as `curveSteps` asks for, made even so that `m` is one of the points. `m` must be the arc's middle (on the
+ * perpendicular bisector of `a` and `b`), which is how every curve here is made. When `m` lies on the chord, or the points
+ * coincide, the result is the straight pair [a, b].
+ */
+export function arcThrough(a: Point, m: Point, b: Point): Point[] {
   const chord = Math.hypot(b.x - a.x, b.y - a.y);
   const cross = (b.x - a.x) * (m.y - a.y) - (b.y - a.y) * (m.x - a.x);
   if (chord < 1e-9 || Math.abs(cross) / chord < STRAIGHT_WITHIN_PX) {
@@ -396,13 +408,15 @@ export function arcThrough(a: Point, m: Point, b: Point, count: number = CURVE_P
   const cr = va.x * vm.y - va.y * vm.x;
   const half = Math.abs(Math.atan2(cr, va.x * vm.x + va.y * vm.y));
   const sign = cr >= 0 ? 1 : -1;
+  const steps = curveSteps(Math.hypot(va.x, va.y), 2 * half);
+  const count = steps + (steps % 2) + 1;
   const out: Point[] = [];
   for (let i = 0; i < count; i++) {
     if (i === 0) {
       out.push(a);
     } else if (i === count - 1) {
       out.push(b);
-    } else if (count % 2 === 1 && i === (count - 1) / 2) {
+    } else if (i === (count - 1) / 2) {
       out.push(m);
     } else {
       const t = sign * 2 * half * (i / (count - 1));
@@ -732,9 +746,13 @@ export function fishEyeGuides(
     // toward the upright line, and its negative turns every spoke toward the horizon.
     const phi = theta - horizonAngle;
     const turn = bendSign * BEND_MAX_TURN * Math.sin(2 * phi);
+    // The spoke is no circle. With t running evenly from 0 to 1 in n pieces, a piece is off by at most
+    // (the largest second derivative) / (8 n x n), and that derivative is largest at the circle, where t is 1.
+    const second = 2 * radius * Math.abs(turn) * Math.sqrt(9 + 4 * turn * turn);
+    const steps = Math.max(1, Math.ceil(Math.sqrt(second / (8 * CURVE_WITHIN_PX))));
     const spoke: Point[] = [];
-    for (let i = 0; i < BENT_SPOKE_POINTS; i++) {
-      const t = i / (BENT_SPOKE_POINTS - 1);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
       const a = theta + turn * t * t;
       spoke.push({x: centre.x + radius * t * Math.cos(a), y: centre.y + radius * t * Math.sin(a)});
     }

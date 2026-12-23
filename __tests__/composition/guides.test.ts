@@ -1,7 +1,6 @@
 import {
   cornerNearest,
   spiralEnd,
-  ARC_STEPS,
   CORNERS,
   GOLDEN_HIGH,
   GOLDEN_LOW,
@@ -159,6 +158,26 @@ describe('squares from each end, with diagonals', () => {
   });
 });
 
+/**
+ * Where each square's quarter circle ends in the curve, and the centre of that circle. The line that cuts a square off
+ * has one end where the quarter circle ends and the other at the circle's centre.
+ */
+function joints(lines: GuideLine[]): {end: number; centre: Point}[] {
+  const curve = lines[0].points;
+  return lines
+    .filter(l => l.part === 'boxes')
+    .slice(0, SPIRAL_SQUARES)
+    .map(l => {
+      for (const [on, centre] of [l.points, [l.points[1], l.points[0]]]) {
+        const end = curve.findIndex(p => close(p.x, on.x) && close(p.y, on.y));
+        if (end >= 0) {
+          return {end, centre};
+        }
+      }
+      throw new Error('a divider does not touch the curve');
+    });
+}
+
 describe('golden spiral', () => {
   const choices = CORNERS.flatMap(corner => SPIRAL_DIRECTIONS.map(direction => ({corner, direction})));
   const curveOf = (r: Rect, c: (typeof choices)[number]) => spiralLines(r, c)[0].points;
@@ -171,7 +190,15 @@ describe('golden spiral', () => {
     const lines = spiralLines(r);
     expect(lines.filter(l => l.part === 'spiral')).toHaveLength(1);
     expect(lines.filter(l => l.part === 'boxes')).toHaveLength(SPIRAL_SQUARES);
-    expect(lines[0].points).toHaveLength(SPIRAL_SQUARES * ARC_STEPS + 1);
+    const ends = joints(lines).map(j => j.end);
+    expect(ends).toHaveLength(SPIRAL_SQUARES);
+    // Each square's quarter circle has fewer points than the one before, and the curve ends with the last.
+    const counts = ends.map((e, k) => e - (ends[k - 1] ?? 0));
+    counts.slice(1).forEach((n, k) => expect(n).toBeLessThan(counts[k]));
+    expect(ends[SPIRAL_SQUARES - 1]).toBe(lines[0].points.length - 1);
+    // Within a quarter of the 193 points it had at 24 a square: the preview draws one view for each piece.
+    expect(lines[0].points.length).toBeGreaterThanOrEqual(193 * 0.75);
+    expect(lines[0].points.length).toBeLessThanOrEqual(193 * 1.25);
   });
 
   it.each(FRAMES)('gives 8 different orientations in a %s frame', (_n, r) => {
@@ -200,23 +227,47 @@ describe('golden spiral', () => {
     }
   });
 
-  it.each(FRAMES)('is continuous in a %s frame: no step is longer than one arc step', (_n, r) => {
-    const biggest = Math.max(r.right - r.left, r.bottom - r.top);
-    // The first square's arc is the longest: a quarter circle of its radius, in ARC_STEPS steps, and a stretch can make
-    // the radius as long as the frame's longest side.
-    const longestStep = (biggest * Math.PI) / 2 / ARC_STEPS;
+  // A small panel and a full page each way; the stretched spiral is where a quarter circle is largest.
+  const SIZES: [string, Rect][] = [
+    ...FRAMES,
+    ['small', {left: 0, top: 0, right: 200, bottom: 300}],
+    ['full page', {left: 0, top: 0, right: 1920, bottom: 2560}],
+    ['full page on its side', {left: 0, top: 0, right: 2560, bottom: 1920}],
+  ];
+
+  it.each(SIZES)('is within 0.25 px of its quarter circles from corner to corner in a %s frame', (_n, r) => {
     for (const c of choices) {
-      const pts = curveOf(r, c);
-      for (let i = 1; i < pts.length; i++) {
-        expect(Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)).toBeLessThanOrEqual(longestStep + 1e-6);
+      const lines = spiralLines(r, c);
+      const curve = lines[0].points;
+      let start = 0;
+      for (const {end, centre} of joints(lines)) {
+        // The quarter circle, stretched or not, from the point at `start` to the one at `end` around `centre`.
+        const [p, q] = [curve[start], curve[end]];
+        const pieces = curve.slice(start, end + 1);
+        for (let i = 0; i <= 1000; i++) {
+          const t = ((Math.PI / 2) * i) / 1000;
+          const on = {
+            x: centre.x + (p.x - centre.x) * Math.cos(t) + (q.x - centre.x) * Math.sin(t),
+            y: centre.y + (p.y - centre.y) * Math.cos(t) + (q.y - centre.y) * Math.sin(t),
+          };
+          let near = Infinity;
+          for (let k = 0; k + 1 < pieces.length; k++) {
+            const [a, b] = [pieces[k], pieces[k + 1]];
+            const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+            const s = Math.max(0, Math.min(1, ((on.x - a.x) * (b.x - a.x) + (on.y - a.y) * (b.y - a.y)) / len2));
+            near = Math.min(near, Math.hypot(on.x - a.x - s * (b.x - a.x), on.y - a.y - s * (b.y - a.y)));
+          }
+          expect(near).toBeLessThanOrEqual(0.25);
+        }
+        start = end;
       }
     }
   });
 
-  it('meets itself at each square: the curve turns by a quarter at every ARC_STEPS points', () => {
-    const pts = curveOf(landscape, {corner: 'bottomLeft', direction: 'long'});
+  it('meets itself at each square: the first quarter circle ends on the top edge', () => {
+    const lines = spiralLines(landscape, {corner: 'bottomLeft', direction: 'long'});
     // The first square is cut off the left end, the long side; its quarter circle ends on the top edge.
-    const joint = pts[ARC_STEPS];
+    const joint = lines[0].points[joints(lines)[0].end];
     expect(joint.x).toBeCloseTo(100 + 1000 / PHI, 6); // the square is 1 / PHI of the width once stretched
     expect(joint.y).toBeCloseTo(200, 6);
   });
@@ -676,10 +727,12 @@ describe('the spiral in its true shape', () => {
 describe('the eye of the spiral', () => {
   it('is the point the curve winds in to: each quarter circle ends 1.618 times nearer to it than the one before', () => {
     for (const c of SPIRAL_WAYS) {
-      const curve = spiralLines(strip, c, TRUE_SHAPE)[0].points;
+      const lines = spiralLines(strip, c, TRUE_SHAPE);
+      const curve = lines[0].points;
       const eye = spiralEye(strip, c, TRUE_SHAPE);
+      const corners = [0, ...joints(lines).map(j => j.end)];
       for (let k = 1; k <= SPIRAL_SQUARES; k++) {
-        expect(dist(curve[(k - 1) * ARC_STEPS], eye) / dist(curve[k * ARC_STEPS], eye)).toBeCloseTo(PHI, 6);
+        expect(dist(curve[corners[k - 1]], eye) / dist(curve[corners[k]], eye)).toBeCloseTo(PHI, 6);
       }
     }
   });

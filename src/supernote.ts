@@ -6,10 +6,11 @@ import {NativeModules, Vibration} from 'react-native';
 import {FileUtils, PluginCommAPI, PluginFileAPI, PluginManager, PluginNoteAPI} from 'sn-plugin-lib';
 import type {MarkShape} from './marks';
 import {CELL, PEN_UNITS_PER_PX, emptyGrid, inkMapRows, parsePng, templateWalls, unpackInkBits, type CellGrid, type PageStroke} from './pixels';
-import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
+import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
 import {findPanel, stackRanks, wallsFromEntries, type PanelSources, type WallEntry} from './panels';
 import type {Point, Rect, Segment, Size} from './perspective';
-import {isCompositionTag, newDrawingId, writeTag} from './tag';
+import {isCompositionTag, newDrawingId, readTag, writeTag} from './tag';
+import {makeStroke, readGuidePoints} from './penStrokes';
 
 /** Pen colours the SDK accepts. */
 export const PEN_COLOR = {black: 0, darkGray: 157, lightGray: 201, white: WHITE_PEN} as const;
@@ -361,34 +362,46 @@ export async function readLayers(page: PageInfo): Promise<{layers: Layer[] | nul
 /** The layer every element of a sticker names: the Supernote refuses a sticker whose marks name another layer ("sticker trails must be on main layer"). The sticker lands on the open layer anyway. */
 const STICKER_LAYER = 0;
 
-/** Builds one element per segment. `createElement` answers {success, result: Element}; the element is the result. */
-export async function makeElements(
+/**
+ * What the guides are made as. A standard note gets pen strokes, which name a layer (FEAT-0020). A PDF and a recognition
+ * note get straight lines with no layer: pen strokes were never tried there, and a recognition note may read them as
+ * handwriting.
+ */
+type ElementKind = {kind: 'pen-stroke'; layerNum: number} | {kind: 'straight-line'};
+
+/**
+ * Builds one element per segment, each with its tag. `createElement` answers {success, result: Element}; the element is
+ * the result.
+ */
+async function makeElements(
   segments: Drawable[],
+  as: ElementKind,
   pageNum: number,
-  layerId: number | null,
   style: {penColor: number; penWidth: number},
+  tags: string[],
   colours?: number[],
   widths?: number[],
-  tags?: string[],
 ): Promise<Record<string, unknown>[]> {
   const elements: Record<string, unknown>[] = [];
   for (const [i, s] of segments.entries()) {
+    const penColor = colours?.[i] ?? style.penColor;
+    const penWidth = widths?.[i] ?? style.penWidth;
+    if (as.kind === 'pen-stroke') {
+      const stroke = await makeStroke({points: pointsOf(s), pageNum, layerNum: as.layerNum, thickness: penWidth, penColor, userData: tags[i]});
+      if ('refused' in stroke) {
+        throw new Error('createElement failed: ' + (stroke.refused === 'createElement' ? '' : stroke.refused + ': ') + describeError(stroke.answer as ApiResponse<unknown>));
+      }
+      elements.push(stroke.element);
+      continue;
+    }
     const created = (await PluginCommAPI.createElement(700)) as ApiResponse<Record<string, unknown>>;
     if (!created?.success || !created.result) {
       throw new Error('createElement failed: ' + describeError(created));
     }
     const el = created.result;
     el.pageNum = pageNum;
-    if (layerId !== null) {
-      el.layerNum = layerId;
-    }
-    el.geometry = lineGeometry(s, {
-      penColor: colours?.[i] ?? style.penColor,
-      penWidth: widths?.[i] ?? style.penWidth,
-    });
-    if (tags?.[i]) {
-      el.userData = tags[i];
-    }
+    el.geometry = lineGeometry(s, {penColor, penWidth});
+    el.userData = tags[i];
     elements.push(el);
   }
   return elements;
@@ -408,24 +421,26 @@ export async function makeElements(
  * (TASK-0107), which is one step of the Supernote's undo and needs no reload; when the device refuses a step of that
  * route, or drops the sticker twice (TASK-0117), they go through `insertElements` and `reloadFile` and the report says undo will not take them away. A file
  * that is not a .note (a PDF) has no layers: its lines go on the current layer through `insertPageElements`.
- * A segment may be a list of points: it is inserted as one `straightLine` element with many points, which the device
- * draws as a smooth curve (probe, 2026-12-10), still in the guide pen so `isPluginGuide` knows it.
+ * In a standard note every guide is a pen stroke; in a PDF and a recognition note it is a `straightLine` element
+ * (`ElementKind`). A segment may be a list of points: it is inserted as one element with many points. The device draws
+ * such a straight line as a smooth curve (probe, 2026-12-10).
  * `colours` and `extra.widths` (optional) give each segment its own pen colour and width, in the same order; the style is the fallback.
- * `extra.parts` (optional, same order) names what each line is (`GuidePart`); with it every element carries the tag
- * `pg1|<drawing id>|<part>` in its `userData`, one new id for the whole call (TASK-0073).
+ * `extra.parts` (same order) names what each line is (`GuidePart`); every element carries the tag
+ * `pg1|<drawing id>|<part>` in its `userData`, one new id for the whole call (TASK-0073). A pen stroke without the tag
+ * could never be found again, so the parts are required.
  */
 export async function drawSegments(
   segments: Drawable[],
   page: {filePath: string; page: number},
   panels: Rect[] | null,
   style: {penColor: number; penWidth: number} = {penColor: PEN_COLOR.lightGray, penWidth: PEN_WIDTH_MIN},
-  colours?: number[],
-  extra: {widths?: number[]; parts?: string[]; layer?: LayerChoice; region?: CellGrid | null; listed?: LayerElement[]; oldGuides?: OldGuidesChoice} = {},
+  colours: number[] | undefined,
+  extra: {widths?: number[]; parts: string[]; layer?: LayerChoice; region?: CellGrid | null; listed?: LayerElement[]; oldGuides?: OldGuidesChoice},
 ): Promise<DrawReport> {
   await ensurePermission(FILE_WRITE);
   const started = Date.now();
   const drawingId = newDrawingId(started, Math.random());
-  const tags = extra.parts?.map(part => writeTag({drawingId, part}));
+  const tags = extra.parts.map(part => writeTag({drawingId, part}));
   let layerName = GUIDES_LAYER_NAME;
   let kept = false;
   const report = (inserted: boolean, error: string | null, layerId: number, created: boolean, removed: number, note: string): DrawReport => ({
@@ -444,7 +459,7 @@ export async function drawSegments(
 
   /** A PDF, and a recognition note, have no layers: every line goes in one call on the page's current layer. */
   const insertOnCurrentLayer = async (note: string, made?: Record<string, unknown>[], undoLost?: boolean): Promise<DrawReport> => {
-    const elements = made ?? (await makeElements(segments, page.page, null, style, colours, extra.widths, tags));
+    const elements = made ?? (await makeElements(segments, {kind: 'straight-line'}, page.page, style, tags, colours, extra.widths));
     layerName = 'current layer';
     const res = (await PluginCommAPI.insertPageElements(elements, page.page, null)) as ApiResponse<boolean>;
     const ok = !!res?.success && res.result !== false;
@@ -466,8 +481,8 @@ export async function drawSegments(
     // TASK-0104: no layers, so no layer call and no removal. The guides go on as one sticker (the route of TASK-0107, without
     // the layer switching); when a step is refused, or the Supernote drops the sticker twice, one insertPageElements call
     // follows, which may clear the undo history (TASK-0117).
-    say('make', 'Preparing the guides', undefined, Math.max(1, segments.length * MAKE_SECONDS_PER_GUIDE));
-    const made = await timed('draw: makeElements ' + segments.length, () => makeElements(segments, page.page, null, style, colours, extra.widths, tags));
+    say('make', 'Preparing the guides', undefined, Math.max(1, segments.length * STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE));
+    const made = await timed('draw: makeElements ' + segments.length, () => makeElements(segments, {kind: 'straight-line'}, page.page, style, tags, colours, extra.widths));
     const stickerPath = await writeSticker(made);
     let placed: StickerOutcome = 'refused';
     if (stickerPath !== null) {
@@ -517,7 +532,7 @@ export async function drawSegments(
   const prepare = async (): Promise<{elements: Record<string, unknown>[]; stickerPath: string | null}> => {
     if (!prepared.value) {
       say('make', 'Preparing the guides', undefined, Math.max(1, segments.length * MAKE_SECONDS_PER_GUIDE));
-      const made = await timed('draw: makeElements ' + segments.length, () => makeElements(segments, page.page, STICKER_LAYER, style, colours, extra.widths, tags));
+      const made = await timed('draw: makeElements ' + segments.length, () => makeElements(segments, {kind: 'pen-stroke', layerNum: STICKER_LAYER}, page.page, style, tags, colours, extra.widths));
       prepared.value = {elements: made, stickerPath: await writeSticker(made)};
     }
     return prepared.value;
@@ -601,6 +616,10 @@ export async function drawSegments(
         ? ({success: true, result: extra.listed} as ApiResponse<LayerElement[]>)
         : ((await timed('draw: getElements (old guides)', () => PluginFileAPI.getElements(page.page, page.filePath))) as ApiResponse<LayerElement[]>);
       if (listed?.success && Array.isArray(listed.result)) {
+        // A list reused from the panel read has its points already.
+        if (!extra.listed) {
+          await readOwnStrokes(listed.result);
+        }
         const nums = guideElementsToRemove(listed.result, layerId, panels, undefined, extra.region);
         if (nums.length === 0) {
           note = 'No old guides in this panel.';
@@ -856,11 +875,22 @@ async function placeSticker(stickerPath: string, bounds: Rect): Promise<StickerO
   return 'works';
 }
 
+/**
+ * Reads the points of this half's own pen strokes, so the rules of plan.ts can tell where they lie (FEAT-0020), and logs
+ * how long it took. Call it on every new answer of getElements that the old guides are looked for in.
+ */
+async function readOwnStrokes(elements: LayerElement[]): Promise<void> {
+  const t = Date.now();
+  const read = await readGuidePoints(elements, userData => readTag(userData) !== null);
+  console.log('PGTIME read the points of ' + read + ' guide strokes ' + (Date.now() - t) + ' ms');
+}
+
 /** The elements of the page, or null when they cannot be read (the device log says why). */
 async function listElements(page: {filePath: string; page: number}): Promise<LayerElement[] | null> {
   try {
     const listed = (await timed('draw: getElements (old guides)', () => PluginFileAPI.getElements(page.page, page.filePath))) as ApiResponse<LayerElement[]>;
     if (listed?.success && Array.isArray(listed.result)) {
+      await readOwnStrokes(listed.result);
       return listed.result;
     }
     console.log('PGERR getElements failed: ' + describeError(listed));
@@ -990,6 +1020,8 @@ async function readPageStrokes(page: PageInfo, marks: MarkShape[], layerIds: num
   if (!listed?.success || !Array.isArray(listed.result)) {
     throw new Error('getElements failed: ' + describeError(listed));
   }
+  // The draw reuses this list to find the old guides, so their points are read now.
+  await readOwnStrokes(listed.result as LayerElement[]);
   const ticked = new Set(layerIds);
   const ranks = layersRes?.success && Array.isArray(layersRes.result) ? stackRanks(layersRes.result.map(l => ({name: l.name, layerId: l.layerId}))) : new Map<number, number>();
   const perLayer = new Map<number, number>();

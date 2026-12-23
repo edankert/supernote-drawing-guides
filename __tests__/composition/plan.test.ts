@@ -41,6 +41,8 @@ import {
   withSpiral,
   type Layer,
   type LayerElement,
+  INSERT_SECONDS_PER_LINE,
+  MAKE_SECONDS_PER_LINE,
 } from '../../src/composition/plan';
 import {PLUS_PX, SPIRAL_DEFAULT, cornerNearest, guideLines, guidePoints, type GuideId, type GuideSettings} from '../../src/composition/guides';
 import {CORNERS, PHI, SPIRAL_DIRECTIONS, SPIRAL_SQUARES, largestOnCross, spiralEye, spiralFrame, type GuideLine} from '../../src/composition/guides';
@@ -556,5 +558,11 @@ describe('the rows under each guide on the guide page', () => {
     // A Corner set by hand: the cross no longer sets it, so nothing is said.
     expect(crossSentence(pc([cross(300, 1400)], SPIRAL_RULES_DEFAULT, true))).toBeNull();
     expect(withSpiral(defaultPanelSettings(), {corner: 'topLeft'}).spiral.cornerByHand).toBe(true);
+  });
+});
+
+describe('how long the progress bar expects a line to take (FEAT-0020)', () => {
+  it('has the times of pen strokes', () => {
+    expect([MAKE_SECONDS_PER_LINE, INSERT_SECONDS_PER_LINE]).toEqual([0.03, 0.045]);
   });
 });

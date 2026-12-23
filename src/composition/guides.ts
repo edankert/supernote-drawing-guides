@@ -3,6 +3,7 @@
  * straight line, many for a curve. No Supernote APIs here, so it can be unit-tested. Coordinates are page pixels.
  */
 import type {Point, Rect} from '../geometry';
+import {curveSteps} from '../guides';
 
 export type GuideId = 'thirds' | 'golden' | 'spiral' | 'squares' | 'centre' | 'triangles' | 'armature' | 'grid';
 /** What a line is part of; it goes into the line's tag, so it is one plain word. */
@@ -95,8 +96,12 @@ export const SPIRAL_SIZES = [1, 0.75, 0.5];
 
 /** How many squares the spiral is built from. */
 export const SPIRAL_SQUARES = 8;
-/** How many points each quarter circle has besides its first. */
-export const ARC_STEPS = 24;
+/**
+ * The largest radius a quarter circle of the spiral can have on the page: the long side of a full page, 1920 x 2560.
+ * The first quarter has it when the spiral is stretched to fill a full page with its first square cut off the short side.
+ * Each next quarter's radius is at most the one before divided by PHI.
+ */
+const LARGEST_SPIRAL_RADIUS = 2560;
 
 type UnitSpiral = {curve: Point[]; dividers: [Point, Point][]; eye: Point};
 
@@ -106,6 +111,9 @@ type UnitSpiral = {curve: Point[]; dividers: [Point, Point][]; eye: Point};
  * winds clockwise, as seen on the page. Each square is cut off the next side in turn (left, top, right, bottom) and holds a
  * quarter circle from the corner where the last one ended, so the curve is continuous from square to square. The
  * dividers are the lines that cut the squares off.
+ *
+ * The quarter circles get 57, 45, 35, 28, 22, 17, 14 and 11 straight pieces: enough for each one at the largest it can
+ * be on the page (`curveSteps`). A stretched quarter circle is off by no more than a circle of its longer radius.
  */
 function unitSpiral(): UnitSpiral {
   let x0 = 0;
@@ -115,7 +123,7 @@ function unitSpiral(): UnitSpiral {
   const curve: Point[] = [];
   const dividers: [Point, Point][] = [];
   const norm = (p: Point): Point => ({x: p.x / PHI, y: p.y});
-  const arc = (c: Point, from: Point, to: Point) => {
+  const arc = (c: Point, from: Point, to: Point, steps: number) => {
     const r = Math.hypot(from.x - c.x, from.y - c.y);
     const a0 = Math.atan2(from.y - c.y, from.x - c.x);
     let sweep = Math.atan2(to.y - c.y, to.x - c.x) - a0;
@@ -128,38 +136,39 @@ function unitSpiral(): UnitSpiral {
     if (curve.length === 0) {
       curve.push(norm(from));
     }
-    for (let i = 1; i < ARC_STEPS; i++) {
-      const a = a0 + (sweep * i) / ARC_STEPS;
+    for (let i = 1; i < steps; i++) {
+      const a = a0 + (sweep * i) / steps;
       curve.push(norm({x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a)}));
     }
     curve.push(norm(to));
   };
   for (let k = 0; k < SPIRAL_SQUARES; k++) {
+    const steps = curveSteps(LARGEST_SPIRAL_RADIUS / PHI ** k, Math.PI / 2);
     switch (k % 4) {
       case 0: {
         const s = y1 - y0;
-        arc({x: x0 + s, y: y1}, {x: x0, y: y1}, {x: x0 + s, y: y0});
+        arc({x: x0 + s, y: y1}, {x: x0, y: y1}, {x: x0 + s, y: y0}, steps);
         dividers.push([norm({x: x0 + s, y: y0}), norm({x: x0 + s, y: y1})]);
         x0 += s;
         break;
       }
       case 1: {
         const s = x1 - x0;
-        arc({x: x0, y: y0 + s}, {x: x0, y: y0}, {x: x1, y: y0 + s});
+        arc({x: x0, y: y0 + s}, {x: x0, y: y0}, {x: x1, y: y0 + s}, steps);
         dividers.push([norm({x: x0, y: y0 + s}), norm({x: x1, y: y0 + s})]);
         y0 += s;
         break;
       }
       case 2: {
         const s = y1 - y0;
-        arc({x: x1 - s, y: y0}, {x: x1, y: y0}, {x: x1 - s, y: y1});
+        arc({x: x1 - s, y: y0}, {x: x1, y: y0}, {x: x1 - s, y: y1}, steps);
         dividers.push([norm({x: x1 - s, y: y0}), norm({x: x1 - s, y: y1})]);
         x1 -= s;
         break;
       }
       default: {
         const s = x1 - x0;
-        arc({x: x1, y: y1 - s}, {x: x1, y: y1}, {x: x0, y: y1 - s});
+        arc({x: x1, y: y1 - s}, {x: x1, y: y1}, {x: x0, y: y1 - s}, steps);
         dividers.push([norm({x: x0, y: y1 - s}), norm({x: x1, y: y1 - s})]);
         y1 -= s;
       }

@@ -10,48 +10,48 @@ describe('progressBar and drawShare (TASK-0046)', () => {
     expect(progressBar(1.5)).toBe('■'.repeat(PROGRESS_BLOCKS));
   });
   it('gives each step its share of one bar for the whole draw', () => {
-    // Without the template: strokes 6.5, panel 1, save 0.5, remove 3, make 8, place 1.5 (with the 1 s wait for the layer) = 20.5 s (TASK-0107, TASK-0114).
+    // Without the template: strokes 6.5, panel 1, save 0.5, remove 3, make 3, place 1.5 (with the 1 s wait for the layer) = 15.5 s (TASK-0107, TASK-0114).
     expect(drawShare('strokes', undefined, 0, 6.5, false)).toBe(0);
-    expect(drawShare('remove', undefined, 0, 3, false)).toBeCloseTo(8 / 20.5);
-    expect(drawShare('make', undefined, 4, 8, false)).toBeCloseTo(15 / 20.5);
+    expect(drawShare('remove', undefined, 0, 3, false)).toBeCloseTo(8 / 15.5);
+    expect(drawShare('make', undefined, 1.5, 3, false)).toBeCloseTo(12.5 / 15.5);
     expect(drawShare('draw', undefined, 0.25, 0.5, false)).toBeCloseTo(0.975);
-    // With the native decode the first 1 of 21.5 s are the template's.
-    expect(drawShare('template', 0.5, 0, 1, true)).toBeCloseTo(0.5 / 21.5);
-    expect(drawShare('strokes', undefined, 0, 6.5, true)).toBeCloseTo(1 / 21.5);
-    // With the JavaScript fallback (templateSeconds 26) the first 26 of 46.5 s are the template's, filled by the decode's own share.
-    expect(drawShare('template', 0.5, 0, 26, true, true, 26)).toBeCloseTo(13 / 46.5);
-    expect(drawShare('strokes', undefined, 0, 6.5, true, true, 26)).toBeCloseTo(26 / 46.5);
+    // With the native decode the first 1 of 16.5 s are the template's.
+    expect(drawShare('template', 0.5, 0, 1, true)).toBeCloseTo(0.5 / 16.5);
+    expect(drawShare('strokes', undefined, 0, 6.5, true)).toBeCloseTo(1 / 16.5);
+    // With the JavaScript fallback (templateSeconds 26) the first 26 of 41.5 s are the template's, filled by the decode's own share.
+    expect(drawShare('template', 0.5, 0, 26, true, true, 26)).toBeCloseTo(13 / 41.5);
+    expect(drawShare('strokes', undefined, 0, 6.5, true, true, 26)).toBeCloseTo(26 / 41.5);
   });
   it('splits into the page read the guides screen runs when it opens and the draw after it, each bar starting empty (TASK-0116)', () => {
     // The read: strokes 6.5 and panel 1 = 7.5 s, plus the template when it is read.
     expect(drawShare('strokes', undefined, 0, 6.5, false, true, undefined, 'read')).toBe(0);
     expect(drawShare('panel', undefined, 0, 1, false, true, undefined, 'read')).toBeCloseTo(6.5 / 7.5);
     expect(drawShare('template', 0.5, 0, 1, true, true, undefined, 'read')).toBeCloseTo(0.5 / 8.5);
-    // The draw: save 0.5, remove 3, make 8, place 1.5 = 13 s; its first step starts at 0.
+    // The draw: save 0.5, remove 3, make 3, place 1.5 = 8 s; its first step starts at 0.
     expect(drawShare('save', undefined, 0, 0.5, false, true, undefined, 'draw')).toBe(0);
-    expect(drawShare('remove', undefined, 0, 3, true, true, undefined, 'draw')).toBeCloseTo(0.5 / 13);
-    expect(drawShare('make', undefined, 0, 8, false, false, undefined, 'draw')).toBeCloseTo(0.5 / 10);
+    expect(drawShare('remove', undefined, 0, 3, true, true, undefined, 'draw')).toBeCloseTo(0.5 / 8);
+    expect(drawShare('make', undefined, 0, 3, false, false, undefined, 'draw')).toBeCloseTo(0.5 / 5);
     // A step from the other part still gets a place on the bar rather than breaking it.
     expect(drawShare('strokes', undefined, 0, 6.5, false, true, undefined, 'draw')).toBe(0);
   });
   it('stops a step at 90 % of its share until the next starts, and never fills the bar', () => {
-    expect(drawShare('strokes', undefined, 60, 6.5, false)).toBeCloseTo((0.9 * 6.5) / 20.5);
+    expect(drawShare('strokes', undefined, 60, 6.5, false)).toBeCloseTo((0.9 * 6.5) / 15.5);
     expect(drawShare('draw', undefined, 600, 0.5, false)).toBeLessThan(1);
     expect(progressBar(drawShare('draw', undefined, 600, 0.5, false))).toBe('■'.repeat(PROGRESS_BLOCKS - 1) + '□');
   });
   it('rises step by step through a whole draw', () => {
-    const steps: [DrawStage, number][] = [['strokes', 6.5], ['panel', 1], ['save', 0.5], ['remove', 3], ['make', 8], ['draw', 0.5]];
+    const steps: [DrawStage, number][] = [['strokes', 6.5], ['panel', 1], ['save', 0.5], ['remove', 3], ['make', 3], ['draw', 0.5]];
     const shares = steps.map(([stage, seconds]) => drawShare(stage, undefined, seconds / 2, seconds, false));
     shares.forEach((s, i) => i > 0 && expect(s).toBeGreaterThan(shares[i - 1]));
   });
   it('leaves out the removing step when "Old guides: Keep" skips it (TASK-0064)', () => {
-    // Without the template and without removing: strokes 6.5, panel 1, save 0.5, make 8, place 1.5 = 17.5 s.
-    expect(drawShare('make', undefined, 0, 8, false, false)).toBeCloseTo(8 / 17.5);
-    expect(drawShare('make', undefined, 4, 8, false, false)).toBeCloseTo(12 / 17.5);
+    // Without the template and without removing: strokes 6.5, panel 1, save 0.5, make 3, place 1.5 = 12.5 s.
+    expect(drawShare('make', undefined, 0, 3, false, false)).toBeCloseTo(8 / 12.5);
+    expect(drawShare('make', undefined, 1.5, 3, false, false)).toBeCloseTo(9.5 / 12.5);
     expect(drawShare('draw', undefined, 0, 0.5, true, false, 26)).toBeCloseTo(0.975);
     // With Replace (the default) the step still counts, as before.
-    expect(drawShare('make', undefined, 4, 8, false, true)).toBeCloseTo(15 / 20.5);
-    expect(drawShare('make', undefined, 4, 8, false)).toBeCloseTo(15 / 20.5);
+    expect(drawShare('make', undefined, 1.5, 3, false, true)).toBeCloseTo(12.5 / 15.5);
+    expect(drawShare('make', undefined, 1.5, 3, false)).toBeCloseTo(12.5 / 15.5);
   });
 });
 

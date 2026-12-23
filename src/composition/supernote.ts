@@ -5,7 +5,9 @@ import {Inflate} from 'pako';
 import {NativeModules, Vibration} from 'react-native';
 import {FileUtils, PluginCommAPI, PluginFileAPI, PluginManager, PluginNoteAPI} from 'sn-plugin-lib';
 import type {GuideLine} from './guides';
+import {elementPoints} from '../elementPoints';
 import type {Point, Rect, Size} from '../geometry';
+import {makeStroke, readGuidePoints} from '../penStrokes';
 import {CELL, PEN_UNITS_PER_PX, inkMapRows, parsePng, templateWalls, unpackInkBits, type CellGrid} from '../pixels';
 import {
   AWAKE_RELEASED_LINE,
@@ -34,6 +36,7 @@ import {
   holdPattern,
   holdMs,
   isNoteFile,
+  isOwnMark,
   lassoAround,
   lassoBox,
   lassoVerdict,
@@ -65,8 +68,6 @@ import type {ReadElement} from '../panels';
 
 /** Pen colours the SDK accepts. */
 export const PEN_COLOR = {black: 0, darkGray: 157, lightGray: 201, white: WHITE_PEN} as const;
-/** 10 is the technical (fineliner) pen. */
-export const PEN_TYPE_TECHNICAL = 10;
 
 type ApiResponse<T> = {success: boolean; result?: T; error?: {code?: number; message?: string}};
 
@@ -338,25 +339,9 @@ export async function readLassoBox(): Promise<Rect | null> {
   return res?.success ? lassoBox(res.result as Record<string, unknown>) : null;
 }
 
-/** The straight-line geometry the SDK takes for an element; a curve has many points. */
-function lineGeometry(points: Point[], style: {penColor: number; penWidth: number}) {
-  return {
-    showLassoAfterInsert: false,
-    penColor: style.penColor,
-    penType: PEN_TYPE_TECHNICAL,
-    penWidth: style.penWidth,
-    type: 'straightLine',
-    points,
-    ellipseCenterPoint: null,
-    ellipseMajorAxisRadius: 0,
-    ellipseMinorAxisRadius: 0,
-    ellipseAngle: 0,
-  };
-}
-
 /**
- * Builds one element per line, each tagged with the drawing id and its part in `userData`. `createElement` answers
- * {success, result: Element}; the element is the result.
+ * Builds one pen stroke per line (FEAT-0020), each tagged with the drawing id and its part in `userData`. A refusal of
+ * the Supernote stops the draw.
  */
 export async function makeElements(
   lines: GuideLine[],
@@ -367,17 +352,12 @@ export async function makeElements(
 ): Promise<Record<string, unknown>[]> {
   const elements: Record<string, unknown>[] = [];
   for (const line of lines) {
-    const created = (await PluginCommAPI.createElement(700)) as ApiResponse<Record<string, unknown>>;
-    if (!created?.success || !created.result) {
-      logFailure('createElement', created);
+    const made = await makeStroke({points: line.points, pageNum, layerNum: layerId, thickness: style.penWidth, penColor: style.penColor, userData: writeTag(drawingId, line.part)});
+    if ('refused' in made) {
+      logFailure(made.refused, made.answer as ApiResponse<unknown>);
       throw new Error('The Supernote would not make a line, so nothing was drawn.');
     }
-    const el = created.result;
-    el.pageNum = pageNum;
-    el.layerNum = layerId;
-    el.geometry = lineGeometry(line.points, style);
-    el.userData = writeTag(drawingId, line.part);
-    elements.push(el);
+    elements.push(made.element);
   }
   return elements;
 }
@@ -475,8 +455,21 @@ async function writeSticker(lines: GuideLine[], to: DrawPlace, style: LineStyle,
   }
 }
 
-/** The elements of the page, or null when they cannot be read. */
-async function listElements(page: PageInfo): Promise<LayerElement[] | null> {
+/**
+ * Reads the points of this half's own pen strokes, so the rules of plan.ts can tell where they lie (FEAT-0020), and logs
+ * how long it took. Call it on a new answer of getElements, before anything asks where a guide lies.
+ */
+async function readOwnStrokes(elements: LayerElement[]): Promise<void> {
+  const t = Date.now();
+  const read = await readGuidePoints(elements, userData => isOwnMark(readTag(userData)?.mark ?? ''));
+  logLine('read the points of ' + read + ' guide strokes ' + (Date.now() - t) + ' ms');
+}
+
+/**
+ * The elements of the page, or null when they cannot be read. The points of this half's strokes are not read yet; use
+ * `listElements` when the old guides are looked for.
+ */
+async function getPageElements(page: PageInfo): Promise<LayerElement[] | null> {
   try {
     const listed = (await timed('draw: getElements (old guides)', () => PluginFileAPI.getElements(page.page, page.filePath))) as ApiResponse<LayerElement[]>;
     if (listed?.success && Array.isArray(listed.result)) {
@@ -487,6 +480,21 @@ async function listElements(page: PageInfo): Promise<LayerElement[] | null> {
     logLine('getElements failed: ' + messageOf(e));
   }
   return null;
+}
+
+/** The elements of the page with the points of this half's strokes, or null when either cannot be read. */
+async function listElements(page: PageInfo): Promise<LayerElement[] | null> {
+  const listed = await getPageElements(page);
+  if (!listed) {
+    return null;
+  }
+  try {
+    await readOwnStrokes(listed);
+  } catch (e) {
+    logLine('reading the guide strokes failed: ' + messageOf(e));
+    return null;
+  }
+  return listed;
 }
 
 /**
@@ -581,9 +589,16 @@ async function readWithNewLines(page: PageInfo, drawingId: string, count: number
     if (i > 0) {
       await wait(READ_WAIT_MS);
     }
-    const listed = await listElements(page);
+    // Counting the new lines needs only their tags, so the points are read from the last answer alone.
+    const listed = await getPageElements(page);
     mine = (listed ?? []).filter(el => readTag(el?.userData)?.id === drawingId).length;
     if (listed && mine >= count) {
+      try {
+        await readOwnStrokes(listed);
+      } catch (e) {
+        logLine('reading the guide strokes failed: ' + messageOf(e));
+        return null;
+      }
       return listed;
     }
   }
@@ -981,8 +996,9 @@ function strokeWidthPx(el: Record<string, any>): number | undefined {
 }
 
 /**
- * Every element of the page, read once: one getElements call, then the points of each white freehand stroke. The walls for any set
- * of ticks are worked out from this list in memory (panels.ts), so ticking a layer makes no device call.
+ * Every element of the page, read once: one getElements call, then the points of this half's own strokes, then the points
+ * of each white freehand stroke that is not one of those. The walls for any set of ticks are worked out from this list in
+ * memory (panels.ts), so ticking a layer makes no device call.
  */
 export async function readPageElements(page: PageInfo): Promise<ReadElement[]> {
   const listed = (await timed('panel: getElements', () => PluginFileAPI.getElements(page.page, page.filePath))) as ApiResponse<Record<string, any>[]>;
@@ -990,9 +1006,16 @@ export async function readPageElements(page: PageInfo): Promise<ReadElement[]> {
     logFailure('getElements', listed);
     throw new Error('The strokes on the page could not be read.');
   }
+  await readOwnStrokes(listed.result as LayerElement[]);
   const out: ReadElement[] = [];
   for (const [ref, el] of listed.result.entries()) {
     const order = typeof el?.numInPage === 'number' ? el.numInPage : ref;
+    // A guide of this half drawn as a pen stroke: its points are read already, so a white one is not read again below.
+    const own = (el as LayerElement | null)?.guidePoints;
+    if (own) {
+      out.push({ref, el, points: elementPoints(el) ?? null, white: el.stroke?.penColor === PEN_COLOR.white, order, straight: false, widthPx: strokeWidthPx(el)});
+      continue;
+    }
     const pts = el?.geometry?.points;
     if (Array.isArray(pts) && pts.length >= 2) {
       out.push({ref, el, points: pts as Point[], white: el.geometry?.penColor === PEN_COLOR.white, order, straight: true, widthPx: strokeWidthPx(el)});

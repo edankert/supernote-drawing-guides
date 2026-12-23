@@ -10,7 +10,7 @@
  * (test-support/draw.ts), because the plugin rounds every point to a whole pixel.
  */
 import {INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, UNDO_LOST_MESSAGE, progressBar} from '../../src/plan';
-import {BACKGROUND, MAIN, installFileFetch, lineElement, sdk, type Pt} from '../../test-support/sdk';
+import {BACKGROUND, MAIN, installFileFetch, lineElement, sdk, type NoteElement, type Pt} from '../../test-support/sdk';
 import {encodePng} from '../../test-support/template';
 import {
   distance,
@@ -28,6 +28,7 @@ import {
   touchesPageEdge,
   sortGuides,
   sortedNumbers,
+  toGuide,
   THICK_HORIZON_WIDTH,
   type Guide,
   type RectPx,
@@ -451,10 +452,10 @@ describe('part 1: straight guides', () => {
     it('writes a curve as one element with many points in the sticker', async () => {
       noteWith(curvedMarks);
       await drawFrom(curvedMarks, s => s.press('Curved'));
-      const sent = (sdk.callsTo('convertElement2Sticker')[0]?.args[0] as {elements: {geometry: {points: unknown[]}}[]}).elements;
+      const sent = lastInserted();
       expect(sent.length).toBeGreaterThan(0);
       // Each curve is one element with many points; the level horizon may stay a two-point line.
-      expect(sent.filter(el => el.geometry.points.length > 2).length).toBeGreaterThan(10);
+      expect(sent.filter(g => g.points.length > 2).length).toBeGreaterThan(10);
       expect(sdk.callsTo('insertSticker')).toHaveLength(1);
     });
   });
@@ -1422,8 +1423,8 @@ describe('every guide line carries the pg1 tag (TASK-0073)', () => {
     // The horizon is the thick one and each vertical line is vertical: the part matches the line.
     for (const el of guideElements(GUIDES_ID)) {
       const part = String(el.userData).split('|')[2];
-      const pts = el.geometry?.points as Pt[];
-      expect(part === 'horizon').toBe(el.geometry?.penWidth === THICK_HORIZON_WIDTH);
+      const {points: pts, width} = toGuide(el as NoteElement);
+      expect(part === 'horizon').toBe(width === THICK_HORIZON_WIDTH);
       expect(part === 'vertical').toBe(pts.every(p => p.x === pts[0].x));
     }
   });
@@ -1559,8 +1560,10 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
 
   it('with an old guide that has no tag (drawn by 1.2.0 or earlier): no lasso at all, the old way, the sentence', async () => {
     const {old, from, said} = await drawTwice(() => {
-      const first = sdk.note.elements.find(e => e.layerNum === GUIDES_ID && String(e.userData).endsWith('|guide')) as {userData?: string};
-      delete first.userData;
+      // Put back as such an old version drew it: a straight line in the guide pen with no tag. A pen stroke without a tag is never ours.
+      const i = sdk.note.elements.findIndex(e => e.layerNum === GUIDES_ID && String(e.userData).endsWith('|guide'));
+      const g = toGuide(sdk.note.elements[i]);
+      sdk.note.elements[i] = {...lineElement(GUIDES_ID, g.points, {penColor: g.colour, penWidth: g.width}), numInPage: g.numInPage};
     });
     const list = names(from);
     expect(list).not.toContain('lassoElements');

@@ -2,6 +2,7 @@
  * Settings for each panel (TASK-0018): the settings of one panel, a new panel's copy, the spiral's Draw and Fit, Show for
  * each guide, the rows of the guide page and the main page, and which panel holds which settings.
  */
+import {elementPoints} from '../../src/elementPoints';
 import {
   CORNERS,
   PLUS_PX,
@@ -569,141 +570,146 @@ describe('selecting panels on the main page (TASK-0024)', () => {
     // A panel cleared opens with the panel set up last, as a panel never set up does.
     expect(settingsForSelection(tapAll(clearAll(book), [pa]), before, false)).toEqual(grid);
   });
-  // ---- Clear and the guides already drawn on the note (TASK-0028) -----------------------------------------------------
+  describe.each(['straight lines', 'pen strokes'])('with drawn guides that are %s', kind => {
+    // ---- Clear and the guides already drawn on the note (TASK-0028) -----------------------------------------------------
 
-  /** A guide this plugin drew: a tagged line across the middle of a rectangle, on a layer. */
-  const drawnIn = (num: number, r: Rect, layerNum = 3, userData = 'cg1|aaaaaa|thirds'): LayerElement => ({
-    numInPage: num,
-    layerNum,
-    userData,
-    geometry: {points: [{x: r.left + 10, y: (r.top + r.bottom) / 2}, {x: r.right - 10, y: (r.top + r.bottom) / 2}]},
-  });
-  const targetOf = (r: Rect) => ({rect: r, region: null});
-  /** The targets of the selected points, as the page gives them: each point's panel. */
-  const targetsOf = (book: PanelBook) => book.selected.map(p => before(p)).flatMap(r => (r ? [targetOf(r)] : []));
+    /** An element at these points as the plugin reads it: a straight line's in `geometry`, a pen stroke's in `guidePoints`. */
+    const lies = (points: Point[]): LayerElement => (kind === 'straight lines' ? {geometry: {points}} : {geometry: null, guidePoints: points});
+    /** A guide this plugin drew: tagged, across the middle of a rectangle, on a layer. */
+    const drawnIn = (num: number, r: Rect, layerNum = 3, userData = 'cg1|aaaaaa|thirds'): LayerElement => ({
+      numInPage: num,
+      layerNum,
+      userData,
+      ...lies([{x: r.left + 10, y: (r.top + r.bottom) / 2}, {x: r.right - 10, y: (r.top + r.bottom) / 2}]),
+    });
+    const targetOf = (r: Rect) => ({rect: r, region: null});
+    /** The targets of the selected points, as the page gives them: each point's panel. */
+    const targetsOf = (book: PanelBook) => book.selected.map(p => before(p)).flatMap(r => (r ? [targetOf(r)] : []));
 
-  it('Clear is on for a selected panel with guides drawn on the note and nothing set up; off for a panel with neither', () => {
-    const guides = [drawnIn(1, A)];
-    const onA = tapAll(newPanelBook(), [pa]);
-    expect(selectionButtons(onA, before, drawnGuides(guides, 3, targetsOf(onA))).second).toEqual({label: CLEAR_BUTTON_LABEL, on: true});
-    const onB = tapAll(newPanelBook(), [pb]);
-    expect(selectionButtons(onB, before, drawnGuides(guides, 3, targetsOf(onB))).second).toEqual({label: CLEAR_BUTTON_LABEL, on: false});
-    // Both selected: one with drawn guides is enough.
-    const both = tapAll(newPanelBook(), [pb, pa]);
-    expect(selectionButtons(both, before, drawnGuides(guides, 3, targetsOf(both))).second.on).toBe(true);
-    // Without the drawn guides the rule is the one from before.
-    expect(selectionButtons(onA, before).second.on).toBe(false);
-  });
-  it('Clear all is on when only drawn guides exist, with nothing set up in this opening', () => {
-    const book = newPanelBook();
-    expect(selectionButtons(book, before, drawnGuides([drawnIn(1, B)], 3, [])).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: true});
-    expect(selectionButtons(book, before, drawnGuides([], 3, [])).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: false});
-    expect(selectionButtons(book, before, NO_DRAWN_GUIDES).second.on).toBe(false);
-  });
-  it('guides on another layer than the picked one do not count, nor do lines without this plugin\'s tag', () => {
-    const onA = tapAll(newPanelBook(), [pa]);
-    const elsewhere = [drawnIn(1, A, 0), drawnIn(2, A, 3, ''), drawnIn(3, A, 3, 'cp1|aaaaaa|border')];
-    expect(drawnGuides(elsewhere, 3, targetsOf(onA))).toEqual({inSelected: false, onLayer: false});
-    expect(selectionButtons(onA, before, drawnGuides(elsewhere, 3, targetsOf(onA))).second.on).toBe(false);
-    expect(selectionButtons(newPanelBook(), before, drawnGuides(elsewhere, 3, [])).second.on).toBe(false);
-    // On layer 0 the first one counts; a layer not made yet holds none.
-    expect(drawnGuides(elsewhere, 0, targetsOf(onA))).toEqual({inSelected: true, onLayer: true});
-    expect(drawnGuides([drawnIn(1, A)], null, targetsOf(onA))).toEqual(NO_DRAWN_GUIDES);
-  });
-  it('a drawn guide that only partly lies in the selected panel does not count for it', () => {
-    const across: LayerElement = {numInPage: 1, layerNum: 3, userData: 'cg1|aaaaaa|thirds', geometry: {points: [{x: 50, y: 50}, {x: 150, y: 50}]}};
-    const onA = tapAll(newPanelBook(), [pa]);
-    expect(drawnGuides([across], 3, targetsOf(onA))).toEqual({inSelected: false, onLayer: true});
-  });
-  it("ownGuides keeps only this plugin's tagged lines with a number and two points", () => {
-    const els: LayerElement[] = [drawnIn(1, A), drawnIn(2, A, 3, ''), drawnIn(3, A, 3, 'cp1|aaaaaa|border'), {numInPage: 4, layerNum: 3, userData: 'cg1|aaaaaa|thirds', geometry: {points: [{x: 1, y: 1}]}}, {layerNum: 3, userData: 'cg1|aaaaaa|thirds', geometry: drawnIn(5, A).geometry}];
-    expect(ownGuides(els).map(e => e.numInPage)).toEqual([1]);
-  });
-  it('Clear all finds one target for each panel that holds drawn guides on the picked layer, and none for a guide in no panel', () => {
-    const guides = [drawnIn(1, A), drawnIn(2, A), drawnIn(3, C), drawnIn(4, B, 0), drawnIn(5, {left: 0, top: 400, right: 100, bottom: 500})];
-    const panelAt = (p: Point) => {
-      const r = before(p);
-      return r ? {key: r, target: targetOf(r)} : null;
-    };
-    expect(panelsOfGuides(guides, 3, panelAt)).toEqual([targetOf(A), targetOf(C)]);
-    expect(panelsOfGuides(guides, 0, panelAt)).toEqual([targetOf(B)]);
-    expect(panelsOfGuides(guides, null, panelAt)).toEqual([]);
-  });
-  it("the bar of a Clear fills by time and stops at 90 % until the step's own progress is known", () => {
-    expect(stepShare(undefined, 0, 3)).toBe(0);
-    expect(stepShare(undefined, 1.5, 3)).toBeCloseTo(0.5);
-    expect(stepShare(undefined, 30, 3)).toBe(0.9);
-    expect(stepShare(0.95, 0, 3)).toBe(0.95);
-  });
-
-  // ---- Clear marks the panels; their drawn guides go at Draw (TASK-0029) ----------------------------------------------
-
-  /** The buttons as the page works them out: a cleared panel's drawn guides no longer count. */
-  const buttonsOf = (book: PanelBook, guides: LayerElement[]) =>
-    selectionButtons(
-      book,
-      before,
-      drawnNotCleared(guides, 3, book, before, p => {
+    it('Clear is on for a selected panel with guides drawn on the note and nothing set up; off for a panel with neither', () => {
+      const guides = [drawnIn(1, A)];
+      const onA = tapAll(newPanelBook(), [pa]);
+      expect(selectionButtons(onA, before, drawnGuides(guides, 3, targetsOf(onA))).second).toEqual({label: CLEAR_BUTTON_LABEL, on: true});
+      const onB = tapAll(newPanelBook(), [pb]);
+      expect(selectionButtons(onB, before, drawnGuides(guides, 3, targetsOf(onB))).second).toEqual({label: CLEAR_BUTTON_LABEL, on: false});
+      // Both selected: one with drawn guides is enough.
+      const both = tapAll(newPanelBook(), [pb, pa]);
+      expect(selectionButtons(both, before, drawnGuides(guides, 3, targetsOf(both))).second.on).toBe(true);
+      // Without the drawn guides the rule is the one from before.
+      expect(selectionButtons(onA, before).second.on).toBe(false);
+    });
+    it('Clear all is on when only drawn guides exist, with nothing set up in this opening', () => {
+      const book = newPanelBook();
+      expect(selectionButtons(book, before, drawnGuides([drawnIn(1, B)], 3, [])).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: true});
+      expect(selectionButtons(book, before, drawnGuides([], 3, [])).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: false});
+      expect(selectionButtons(book, before, NO_DRAWN_GUIDES).second.on).toBe(false);
+    });
+    it('guides on another layer than the picked one do not count, nor do lines without this plugin\'s tag', () => {
+      const onA = tapAll(newPanelBook(), [pa]);
+      const elsewhere = [drawnIn(1, A, 0), drawnIn(2, A, 3, ''), drawnIn(3, A, 3, 'cp1|aaaaaa|border')];
+      expect(drawnGuides(elsewhere, 3, targetsOf(onA))).toEqual({inSelected: false, onLayer: false});
+      expect(selectionButtons(onA, before, drawnGuides(elsewhere, 3, targetsOf(onA))).second.on).toBe(false);
+      expect(selectionButtons(newPanelBook(), before, drawnGuides(elsewhere, 3, [])).second.on).toBe(false);
+      // On layer 0 the first one counts; a layer not made yet holds none.
+      expect(drawnGuides(elsewhere, 0, targetsOf(onA))).toEqual({inSelected: true, onLayer: true});
+      expect(drawnGuides([drawnIn(1, A)], null, targetsOf(onA))).toEqual(NO_DRAWN_GUIDES);
+    });
+    it('a drawn guide that only partly lies in the selected panel does not count for it', () => {
+      const across: LayerElement = {numInPage: 1, layerNum: 3, userData: 'cg1|aaaaaa|thirds', ...lies([{x: 50, y: 50}, {x: 150, y: 50}])};
+      const onA = tapAll(newPanelBook(), [pa]);
+      expect(drawnGuides([across], 3, targetsOf(onA))).toEqual({inSelected: false, onLayer: true});
+    });
+    it("ownGuides keeps only this plugin's tagged lines with a number and two points", () => {
+      const els: LayerElement[] = [drawnIn(1, A), drawnIn(2, A, 3, ''), drawnIn(3, A, 3, 'cp1|aaaaaa|border'), {numInPage: 4, layerNum: 3, userData: 'cg1|aaaaaa|thirds', ...lies([{x: 1, y: 1}])}, {layerNum: 3, userData: 'cg1|aaaaaa|thirds', ...lies(elementPoints(drawnIn(5, A)) as Point[])}];
+      expect(ownGuides(els).map(e => e.numInPage)).toEqual([1]);
+    });
+    it('Clear all finds one target for each panel that holds drawn guides on the picked layer, and none for a guide in no panel', () => {
+      const guides = [drawnIn(1, A), drawnIn(2, A), drawnIn(3, C), drawnIn(4, B, 0), drawnIn(5, {left: 0, top: 400, right: 100, bottom: 500})];
+      const panelAt = (p: Point) => {
         const r = before(p);
-        return r ? targetOf(r) : null;
-      }),
-    );
+        return r ? {key: r, target: targetOf(r)} : null;
+      };
+      expect(panelsOfGuides(guides, 3, panelAt)).toEqual([targetOf(A), targetOf(C)]);
+      expect(panelsOfGuides(guides, 0, panelAt)).toEqual([targetOf(B)]);
+      expect(panelsOfGuides(guides, null, panelAt)).toEqual([]);
+    });
+    it("the bar of a Clear fills by time and stops at 90 % until the step's own progress is known", () => {
+      expect(stepShare(undefined, 0, 3)).toBe(0);
+      expect(stepShare(undefined, 1.5, 3)).toBeCloseTo(0.5);
+      expect(stepShare(undefined, 30, 3)).toBe(0.9);
+      expect(stepShare(0.95, 0, 3)).toBe(0.95);
+    });
 
-  it('Clear marks a selected panel with drawn guides as cleared, and not one without; nothing else changes on the note', () => {
-    const guides = [drawnIn(1, A)];
-    const holds = (p: Point) => drawnGuides(guides, 3, [targetOf(before(p) as Rect)]).inSelected;
-    const book = clearSelected(tapAll(newPanelBook(), [pa, pb]), before, holds);
-    expect(book.selected).toEqual([]);
-    expect(book.cleared).toEqual([pa]);
-    expect(isCleared(book, {x: 10, y: 10}, before)).toBe(true);
-    expect(isCleared(book, pb, before)).toBe(false);
-    // Without the check (as before TASK-0029) nothing is marked.
-    expect(clearSelected(tapAll(newPanelBook(), [pa]), before).cleared).toEqual([]);
+    // ---- Clear marks the panels; their drawn guides go at Draw (TASK-0029) ----------------------------------------------
+
+    /** The buttons as the page works them out: a cleared panel's drawn guides no longer count. */
+    const buttonsOf = (book: PanelBook, guides: LayerElement[]) =>
+      selectionButtons(
+        book,
+        before,
+        drawnNotCleared(guides, 3, book, before, p => {
+          const r = before(p);
+          return r ? targetOf(r) : null;
+        }),
+      );
+
+    it('Clear marks a selected panel with drawn guides as cleared, and not one without; nothing else changes on the note', () => {
+      const guides = [drawnIn(1, A)];
+      const holds = (p: Point) => drawnGuides(guides, 3, [targetOf(before(p) as Rect)]).inSelected;
+      const book = clearSelected(tapAll(newPanelBook(), [pa, pb]), before, holds);
+      expect(book.selected).toEqual([]);
+      expect(book.cleared).toEqual([pa]);
+      expect(isCleared(book, {x: 10, y: 10}, before)).toBe(true);
+      expect(isCleared(book, pb, before)).toBe(false);
+      // Without the check (as before TASK-0029) nothing is marked.
+      expect(clearSelected(tapAll(newPanelBook(), [pa]), before).cleared).toEqual([]);
+    });
+    it('Clear is off for a selected panel that is already cleared and has no set-up; on again once it has one', () => {
+      const guides = [drawnIn(1, A)];
+      const holds = () => true;
+      const cleared = clearSelected(tapAll(newPanelBook(), [pa]), before, holds);
+      expect(buttonsOf(tapAll(cleared, [pa]), guides).second).toEqual({label: CLEAR_BUTTON_LABEL, on: false});
+      // A cleared panel given guides has a set-up, so Clear is on for it, and it stays cleared.
+      const setUp = leaveGuidePage(cleared, pa, thirds, before);
+      expect(isCleared(setUp, pa, before)).toBe(true);
+      expect(buttonsOf(tapAll(setUp, [pa]), guides).second.on).toBe(true);
+      // A panel with drawn guides that is not cleared still turns Clear on.
+      expect(buttonsOf(tapAll(cleared, [pb]), [...guides, drawnIn(2, B)]).second.on).toBe(true);
+    });
+    it('Clear all marks every panel with drawn guides on the picked layer, and is then off', () => {
+      const guides = [drawnIn(1, A), drawnIn(2, A), drawnIn(3, C), drawnIn(4, B, 0), drawnIn(5, {left: 0, top: 400, right: 100, bottom: 500})];
+      expect(drawnGuidePoints(guides, 3, before).map(before)).toEqual([A, C]);
+      expect(drawnGuidePoints(guides, null, before)).toEqual([]);
+      const book = clearAll(leaveGuidePage(newPanelBook(), pb, thirds, before), before, drawnGuidePoints(guides, 3, before));
+      expect(book.cleared.map(before)).toEqual([A, C]);
+      expect(book.setups.every(s => !hasGuides(s.settings))).toBe(true);
+      expect(buttonsOf(book, guides).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: false});
+      // Before the Clear all it was on, for the drawn guides alone.
+      expect(buttonsOf(newPanelBook(), guides).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: true});
+    });
+    it('Draw is on with only a cleared panel', () => {
+      expect(drawState([], 1)).toEqual({canDraw: true});
+      expect(drawState([settings({guides: []})], 1)).toEqual({canDraw: true});
+      expect(drawState([settings({guides: []})], 0)).toEqual({canDraw: false});
+    });
+    it('the cleared panels count once each, and a point in no panel now is left out', () => {
+      const book: PanelBook = {...newPanelBook(), cleared: [pa, pb, pc]};
+      expect(clearedPanels(book, after)).toEqual([pa]);
+      expect(clearedPanels(book, before)).toEqual([pa, pb, pc]);
+    });
+    it("the white paint covers exactly the cleared panels' drawn guides on the picked layer, a little wider than the line", () => {
+      const wide: LayerElement = {...drawnIn(2, A), thickness: 576};
+      const guides = [drawnIn(1, A), wide, drawnIn(3, B), drawnIn(4, A, 0), drawnIn(5, A, 3, '')];
+      const paint = guidesToPaint(guides, 3, [targetOf(A)], 192);
+      expect(paint.lines.map(l => l.points)).toEqual([elementPoints(drawnIn(1, A)), elementPoints(wide)]);
+      expect(paint.penUnits).toBe(576);
+      expect(guidesToPaint([drawnIn(1, A)], 3, [targetOf(A)], 192).penUnits).toBe(192);
+      expect(guidesToPaint(guides, null, [targetOf(A)], 192).lines).toEqual([]);
+      expect(guidesToPaint(guides, 3, [], 192).lines).toEqual([]);
+      expect(paintThickness(576, 0.5)).toBe(previewThickness(576, 0.5) + PAINT_EXTRA);
+    });
   });
-  it('Clear is off for a selected panel that is already cleared and has no set-up; on again once it has one', () => {
-    const guides = [drawnIn(1, A)];
-    const holds = () => true;
-    const cleared = clearSelected(tapAll(newPanelBook(), [pa]), before, holds);
-    expect(buttonsOf(tapAll(cleared, [pa]), guides).second).toEqual({label: CLEAR_BUTTON_LABEL, on: false});
-    // A cleared panel given guides has a set-up, so Clear is on for it, and it stays cleared.
-    const setUp = leaveGuidePage(cleared, pa, thirds, before);
-    expect(isCleared(setUp, pa, before)).toBe(true);
-    expect(buttonsOf(tapAll(setUp, [pa]), guides).second.on).toBe(true);
-    // A panel with drawn guides that is not cleared still turns Clear on.
-    expect(buttonsOf(tapAll(cleared, [pb]), [...guides, drawnIn(2, B)]).second.on).toBe(true);
-  });
-  it('Clear all marks every panel with drawn guides on the picked layer, and is then off', () => {
-    const guides = [drawnIn(1, A), drawnIn(2, A), drawnIn(3, C), drawnIn(4, B, 0), drawnIn(5, {left: 0, top: 400, right: 100, bottom: 500})];
-    expect(drawnGuidePoints(guides, 3, before).map(before)).toEqual([A, C]);
-    expect(drawnGuidePoints(guides, null, before)).toEqual([]);
-    const book = clearAll(leaveGuidePage(newPanelBook(), pb, thirds, before), before, drawnGuidePoints(guides, 3, before));
-    expect(book.cleared.map(before)).toEqual([A, C]);
-    expect(book.setups.every(s => !hasGuides(s.settings))).toBe(true);
-    expect(buttonsOf(book, guides).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: false});
-    // Before the Clear all it was on, for the drawn guides alone.
-    expect(buttonsOf(newPanelBook(), guides).second).toEqual({label: CLEAR_ALL_BUTTON_LABEL, on: true});
-  });
-  it('Draw is on with only a cleared panel', () => {
-    expect(drawState([], 1)).toEqual({canDraw: true});
-    expect(drawState([settings({guides: []})], 1)).toEqual({canDraw: true});
-    expect(drawState([settings({guides: []})], 0)).toEqual({canDraw: false});
-  });
-  it('the cleared panels count once each, and a point in no panel now is left out', () => {
-    const book: PanelBook = {...newPanelBook(), cleared: [pa, pb, pc]};
-    expect(clearedPanels(book, after)).toEqual([pa]);
-    expect(clearedPanels(book, before)).toEqual([pa, pb, pc]);
-  });
-  it("the white paint covers exactly the cleared panels' drawn guides on the picked layer, a little wider than the line", () => {
-    const wide: LayerElement = {...drawnIn(2, A), thickness: 576};
-    const guides = [drawnIn(1, A), wide, drawnIn(3, B), drawnIn(4, A, 0), drawnIn(5, A, 3, '')];
-    const paint = guidesToPaint(guides, 3, [targetOf(A)], 192);
-    expect(paint.lines.map(l => l.points)).toEqual([drawnIn(1, A).geometry?.points, wide.geometry?.points]);
-    expect(paint.penUnits).toBe(576);
-    expect(guidesToPaint([drawnIn(1, A)], 3, [targetOf(A)], 192).penUnits).toBe(192);
-    expect(guidesToPaint(guides, null, [targetOf(A)], 192).lines).toEqual([]);
-    expect(guidesToPaint(guides, 3, [], 192).lines).toEqual([]);
-    expect(paintThickness(576, 0.5)).toBe(previewThickness(576, 0.5) + PAINT_EXTRA);
-  });
+
   it('a Draw with only cleared panels writes its outcome to the log, as the page closes after it', () => {
     const ok: ClearReport = {removed: 4, failed: false, undo: 'works', reloaded: true, leftOnLayer: false, layerName: 'Guides'};
     expect(clearOutcomeLine(ok)).toBe('CGTIME draw: outcome: drew 0 lines, removed 4 old guides, undo works, reloaded yes, left on the guides layer no');

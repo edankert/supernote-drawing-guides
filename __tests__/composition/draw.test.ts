@@ -3,7 +3,18 @@
  * list. Calls that work on the note's file empty the undo list, as they do on the device. As on the device, getElements gives
  * the list from before an insertElements until reloadFile is called.
  */
-type El = {numInPage: number; layerNum: number; userData: string; geometry: {points: {x: number; y: number}[]}};
+type Pt = {x: number; y: number};
+/** A straight line holds its points in `geometry`; a pen stroke has none, and keeps its three lists as plain arrays. */
+type El = {
+  numInPage: number;
+  layerNum: number;
+  userData: string;
+  geometry: {points: Pt[]} | null;
+  type?: number;
+  pageNum?: number;
+  thickness?: number;
+  stroke?: {penType?: number; penColor: number; points: Pt[]; pressures: number[]; flagDraw: boolean[]};
+};
 type Box = {left: number; top: number; right: number; bottom: number};
 
 const mockNote = {
@@ -21,14 +32,17 @@ const mockNote = {
   lateReads: 0,
   reloadedLate: false,
   calls: [] as string[],
+  /** The calls on the lists of pen strokes, such as "size" and "setRange points". */
+  listCalls: [] as string[],
   refuse: [] as string[],
   next: 100,
   /** How many of the next stickers the device answers with success and places nothing, as when the note is still loading. */
   dropStickers: 0,
 };
 const mockOpen = () => mockNote.layers.find(l => l.isCurrentLayer)!.layerId;
+const mockPoints = (e: El): Pt[] => (e.geometry ?? e.stroke!).points;
 const mockBounds = (els: El[]): Box => {
-  const pts = els.flatMap(e => e.geometry.points);
+  const pts = els.flatMap(mockPoints);
   const xs = pts.map(p => p.x);
   const ys = pts.map(p => p.y);
   return {left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys)};
@@ -41,14 +55,48 @@ const mockAnswer = (name: string, run: () => unknown = () => true) => {
   const result = run();
   return result === undefined ? {success: false, error: {code: 904, message: 'no lasso'}} : {success: true, result};
 };
-const mockShift = (el: El, dx: number, dy: number): El => ({...el, geometry: {points: el.geometry.points.map(p => ({x: p.x + dx, y: p.y + dy}))}});
+const mockShift = (el: El, dx: number, dy: number): El => {
+  const moved = mockPoints(el).map(p => ({x: p.x + dx, y: p.y + dy}));
+  return el.geometry ? {...el, geometry: {points: moved}} : {...el, stroke: {...el.stroke!, points: moved}};
+};
+/**
+ * One of a pen stroke's lists, as the SDK's `ElementDataAccessor`: `setRange` on an empty list inserts every value,
+ * `size` of an empty list is -1 and `getRange` past the end gives nothing. "setRange points" in `refuse` refuses it.
+ */
+const mockList = (name: string, values: unknown[]) => ({
+  size: async () => {
+    mockNote.listCalls.push('size');
+    return values.length || -1;
+  },
+  getRange: async (start: number, count: number) => {
+    mockNote.listCalls.push('getRange');
+    return start + count > values.length ? [] : values.slice(start, start + count);
+  },
+  setRange: async (start: number, end: number, given: unknown[]) => {
+    mockNote.listCalls.push('setRange ' + name);
+    if (mockNote.refuse.includes('setRange ' + name)) {
+      return false;
+    }
+    values.splice(values.length ? start : 0, values.length ? end - start + 1 : 0, ...given);
+    return true;
+  },
+  toJSON: () => values,
+});
+/** An element as the note keeps it: a stroke's lists as plain arrays. */
+const mockStored = (el: El): El => JSON.parse(JSON.stringify(el));
+/** An element as the device hands it out: a stroke's lists as list objects again. */
+const mockHandOut = (el: El): El =>
+  el.stroke ? ({...el, stroke: {...el.stroke, points: mockList('points', el.stroke.points), pressures: mockList('pressures', el.stroke.pressures), flagDraw: mockList('flagDraw', el.stroke.flagDraw)}} as unknown as El) : el;
 
 jest.mock('sn-plugin-lib', () => ({
   PluginManager: {hasPermission: async () => 1, getDeviceType: async () => 5, getPluginDirPath: async () => '/plugin'},
   FileUtils: {},
   PluginNoteAPI: {saveCurrentNote: async () => mockAnswer('saveCurrentNote')},
   PluginCommAPI: {
-    createElement: async () => ({success: true, result: {}}),
+    createElement: async (type: number) =>
+      mockNote.refuse.includes('createElement')
+        ? {success: false, error: {code: 1, message: 'refused'}}
+        : {success: true, result: type === 0 ? {type, geometry: null, stroke: {points: mockList('points', []), pressures: mockList('pressures', []), flagDraw: mockList('flagDraw', [])}} : {type}},
     reloadFile: async () =>
       mockAnswer('reloadFile', () => {
         mockNote.undo = [];
@@ -61,7 +109,7 @@ jest.mock('sn-plugin-lib', () => ({
       }),
     convertElement2Sticker: async (p: {elements: El[]; stickerPath: string}) =>
       mockAnswer('convertElement2Sticker', () => {
-        mockNote.sticker = p.elements;
+        mockNote.sticker = p.elements.map(mockStored);
         // As on the device: a sticker whose marks name a layer other than the main layer is refused.
         return p.stickerPath === '/plugin/guides.sticker' && p.elements.every(e => e.layerNum === 0);
       }),
@@ -104,12 +152,12 @@ jest.mock('sn-plugin-lib', () => ({
       }),
     lassoElements: async (r: Box) =>
       mockAnswer('lassoElements', () => {
-        const inside = (e: El) => e.geometry.points.every(p => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
+        const inside = (e: El) => mockPoints(e).every(p => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
         mockNote.held = mockNote.page.filter(e => e.layerNum === mockOpen() && inside(e));
         mockNote.box = r;
         return true;
       }),
-    getLassoElements: async () => mockAnswer('getLassoElements', () => mockNote.held ?? undefined),
+    getLassoElements: async () => mockAnswer('getLassoElements', () => mockNote.held?.map(mockHandOut)),
     deleteLassoElements: async () =>
       mockAnswer('deleteLassoElements', () => {
         const gone = mockNote.held!;
@@ -140,12 +188,12 @@ jest.mock('sn-plugin-lib', () => ({
         if (mockNote.reloadedLate && --mockNote.lateReads === 0) {
           Object.assign(mockNote, {stale: null, reloadedLate: false});
         }
-        return list;
+        return list.map(mockHandOut);
       }),
     insertElements: async (_f: string, _p: number, els: El[]) =>
       mockAnswer('insertElements', () => {
         mockNote.stale ??= mockNote.page;
-        mockNote.page = [...mockNote.page, ...els.map(e => ({...e, numInPage: mockNote.next++}))];
+        mockNote.page = [...mockNote.page, ...els.map(e => ({...mockStored(e), numInPage: mockNote.next++}))];
         return true;
       }),
     deleteElements: async (_f: string, _p: number, nums: number[]) =>
@@ -158,9 +206,9 @@ jest.mock('sn-plugin-lib', () => ({
 
 import type {Rect} from '../../src/geometry';
 import {guideLines, type GuideLine} from '../../src/composition/guides';
-import {CLEAR_FAILED_MESSAGE, MISPLACED_MESSAGE, drawOutcomeLine, panelsGuideLines, readTag, roundGuideLines} from '../../src/composition/plan';
+import {CLEAR_FAILED_MESSAGE, MISPLACED_MESSAGE, drawOutcomeLine, ownGuides, panelsGuideLines, readTag, roundGuideLines} from '../../src/composition/plan';
 import {PLUS_PX, SPIRAL_DEFAULT, type GuideSettings} from '../../src/composition/guides';
-import {LAYER_LOAD_MS, drawGuideLines, removeGuides} from '../../src/composition/supernote';
+import {LAYER_LOAD_MS, drawGuideLines, readPageElements, removeGuides} from '../../src/composition/supernote';
 
 const PAGE = {filePath: '/a.note', page: 0, size: {width: 1920, height: 2560}};
 const LEFT: Rect = {left: 100, top: 200, right: 900, bottom: 1200};
@@ -199,6 +247,7 @@ describe('a draw on the Supernote', () => {
       lateReads: 0,
       reloadedLate: false,
       calls: [],
+      listCalls: [],
       refuse: [],
       next: 100,
       dropStickers: 0,
@@ -210,7 +259,7 @@ describe('a draw on the Supernote', () => {
     const lines = guide(LEFT);
     const report = await draw(lines, [LEFT]);
     expect(report).toMatchObject({inserted: 4, failed: 0, undo: 'works', leftOnLayer: false, layerCreated: true, old: 'none'});
-    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
     expect(tagged().every(e => e.layerNum === 1)).toBe(true);
     expect(mockOpen()).toBe(0);
     expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
@@ -245,7 +294,7 @@ describe('a draw on the Supernote', () => {
     expect(report).toMatchObject({inserted: lines.length, failed: 0, undo: 'works'});
     expect(mockNote.calls.filter(c => c === 'convertElement2Sticker')).toHaveLength(1);
     expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(1);
-    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
     expect(mockNote.undo).toHaveLength(2);
     undoOnce();
     expect(mockNote.page).toEqual([stroke(1, 0)]);
@@ -258,7 +307,7 @@ describe('a draw on the Supernote', () => {
     expect(tagged()).toHaveLength(8);
     for (const e of tagged()) {
       expect(readTag(e.userData)).toMatchObject({mark: 'cg1', part: 'thirds'});
-      const [a, b] = e.geometry.points;
+      const [a, b] = mockPoints(e);
       expect(Math.hypot(b.x - a.x, b.y - a.y)).toBe(PLUS_PX);
     }
     const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
@@ -285,7 +334,7 @@ describe('a draw on the Supernote', () => {
     mockNote.box = {left: 390, top: 590, right: 460, bottom: 660};
     const lines = guide(LEFT);
     await draw(lines, [LEFT]);
-    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
   });
 
   it('Replace: the first undo takes the new guides away, the second brings the old ones back', async () => {
@@ -304,7 +353,7 @@ describe('a draw on the Supernote', () => {
     await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);
     const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
     expect(report.removed).toBe(4);
-    expect(tagged().filter(e => e.geometry.points[0].x >= RIGHT.left)).toHaveLength(4);
+    expect(tagged().filter(e => mockPoints(e)[0].x >= RIGHT.left)).toHaveLength(4);
     expect(tagged()).toHaveLength(8);
   });
 
@@ -340,7 +389,7 @@ describe('a draw on the Supernote', () => {
     const lines = guide(LEFT);
     const report = await draw(lines, [LEFT]);
     expect(report).toMatchObject({inserted: 4, undo: 'refused', reloaded: true});
-    expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
     expect(tagged().every(e => e.layerNum === 1)).toBe(true);
     expect(mockNote.calls).toContain('reloadFile');
     expect(drawOutcomeLine(report)).toContain('undo refused, reloaded yes,');
@@ -356,8 +405,8 @@ describe('a draw on the Supernote', () => {
 
   it('by way of the file, Replace removes the old guides of the picked panel and leaves those of the panel next to it', async () => {
     await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);
-    const oldLeft = tagged().filter(e => e.geometry.points[0].x < RIGHT.left);
-    const oldRight = tagged().filter(e => e.geometry.points[0].x >= RIGHT.left);
+    const oldLeft = tagged().filter(e => mockPoints(e)[0].x < RIGHT.left);
+    const oldRight = tagged().filter(e => mockPoints(e)[0].x >= RIGHT.left);
     expect([oldLeft.length, oldRight.length]).toEqual([4, 4]);
     mockNote.refuse = ['lassoElements'];
     mockNote.calls = [];
@@ -368,7 +417,7 @@ describe('a draw on the Supernote', () => {
     expect(oldLeft.filter(e => nums.includes(e.numInPage))).toEqual([]);
     expect(mockNote.page).toEqual(expect.arrayContaining(oldRight));
     expect(tagged()).toHaveLength(8);
-    expect(tagged().filter(e => e.geometry.points[0].x < RIGHT.left).map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+    expect(tagged().filter(e => mockPoints(e)[0].x < RIGHT.left).map(mockPoints)).toEqual(lines.map(l => l.points));
     // The last reload shows the user's own layer, opened again.
     const fileSteps = mockNote.calls.slice(mockNote.calls.indexOf('insertElements')).filter(c => [...onlyFileCalls, 'getElements', 'modifyLayers'].includes(c));
     expect(fileSteps).toEqual(['insertElements', 'reloadFile', 'getElements', 'deleteElements', 'reloadFile', 'modifyLayers', 'reloadFile']);
@@ -474,7 +523,7 @@ describe('a draw on the Supernote', () => {
       expect(report).toMatchObject({inserted: 4, failed: 0, undo: 'works', leftOnLayer: false});
       expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(2);
       expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual([]);
-      expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+      expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
       expect(tagged().every(e => e.layerNum === 1)).toBe(true);
       expect(logged()).toContain('CGTIME sticker: no selection box after 10 asks, so the sticker is sent again');
       undoOnce();
@@ -487,7 +536,7 @@ describe('a draw on the Supernote', () => {
       expect(mockNote.calls.filter(c => c === 'insertSticker')).toHaveLength(2);
       // The second reload loads the user's own layer, opened again, as after any draw by way of the file.
       expect(mockNote.calls.filter(c => onlyFileCalls.includes(c))).toEqual(['insertElements', 'reloadFile', 'reloadFile']);
-      expect(tagged().map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+      expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
       expect(tagged().every(e => e.layerNum === 1)).toBe(true);
       expect(mockNote.page).toContainEqual(stroke(1, 0));
       expect(mockOpen()).toBe(0);
@@ -533,7 +582,7 @@ describe('a draw on the Supernote', () => {
       const report = await draw(lines, [LEFT], {layerId: 1});
       expect(report).toMatchObject({inserted: 4, removed: 4, old: 'removed', undo: 'dropped', reloaded: true, leftOnLayer: false});
       const ours = tagged().filter(e => e.userData.startsWith('cg'));
-      expect(ours.map(e => e.geometry.points)).toEqual(lines.map(l => l.points));
+      expect(ours.map(mockPoints)).toEqual(lines.map(l => l.points));
       expect(mockNote.page).toEqual([stroke(1, 0), mine, perspective, ...ours]);
       const {calls} = mockNote;
       const deleted = calls.indexOf('deleteLassoElements');
@@ -564,8 +613,8 @@ describe('Clear takes guides already drawn off the note (TASK-0028)', () => {
   const clear = (rects: Rect[], layerId = 1) => removeGuides(PAGE, {layerId, targets: rects.map(rect => ({rect, region: null}))});
   /** This plugin's lines in each panel; another plugin's tag does not count. */
   const ours = () => tagged().filter(e => e.userData.startsWith('cg'));
-  const leftOf = () => ours().filter(e => e.geometry.points[0].x < RIGHT.left);
-  const rightOf = () => ours().filter(e => e.geometry.points[0].x >= RIGHT.left);
+  const leftOf = () => ours().filter(e => mockPoints(e)[0].x < RIGHT.left);
+  const rightOf = () => ours().filter(e => mockPoints(e)[0].x >= RIGHT.left);
 
   beforeEach(async () => {
     jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -585,6 +634,7 @@ describe('Clear takes guides already drawn off the note (TASK-0028)', () => {
       lateReads: 0,
       reloadedLate: false,
       calls: [],
+      listCalls: [],
       refuse: [],
       next: 100,
       dropStickers: 0,
@@ -765,6 +815,7 @@ describe('perspective guides on the same layer are left alone (TASK-0121, alread
       lateReads: 0,
       reloadedLate: false,
       calls: [],
+      listCalls: [],
       refuse: [],
       next: 100,
       dropStickers: 0,
@@ -806,5 +857,154 @@ describe('perspective guides on the same layer are left alone (TASK-0121, alread
     expect(report).toMatchObject({removed: 0, failed: false});
     expect(mockNote.calls).not.toContain('lassoElements');
     expect(mockNote.page).toEqual(theirs());
+  });
+});
+
+describe('composition guides are pen strokes (FEAT-0020, TASK-0126)', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void) => {
+      Promise.resolve().then(fn);
+      return 0;
+    }) as never);
+    Object.assign(mockNote, {
+      layers: [
+        {layerId: 1, name: 'Guides', isCurrentLayer: false, isVisible: true},
+        {layerId: 0, name: 'Main Layer', isCurrentLayer: true, isVisible: true},
+      ],
+      page: [],
+      undo: [[]],
+      held: null,
+      box: null,
+      before: null,
+      stale: null,
+      lateReads: 0,
+      reloadedLate: false,
+      calls: [],
+      listCalls: [],
+      refuse: [],
+      next: 100,
+      dropStickers: 0,
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const logged = () => (console.log as jest.Mock).mock.calls.map(c => String(c[0]));
+  const readLines = () => logged().filter(l => l.startsWith('CGTIME read the points of '));
+  const sizeCalls = () => mockNote.listCalls.filter(c => c === 'size').length;
+  const inLeft = [{x: 120, y: 1000}, {x: 300, y: 1100}];
+  /** A pen stroke in the guide pen on the guides layer; without a tag it is the user's own. */
+  const penStroke = (numInPage: number, userData = '', points: Pt[] = inLeft): El => ({
+    numInPage,
+    layerNum: 1,
+    userData,
+    type: 0,
+    thickness: STYLE.penWidth,
+    geometry: null,
+    stroke: {penColor: STYLE.penColor, points, pressures: points.map(() => 1500), flagDraw: points.map(() => true)},
+  });
+  /** A guide as builds before this one drew it: a tagged straight line. */
+  const straight = (numInPage: number): El => ({...stroke(numInPage, 1), userData: 'cg1|abcdef|thirds'});
+  const clearLeft = () => removeGuides(PAGE, {layerId: 1, targets: [{rect: LEFT, region: null}]});
+
+  it('a draw makes only type 0 elements, each with its tag, width, colour and three equally long lists', async () => {
+    const lines = guide(LEFT, 'golden');
+    await draw(lines, [LEFT], {layerId: 1});
+    expect(mockNote.sticker).toHaveLength(lines.length);
+    for (const [i, el] of mockNote.sticker.entries()) {
+      expect(el).toMatchObject({type: 0, pageNum: 0, layerNum: 0, thickness: STYLE.penWidth, geometry: null, stroke: {penType: 10, penColor: STYLE.penColor}});
+      expect(readTag(el.userData)).toMatchObject({mark: 'cg1', part: 'golden'});
+      expect(el.stroke!.points).toEqual(lines[i].points);
+      expect(el.stroke!.pressures).toHaveLength(lines[i].points.length);
+      expect(el.stroke!.flagDraw).toHaveLength(lines[i].points.length);
+    }
+  });
+
+  it.each(['createElement', 'setRange points', 'setRange pressures', 'setRange flagDraw'])('a refused %s stops the draw, and nothing is put on the page', async refused => {
+    mockNote.refuse = [refused];
+    await expect(draw(guide(LEFT), [LEFT], {layerId: 1})).rejects.toThrow('The Supernote would not make a line, so nothing was drawn.');
+    expect(mockNote.page).toEqual([]);
+    expect(mockNote.calls.filter(c => ['convertElement2Sticker', ...onlyFileCalls].includes(c))).toEqual([]);
+    expect(logged()).toContainEqual(expect.stringContaining('CGTIME ' + (refused === 'createElement' ? refused : 'setRange on stroke.' + refused.split(' ')[1]) + ' failed: '));
+  });
+
+  it.each(['convertElement2Sticker', 'insertSticker', 'a dropped sticker'])('%s: the guides go through insertElements as pen strokes', async refused => {
+    if (refused === 'a dropped sticker') {
+      mockNote.dropStickers = 2;
+    } else {
+      mockNote.refuse = [refused];
+    }
+    const lines = guide(LEFT);
+    await draw(lines, [LEFT], {layerId: 1});
+    expect(mockNote.calls).toContain('insertElements');
+    expect(tagged().map(e => [e.type, e.layerNum])).toEqual(lines.map(() => [0, 1]));
+    expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
+  });
+
+  const ways = [['the lasso', [] as string[]], ['the file', ['lassoElements']]] as const;
+
+  it.each(ways)('Clear takes pen strokes and tagged straight lines of the picked panel by %s; an untagged stroke and the next panel stay', async (_way, refuse) => {
+    const mine = penStroke(50);
+    const next = penStroke(51, 'cg1|abcdef|thirds', [{x: 1000, y: 1000}, {x: 1100, y: 1100}]);
+    mockNote.page = [penStroke(1, 'cg1|abcdef|thirds'), straight(2), mine, next];
+    mockNote.refuse = [...refuse];
+    const report = await clearLeft();
+    expect(report).toMatchObject({removed: 2, failed: false});
+    expect(mockNote.page).toEqual([mine, next]);
+    expect(readLines()[0]).toMatch(/^CGTIME read the points of 2 guide strokes \d+ ms$/);
+  });
+
+  it.each(ways)('Replace takes old pen strokes and tagged straight lines by %s, and an untagged stroke stays', async (_way, refuse) => {
+    const mine = penStroke(50);
+    mockNote.page = [penStroke(1, 'cg1|abcdef|thirds'), straight(2), mine];
+    mockNote.refuse = [...refuse];
+    const report = await draw(guide(LEFT), [LEFT], {layerId: 1});
+    expect(report).toMatchObject({removed: 2, inserted: 4});
+    expect(mockNote.page).toContainEqual(mine);
+    expect(mockNote.page.map(e => e.numInPage)).not.toEqual(expect.arrayContaining([1]));
+    expect(mockNote.page.map(e => e.numInPage)).not.toEqual(expect.arrayContaining([2]));
+    expect(mockNote.page).toHaveLength(5);
+  });
+
+  it('by way of the file, the points are read once after the new lines are found, not at every read', async () => {
+    mockNote.page = [penStroke(1, 'cg1|abcdef|thirds')];
+    mockNote.refuse = ['lassoElements'];
+    mockNote.lateReads = 2;
+    const report = await draw(guide(LEFT), [LEFT], {layerId: 1});
+    expect(report).toMatchObject({removed: 1});
+    // One read for the lasso's way, and one after the insert: the old stroke, then the old one and the 4 new ones.
+    expect(mockNote.calls.slice(mockNote.calls.indexOf('insertElements')).filter(c => c === 'getElements')).toHaveLength(3);
+    expect(readLines().map(l => l.replace(/ \d+ ms$/, ''))).toEqual(['CGTIME read the points of 1 guide strokes', 'CGTIME read the points of 5 guide strokes']);
+    expect(sizeCalls()).toBe(6);
+  });
+
+  it('a perspective pen stroke is left alone and its points are not read', async () => {
+    // Outside the lasso around the composition guide, so the lasso holds only that one.
+    const theirs = penStroke(1, 'pg1|k3x9a2|guide', [{x: 500, y: 300}, {x: 600, y: 300}]);
+    mockNote.page = [theirs, penStroke(2, 'cg1|abcdef|thirds')];
+    await clearLeft();
+    expect(mockNote.page).toEqual([theirs]);
+    expect(sizeCalls()).toBe(1);
+  });
+
+  describe('the page read for the panels', () => {
+    const white = (userData: string, num: number): El => {
+      const el = penStroke(num, userData);
+      return {...el, stroke: {...el.stroke!, penColor: 254}};
+    };
+
+    it('reads a white guide once, gives a dark one its points too, and leaves the user\'s dark stroke unread', async () => {
+      mockNote.page = [white('cg1|abcdef|thirds', 1), penStroke(2, 'cg1|abcdef|thirds'), penStroke(3), white('', 4)];
+      const read = await readPageElements(PAGE);
+      expect(sizeCalls()).toBe(3);
+      expect(read.map(r => [r.points, r.white, r.straight])).toEqual([
+        [inLeft, true, false],
+        [inLeft, false, false],
+        [null, false, false],
+        [inLeft, true, false],
+      ]);
+      expect(ownGuides(read.map(r => r.el)).map(e => e.numInPage)).toEqual([1, 2]);
+      expect(readLines()).toHaveLength(1);
+    });
   });
 });

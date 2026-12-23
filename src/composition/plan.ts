@@ -2,6 +2,7 @@
  * The rules of the plugin and every sentence its screen shows. Nothing here calls the device or imports sn-plugin-lib,
  * so it is all unit-tested.
  */
+import {elementPoints} from '../elementPoints';
 import type {Point, Rect, Size} from '../geometry';
 import {
   cornerNearest,
@@ -373,7 +374,10 @@ export function isPluginTagged(userData: unknown): boolean {
 export const PANEL_TOLERANCE_PX = 5;
 
 /** The part of a device element this module reads. Extra fields are allowed; any of these may be missing. */
-export type LayerElement = PanelElement;
+export type LayerElement = PanelElement & {
+  /** The points of a guide drawn as a pen stroke, read from the page (`readGuidePoints`); a stroke has no `geometry`. */
+  guidePoints?: Point[];
+};
 
 /** One place a draw puts guides: its bounds, and the panel's cells (null for the whole page). */
 export type GuideTarget = {rect: Rect; region: CellGrid | null};
@@ -399,7 +403,7 @@ export function oldGuideGroups(
   const groups: ({nums: number[]; ids: string[]; points: Point[]} | undefined)[] = targets.map(() => undefined);
   for (const el of elements) {
     const tag = readTag(el?.userData);
-    const pts = el?.geometry?.points;
+    const pts = elementPoints(el);
     if (!tag || !isOwnMark(tag.mark) || tag.id === keepId) {
       continue;
     }
@@ -1291,13 +1295,13 @@ export type DrawnGuides = {inSelected: boolean; onLayer: boolean};
 export const NO_DRAWN_GUIDES: DrawnGuides = {inSelected: false, onLayer: false};
 
 /**
- * This plugin's guides among the elements read from the page: lines with its tag, a number and two points or more, the
- * same lines Replace may remove. The page keeps this short list from its read of the note, so the buttons need no device call.
+ * This plugin's guides among the elements read from the page: pen strokes and straight lines with its tag, a number and
+ * two points or more, the same guides Replace may remove. The page keeps this short list from its read of the note, so the buttons need no device call.
  */
 export function ownGuides(elements: LayerElement[]): LayerElement[] {
   return elements.filter(el => {
     const tag = readTag(el?.userData);
-    const pts = el?.geometry?.points;
+    const pts = elementPoints(el);
     return !!tag && isOwnMark(tag.mark) && typeof el.numInPage === 'number' && typeof el.layerNum === 'number' && Array.isArray(pts) && pts.length >= 2;
   });
 }
@@ -1336,7 +1340,7 @@ export function panelsOfGuides<K>(guides: LayerElement[], layerId: number | null
     if (el.layerNum !== layerId) {
       continue;
     }
-    const hit = panelAt(guideProbe(el.geometry?.points as Point[]));
+    const hit = panelAt(guideProbe(elementPoints(el) as Point[]));
     if (hit && !found.some(f => f.key === hit.key)) {
       found.push(hit);
     }
@@ -1354,7 +1358,7 @@ export function drawnGuidePoints<K>(guides: LayerElement[], layerId: number | nu
   }
   const probes = ownGuides(guides)
     .filter(el => el.layerNum === layerId)
-    .map(el => guideProbe(el.geometry?.points as Point[]));
+    .map(el => guideProbe(elementPoints(el) as Point[]));
   return markCleared([], probes, panelOf);
 }
 
@@ -1400,7 +1404,7 @@ export function guidesToPaint(guides: LayerElement[], layerId: number | null, ta
   const widths = painted.map(el => (typeof el.thickness === 'number' && el.thickness > 0 ? el.thickness : el.geometry?.penWidth)).filter((w): w is number => typeof w === 'number' && w > 0);
   return {
     // The part only names the line for the preview's drawing; the white paint does not read it.
-    lines: painted.map(el => ({part: (readTag(el.userData)?.part ?? 'thirds') as GuideLine['part'], points: el.geometry?.points as Point[]})),
+    lines: painted.map(el => ({part: (readTag(el.userData)?.part ?? 'thirds') as GuideLine['part'], points: elementPoints(el) as Point[]})),
     penUnits: widths.length > 0 ? Math.max(...widths) : fallbackUnits,
   };
 }
@@ -1819,11 +1823,11 @@ export const DRAW_STAGES: {stage: DrawStage; seconds: number}[] = [
 ];
 
 /** How long making one line usually takes on the device, and how long putting them all in their place takes, in seconds. */
-export const MAKE_SECONDS_PER_LINE = 0.085;
+export const MAKE_SECONDS_PER_LINE = 0.03;
 export const PLACE_SECONDS = 4;
 
 /** How long inserting one line by way of the note's file usually takes on the device, in seconds. */
-export const INSERT_SECONDS_PER_LINE = 0.175;
+export const INSERT_SECONDS_PER_LINE = 0.045;
 
 /**
  * How much of the whole draw is done, 0 to 1, for the one progress bar. Each step takes a share of the bar by its usual

@@ -52,6 +52,13 @@ describe('a white guide on a wall', () => {
     expect(cellAt(walls([tagged]), 200, 200)).toBe(1);
     expect(rightEdgeOfLeftPanel([tagged])).toBeLessThanOrEqual(200);
   });
+  it('nor when it is a tagged white pen stroke', () => {
+    const points = [at(200, 100), at(200, 300)];
+    const stroke = (userData: string): ReadElement => ({ref: 5, el: {layerNum: 0, userData, geometry: null, stroke: {penColor: WHITE_PEN}}, points, white: true, order: 5, straight: false, widthPx: 8});
+    expect(cellAt(walls([stroke(writeTag(newDrawingId(), 'thirds'))]), 200, 200)).toBe(1);
+    // The same stroke without the tag is the user's, and clears the wall.
+    expect(cellAt(walls([stroke('')]), 200, 200)).toBe(0);
+  });
   it('a white stroke with no tag still clears the wall, so the two halves are one panel', () => {
     const plain = onWall();
     expect(cellAt(walls([plain]), 200, 200)).toBe(0);

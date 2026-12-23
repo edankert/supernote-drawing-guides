@@ -5,11 +5,11 @@ title: "Drawing on a layer the user picks may remove the user's own lines, or fa
 status: open
 owner: user:edwin
 created: 2026-12-10
-updated: 2026-12-12
+updated: 2026-12-22
 source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
 likelihood: medium
 impact: high
-mitigation: ["[[TASK-0030-Choose-Or-Name-The-Layer]]", "[[TASK-0031-Run-Redesigned-Screen-On-Device]]", "[[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]"]
+mitigation: ["[[TASK-0030-Choose-Or-Name-The-Layer]]", "[[TASK-0031-Run-Redesigned-Screen-On-Device]]", "[[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]", "[[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]]"]
 related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[RISK-0003-New-SDK-Calls]]", "[[TASK-0011-Guides-On-Own-Layer]]"]
 ---
 
@@ -22,6 +22,7 @@ Until now the plugin drew only on its own "Guides" layer, so clearing old guides
 - **A new layer cannot be made.** A Supernote page holds only a few layers. `insertLayer` on a full page has never been tried, nor a name the user typed (very long, empty, or already used).
 - **The screen no longer warns about thin black lines.** A lassoed line in the thinnest pen in black or either grey is still skipped as a mark, and "Replace" still removes such lines only on the guides layer. Build 1.1.9 and 1.1.10 showed a warning on the "Line colour" row while black was chosen; build 1.1.14 ([[TASK-0069-Row-Texts-Reworded-And-Vertical-Throughout]]) removes it, so the README sentence under "Line colour" is the only notice. Edwin chose this on 2026-12-12: "Why is the Line colour black text there, is this not assured by allowing to select the layers and by allowing the user to select the layer of their guides?", "The current functionality sounds to me like it is correct?", and on cockpit card 82977d401376 "Just remove the text".
 - **Wider guides cannot be told apart by pen.** [[FEAT-0010-Line-Width]] lets guides be drawn at every Supernote pen size from 0.1 to 2.0 (192 to 2304 units), and at 0.075 (144). A user draws at those widths too, so the pen rule cannot be widened to them. New guides are known by their `pg1` tag ([[TASK-0073-Guide-Lines-Carry-A-Tag]]); only untagged lines at 100 or 200 in a guide colour keep the old rule. Replace removes the tagged lines first, whatever their width, and the untagged lines in the old guide pen (100 or 200) second. If a tag were lost (for example by a lasso move, not yet tried), Replace would leave a wide guide behind rather than delete a user's line.
+- **A pen-stroke guide is found by its tag only.** [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]] draws guides as pen strokes, which have no pen rule to fall back on. A guide that lost its tag, or that the user rubbed out in part, may stay on the page after Replace or Clear. Nothing of the user's is removed. [[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]] steps 11 and 12 show what happens.
 - **The name field does not work.** A React Native `TextInput` inside the plugin screen, and the device's on-screen keyboard for it, have never been tried.
 
 ## Mitigation

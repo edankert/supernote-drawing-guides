@@ -5,11 +5,11 @@ title: "Drawing many lines may be too slow, or undo may remove only one"
 status: open
 owner: user:edwin
 created: 2026-12-09
-updated: 2026-12-15
+updated: 2026-12-22
 source: ["https://docs.supernote.com/en/api-reference/supernote-plugin/plugin-comm-api/insert-geometry.md"]
 likelihood: medium
 impact: medium
-mitigation: ["[[TASK-0003-Run-On-Device]]", "[[TASK-0011-Guides-On-Own-Layer]]"]
+mitigation: ["[[TASK-0003-Run-On-Device]]", "[[TASK-0011-Guides-On-Own-Layer]]", "[[TASK-0125-Perspective-Guides-Are-Drawn-As-Pen-Strokes]]", "[[TASK-0126-Composition-Guides-Are-Drawn-As-Pen-Strokes]]", "[[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]]"]
 related: ["[[FEAT-0001-One-Point-Prototype]]", "[[FEAT-0002-Two-And-Three-Point]]", "[[FEAT-0003-Curved-Guides]]", "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]", "[[RISK-0003-New-SDK-Calls]]"]
 ---
 
@@ -19,6 +19,7 @@ related: ["[[FEAT-0001-One-Point-Prototype]]", "[[FEAT-0002-Two-And-Three-Point]
 The SDK has no batch insert for shapes, so each guide line is its own `insertGeometry` call. A 3-point grid may need over 100 lines. If each call is slow on e-ink, drawing takes too long. If undo removes one line at a time, a mistaken fan is tedious to remove.
 
 ## Mitigation
+- Built for 2.0.0 (build 1.2.28), not yet timed on the tablet: the lines in a note are pen strokes instead of straight lines ([[TASK-0125-Perspective-Guides-Are-Drawn-As-Pen-Strokes]], [[TASK-0126-Composition-Guides-Are-Drawn-As-Pen-Strokes]]); [[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]] times it on the tablet. In a test of 100 long lines that took 3.8 s instead of 9.9 s, with the same look ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]; supernote-event-probe TST-0018, 2026-12-22).
 - Measured on a Supernote Nomad on 2026-12-09 ([[TST-0002-Fan-Draws-On-Device]]): 24 lines took 7.2 s and 48 lines 17.1 s, and one undo removes one line. Both triggers below fired.
 - Put guides on a layer of their own, so they can be hidden or deleted in one step, and use `insertElements` if it is faster ([[TASK-0011-Guides-On-Own-Layer]], after the probe in [[TASK-0007-Device-Probe-Shapes-And-Layers]]).
 - Curved guides ([[FEAT-0003-Curved-Guides]]) draw each curve as one element with many points, which the probe in [[TASK-0021-Probe-Curves-From-Straight-Pieces]] showed costs the same as one straight line (about 63 ms). Cutting at template lines splits curves into more pieces, so a fish-eye grid may reach 50 to 70 elements, about 4 to 6 s.

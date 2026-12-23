@@ -425,7 +425,8 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       // On a full page with no "Guides" layer the fan goes on the layer picked, and Replace removes only the plugin's own
       // guides on it over the whole page, never the whole layer (TASK-0095, RISK-0005).
       const onPicked = fanPicksLayer(layers) && typeof layerPick === 'number';
-      const drawn = await whileAwake(holdMs(fanDrawSeconds(painted.length)), () =>
+      const straightLines = !isNoteFile(page.filePath) || recognition;
+      const drawn = await whileAwake(holdMs(fanDrawSeconds(painted.length, straightLines)), () =>
         drawSegments(
           painted.map(p => p.segment),
           page,
@@ -443,7 +444,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     } finally {
       setBusy(false);
     }
-  }, [page, count, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw]);
+  }, [page, count, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw, recognition]);
 
   /** The layer the guides screen draws on, as chosen in the layer row. */
   const layerChoice: LayerChoice = useMemo(

@@ -1,26 +1,42 @@
 /**
  * Helpers for the draw tests (FEAT-0011, TASK-0087): what a draw put into the in-memory note, and the geometry to judge it.
  *
- * A "guide" is a straight-line element in the plugin's own pen (width 100 or 200, colour 0, 157 or 201), the pen
- * `isPluginGuide` in `src/marks.ts` recognises. A curve is one such element with many points. Everything is compared with a
+ * A "guide" is a pen stroke with the plugin's `pg1` tag, or a straight-line element (a PDF, a recognition note, older
+ * builds) in the plugin's own pen (width 100 or 200, colour 0, 157 or 201), the pen `isPluginGuide` in `src/marks.ts`
+ * recognises. A curve is one element with many points. Everything is compared with a
  * tolerance in page pixels: the plugin rounds each point to a whole pixel, and a vanishing point far off the page turns a
  * half-pixel error at the end of a line into a few pixels where the lines meet.
  */
 import {sdk, type NoteElement, type Pt} from './sdk';
 import type {MarkShape} from '../src/marks';
+import {readTag} from '../src/tag';
 
 /** The thick horizon's pen units at the default line width, 0.05: the next size up, 0.075 (TASK-0079). */
 export const THICK_HORIZON_WIDTH = 144;
 export type Guide = {numInPage?: number; layerNum?: number; colour: number; width: number; points: Pt[]};
 export type RectPx = {left: number; top: number; right: number; bottom: number};
 
-export function isGuideElement(el: NoteElement): boolean {
+/** The pen and points of a straight line or a pen stroke, or null for any other element. */
+function penAndPoints(el: NoteElement): {width: number; colour: number; points: Pt[]} | null {
   const g = el.geometry;
-  return !!g && g.type === 'straightLine' && [100, THICK_HORIZON_WIDTH, 200].includes(g.penWidth as number) && [0, 157, 201].includes(g.penColor as number) && (g.points?.length ?? 0) >= 2;
+  if (g) {
+    return g.type === 'straightLine' ? {width: g.penWidth as number, colour: g.penColor as number, points: (g.points ?? []) as Pt[]} : null;
+  }
+  // An element a draw handed over still holds the SDK's lists; its copy holds arrays.
+  const stroke = (JSON.parse(JSON.stringify(el)) as NoteElement).stroke;
+  return el.type === 0 && stroke ? {width: el.thickness as number, colour: stroke.penColor as number, points: (stroke.points ?? []) as Pt[]} : null;
+}
+
+export function isGuideElement(el: NoteElement): boolean {
+  const pen = penAndPoints(el);
+  if (!pen || (!el.geometry && readTag(el.userData) === null)) {
+    return false;
+  }
+  return [100, THICK_HORIZON_WIDTH, 200].includes(pen.width) && [0, 157, 201].includes(pen.colour) && pen.points.length >= 2;
 }
 
 export function toGuide(el: NoteElement): Guide {
-  return {numInPage: el.numInPage, layerNum: el.layerNum, colour: el.geometry!.penColor as number, width: el.geometry!.penWidth as number, points: el.geometry!.points as Pt[]};
+  return {numInPage: el.numInPage, layerNum: el.layerNum, ...penAndPoints(el)!};
 }
 
 /** Every guide in the note now, on one layer or on all. */

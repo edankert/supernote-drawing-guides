@@ -188,6 +188,7 @@ Where things are:
 - `src/marks.ts`: reads the lasso's shapes as vanishing points, frames and circles.
 - `src/plan.ts`: the perspective screens' choices, texts and rules, also unit-tested.
 - `src/supernote.ts`: the perspective calls to `sn-plugin-lib`.
+- `src/penStrokes.ts`: makes a guide as a pen stroke and reads its points back, for both halves. `src/elementPoints.ts`: where a guide on the page lies, pen stroke or straight line.
 - `src/composition/`: the composition guides, their screens and their calls to `sn-plugin-lib`.
 - `App.tsx`: picks the screen for the button pressed. `index.js`: registers the four buttons.
 - `PluginConfig.json`: the plugin's identity. Keep `pluginID` unchanged, or the device treats a rebuild as a different plugin.

@@ -5,11 +5,13 @@
  *
  * "Fails without the change" marks a test of a new rule; the others pin behaviour that was already right.
  */
+// The stand-in SDK comes first, so the plugin's code below loads against it.
+import {MAIN, BACKGROUND, installFileFetch, lineElement, sdk, type Pt} from '../../test-support/sdk';
 import {lassoMarks, pageStrokeKind} from '../../src/plan';
 import {wallKind, wallsAndCrosses, type ReadElement} from '../../src/panels';
 import {writeTag as writeCompositionTag} from '../../src/composition/plan';
+import {drawGuideLines, removeGuides} from '../../src/composition/supernote';
 import {writeTag} from '../../src/tag';
-import {MAIN, BACKGROUND, installFileFetch, lineElement, sdk, type Pt} from '../../test-support/sdk';
 import {noteNumbers, putMarksInNote} from '../../test-support/draw';
 import {xMark} from '../../test-support/shapes';
 import {forgetModules, mountScreen, unmountAll} from '../../test-support/screen';
@@ -27,9 +29,12 @@ beforeEach(() => {
 });
 afterEach(unmountAll);
 
-/** A line put on the guides layer: in the guide pen unless another pen is given. */
+/** A straight line put on the guides layer: in the guide pen unless another pen is given. */
 const put = (userData: string | undefined, points: Pt[] = [at(100, 2000), at(600, 2000)], pen = {penColor: 201, penWidth: 100}): number =>
   sdk.addElement({...lineElement(GUIDES_ID, points, pen), ...(userData ? {userData} : {})}).numInPage as number;
+/** A pen stroke put on the guides layer, as a composition draw makes it. */
+const putStroke = (userData: string, points: Pt[] = [at(100, 2000), at(600, 2000)], pen = {penColor: 201, penWidth: 100}): number =>
+  sdk.addElement({layerNum: GUIDES_ID, type: 0, thickness: pen.penWidth, geometry: null, userData, stroke: {penColor: pen.penColor, points}}).numInPage as number;
 const onGuides = () => sdk.note.elements.filter(e => e.layerNum === GUIDES_ID);
 const pgNumbers = () => onGuides().filter(e => String(e.userData).startsWith('pg1|')).map(e => e.numInPage as number);
 const calls = (from: number) => sdk.calls.slice(from).map(c => c.name);
@@ -83,7 +88,7 @@ describe('"Draw fan" with composition guides on its layer (fails without the cha
     let kept: number[] = [];
     let untaggedGuide = 0;
     const old = await firstDraw(() => {
-      kept = [put(CG), put(CG, [at(100, 100), at(900, 100)], {penColor: 0, penWidth: 400}), put('fg1|k3x9a2|ball'), put(undefined, [at(100, 2100), at(600, 2100)], {penColor: 0, penWidth: 300})];
+      kept = [putStroke(CG), put(CG, [at(100, 100), at(900, 100)], {penColor: 0, penWidth: 400}), putStroke(CG, [at(100, 100), at(900, 100)], {penColor: 0, penWidth: 400}), put('fg1|k3x9a2|ball'), put(undefined, [at(100, 2100), at(600, 2100)], {penColor: 0, penWidth: 300})];
       untaggedGuide = put(undefined);
     });
     const {from} = await secondDraw(true);
@@ -101,7 +106,7 @@ describe('"Draw fan" with composition guides on its layer (fails without the cha
     let kept = 0;
     await firstDraw(() => {
       sdk.note.elements = sdk.note.elements.filter(e => e.layerNum !== GUIDES_ID);
-      kept = put(CG);
+      kept = putStroke(CG);
     });
     const {from} = await secondDraw(true);
     expect(calls(from)).not.toContain('clearLayerElements');
@@ -113,7 +118,7 @@ describe('"Draw fan" with composition guides on its layer (fails without the cha
   it('when the file refuses the deletion, keeps everything and still draws', async () => {
     let kept = 0;
     const old = await firstDraw(() => {
-      kept = put(CG);
+      kept = putStroke(CG);
     });
     const {from} = await secondDraw(true, () => sdk.fail('PluginFileAPI', 'deleteElements', 1, 'refused'));
     expect(calls(from)).not.toContain('clearLayerElements');
@@ -138,7 +143,7 @@ describe('Replace on the guides screen keeps composition lines (already right)',
   it('through the note\'s file, when a composition line lies among the old guides', async () => {
     let kept = 0;
     const old = await firstDraw(() => {
-      kept = put(CG);
+      kept = putStroke(CG);
     });
     const {from} = await secondDraw(false);
     expect(calls(from)).toContain('deleteElements');
@@ -161,6 +166,45 @@ describe('Replace on the guides screen keeps composition lines (already right)',
       expect(noteNumbers()).not.toContain(n);
     }
   });
+});
+
+describe('the composition half leaves the perspective pen strokes alone (TASK-0126)', () => {
+  const PANEL = {left: 0, top: 0, right: 1920, bottom: 2560};
+  const PAGE = {filePath: '/sdcard/NOTE/Note/test.note', page: 0, size: {width: 1920, height: 2560}};
+  const theirs = () => onGuides().filter(e => String(e.userData).startsWith('pg1|'));
+  const ours = () => onGuides().filter(e => String(e.userData).startsWith('cg1|'));
+  const targets = [{rect: PANEL, region: null}];
+
+  it.each([
+    ['the lasso', false],
+    ['the file', true],
+  ])('Clear and Replace take only composition strokes, by %s', async (_way, refused) => {
+    await firstDraw(() => {
+      putStroke(CG);
+    });
+    const kept = theirs().map(e => e.numInPage);
+    expect(kept.length).toBeGreaterThan(0);
+    expect(theirs().every(e => e.type === 0)).toBe(true);
+    const log = await logOf(async () => {
+      if (refused) {
+        sdk.fail('PluginCommAPI', 'lassoElements', 1, 'refused');
+      }
+      await drawGuideLines([{part: 'thirds', points: [at(100, 1000), at(900, 1000)]}], PAGE, {layer: {kind: 'existing', layerId: GUIDES_ID}, targets, oldGuides: 'replace', style: {penColor: 201, penWidth: 200}});
+      expect(ours().map(e => e.type)).toEqual([0]);
+      expect(theirs().map(e => e.numInPage)).toEqual(kept);
+      if (refused) {
+        sdk.fail('PluginCommAPI', 'lassoElements', 1, 'refused');
+      }
+      await removeGuides(PAGE, {layerId: GUIDES_ID, targets});
+    });
+    expect(ours()).toEqual([]);
+    expect(theirs().map(e => e.numInPage)).toEqual(kept);
+    // The perspective strokes' points are not read: only the composition strokes, the old one and the new one at most.
+    const read = log.flatMap(l => /^CGTIME read the points of (\d+) guide strokes/.exec(l)?.[1] ?? []).map(Number);
+    expect(read.length).toBeGreaterThan(0);
+    expect(kept.length).toBeGreaterThan(2);
+    expect(Math.max(...read)).toBeLessThanOrEqual(2);
+  }, 20000);
 });
 
 describe('composition lines in the lasso are not marks (fails without the change)', () => {

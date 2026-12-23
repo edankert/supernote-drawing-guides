@@ -17,6 +17,7 @@ import {
   type TwoPointsChoice,
 } from './guides';
 import {isCompositionTag, isOtherPluginTag, readTag, type GuidePart, type Tag} from './tag';
+import {elementPoints} from './elementPoints';
 import {WHITE_PEN, tagMarkOf, wallKind, type PanelSources} from './panels';
 import {pageRect, type Point, type Rect, type Segment, type Size} from './perspective';
 
@@ -405,14 +406,16 @@ export type LayerElement = {
   layerNum?: number;
   numInPage?: number;
   geometry?: {points?: {x: number; y: number}[] | null; type?: string; penWidth?: number; penColor?: number} | null;
+  /** The points of one of this plugin's pen strokes, read from the device (`src/penStrokes.ts`); a pen stroke has no geometry. */
+  guidePoints?: {x: number; y: number}[];
   /** The text the element carries; this plugin's own guides hold a tag here (`src/tag.ts`). */
   userData?: unknown;
 };
 
 /**
- * The `numInPage` of each element on the given layer whose straight line lies inside one of the rects: every end
- * point within the rect, give or take `tolerance`. Elements with no layer, no index, no geometry or fewer than two
- * points are left alone, so a surprise from the device never deletes something it should not.
+ * The `numInPage` of each element on the given layer whose line or pen stroke lies inside one of the rects: every
+ * point within the rect, give or take `tolerance`. Elements with no layer, no index or fewer than two known points
+ * (`elementPoints`) are left alone, so a surprise from the device never deletes something it should not.
  */
 export function elementsInsideRects(
   elements: LayerElement[],
@@ -423,7 +426,7 @@ export function elementsInsideRects(
 ): number[] {
   const found: number[] = [];
   for (const el of elements) {
-    const pts = el?.geometry?.points;
+    const pts = elementPoints(el);
     if (el?.layerNum !== layerId || typeof el.numInPage !== 'number' || !Array.isArray(pts) || pts.length < 2) {
       continue;
     }
@@ -446,8 +449,9 @@ export function elementsInsideRects(
 
 /**
  * What to delete before drawing again: the `numInPage` of each of the plugin's own guides on the layer lying inside the
- * rects. A line is the plugin's own when its userData holds a `pg1` tag (any pen), or when it has no tag and is in the
- * guide pen (`isPluginGuide`), as every guide drawn before the tag was. A line with another plugin's tag, such as
+ * rects. A line or pen stroke is the plugin's own when its userData holds a `pg1` tag (any pen), or when it is a straight
+ * line with no tag in the guide pen (`isPluginGuide`), as every guide drawn before the tag was. An untagged pen stroke
+ * is never the plugin's own. A line with another plugin's tag, such as
  * `fg1|…`, stays whatever its pen. A stroke or line of the user's on the same layer, outside the guide pen or outside the
  * rects, stays.
  */
@@ -459,13 +463,13 @@ export function guideElementsToRemove(
   region?: CellGrid | null,
 ): number[] {
   const guides = elements.filter(el => {
-    const g = el?.geometry;
     if (readTag(el?.userData)) {
-      return !!g;
+      return true;
     }
     if (isOtherPluginTag(el?.userData)) {
       return false;
     }
+    const g = el?.geometry;
     return !!g && isPluginGuide({type: g.type ?? '', penWidth: g.penWidth, penColor: g.penColor});
   });
   return elementsInsideRects(guides, layerId, rects, tolerance, region);
@@ -555,7 +559,7 @@ export function oldGuidesLasso(elements: LayerElement[], nums: number[]): OldGui
     return null;
   }
   const tags = old.map(el => readTag(el.userData));
-  const points = old.flatMap(el => el.geometry?.points ?? []);
+  const points = old.flatMap(el => elementPoints(el) ?? []);
   if (tags.some(t => t === null) || points.length < 2) {
     return null;
   }
@@ -1159,8 +1163,13 @@ export type DrawStage = 'template' | 'strokes' | 'panel' | 'save' | 'remove' | '
 export const TEMPLATE_SECONDS_NATIVE = 1;
 /** How long reading the template takes when the module is missing and JavaScript decodes the picture (25 to 26 s on the Nomad). */
 export const TEMPLATE_SECONDS_JS = 26;
-/** How long making one guide with createElement takes, in seconds (83 ms; supernote-event-probe TST-0007). */
-export const MAKE_SECONDS_PER_GUIDE = 0.083;
+/**
+ * How long making one pen-stroke guide and its part of the sticker takes, in seconds. An estimate from supernote-common
+ * REF-0015 until the tablet gives real times (FEAT-0020).
+ */
+export const MAKE_SECONDS_PER_GUIDE = 0.03;
+/** The same for a straight line element, which a PDF and a recognition note still get (83 ms; supernote-event-probe TST-0007). */
+export const STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE = 0.083;
 /**
  * How long a draw waits after it opens another layer, before its next step on the page, in seconds (TASK-0114). The note app
  * loads the note again after the change, which took 0.5 to 0.7 s on the tablet, and drops a sticker sent before it is done.
@@ -1177,9 +1186,9 @@ export const DRAW_STAGES: {stage: DrawStage; seconds: number}[] = [
   {stage: 'panel', seconds: 1},
   {stage: 'save', seconds: 0.5},
   {stage: 'remove', seconds: 3},
-  // TASK-0107: making the guides takes about 83 ms each (8 s for 96), and putting them on the page as one sticker about 0.5 s,
+  // TASK-0107: making the guides takes about 30 ms each (3 s for 96), and putting them on the page as one sticker about 0.5 s,
   // after the 1 s wait for the guides' layer to load (TASK-0114).
-  {stage: 'make', seconds: 8},
+  {stage: 'make', seconds: 3},
   {stage: 'draw', seconds: PLACE_SECONDS},
 ];
 
@@ -1257,19 +1266,19 @@ export const HOLD_REARM_MS = 30_000;
 /** How often the draw checks whether the pattern runs short. */
 export const HOLD_CHECK_MS = 5_000;
 
-/** How long inserting one guide through the note's file usually takes on the device, in seconds (RISK-0002). This is the fallback draw. */
-export const INSERT_SECONDS_PER_GUIDE = 0.175;
+/** How long inserting one pen-stroke guide through the note's file takes, in seconds (FEAT-0020's estimate). This is the fallback draw. */
+export const INSERT_SECONDS_PER_GUIDE = 0.045;
 /** How long clearing the guides layer usually takes on the device, in seconds. */
 export const CLEAR_LAYER_SECONDS = 2;
 
 /**
  * How long a draw of the "Draw fan" button usually takes, in seconds: saving the note, clearing the old guides, making
  * `guides` lines and placing them as one sticker (TASK-0107), with the wait after the guides' layer is opened (TASK-0114).
- * No reload follows; holdMs doubles the estimate and adds 30 s.
+ * No reload follows; holdMs doubles the estimate and adds 30 s. `straightLines` is true for a PDF and a recognition note.
  */
-export function fanDrawSeconds(guides: number): number {
+export function fanDrawSeconds(guides: number, straightLines: boolean = false): number {
   const save = DRAW_STAGES.find(s => s.stage === 'save')?.seconds ?? 0;
-  return save + CLEAR_LAYER_SECONDS + Math.max(1, Math.max(0, guides) * MAKE_SECONDS_PER_GUIDE) + PLACE_SECONDS;
+  return save + CLEAR_LAYER_SECONDS + Math.max(1, Math.max(0, guides) * (straightLines ? STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE : MAKE_SECONDS_PER_GUIDE)) + PLACE_SECONDS;
 }
 
 /**

@@ -1196,19 +1196,23 @@ describe('keeping the tablet awake during a draw (TASK-0070)', () => {
     expect(plan.holdMs(NaN)).toBe(300_000);
   });
   it('estimates a fan from saving, clearing the layer, making each line and placing them as one sticker (TASK-0107, TASK-0114)', () => {
-    // 0.5 s save + 2 s clear + 145 × 0.083 s to make + 1 s wait for the guides' layer to load + 0.5 s to place; no reload step.
-    expect(plan.fanDrawSeconds(145)).toBeCloseTo(0.5 + 2 + 145 * 0.083 + 1 + 0.5, 9);
+    // 0.5 s save + 2 s clear + 145 × 0.03 s to make + 1 s wait for the guides' layer to load + 0.5 s to place; no reload step.
+    expect(plan.fanDrawSeconds(145)).toBeCloseTo(0.5 + 2 + 145 * 0.03 + 1 + 0.5, 9);
+    // A PDF and a recognition note still make straight lines, at 0.083 s each.
+    expect(plan.fanDrawSeconds(145, true)).toBeCloseTo(0.5 + 2 + 145 * 0.083 + 1 + 0.5, 9);
     // Making takes at least a second.
     expect(plan.fanDrawSeconds(0)).toBeCloseTo(5, 9);
     expect(plan.fanDrawSeconds(-3)).toBeCloseTo(5, 9);
-    expect(plan.MAKE_SECONDS_PER_GUIDE).toBe(0.083);
+    expect(plan.MAKE_SECONDS_PER_GUIDE).toBe(0.03);
+    expect(plan.STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE).toBe(0.083);
+    expect(plan.INSERT_SECONDS_PER_GUIDE).toBe(0.045);
     expect(plan.LAYER_LOAD_SECONDS).toBe(1);
     expect(plan.PLACE_SECONDS).toBe(1.5);
     expect(plan.DRAW_STAGES.map(s => s.stage)).toEqual(['template', 'strokes', 'panel', 'save', 'remove', 'make', 'draw']);
     // The placing step on the progress bar counts the wait after the guides' layer is opened.
     expect(plan.DRAW_STAGES.find(s => s.stage === 'draw')?.seconds).toBe(1.5);
     // A full fan of 96 lines and its horizon stays under a minute.
-    expect(plan.holdMs(plan.fanDrawSeconds(145))).toBe(Math.round(2 * (4 + 145 * 0.083) * 1000 + 30_000));
+    expect(plan.holdMs(plan.fanDrawSeconds(500))).toBe(Math.round(2 * (4 + 500 * 0.03) * 1000 + 30_000));
     expect(Number.isInteger(plan.holdMs(plan.fanDrawSeconds(37)))).toBe(true);
   });
   it('plays a pattern that waits the whole hold and then vibrates 1 ms', () => {
@@ -1498,5 +1502,28 @@ describe('"No guide line fits", known before Draw (TASK-0116)', () => {
   it('the page read has its own bar: template, strokes and panel; the draw after it starts on an empty bar', () => {
     expect(READ_STAGES).toEqual(['template', 'strokes', 'panel']);
     expect(FINDING_PANEL_STEP).toBe('Finding the panel');
+  });
+});
+
+describe('pen-stroke guides, whose points were read into guidePoints (FEAT-0020)', () => {
+  const rect = {left: 0, top: 0, right: 1000, bottom: 1000};
+  const stroke = (numInPage: number, userData: string | undefined, guidePoints: {x: number; y: number}[]) => ({numInPage, layerNum: 2, userData, guidePoints});
+  const inside = [{x: 10, y: 10}, {x: 500, y: 500}];
+  const tagged = 'pg1|k3x9a2|guide';
+
+  it('guideElementsToRemove takes a tagged stroke inside the rects, and no other stroke', () => {
+    const els = [
+      stroke(1, tagged, inside),
+      stroke(2, tagged, [{x: 10, y: 10}, {x: 1500, y: 500}]),
+      stroke(3, undefined, inside),
+      stroke(4, 'fg1|k3x9a2|ball', inside),
+      stroke(5, tagged, []),
+    ];
+    expect(guideElementsToRemove(els, 2, [rect])).toEqual([1]);
+  });
+
+  it('oldGuidesLasso puts its rectangle round the points of the strokes', () => {
+    const els = [stroke(1, tagged, inside), stroke(2, tagged, [{x: 100, y: 40}, {x: 700, y: 900}])];
+    expect(plan.oldGuidesLasso(els, [1, 2])).toEqual({rect: {left: 0, top: 0, right: 720, bottom: 920}, count: 2, ids: ['k3x9a2']});
   });
 });

@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["node_modules/sn-plugin-lib/lib/typescript/src/sdk/PluginFileAPI.d.ts"]
 likelihood: medium
 impact: medium
-mitigation: ["[[TASK-0007-Device-Probe-Shapes-And-Layers]]", "[[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]", "[[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]", "[[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]"]
+mitigation: ["[[TASK-0007-Device-Probe-Shapes-And-Layers]]", "[[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]", "[[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]", "[[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]", "[[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]]"]
 related: ["[[FEAT-0002-Two-And-Three-Point]]", "[[RISK-0002-Line-Insert-Speed]]"]
 ---
 
@@ -29,7 +29,8 @@ related: ["[[FEAT-0002-Two-And-Three-Point]]", "[[RISK-0002-Line-Insert-Speed]]"
 ## New calls planned for 2.0.0 (2026-12-18)
 - [[FEAT-0015-Undo-A-Drawing-With-One-Tap]] draws through a sticker: `createElement`, `convertElement2Sticker`, `insertSticker`, `getLassoRect`, `resizeLassoRect`, `setLassoBoxState`, and `modifyLayers` to open the guides' layer before and the user's layer after. Replace adds `lassoElements`, `getLassoElements` and `deleteLassoElements`. supernote-event-probe measured the sticker route on an A5 X2 (TST-0007 and TST-0008); it has not run in this plugin, and what `modifyLayers` does to the undo list is not known. Each draw writes and deletes one sticker file in the plugin's own folder (`getPluginDirPath`). A failed call falls back to today's route.
 - [[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]] calls `insertPageElements` in a real-time recognition note, where it has never run. The note may refuse it, or read the lines as handwriting.
-- Both are first tried on the tablet in the one 2.0.0 tablet session, on the build that ships: [[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]] and [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]. Edwin chose one sitting only on 2026-12-18, so the early tries (TASK-0105 and TASK-0109) are cancelled. A failure there switches the sticker route off, or takes the recognition-note draw back out, before the release.
+- [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]] makes guides as pen strokes: `createElement(0)`, `setRange` on the points, pressures and `flagDraw` lists, and `size` and `getRange` to read old guides back. supernote-event-probe ran them on an A5 X2 (its TST-0018, 2026-12-22), but this plugin has not. A refused call stops the draw with a message. [[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]] tries them.
+- The first two are first tried on the tablet in the one 2.0.0 tablet session, on the build that ships: [[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]] and [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]. Edwin chose one sitting only on 2026-12-18, so the early tries (TASK-0105 and TASK-0109) are cancelled. A failure there switches the sticker route off, or takes the recognition-note draw back out, before the release.
 
 ## Mitigation
 - Probe every call on the Supernote before building on it ([[TASK-0007-Device-Probe-Shapes-And-Layers]]).

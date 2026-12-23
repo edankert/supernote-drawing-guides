@@ -1001,6 +1001,9 @@ describe('the screens', () => {
     mockDevice.guidesLayer = true;
     mockDevice.elements = [...mockDevice.elements, ...box(40, 0, 1000, 200, 1700, 1000)];
   };
+  /** The same guides as pen strokes, as the page read gives them: no `geometry`, the points in `guidePoints`. */
+  const asStrokes = (els: ReturnType<typeof drawnLine>[]) =>
+    els.map(r => ({...r, straight: false, el: {...r.el, geometry: null, stroke: {penColor: 0}, guidePoints: r.points}}) as unknown as ReturnType<typeof drawnLine>);
   const inA = () => drawnThirds(500, 3, 200, 200, 800, 1000);
   const inB = () => drawnThirds(600, 3, 1000, 200, 1700, 1000);
   const numsOf = (els: {el: {numInPage: number}}[]) => els.map(r => r.el.numInPage);
@@ -1019,9 +1022,11 @@ describe('the screens', () => {
   const middlesOf = (els: {points: {x: number; y: number}[]}[]) => els.map(r => ({x: Math.round((r.points[0].x + r.points[1].x) / 4), y: Math.round((r.points[0].y + r.points[1].y) / 4)}));
   const drawOpts = (k: number) => mockDevice.draws[k].opts as unknown as {targets: {rect: Rect}[]; cleared: {rect: Rect}[]; oldGuides: string};
 
-  it('Clear on a panel whose guides are drawn makes no device call: the selection empties, Draw turns on, and white paint covers those guides', async () => {
+  const guideKinds = [['straight lines', (els: ReturnType<typeof drawnLine>[]) => els], ['pen strokes', asStrokes]] as const;
+
+  it.each(guideKinds)('Clear on a panel whose guides are drawn as %s makes no device call: the selection empties, Draw turns on, and white paint covers those guides', async (_kind, as) => {
     twoPanelsWithGuidesLayer();
-    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB()];
+    mockDevice.elements = [...mockDevice.elements, ...as(inA()), ...as(inB())];
     await open(BUTTON_PICK_PANEL);
     // Nothing is set up in this opening, yet Clear all is on, and Clear on panel A. Draw is off.
     expect(rowButtons()).toEqual([
@@ -1190,11 +1195,10 @@ describe('the screens', () => {
     expect(mockDevice.removed).toEqual([]);
   });
 
-  it('Clear all marks every panel with drawn guides; Draw then takes their tagged lines on the picked layer and no other line', async () => {
+  it.each(guideKinds)('Clear all marks every panel with drawn %s; Draw then takes the tagged ones on the picked layer and nothing else', async (_kind, as) => {
     twoPanelsWithGuidesLayer();
-    const untagged = drawnLine(700, 3, 300, 300, 500, 300, '');
-    const otherLayer = drawnLine(701, 0, 1100, 300, 1300, 300);
-    mockDevice.elements = [...mockDevice.elements, ...inA(), ...inB(), untagged, otherLayer];
+    const [untagged, otherLayer] = as([drawnLine(700, 3, 300, 300, 500, 300, ''), drawnLine(701, 0, 1100, 300, 1300, 300)]);
+    mockDevice.elements = [...mockDevice.elements, ...as(inA()), ...as(inB()), untagged, otherLayer];
     await open(BUTTON_PICK_PANEL);
     await pressRow('Clear all');
     expect(mockDevice.clears).toEqual([]);

@@ -14,6 +14,12 @@
  * - A new element gets the next `numInPage`, one above the highest ever used on the page, so a deleted number never returns.
  * - `insertLayer` puts the new layer at the top of the list, above every other layer. The background layer stays last.
  * - `getLayers` and `getElements` answer copies, so code that changes an answer does not change the note.
+ * - Pen strokes (FEAT-0020): `createElement(0)` gives an element with three lists that behave as the SDK's
+ *   `ElementDataAccessor`: `setRange` on an empty list inserts every value, a fraction of a point is cut off, `size` of an
+ *   empty list is -1 and `getRange` past the end gives nothing. The note keeps plain arrays, and `getElements` and
+ *   `getLassoElements` hand out lists again. The list calls are recorded as `ElementDataAccessor` calls.
+ * - `lassoElements` takes a pen stroke only when it lies wholly inside the rectangle, and a straight line when the rectangle
+ *   touches it (supernote-event-probe TST-0018).
  * - Stickers (TASK-0107): `convertElement2Sticker` keeps the elements under the sticker path (and a file there), `insertSticker` puts them
  *   on the open layer, whatever layer they name, as one pending selection in the middle of the page, 8 px wider on every side.
  *   `getLassoRect` answers that box, `resizeLassoRect` moves it, `setLassoBoxState(2)` closes it. `modifyLayers` makes one layer the open one.
@@ -69,6 +75,27 @@ export const BACKGROUND: NoteLayer = {name: 'Background Layer', layerId: -1, isV
 export const MAIN: NoteLayer = {name: 'Main Layer', layerId: 0, isVisible: true};
 /** How long the note loads again after a change of layer, unless a test sets another time: the longest seen on the tablet (TASK-0114). */
 export const DEFAULT_LAYER_LOAD_MS = 700;
+
+/** True when the line from a to b has a part inside the rectangle. */
+function touches(a: Pt, b: Pt, r: {left: number; top: number; right: number; bottom: number}): boolean {
+  let from = 0;
+  let to = 1;
+  for (const [p, d, low, high] of [[a.x, b.x - a.x, r.left, r.right], [a.y, b.y - a.y, r.top, r.bottom]]) {
+    if (d === 0) {
+      if (p < low || p > high) {
+        return false;
+      }
+      continue;
+    }
+    const t = [(low - p) / d, (high - p) / d].sort((m, n) => m - n);
+    from = Math.max(from, t[0]);
+    to = Math.min(to, t[1]);
+  }
+  return from <= to;
+}
+
+/** Where an element lies: the points of its geometry, or of its pen stroke. */
+const pointsOfElement = (el: NoteElement): Pt[] => (el.geometry?.points ?? (el.stroke?.points as Pt[] | undefined) ?? []) as Pt[];
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const ok = <T,>(result: T) => ({success: true, result});
@@ -153,6 +180,37 @@ export function createSdk() {
     } catch (e) {
       return Promise.reject(e);
     }
+  }
+
+  /**
+   * One list of a pen stroke, as the SDK's `ElementDataAccessor`. It turns into its plain array when the element is copied
+   * (`toJSON`), so the note and a sticker file hold arrays.
+   */
+  function pointList(listName: string, values: unknown[]) {
+    const asStored = (v: unknown): unknown => (v && typeof v === 'object' ? {x: Math.trunc((v as Pt).x), y: Math.trunc((v as Pt).y)} : v);
+    return {
+      size: () => call('ElementDataAccessor', 'size', [listName], () => (values.length === 0 ? -1 : values.length)).then(n => (typeof n === 'number' ? n : -1)),
+      getRange: (start: number, count: number) =>
+        call('ElementDataAccessor', 'getRange', [listName, start, count], () => (start + count > values.length ? [] : clone(values.slice(start, start + count)))).then(r => (Array.isArray(r) ? r : [])),
+      setRange: (start: number, end: number, given: unknown[]) =>
+        call('ElementDataAccessor', 'setRange', [listName, start, end, clone(given)], () => {
+          values.splice(values.length === 0 ? 0 : start, values.length === 0 ? 0 : end - start + 1, ...given.map(asStored));
+          return true;
+        }).then(r => r === true),
+      toJSON: () => values,
+    };
+  }
+
+  /** A copy of an element as the device hands it out: a pen stroke's arrays become lists. */
+  function handOut(el: unknown): unknown {
+    const copy = clone(el) as {stroke?: Record<string, unknown> | null};
+    const stroke = copy?.stroke;
+    if (stroke && Array.isArray(stroke.points)) {
+      for (const list of ['points', 'pressures', 'flagDraw']) {
+        stroke[list] = pointList(list, (stroke[list] as unknown[] | undefined) ?? []);
+      }
+    }
+    return copy;
   }
 
   const sdk = {
@@ -321,7 +379,10 @@ export function createSdk() {
           selected = note.elements
             .filter(e => lassoEveryLayer || e.layerNum === open)
             .filter(e => {
-              const pts = ((e.geometry?.points ?? (e.stroke?.points as Pt[] | undefined)) ?? []) as Pt[];
+              const pts = pointsOfElement(e);
+              if (e.geometry?.points) {
+                return pts.some((p, i) => touches(p, pts[i + 1] ?? p, r));
+              }
               return pts.length > 0 && pts.every(p => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
             })
             .map(e => e.numInPage as number);
@@ -330,16 +391,28 @@ export function createSdk() {
       getLassoElements: (...args: unknown[]) =>
         call('PluginCommAPI', 'getLassoElements', args, () => {
           if (lassoElements !== null) {
-            return ok(clone(lassoElements));
+            return ok(lassoElements.map(handOut));
           }
           if (selected.length > 0) {
-            return ok(clone(note.elements.filter(e => selected.includes(e.numInPage as number))));
+            return ok(note.elements.filter(e => selected.includes(e.numInPage as number)).map(handOut));
           }
           return {success: false, error: {code: 500, message: 'no lasso elements'}};
         }),
       recycleElement: (...args: unknown[]) => call('PluginCommAPI', 'recycleElement', args, () => true),
       /** A blank element, as the device makes one; the plugin fills in the layer, page and geometry. */
-      createElement: (...args: unknown[]) => call('PluginCommAPI', 'createElement', args, () => ok({type: args[0] as number})),
+      createElement: (...args: unknown[]) =>
+        call('PluginCommAPI', 'createElement', args, () =>
+          ok(
+            args[0] === 0
+              ? {
+                  type: 0,
+                  geometry: null,
+                  stroke: {penType: 0, penColor: 0, points: pointList('points', []), pressures: pointList('pressures', []), flagDraw: pointList('flagDraw', [])},
+                  recognizeResult: {predict_name: 'others'},
+                }
+              : {type: args[0] as number},
+          ),
+        ),
       reloadFile: (...args: unknown[]) => call('PluginCommAPI', 'reloadFile', args, () => ok(true)),
       convertElement2Sticker: (...args: unknown[]) =>
         call('PluginCommAPI', 'convertElement2Sticker', args, () => {
@@ -366,7 +439,7 @@ export function createSdk() {
           }
           const open = note.layers.find(l => l.isCurrentLayer)?.layerId ?? 0;
           placed = held.map(el => sdk.addElement({...el, layerNum: open}).numInPage as number);
-          const pts = held.flatMap(el => (el.geometry?.points as Pt[] | undefined) ?? []);
+          const pts = held.flatMap(pointsOfElement);
           const w = Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x)) + 16;
           const h = Math.max(...pts.map(p => p.y)) - Math.min(...pts.map(p => p.y)) + 16;
           const left = Math.round((note.size.width - w) / 2);
@@ -431,7 +504,7 @@ export function createSdk() {
           return ok(true);
         }),
       getElements: (...args: unknown[]) =>
-        call('PluginFileAPI', 'getElements', args, () => ok(clone([...note.elements].sort((a, b) => (a.numInPage ?? 0) - (b.numInPage ?? 0))))),
+        call('PluginFileAPI', 'getElements', args, () => ok([...note.elements].sort((a, b) => (a.numInPage ?? 0) - (b.numInPage ?? 0)).map(handOut))),
       insertLayer: (...args: unknown[]) =>
         call('PluginFileAPI', 'insertLayer', args, () => {
           const layer = args[2] as NoteLayer;

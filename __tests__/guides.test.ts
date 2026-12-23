@@ -364,15 +364,15 @@ describe('curved guides', () => {
   const near = (p: Point, q: Point, tol = 0.01) => expect(dist(p, q)).toBeLessThan(tol);
   const dirOf = (c: Point[]) => Math.atan2(c[c.length - 1].y - c[0].y, c[c.length - 1].x - c[0].x);
 
-  it('an arc passes through its two ends and its middle point, with 33 points', () => {
+  it('an arc passes through its two ends and its middle point, which is the middle of its list', () => {
     const a = {x: 0, y: 0};
     const m = {x: 50, y: 30};
     const b = {x: 100, y: 0};
     const arc = arcThrough(a, m, b);
-    expect(arc).toHaveLength(33);
-    near(arc[0], a);
-    near(arc[16], m);
-    near(arc[32], b);
+    expect(arc.length % 2).toBe(1);
+    expect(arc[0]).toEqual(a);
+    expect(arc[(arc.length - 1) / 2]).toEqual(m);
+    expect(arc[arc.length - 1]).toEqual(b);
     // every point lies on one circle, centred on the perpendicular bisector at y = (30^2 - 50^2) / 60
     const ds = arc.map(p => dist(p, {x: 50, y: (30 * 30 - 50 * 50) / 60}));
     expect(Math.max(...ds) - Math.min(...ds)).toBeLessThan(1e-6);
@@ -387,18 +387,18 @@ describe('curved guides', () => {
   describe('fishEyeGuides', () => {
     const lines = fishEyeGuides(centre, R, 24, 'straight');
     const all = [...lines.horizons, ...lines.others];
-    it('draws 32 spokes at 24 lines (the straight fan\'s rule, TASK-0066) and two families of 13 arcs, 33 points each', () => {
+    it('draws 32 spokes at 24 lines (the straight fan\'s rule, TASK-0066) and two families of 13 arcs', () => {
       const spokes = lines.others.filter(c => c.length === 2 && dist(c[0], centre) < 1e-9);
       expect(spokes).toHaveLength(32);
-      const arcs = all.filter(c => c.length === 33);
+      const arcs = all.filter(c => c.length > 2);
       expect(arcs).toHaveLength(24);
       expect(all.filter(c => c.length === 2 && !(dist(c[0], centre) < 1e-9))).toHaveLength(2);
     });
     it('every arc ends on the circle and passes through its middle point', () => {
-      for (const c of all.filter(k => k.length === 33)) {
+      for (const c of all.filter(k => k.length > 2)) {
         near({x: 0, y: dist(c[0], centre)}, {x: 0, y: R}, 1e-6);
-        near({x: 0, y: dist(c[32], centre)}, {x: 0, y: R}, 1e-6);
-        expect(dist(c[16], centre)).toBeLessThanOrEqual(R);
+        near({x: 0, y: dist(c[c.length - 1], centre)}, {x: 0, y: R}, 1e-6);
+        expect(dist(c[(c.length - 1) / 2], centre)).toBeLessThanOrEqual(R);
         for (const p of c) {
           expect(dist(p, centre)).toBeLessThanOrEqual(R + 1e-6);
         }
@@ -423,8 +423,8 @@ describe('curved guides', () => {
         const sign = bend === 'upright' ? 1 : -1;
         spokes.forEach((s, i) => {
           const theta = dirs[i];
-          // It leaves the centre in its own direction (no bunching): the first step turns by at most BEND_MAX_TURN / 256.
-          expect(Math.abs(wrap(angle(s[1]) - theta))).toBeLessThan(BEND_MAX_TURN / 256 + 1e-9);
+          // It leaves the centre in its own direction (no bunching): the turn grows with the square of the distance.
+          expect(Math.abs(wrap(angle(s[1]) - theta))).toBeLessThan(BEND_MAX_TURN * (dist(s[1], centre) / R) ** 2 + 1e-9);
           // The far end is on the circle, and its angle from the horizon has grown (upright) or shrunk (horizon) by the turn.
           const end = s[s.length - 1];
           expect(dist(end, centre)).toBeCloseTo(R, 6);
@@ -548,11 +548,13 @@ describe('curved guides', () => {
       const bottom = {x: 700, y: 1400};
       const throughTB = lines.others.filter(c => dist(c[0], top) < 1e-6 && dist(c[c.length - 1], bottom) < 1e-6);
       expect(throughTB).toHaveLength(13);
-      for (const c of [...throughPQ, ...throughTB].filter(k => k.length === 33)) {
-        const mid = {x: (c[0].x + c[32].x) / 2, y: (c[0].y + c[32].y) / 2};
+      for (const c of [...throughPQ, ...throughTB].filter(k => k.length > 2)) {
+        const end = c[c.length - 1];
+        const half = c[Math.floor(c.length / 2)];
+        const mid = {x: (c[0].x + end.x) / 2, y: (c[0].y + end.y) / 2};
         // the middle is on the perpendicular bisector of the ends
-        expect(Math.abs(dist(c[16], c[0]) - dist(c[16], c[32]))).toBeLessThan(3);
-        expect(dist(c[16], mid)).toBeGreaterThan(0);
+        expect(Math.abs(dist(half, c[0]) - dist(half, end))).toBeLessThan(3);
+        expect(dist(half, mid)).toBeGreaterThan(0);
       }
       expect(lines.others).toContainEqual([top, bottom]);
     });
@@ -1087,16 +1089,11 @@ describe('fish-eye guides with the floor grid', () => {
   const snapCurve = (k: Point[]): Point[] => k.map(p => ({x: snap(p.x), y: snap(p.y)}));
   const keyOf = (k: Point[]) => k.map(p => snap(p.x) + ',' + snap(p.y)).join(' ');
   /**
-   * The saved fixture holds the old evenly spread spokes; TASK-0066 changed only the spokes, so the comparisons below use
+   * The saved fixture holds the old evenly spread spokes; TASK-0066 changed only the spokes, so the comparison below uses
    * its arcs: every curve that does not start at the centre `c` (all spokes start there; no arc does).
    */
   const startsAt = (k: Point[], c: Point) => k[0].x === c.x && k[0].y === c.y;
   const arcsOnly = (lines: CurvedLines, c: Point): CurvedLines => ({horizons: lines.horizons.map(snapCurve), others: lines.others.filter(k => !startsAt(k, c)).map(snapCurve)});
-  /** The fixture's arcs with today's spokes (those of `now`) in place of the old ones. */
-  const withSpokesOf = (old: CurvedLines, now: CurvedLines, c: Point): CurvedLines => ({
-    horizons: old.horizons,
-    others: [...arcsOnly(old, c).others, ...now.others.filter(k => startsAt(k, c))],
-  });
 
   /**
    * The note's rule written out again here, apart from the code, with plain trigonometry: the arc through (px, py) has its
@@ -1188,13 +1185,13 @@ describe('fish-eye guides with the floor grid', () => {
     const small = {x: 600, y: 800};
     // The fixture's old spokes are left out of the comparison: TASK-0066 replaced them.
     expect(arcsOnly(before.panelStraight, point).others.length).toBe(before.panelStraight.others.length - 20);
-    expect(arcsOnly(curvedGuides([point], fishPanel, 24)!, point)).toEqual(arcsOnly(before.panelStraight, point));
-    expect(arcsOnly(curvedGuides([point], fishPanel, 24, {spokes: 'straight', floorGrid: false})!, point)).toEqual(arcsOnly(before.panelStraight, point));
-    expect(arcsOnly(curvedGuides([point], fishPanel, 24, {spokes: 'straight', floorGrid: false, tilt: 0})!, point)).toEqual(arcsOnly(before.panelStraight, point));
-    expect(arcsOnly(curvedGuides([point], fishPanel, 24, {spokes: 'bent', floorGrid: false})!, point)).toEqual(arcsOnly(before.panelBent, point));
-    expect(arcsOnly(curvedGuides([{x: 700, y: 900}], fishPage, 24, {circle: {centre: small, radius: 300}, floorGrid: false})!, small)).toEqual(arcsOnly(before.smallCircle, small));
-    expect(arcsOnly(fishEyeGuides(c, 400, 12, 'straight'), c)).toEqual(arcsOnly(before.unclipped, c));
-    expect(arcsOnly(fishEyeGuides(c, 400, 12, 'straight', undefined, false, 0), c)).toEqual(arcsOnly(before.unclipped, c));
+    expectSameShape(arcsOnly(curvedGuides([point], fishPanel, 24)!, point), arcsOnly(before.panelStraight, point));
+    expectSameShape(arcsOnly(curvedGuides([point], fishPanel, 24, {spokes: 'straight', floorGrid: false})!, point), arcsOnly(before.panelStraight, point));
+    expectSameShape(arcsOnly(curvedGuides([point], fishPanel, 24, {spokes: 'straight', floorGrid: false, tilt: 0})!, point), arcsOnly(before.panelStraight, point));
+    expectSameShape(arcsOnly(curvedGuides([point], fishPanel, 24, {spokes: 'bent', floorGrid: false})!, point), arcsOnly(before.panelBent, point));
+    expectSameShape(arcsOnly(curvedGuides([{x: 700, y: 900}], fishPage, 24, {circle: {centre: small, radius: 300}, floorGrid: false})!, small), arcsOnly(before.smallCircle, small));
+    expectSameShape(arcsOnly(fishEyeGuides(c, 400, 12, 'straight'), c), arcsOnly(before.unclipped, c));
+    expectSameShape(arcsOnly(fishEyeGuides(c, 400, 12, 'straight', undefined, false, 0), c), arcsOnly(before.unclipped, c));
   });
 
   it('without a panel: Q is the circle\'s lowest point, arc 1 crosses halfway at 12 lines, and only the arcs below are replaced', () => {
@@ -1208,10 +1205,11 @@ describe('fish-eye guides with the floor grid', () => {
     expectWalk(across, 400, expectedAcross(400, 0, 400, 12));
     const on = fishEyeGuides(c, 400, 12, 'straight', undefined, true);
     // Each new arc runs from the far left point to the far right point through (x, y + d_j); arc 0 (the circle) is not drawn.
-    const added = on.others.filter(k => k.length === 33 && k[0].x === 300 && k[0].y === 800 && k[32].x === 1100 && k[16].y > 800);
+    const mid = (k: Point[]) => k[(k.length - 1) / 2];
+    const added = on.others.filter(k => k.length > 2 && k[0].x === 300 && k[0].y === 800 && k[k.length - 1].x === 1100 && mid(k).y > 800);
     expect(added).toHaveLength(across.ds.length);
-    added.forEach((k, j) => expect(k[16].y - 800).toBeCloseTo(across.ds[j], 9));
-    expectSwapped(withSpokesOf(before.unclipped, fishEyeGuides(c, 400, 12, 'straight'), c), on, evenArcs(c, 400, 12, 1), acrossArcs(c, 400, across.ds));
+    added.forEach((k, j) => expect(mid(k).y - 800).toBeCloseTo(across.ds[j], 9));
+    expectSwapped(fishEyeGuides(c, 400, 12, 'straight'), on, evenArcs(c, 400, 12, 1), acrossArcs(c, 400, across.ds));
   });
 
   for (const spokes of ['straight', 'bent'] as const) {
@@ -1271,7 +1269,7 @@ describe('fish-eye guides with the floor grid', () => {
     const on = curvedGuides([{x: 700, y: 900}], fishPage, 24, {circle: {centre: c, radius: 300}, floorGrid: true})!;
     const clip = (ks: Point[][]) => ks.flatMap(k => clipCurve(k, fishPage));
     const off = curvedGuides([{x: 700, y: 900}], fishPage, 24, {circle: {centre: c, radius: 300}})!;
-    expectSwapped(withSpokesOf(before.smallCircle, off, c), on, clip(evenArcs(c, 300, 24, 1)), clip(acrossArcs(c, 300, across.ds)));
+    expectSwapped(off, on, clip(evenArcs(c, 300, 24, 1)), clip(acrossArcs(c, 300, across.ds)));
   });
 
   it('with both bottom corners inside the circle, Q is the one whose arc crosses the upright line lower', () => {
@@ -1473,14 +1471,14 @@ describe('the 4-point grid with the floor grid (TASK-0063)', () => {
   }
 
   it('with the flag off, the guides are exactly those drawn before TASK-0063', () => {
-    expect(bare(fourPointGuides({x: 180, y: 420}, {x: 1540, y: 420}, comic, 24))).toEqual(before.level);
-    expect(bare(fourPointGuides({x: 180, y: 420}, {x: 1540, y: 420}, comic, 24, false))).toEqual(before.level);
-    expect(bare(fourPointGuides({x: 180, y: 520}, {x: 1540, y: 340}, comic, 24, false))).toEqual(before.tilted);
-    expect(bare(fourPointGuides({x: 340, y: 900}, {x: 1260, y: 900}, tall, 24, false))).toEqual(before.tall);
-    expect(bare(fourPointGuides({x: 200, y: 1000}, {x: 1200, y: 1000}, above, 24, false))).toEqual(before.ceiling);
-    expect(bare(fourPointGuides({x: 200, y: 900}, {x: 1200, y: 800}, fpPage, 12, false))).toEqual(before.page12);
-    expect(bare(curvedGuides([{x: 200, y: 900}, {x: 1200, y: 900}], fpPage, 24, {twoPoints: 'ends'})!)).toEqual(before.curvedEnds);
-    expect(bare(curvedGuides([{x: 200, y: 900}, {x: 1200, y: 900}], fpPage, 24, {twoPoints: 'ends', floorGrid: false})!)).toEqual(before.curvedEnds);
+    expectSameShape(bare(fourPointGuides({x: 180, y: 420}, {x: 1540, y: 420}, comic, 24)), before.level);
+    expectSameShape(bare(fourPointGuides({x: 180, y: 420}, {x: 1540, y: 420}, comic, 24, false)), before.level);
+    expectSameShape(bare(fourPointGuides({x: 180, y: 520}, {x: 1540, y: 340}, comic, 24, false)), before.tilted);
+    expectSameShape(bare(fourPointGuides({x: 340, y: 900}, {x: 1260, y: 900}, tall, 24, false)), before.tall);
+    expectSameShape(bare(fourPointGuides({x: 200, y: 1000}, {x: 1200, y: 1000}, above, 24, false)), before.ceiling);
+    expectSameShape(bare(fourPointGuides({x: 200, y: 900}, {x: 1200, y: 800}, fpPage, 12, false)), before.page12);
+    expectSameShape(bare(curvedGuides([{x: 200, y: 900}, {x: 1200, y: 900}], fpPage, 24, {twoPoints: 'ends'})!), before.curvedEnds);
+    expectSameShape(bare(curvedGuides([{x: 200, y: 900}, {x: 1200, y: 900}], fpPage, 24, {twoPoints: 'ends', floorGrid: false})!), before.curvedEnds);
   });
 
   it('a level pair in a comic panel: Q is the bottom left corner pulled onto the circle, and the six arcs below give way to 13', () => {
@@ -1504,7 +1502,7 @@ describe('the 4-point grid with the floor grid (TASK-0063)', () => {
     arcsAt(p, q, across.ds).forEach((k, j) => {
       expect(k[0]).toEqual(p);
       expect(k[k.length - 1]).toEqual(q);
-      expect(k[16].y - 420).toBeCloseTo(across.ds[j], 9);
+      expect(k[(k.length - 1) / 2].y - 420).toBeCloseTo(across.ds[j], 9);
     });
     expect(count(off)).toBe(31);
     expect(count(on)).toBe(37);
@@ -1589,7 +1587,7 @@ describe('the 4-point grid with the floor grid (TASK-0063)', () => {
     const level = [{x: 200, y: 900}, {x: 1200, y: 900}];
     expect(curvedGuides(level, fpPage, 24, {floorGrid: true})).toEqual(curvedGuides(level, fpPage, 24));
     expect(curvedGuides(level, fpPage, 24, {twoPoints: 'ends', floorGrid: true})).toEqual(fourPointGuides(level[0], level[1], fpPage, 24, true));
-    expect(curvedGuides(level, fpPage, 24, {twoPoints: 'ends', floorGrid: true})).not.toEqual(before.curvedEnds);
+    expect(curvedGuides(level, fpPage, 24, {twoPoints: 'ends', floorGrid: true})).not.toEqual(curvedGuides(level, fpPage, 24, {twoPoints: 'ends'}));
   });
 
   it('gives no floor arcs for points closer than 2 px or a zero count', () => {
@@ -1797,8 +1795,32 @@ describe('fish-eye spokes closer near the horizon, and a tilted fish-eye horizon
   });
 });
 
+/**
+ * Checks that `now` holds the same curves as `before`, in the same order. The saved fixtures hold each curve with the
+ * number of points it had before TASK-0127, so the check is one of distance: each point of either curve is within 3.5 px
+ * of the other's straight pieces. Where a flat curve meets the panel's edge, the cut end moves up to 3 px along the edge.
+ */
+function expectSameShape(now: {horizons: Point[][]; others: Point[][]}, before: {horizons: Point[][]; others: Point[][]}) {
+  const toCurve = (p: Point, curve: Point[]) =>
+    Math.min(
+      ...curve.slice(1).map((b, i) => {
+        const a = curve[i];
+        const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+        const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / len2));
+        return Math.hypot(p.x - a.x - t * (b.x - a.x), p.y - a.y - t * (b.y - a.y));
+      }),
+    );
+  for (const family of ['horizons', 'others'] as const) {
+    expect(now[family]).toHaveLength(before[family].length);
+    now[family].forEach((curve, i) => {
+      const old = before[family][i];
+      expect(Math.max(...curve.map(p => toCurve(p, old)), ...old.map(p => toCurve(p, curve)))).toBeLessThan(3.5);
+    });
+  }
+}
+
 /** The lines of a curved set without their parts, as the saved fixtures hold them. */
-function bare(lines: CurvedLines): {horizons: unknown[]; others: unknown[]} {
+function bare(lines: CurvedLines): {horizons: Point[][]; others: Point[][]} {
   return {horizons: lines.horizons, others: lines.others};
 }
 
@@ -1835,5 +1857,69 @@ describe('the part of every guide line (TASK-0073)', () => {
     expect(box.parts).toHaveLength(box.others.length);
     expect(kinds(box)).toEqual(['guide', 'vertical']);
     expect(paintCurves(fish, 201, 157).filter(p => p.part === 'horizon')).toHaveLength(fish.horizons.length);
+  });
+});
+
+// TASK-0127: a pen stroke may be drawn straight from point to point, so the straight pieces must stay near the curve.
+describe('curved guides have enough points to look round', () => {
+  const dist = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y);
+  const toPiece = (p: Point, a: Point, b: Point) => {
+    const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / len2));
+    return dist(p, {x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y)});
+  };
+  /** How far the straight pieces through `points` are from the curve `at`, t from 0 to 1, at its worst. */
+  const off = (points: Point[], at: (t: number) => Point) => {
+    let worst = 0;
+    for (let i = 0; i <= 4000; i++) {
+      const p = at(i / 4000);
+      let near = Infinity;
+      for (let j = 0; j + 1 < points.length; j++) {
+        near = Math.min(near, toPiece(p, points[j], points[j + 1]));
+      }
+      worst = Math.max(worst, near);
+    }
+    return worst;
+  };
+  /** An arc of `sweep` radians on a circle of radius r around (1000, 1000), from the angle 0.3. */
+  const arcOf = (r: number, sweep: number) => {
+    const at = (t: number) => ({x: 1000 + r * Math.cos(0.3 + sweep * t), y: 1000 + r * Math.sin(0.3 + sweep * t)});
+    return {at, points: arcThrough(at(0), at(0.5), at(1))};
+  };
+  // Radii from a small panel's to a full page's (1600 is half its diagonal), and a flat arc with a very large radius.
+  const ARCS: [number, number][] = [[20, 3], [150, 1.6], [960, 3.1], [1600, 3.1], [2560, 1.5], [20000, 0.12]];
+
+  it.each(ARCS)('an arc of radius %d turning %d radians is within 0.25 px, with no more points than that takes', (r, sweep) => {
+    const {at, points} = arcOf(r, sweep);
+    expect(off(points, at)).toBeLessThanOrEqual(0.25);
+    // Two pieces fewer (the number stays even) would be too far off.
+    const fewer = points.length - 3;
+    expect(r * (1 - Math.cos(sweep / (2 * fewer)))).toBeGreaterThan(0.25);
+  });
+
+  it('a small arc gets fewer points than a large one', () => {
+    expect(arcOf(20, 3).points.length).toBeLessThan(arcOf(1600, 3).points.length);
+  });
+
+  // A small panel's circle, one across a full page, and one to its corners.
+  it.each([100, 960, 1600])('bent spokes of radius %d are within 0.25 px, in either direction', radius => {
+    const centre = {x: 960, y: 1280};
+    for (const bend of ['upright', 'horizon'] as const) {
+      const sign = bend === 'upright' ? 1 : -1;
+      const spokes = fishEyeGuides(centre, radius, 24, 'bent', undefined, false, 0, bend).others.filter(c => dist(c[0], centre) < 1e-9);
+      expect(spokes).toHaveLength(32);
+      for (const spoke of spokes) {
+        // The spoke's end lies at theta + turn, with turn = BEND_MAX_TURN x sin(2 theta): solve for theta.
+        const end = spoke[spoke.length - 1];
+        const endAngle = Math.atan2(end.y - centre.y, end.x - centre.x);
+        let theta = endAngle;
+        for (let i = 0; i < 60; i++) {
+          theta = endAngle - sign * BEND_MAX_TURN * Math.sin(2 * theta);
+        }
+        const turn = sign * BEND_MAX_TURN * Math.sin(2 * theta);
+        const at = (t: number) => ({x: centre.x + radius * t * Math.cos(theta + turn * t * t), y: centre.y + radius * t * Math.sin(theta + turn * t * t)});
+        expect(off(spoke, at)).toBeLessThanOrEqual(0.25);
+      }
+    }
   });
 });

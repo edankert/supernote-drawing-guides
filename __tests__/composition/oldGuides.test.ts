@@ -16,6 +16,11 @@ describe('old guides inside each target', () => {
   it('removes an old guide that lies inside a target and belongs to this plugin', () => {
     expect(oldGuideNumbers([el(1, 'cg1|aaaaaa|thirds')], 1, [box], 'newnew')).toEqual([1]);
   });
+  it('removes pen strokes and straight lines alike, and leaves a stroke whose points were not read', () => {
+    const penStroke = (num: number, guidePoints?: typeof pts): LayerElement => ({numInPage: num, layerNum: 1, userData: 'cg1|aaaaaa|thirds', geometry: null, guidePoints});
+    expect(oldGuideNumbers([el(1, 'cg1|aaaaaa|thirds'), penStroke(2, pts), penStroke(3), penStroke(4, [])], 1, [box], 'newnew')).toEqual([1, 2]);
+    expect(oldGuideNumbers([penStroke(2, [pts[0], {x: 300, y: 190}])], 1, [box], 'newnew')).toEqual([]);
+  });
   it('removes nothing of a drawing that was just made', () => {
     expect(oldGuideNumbers([el(1, 'cg1|newnew|thirds')], 1, [box], 'newnew')).toEqual([]);
   });
