@@ -308,7 +308,7 @@ export function guideDescription(guide: GuideId): string {
 }
 
 /** The title of the page that sets one panel's guides. */
-export const GUIDE_PAGE_TITLE = 'Guides for this panel';
+export const GUIDE_PAGE_TITLE = 'Guides For This Panel';
 /** The label of the main page's one button, which draws the guides of every panel. */
 export const DRAW_BUTTON_LABEL = 'Draw';
 /** The title of the main page. */
@@ -317,13 +317,17 @@ export const SUBPAGE_TITLES = {layer: 'Layer'};
 
 export const READING_SELECTION_MESSAGE = 'Reading the selection…';
 export const NO_SELECTION_MESSAGE = 'Nothing is selected. Lasso something inside a panel, or its border, and try again.';
-export const PANEL_LAYERS_TITLE = 'Panel layers';
+/** The name of the main page's row, and the title of the page it opens. */
+export const PANEL_LAYERS_ROW = 'Panel layers';
+export const PANEL_LAYERS_TITLE = 'Panel Layers';
 export const READING_LINES_MESSAGE = 'Reading the lines on the page…';
 export const PICTURE_WAITING_MESSAGE = 'Making the picture of the page…';
 /** Shown while the panel under a tap is looked for. */
 export const PANEL_SEARCH_MESSAGE = 'Looking for the panel…';
 export const READING_TEMPLATE_MESSAGE = 'Reading the template…';
 export const DRAWING_MESSAGE = 'Drawing…';
+/** The title while Draw only takes guides away. */
+export const CLEARING_TITLE = 'Clearing…';
 export const NO_LINES_MESSAGE = 'No guide line fits inside the panel.';
 
 // ---- Tags on the lines ----------------------------------------------------------------------------------------------
@@ -1164,7 +1168,7 @@ export function leaveGuidePage<K>(book: PanelBook, point: Point, settings: Panel
 /** The texts of the row under the picture, and the sentence under the preview of several panels. */
 export const GUIDES_BUTTON_LABEL = 'Guides';
 export const CLEAR_BUTTON_LABEL = 'Clear';
-export const CLEAR_ALL_BUTTON_LABEL = 'Clear all';
+export const CLEAR_ALL_BUTTON_LABEL = 'Clear All';
 export const SEVERAL_PANELS_SENTENCE = 'Each panel gets these guides in its own shape.';
 
 /** What the row under the picture says: "No panel selected", "1 panel selected", "3 panels selected". */
@@ -1172,9 +1176,9 @@ export function selectionText(count: number): string {
   return count === 0 ? 'No panel selected' : count === 1 ? '1 panel selected' : `${count} panels selected`;
 }
 
-/** The title of the guide page: "Guides for this panel" for one panel, "Guides for 3 panels" for several. */
+/** The title of the guide page: "Guides For This Panel" for one panel, "Guides For 3 Panels" for several. */
 export function guidePageTitle(count: number): string {
-  return count > 1 ? `Guides for ${count} panels` : GUIDE_PAGE_TITLE;
+  return count > 1 ? `Guides For ${count} Panels` : GUIDE_PAGE_TITLE;
 }
 
 /**

@@ -38,7 +38,7 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.29 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.30 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page D uses the blank template, with no template lines. Page E uses a template with boxes, for example the comic template.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "A frame" is four straight lines whose ends meet at the corners. Each step that draws a frame uses a free part of page D.
@@ -52,12 +52,12 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 3. Lasso the same frame and X again, tap "Perspective guides", and choose "Spokes: Bent".
 4. Tap "Draw".
 5. Lasso the same frame and X again, and tap "Perspective guides".
-6. Close the screen with ✕. On page D, draw a new frame with two small Xs at the same height, near its left and right edges. Lasso them with the frame and tap "Perspective guides".
+6. Tap "Cancel". On page D, draw a new frame with two small Xs at the same height, near its left and right edges. Lasso them with the frame and tap "Perspective guides".
 7. Choose "Type: 4-point" and tap "Draw".
 8. In a new frame, draw two Xs with the right X a little higher than the left. Draw guides from them with "Type: 4-point".
 9. Lasso the frame of step 6 with its two Xs again, tap "Perspective guides", choose "Type: 2-point" and tap "Draw".
 10. In a new frame, draw four Xs. Lasso them with the frame and tap "Perspective guides".
-11. Choose "Lines: Straight", then "Lines: Curved" again, and close the screen with ✕.
+11. Choose "Lines: Straight", then "Lines: Curved" again, and tap "Cancel".
 12. In a new frame, draw three Xs in a wide, flat triangle: two low Xs far apart and one X not far above them. Draw guides from them.
 13. On page E, draw one X inside a box of the template. Draw guides from it.
 14. On page D, draw a box in perspective with two vanishing points: one face, its top and bottom edges slanting towards each other. Lasso it, tap "Perspective guides", choose "Type: 2-point" and tap "Draw".

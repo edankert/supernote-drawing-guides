@@ -31,6 +31,7 @@ Drawing Guides is a Supernote plugin that draws perspective guides and compositi
 - `App.tsx`: the only button listener; picks the screen for the button pressed.
 - `src/PerspectiveScreen.tsx`: the perspective guides screen and the fan screen.
 - `src/composition/`: the composition guides. `CompositionScreen.tsx` is the main page, `GuidePage.tsx` the guide page, `Preview.tsx` the lines over a picture, `guides.ts` the lines of each guide, `plan.ts` the choices, texts and rules, `supernote.ts` its calls to `sn-plugin-lib`.
+- `src/Look.tsx`: the look of Supernote's own Sticker plugin that every screen uses: the title bar, the status band under it, the ticks and tick boxes, and the sizes and colours. It imports nothing of this plugin, so the other plugins copy it unchanged.
 - `src/PanelPicker.tsx`: the picture of the page and its rows, used by the composition screens.
 - `src/geometry.ts`: points, rectangles and the fitting of a picture, used by both halves.
 - `src/marks.ts`: reads lassoed lines as vanishing points and frames, and tells the plugin's own guides from the user's lines.

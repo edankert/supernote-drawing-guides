@@ -72,7 +72,7 @@ describe('the list of a page', () => {
   it('draws the bar with a line across its top, so it reads as the edge of the list', () => {
     lay();
     const bar = StyleSheet.flatten(bars()[0].parent!.props.style);
-    expect(bar.borderTopWidth).toBeGreaterThanOrEqual(2);
+    expect(bar.borderTopWidth).toBe(1);
     expect(bar.borderTopColor).toBe('#000000');
     expect(bar.left).toBe(0);
     expect(bar.right).toBe(0);

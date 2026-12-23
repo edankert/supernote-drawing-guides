@@ -72,11 +72,11 @@ describe('the list of a page', () => {
     expect(bar.bottom).toBe(0);
   });
 
-  it('draws the bar white with a 2-thick black line across its top, so it reads as the edge of the list', () => {
+  it('draws the bar white with a 1-thick black line across its top, so it reads as the edge of the list', () => {
     lay();
     const bar = StyleSheet.flatten(bars()[0].parent!.props.style);
     expect(bar.backgroundColor).toBe('#ffffff');
-    expect(bar.borderTopWidth).toBe(2);
+    expect(bar.borderTopWidth).toBe(1);
     expect(bar.borderTopColor).toBe('#000000');
     expect(bar.left).toBe(0);
     expect(bar.right).toBe(0);

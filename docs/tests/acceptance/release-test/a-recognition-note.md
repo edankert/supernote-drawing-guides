@@ -48,7 +48,7 @@ Start: the recognition note is open, and nothing was drawn in it by the plugin.
    - `TST-0016.5`
 6. Tap undo once and look. Then tap it once more and look again.
    - `TST-0016.6`
-7. Tap "Perspective" in the toolbar, read the rows, and tap "Draw fan".
+7. Tap "Perspective" in the toolbar, read the rows, and tap "Draw Fan".
    - `TST-0016.7`
 
 ## Not covered here

@@ -423,7 +423,7 @@ export class Screen {
    */
   async waitForDrawEnd(maxMs: number = 20000): Promise<void> {
     const closed = sdk.callsTo('closePluginView').length;
-    const label = this.hasButton('Draw fan') ? 'Draw fan' : 'Draw';
+    const label = this.hasButton('Draw Fan') ? 'Draw Fan' : 'Draw';
     const until = Date.now() + maxMs;    for (;;) {
       await this.bundle.TR.act(async () => {
         await new Promise<void>(resolve => setTimeout(resolve, 5));

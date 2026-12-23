@@ -177,7 +177,7 @@ describe('part 1: straight guides', () => {
     noteWith(marks);
     expect(sdk.note.layers.some(l => l.name === 'Guides')).toBe(false);
     const screen = await open(marks);
-    expect(screen.has('Found 1 vanishing point.')).toBe(true);
+    expect(screen.hasPart('Found 1 vanishing point.')).toBe(true);
     await draw(screen);
 
     expect(sdk.callsTo('insertLayer')).toHaveLength(1);
@@ -205,7 +205,7 @@ describe('part 1: straight guides', () => {
     putMarksInNote(second);
     const points = [at(200, 2200), at(1720, 2200)];
     const screen = await open(second);
-    expect(screen.has('Found 2 vanishing points.')).toBe(true);
+    expect(screen.hasPart('Found 2 vanishing points.')).toBe(true);
     await draw(screen);
 
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(oldNumbers));
@@ -508,7 +508,7 @@ describe('part 1: straight guides', () => {
     const points = boxFacePoints();
     noteWith(marks);
     const screen = await open(marks);
-    expect(screen.has('A box: 2 vanishing points, both off the page.')).toBe(true);
+    expect(screen.hasPart('A box: 2 vanishing points, both off the page.')).toBe(true);
     await draw(screen);
 
     expect(points.some(offPage)).toBe(true);
@@ -524,7 +524,7 @@ describe('part 1: straight guides', () => {
     const points = boxCornerPoints();
     noteWith(marks);
     const screen = await open(marks);
-    expect(screen.has('A box: 3 vanishing points, all off the page.')).toBe(true);
+    expect(screen.hasPart('A box: 3 vanishing points, all off the page.')).toBe(true);
     await draw(screen);
 
     const sorted = sortGuides(lastInserted(), points, 4);
@@ -542,7 +542,7 @@ describe('part 1: straight guides', () => {
     const [, , , , wordElement] = putMarksInNote(marks as Parameters<typeof putMarksInNote>[0]).slice(0, 5);
     const wordNumber = wordElement.numInPage as number;
     const screen = await open(marks);
-    expect(screen.has('A box: 2 vanishing points, both off the page.')).toBe(true);
+    expect(screen.hasPart('A box: 2 vanishing points, both off the page.')).toBe(true);
     await draw(screen);
     const sorted = sortGuides(lastInserted(), boxFacePoints(), 3);
     expect(sorted.rest).toEqual([]);
@@ -752,7 +752,7 @@ describe('part 2: curved guides', () => {
     const marks = boxCorner(960, 1300, 0.3);
     noteWith(marks);
     const screen = await open(marks);
-    expect(screen.has('A box: 3 vanishing points, all on the page.')).toBe(true);
+    expect(screen.hasPart('A box: 3 vanishing points, all on the page.')).toBe(true);
     await screen.press('Curved');
     await draw(screen);
 
@@ -989,7 +989,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     const screen = await mountScreen();
     await screen.pressFan();
-    await screen.press('Draw fan');
+    await screen.press('Draw Fan');
     await screen.waitForDrawEnd();
 
     expect(sdk.callsTo('closePluginView')).toHaveLength(1);
@@ -1003,7 +1003,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     const screen = await mountScreen();
     await screen.pressFan();
     await screen.pickFrom('Line width', '1.0');
-    await screen.press('Draw fan');
+    await screen.press('Draw Fan');
     await screen.waitForDrawEnd();
 
     const inserted = lastInserted();
@@ -1042,7 +1042,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
       const screen = await mountScreen();
       await screen.pressFan();
       await screen.press('Keep', 'Old guides');
-      await screen.press('Draw fan');
+      await screen.press('Draw Fan');
       await screen.waitForDrawEnd();
     });
 
@@ -1058,7 +1058,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     const log = await logOf(async () => {
       screen = await mountScreen();
       await screen.pressFan();
-      await screen.press('Draw fan');
+      await screen.press('Draw Fan');
       await screen.waitForDrawEnd();
     });
 
@@ -1067,7 +1067,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     expect(screen!.sentence(INSERT_REFUSED_MESSAGE)).toBe(INSERT_REFUSED_MESSAGE);
     expect(screen!.hasPart('no room')).toBe(false);
     expect(log).toContain('PGERR insertElements failed: no room (code 1)');
-    expect(screen!.isDisabled('Draw fan')).toBe(false);
+    expect(screen!.isDisabled('Draw Fan')).toBe(false);
   });
 
   it('TST-0005.31 (step 65, computer part): the fan screen takes the old guides off the "Guides" layer with the lasso, and the note keeps only the fan, which meets near (960, 1024)', async () => {
@@ -1081,7 +1081,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     sdk.setLasso([]);
     const screen = await mountScreen();
     await screen.pressFan();
-    await screen.press('Draw fan');
+    await screen.press('Draw Fan');
     await screen.waitForDrawEnd();
 
     expect(sdk.callsTo('clearLayerElements')).toHaveLength(0);
@@ -1117,7 +1117,7 @@ describe('the fan screen on a full page with no "Guides" layer (TASK-0095)', () 
     const screen = await mountScreen();
     await screen.pressFan();
     expect(screen.rowValue('Layer')).toBe('Sketch');
-    await screen.press('Draw fan');
+    await screen.press('Draw Fan');
     await screen.waitForDrawEnd();
 
     expect(sdk.callsTo('closePluginView')).toHaveLength(1);
@@ -1133,7 +1133,7 @@ describe('the fan screen on a full page with no "Guides" layer (TASK-0095)', () 
     const mine = userLine();
     const first = await mountScreen();
     await first.pressFan();
-    await first.press('Draw fan');
+    await first.press('Draw Fan');
     await first.waitForDrawEnd();
     const earlier = noteGuides(3).map(g => g.numInPage as number);
     expect(earlier.length).toBeGreaterThan(24);
@@ -1141,7 +1141,7 @@ describe('the fan screen on a full page with no "Guides" layer (TASK-0095)', () 
 
     const screen = await mountScreen();
     await screen.pressFan();
-    await screen.press('Draw fan');
+    await screen.press('Draw Fan');
     await screen.waitForDrawEnd();
 
     expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(earlier));
@@ -1158,7 +1158,7 @@ describe('the fan screen on a full page with no "Guides" layer (TASK-0095)', () 
     await screen.pressFan();
     await screen.press('Layer');
     await screen.press('Ink');
-    await screen.press('Draw fan');
+    await screen.press('Draw Fan');
     await screen.waitForDrawEnd();
 
     expect(noteGuides(2).length).toBe(lastInserted().length);
@@ -1447,7 +1447,7 @@ describe('every guide line carries the pg1 tag (TASK-0073)', () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     const screen = await mountScreen();
     await screen.pressFan();
-    await screen.press('Draw fan');
+    await screen.press('Draw Fan');
     await screen.waitForDrawEnd();
     const tags = tagsIn(guideElements(GUIDES_ID));
     expect(tags.length).toBeGreaterThan(24);
@@ -1611,7 +1611,7 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
         const screen = await mountScreen();
         await screen.pressFan();
         from = sdk.calls.length;
-        await screen.press('Draw fan');
+        await screen.press('Draw Fan');
         await screen.waitForDrawEnd();
       });
       return {old, from, said: afterDrawLine(log)};

@@ -55,9 +55,21 @@ Decided on 2026-12-22, with the reasons in [[CHG-20261222-Guides-Are-Drawn-As-Pe
 - **Next:** Edwin makes the page with old guides, installs 1.2.29 and walks `docs/tests/acceptance/RELEASE-TEST.md` from top to bottom. After it the agent reads the draw times and any fallback used from the device log, fills the ledger, and does the open boxes above.
 - **Set aside:** pen strokes in a PDF and in a real-time recognition note, because they were never tried there. New fallbacks for a refused pen stroke: the draw stops with the message the plugin already has. Reopening [[TST-0002-Fan-Draws-On-Device]] and [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], for the reasons in [[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]].
 - **Edwin's words:** "Implement FEAT-0020 fully'", and on fallbacks, the same day: "we do not need the fallback mechanisms".
+- **Also waiting, not part of this task (2026-12-23):** cockpit card 459911c9d164 asks Edwin two things about matching Supernote's own Sticker plugin: where the main button and the way out go, and which plugin changes first. The rules and the suggestions per plugin are in `supernote-plugins-common`, REF-0008 and REF-0018, not committed there. No plugin code was changed for it. If the answer is "Drawing Guides, before 2.0.0", the release-test page has to be changed before the tablet session, so Edwin should answer the card first.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-23 (user:edwin)
 > FEAT-0020 (guides as pen strokes, build 1.2.28) is finished on the computer but not committed. Should I commit it before your tablet session?
 > → Accept — option 1: Yes, on main, no push (Recommended): The code, tests and notes of FEAT-0020 and the version change to 1.2.28 go on main. The release-test page then also lists what changed on the note page. The folder .claude/worktrees stays out. Nothing goes to GitHub.
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-23 (user:edwin)
+> 2 questions
+> → Accept:
+> 1. Supernote's New Sticker page has "Cancel" at the left and "Create" at the right of the black title bar, with no ✕ and no button at the bottom. Should our plugins do the same? → As Supernote does (Recommended): "Cancel" replaces ✕, so there is still one way out. "Draw", "Fill" or "Merge" moves from the bottom of the page to the right of the title bar. The message line and the progress squares stay at the bottom. This replaces your rule of 2026-12-12, "x is enough".
+> 2. Which plugin should get Supernote's look first? I would file the task in that plugin's repo; you judge it on the tablet before the others follow. → All of them before we release them.
+
+### Handoff update (2026-12-23, the session waits for a new build)
+- **Done:** Edwin wants Supernote's look in every plugin before its release (card 459911c9d164), so all screens are being rebuilt in [[TASK-0131-The-Screens-Take-Over-Supernotes-Look]].
+- **Next:** the tablet session runs on the build of [[TASK-0132-The-New-Look-Runs-On-The-Tablet]], not on 1.2.29. That build is 1.2.30, in `MyStyle` since 2026-12-23, and the release-test page names it.
+- **Open for Edwin:** nothing before that build. The page with guides of the old version still has to be made before any 2.0.0 build is installed.

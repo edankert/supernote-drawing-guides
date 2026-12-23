@@ -122,8 +122,8 @@ afterEach(() => {
 });
 
 const OPENS: [string, number, string, string][] = [
-  ['Perspective', BUTTON_DRAW, 'One-point perspective', 'p:page'],
-  ['Perspective guides', BUTTON_GUIDES, 'Perspective guides', 'p:lasso'],
+  ['Perspective', BUTTON_DRAW, 'One-Point Perspective', 'p:page'],
+  ['Perspective guides', BUTTON_GUIDES, 'Perspective Guides', 'p:lasso'],
   ['Composition guides', BUTTON_PICK_PANEL, SCREEN_TITLE, 'c:page'],
   ['Composition', BUTTON_COMPOSITION, SCREEN_TITLE, 'c:page'],
 ];
@@ -206,7 +206,7 @@ describe('a screen that went away changes nothing', () => {
     const later = () => mockCalls.filter(c => ['c:picture', 'c:elements', 'c:template'].includes(c));
     const before = later();
     await release(held);
-    expect(title()).toBe('One-point perspective');
+    expect(title()).toBe('One-Point Perspective');
     expect(texts()).toEqual(shown);
     expect(later()).toEqual(before);
   });
@@ -230,7 +230,7 @@ describe('a screen that went away changes nothing', () => {
     await mount();
     await press(BUTTON_DRAW);
     mockHeld.add('p:draw');
-    await tap('Draw fan');
+    await tap('Draw Fan');
     expect(count('p:draw')).toBe(1);
     await press(next);
     await release('p:draw');
@@ -243,7 +243,7 @@ describe('a screen that went away changes nothing', () => {
   it('a fan draw left on its screen still closes the plugin', async () => {
     await mount();
     await press(BUTTON_DRAW);
-    await tap('Draw fan');
+    await tap('Draw Fan');
     await drawEnds();
     expect(count('p:close')).toBe(1);
   });

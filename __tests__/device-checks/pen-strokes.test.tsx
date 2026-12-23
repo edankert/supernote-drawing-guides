@@ -74,7 +74,7 @@ async function fan(): Promise<void> {
   sdk.setLasso([]);
   const screen = await mountScreen();
   await screen.pressFan();
-  await draw(screen, 'Draw fan');
+  await draw(screen, 'Draw Fan');
 }
 
 describe('what a draw in a standard note makes', () => {

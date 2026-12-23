@@ -33,7 +33,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0007-Drawn-Panels-On-
 Several tasks of 2.0.0 ask for a look on the tablet that no acceptance check held. This check collects those looks, so the release test prints them and each gets a result. Every step comes from a task that is still open; the table below names it.
 
 ## Setup
-- Drawing Guides 1.2.29 is installed on the Supernote.
+- Drawing Guides 1.2.30 is installed on the Supernote.
 - Page H uses the template of Edwin's Sketchbook note, in a copy of that note. On "Main Layer" it holds an X near the middle and, beside it, a closed square of four straight lines. A layer "Sketch" holds one stroke.
 - Page G uses the comic template with four horizontal boxes, and all four are empty.
 - Page D is the page of [[TST-0007-Drawn-Panels-On-Device]]: box 1 is split by a straight line, and boxes 2 and 3 are joined with white pen.
@@ -63,13 +63,13 @@ Several tasks of 2.0.0 ask for a look on the tablet that no acceptance check hel
 18. In a PDF, draw guides from an X and tap undo once.
 19. On a page with the ruled template, one with the dotted template and one with the grid template, draw an X and draw guides from it.
 20. Take the USB cable out. Lasso three Xs, set "Number of lines" to 96 and "Lines: Curved", tap "Draw", and leave the tablet alone.
-21. Tap "Perspective", tap "Draw fan", and leave the tablet alone. Then put the cable back in.
+21. Tap "Perspective", tap "Draw Fan", and leave the tablet alone. Then put the cable back in.
 
 ## Expect
 - Step 1: The plugin's page shows the whole description, down to "Composition: in a note, tap Composition guides."
 - Step 2: The list shows "Perspective guides" whole, with the box icon.
-- Step 3: The bar has only ‹, and no ✕. The ‹ is about as wide, tall and thick as the ✕ of the guides screen.
-- Step 4: This page too has only ‹, and no ✕.
+- Step 3: The bar is white and has only ‹, about as big as the ‹ on the Supernote's own pages.
+- Step 4: This page too has a white bar with only ‹.
 - Step 5: The "Panel edges" row names the ticked sources on one line.
 - Step 6: The guides stay out of the closed square.
 - Step 7: The guides fill the frame of the Sketchbook template and stop at it.
@@ -93,7 +93,7 @@ Nobody at the tablet needs to do anything for these, except keep a screen open u
 
 - **Step 1:** a screenshot. The page has the Supernote's own back icon, to compare with the plugin's ‹.
 - **Step 2:** a screenshot, to replace `docs/images/lasso-draw-guides.png`. If the old label "Draw guides" still shows, restart the plugin and look again.
-- **Steps 3, 4 and 9:** a screenshot of each page, and one of the guides screen. The sizes of ‹ and ✕ go in [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
+- **Steps 3, 4 and 9:** a screenshot of each page. The size of ‹ goes in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. Until 2026-12-23 step 3 compared ‹ with the ✕ of the guides screen; [[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]] took the ✕ away and gave ‹ the size of Supernote's own.
 - **Step 10:** the id of the new layer, from the device log. It also goes in `../supernote-plugins-common/docs/reference/REF-0002-Layers.md`.
 - **Step 11:** the log line that counts the removed guides with a tag (`PGLOG removed`).
 - **Step 15:** a screenshot, and the draw times at 0.05 and at 2.0.

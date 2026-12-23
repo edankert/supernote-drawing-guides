@@ -30,7 +30,7 @@ Edwin installs the merged plugin on the Supernote and checks that both kinds of 
 - [ ] What the run shows about undo and layers is passed on for `../supernote-plugins-common` (its REF-0002 and REF-0004), which still waits for it from Composition Guides' TASK-0009.
 
 ## Notes
-- Build for the sitting: 1.2.29 (versionCode 105), `DrawingGuides.snplg`, md5 `bddae16e4e37cf1107165a05eb891cd1`, copied to `MyStyle` on 2026-12-23 with `npm run install:device`. It has guides drawn as pen strokes ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]) and a new icon for the plugin ([[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]). It replaces 1.2.28 and holds everything in 1.2.25 to 1.2.27, so none of them needs to be installed or tried first.
+- Build for the sitting, since later on 2026-12-23: 1.2.30, with the new look ([[TASK-0132-The-New-Look-Runs-On-The-Tablet]]). Before it: 1.2.29 (versionCode 105), `DrawingGuides.snplg`, md5 `bddae16e4e37cf1107165a05eb891cd1`, copied to `MyStyle` on 2026-12-23 with `npm run install:device`. It has guides drawn as pen strokes ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]) and a new icon for the plugin ([[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]). It replaces 1.2.28 and holds everything in 1.2.25 to 1.2.27, so none of them needs to be installed or tried first.
 - The old `PerspectiveGuides.snplg` and `CompositionGuides.snplg` can still be in `MyStyle`. Edwin picks `DrawingGuides.snplg`, and removes the old files if he wants to.
 - With a USB cable, the agent reads the device log after the run. In it, "native decode N ms" comes from `PerspectiveTemplateDecoder` for both kinds of guides.
 
@@ -70,3 +70,8 @@ Edwin installs the merged plugin on the Supernote and checks that both kinds of 
 - **Done:** the plugin has an icon of its own, and the four buttons keep theirs ([[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]). 1.2.29 with it is in `MyStyle` in place of 1.2.28. Steps 2 and 3 of [[TST-0018-Drawing-Guides-On-Device]] now also look at the icons.
 - **Next:** as in the update above, on 1.2.29.
 - **Edwin's words:** "The plugins icon should also change but the individual button icons should not change."
+
+### Handoff update (2026-12-23, the session waits for a new build)
+- **Done:** Edwin wants Supernote's look in every plugin before its release (card 459911c9d164), so all screens are being rebuilt in [[TASK-0131-The-Screens-Take-Over-Supernotes-Look]].
+- **Next:** the tablet session runs on the build of [[TASK-0132-The-New-Look-Runs-On-The-Tablet]], not on 1.2.29. That build is 1.2.30, in `MyStyle` since 2026-12-23, and the release-test page names it.
+- **Open for Edwin:** nothing before that build. The page with guides of the old version still has to be made before any 2.0.0 build is installed.

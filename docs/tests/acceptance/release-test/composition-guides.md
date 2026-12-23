@@ -86,7 +86,7 @@ Start: the note shows the guides of all three panels.
 
 Start: the note shows guides in all three panels.
 
-17. Tap "Composition guides", pick the edge panel, and tap "Clear". Close with ✕ and look at the note.
+17. Tap "Composition guides", pick the edge panel, and tap "Clear". Tap "Cancel" and look at the note.
    - `TST-0019.13`
 18. Tap "Composition guides", pick the edge panel and the tall panel, tap "Clear", and tap "Draw".
    - `TST-0019.14`

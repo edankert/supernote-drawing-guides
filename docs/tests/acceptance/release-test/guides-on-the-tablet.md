@@ -46,7 +46,7 @@ The steps of TST-0003, TST-0004 and TST-0005 that only the tablet can show, and 
 - [rows] Change a row on the guides screen only when a step says so. If "Lines" shows "Curved" at the start, choose "Straight" once.
 - [page-a] Copy your Sketchbook note. Page A is a new page of the copy, with its usual template; the frame of that template counts as the page edge. Draw a small X near the middle on "Main Layer", and keep the top and bottom quarters empty. Add a layer "Sketch" with a few strokes away from the X, then make "Main Layer" current again.
 - [page-b] Page B of the same note uses the blank template. Draw one face of a box in perspective in the middle: its top and bottom edges slant towards each other.
-- [pdf] Use the PDF of the last section, with the small X on a blank page.
+- [pdf] Use the PDF of the first section, with the small X on a blank page.
 - [page-c] Page C uses the comic template with four horizontal boxes. The plugin must not have read that template since it was installed. Draw a small X in box 1 and two crosses on a horizon in box 2.
 
 ## Steps
@@ -95,7 +95,7 @@ Start: page A has no "Guides" layer, and the Layers panel is closed.
    - `TST-0005.21`
 17. Lasso the X, tap the "Layer" row, tap "+ New layer", and tap the name field. Then close the screen.
    - `TST-0005.23`
-18. Tap "Perspective" in the toolbar and tap "Draw fan".
+18. Tap "Perspective" in the toolbar and tap "Draw Fan".
    - `TST-0005.30`
    - `TST-0005.31`
 
@@ -106,7 +106,7 @@ Start: page A has the layers "Guides" and "Sketch".
 19. In the Layers panel, delete "Guides" and add layers until it refuses another. Make "Main Layer" current.
 20. Lasso the X, tap the "Layer" row, tap "+ New layer", choose "Main Layer", tap ‹, and tap "Draw".
    - `TST-0005.28`
-21. Tap "Perspective" in the toolbar, read the "Layer" row, and tap "Draw fan".
+21. Tap "Perspective" in the toolbar, read the "Layer" row, and tap "Draw Fan".
    - `TST-0005.34`
 22. Lasso the X, keep "Old guides" on Replace, and tap "Draw". Then tap undo twice.
    - `TST-0017.10`
@@ -125,7 +125,7 @@ Start: page B shows the box face.
 
 Start: page C is open, and "Main Layer" is current.
 
-26. Lasso the X in box 1 and watch the line above "Draw". Then choose "Curved" on "Lines" and tap "Draw".
+26. Lasso the X in box 1 and watch the line under the title bar. Choose "Curved" and tap "Draw".
    - `TST-0004.13`
    - `TST-0005.9`
 
@@ -149,7 +149,7 @@ Start: page C shows the curved guides in box 1.
    - `TST-0017.7`
 34. Draw guides from the crosses with "Straight", "Keep" and "Line width" 2.0. Tap undo once, then redo once.
    - `TST-0017.8`
-35. Tap "Perspective", set "Line width" to 0.05 and "Old guides" to Replace, and tap "Draw fan". Tap undo once.
+35. Tap "Perspective", set "Line width" to 0.05 and "Old guides" to Replace, and tap "Draw Fan". Tap undo once.
    - `TST-0017.9`
 
 ### The guides screen as a whole

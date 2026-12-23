@@ -60,11 +60,11 @@ Start: page 1 of the copied note is open.
 9. Lasso the crosses again, with some of the new lines inside the lasso, and tap "Perspective guides".
 10. Change "Number of lines", keep "Old guides" on Replace, and tap "Draw".
    - `TST-0018.6`
-11. Tap "Perspective", keep Replace, and tap "Draw fan". Then tap undo once and redo once.
+11. Tap "Perspective", keep Replace, and tap "Draw Fan". Then tap undo once and redo once.
    - `TST-0018.7`
 12. Tap "Composition guides", pick the panel, change its guide to "Golden section", and tap "Draw".
    - `TST-0018.8`
-13. Tap "Composition guides" again, tap "Clear all", and tap "Draw".
+13. Tap "Composition guides" again, tap "Clear All", and tap "Draw".
    - `TST-0018.9`
 
 ### The PDF

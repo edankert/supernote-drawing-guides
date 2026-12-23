@@ -54,7 +54,7 @@ A page of the ruled or dotted template and a real-time recognition note are need
 10. Tap "Composition guides", pick the tall panel, tick only Golden triangles, choose White under Line colour and 0.3 under Line width, and tap Draw.
 11. Open the layer "Guides" and draw one stroke by hand across the guides of the wide panel. Go back to Main Layer. Give the wide panel Golden section, with Old guides on Replace, and tap Draw.
 12. Tap undo once. If something goes, tap redo once.
-13. Open "Composition guides" again, pick the edge panel and tap Clear. Close with ✕ and look at the note.
+13. Open "Composition guides" again, pick the edge panel and tap Clear. Tap "Cancel" and look at the note.
 14. Open it again, pick the edge panel and the tall panel, tap Clear and tap Draw.
 15. Tap undo until the guides are back.
 16. Give the edge panel Grid, set Old guides to Keep, and tap Draw.
@@ -74,7 +74,7 @@ A page of the ruled or dotted template and a real-time recognition note are need
 - Step 10: The triangles replace the old guides in the tall panel only. They are white, show on the dark area, and are clearly thicker.
 - Step 11: Golden section replaces the spiral and the thirds in the wide panel. The hand-drawn stroke and the cross stay.
 - Step 12: Write down whether undo still works.
-- Step 13: The old guides are painted over on the picture only. After ✕ the note still has them.
+- Step 13: The old guides are painted over on the picture only. After "Cancel" the note still has them.
 - Step 14: The guides in those two panels are gone from the note. The wide panel's guides, the strokes and the cross stay.
 - Step 15: Undo brings the guides back.
 - Step 16: The grid is added and the plugin closes.

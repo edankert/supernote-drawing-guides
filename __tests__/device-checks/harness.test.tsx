@@ -188,9 +188,9 @@ describe('the screen helper', () => {
     sdk.setLasso(xMark(960, 1000));
     const screen = await mountScreen();
     // Before any button is pressed the screen is the fan screen, still reading its page.
-    expect(screen.texts()[0]).toBe('One-point perspective');
+    expect(screen.texts()[0]).toBe('One-Point Perspective');
     await screen.pressLasso();
-    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.texts()[0]).toBe('Perspective Guides');
     expect(screen.lineCount()).toBe(24);
     await screen.press('More lines');
     expect(screen.lineCount()).toBe(28);

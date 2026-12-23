@@ -77,7 +77,7 @@ async function secondDraw(fan: boolean, before: () => void = () => {}): Promise<
     }
     before();
     from = sdk.calls.length;
-    await screen.press(fan ? 'Draw fan' : 'Draw');
+    await screen.press(fan ? 'Draw Fan' : 'Draw');
     await screen.waitForDrawEnd();
   });
   return {from, said: log.join('\n')};

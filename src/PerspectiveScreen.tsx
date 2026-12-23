@@ -9,6 +9,7 @@ import {Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import {BUTTON_GUIDES, type Press} from './buttons';
 import {DropDown, DropDownHost, type DropDownChoice} from './DropDown';
 import {ListWindow} from './ListWindow';
+import {BLACK, FRAME, LINE, MARGIN, OFF_OPACITY, SENTENCE_SIZE, StatusBand, TEXT_SIZE, Tick, TickBox, TitleBar, WHITE} from './Look';
 import {fanWithHorizon, paintCurves, paintGuides, type CurvedLines, type GuideLines, type TwoPointsChoice} from './guides';
 import {readMarks, type MarksResult} from './marks';
 import {fanTowardHorizon, pageRect} from './perspective';
@@ -119,44 +120,20 @@ const LINE_WIDTH_CHOICES: DropDownChoice<number>[] = PEN_SIZES.map(s => ({value:
 let oldGuidesMemory: OldGuidesChoice = OLD_GUIDES_DEFAULT;
 
 /**
- * The black bar across the top of every screen, the title centred. A main screen shows ✕, which closes the plugin. A sub-page (with `onBack`) shows only ‹, which goes back, in the place the ✕ has. The ‹ is drawn as a shape
- * as big as the ✕, because the text character is much smaller. The bar is shared by the plugins: see ../supernote-plugins-common/docs/reference/REF-0008-Screens-Shared-By-The-Plugins.md.
- */
-function TitleBar({title, onBack}: {title: string; onBack?: () => void}): React.JSX.Element {
-  return (
-    <View style={styles.titleBar}>
-      <Text style={styles.titleText} pointerEvents="none">
-        {title}
-      </Text>
-      {onBack ? (
-        <Pressable accessibilityLabel="Back" style={styles.barButton} onPress={onBack}>
-          <View style={styles.backChevron} />
-        </Pressable>
-      ) : (
-        <Pressable accessibilityLabel="Close" style={styles.barButton} onPress={() => closeScreen()}>
-          <Text style={styles.barIcon}>✕</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
-/**
  * One full-width row, as on the Supernote's Settings pages: on the left the name with its description under it, on the
  * right the control, centred on the row. The name always sits the same distance below the line above, however tall the
- * control is (TASK-0048).
+ * control is (TASK-0048). A name with a description is bold; a row without one is a line of a list to pick from, regular with a
+ * dotted line under it.
  */
 function SettingRow({
   name,
   description,
-  bold,
   disabled,
   onPress,
   children,
 }: {
   name: string;
   description?: string;
-  bold?: boolean;
   disabled?: boolean;
   onPress?: () => void;
   children?: React.ReactNode;
@@ -164,31 +141,22 @@ function SettingRow({
   const inner = (
     <>
       <View style={styles.settingText}>
-        <Text style={[styles.settingName, bold && styles.settingNameBold]}>{name}</Text>
+        <Text style={[styles.settingName, !!description && styles.settingNameBold]}>{name}</Text>
         {description ? <Text style={styles.settingDescription}>{description}</Text> : null}
       </View>
       {children ? <View style={styles.settingControl}>{children}</View> : null}
     </>
   );
   return disabled ? (
-    <Pressable style={[styles.setting, styles.disabled]} disabled onPress={onPress}>
+    <Pressable style={[styles.setting, !description && styles.pickLine, styles.disabled]} disabled onPress={onPress}>
       {inner}
     </Pressable>
   ) : onPress ? (
-    <Pressable style={styles.setting} onPress={onPress}>
+    <Pressable style={[styles.setting, !description && styles.pickLine]} onPress={onPress}>
       {inner}
     </Pressable>
   ) : (
-    <View style={styles.setting}>{inner}</View>
-  );
-}
-
-/** The round black ✓ that marks the chosen row of a choice list. */
-function Tick(): React.JSX.Element {
-  return (
-    <View style={styles.tick}>
-      <Text style={styles.tickText}>✓</Text>
-    </View>
+    <View style={[styles.setting, !description && styles.pickLine]}>{inner}</View>
   );
 }
 
@@ -229,6 +197,8 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   };
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>('');
+  /** True once a draw of this opening ended with the screen still open: the word at the left is then "Close". */
+  const [drawEnded, setDrawEnded] = useState(false);
   /** The draw step running now, from the device code, and when it started; it sets how full the one bar of the draw is. */
   const [step, setStep] = useState<{stage: DrawStage; label: string; fraction?: number; expected?: number; since: number} | null>(null);
   /** Whether this draw reads the template, so the bar counts its share; and the fullest the bar has been, so it never goes back. */
@@ -297,6 +267,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const open = (id: number) => {
     setSubPage('main');
     setMessage('');
+    setDrawEnded(false);
     setMarks(null);
     // Each opening reads the page for the panel afresh (TASK-0116).
     openings.current += 1;
@@ -403,6 +374,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     }
     if (opening === openings.current) {
       setMessage(afterDrawMessage(drawn));
+      setDrawEnded(true);
     }
   }, []);
 
@@ -440,6 +412,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     } catch (e) {
       if (opening === openings.current) {
         setMessage((e as Error).message);
+        setDrawEnded(true);
       }
     } finally {
       setBusy(false);
@@ -622,6 +595,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     } catch (e) {
       if (opening === openings.current) {
         setMessage((e as Error).message);
+        setDrawEnded(true);
       }
     } finally {
       // The page changed: a next draw from this screen lists the page's elements again (the panel stays as it was).
@@ -742,42 +716,55 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     return progressBar(drawRun.current.peak);
   };
 
+  const title = onLayerPage ? 'Layer' : mode === 'guides' ? (onEdgesPage ? 'Panel Edges' : 'Perspective Guides') : 'One-Point Perspective';
+  const onSubPage = onLayerPage || onEdgesPage;
+  /** The word at the right of the title bar: it draws what the screen shows. */
+  const drawWord =
+    mode === 'guides'
+      ? {label: 'Draw', on: canDraw, onPress: drawGuides}
+      : {label: 'Draw Fan', on: !!page && !busy && !noLayers, onPress: draw};
+  /** What was found on the page or in the marks, followed by the reason why "Draw" is grey or a page read that went wrong. */
+  const foundText =
+    mode === 'guides'
+      ? [
+          marks ? describeMarks(marks, page?.size) : 'Reading the selection…',
+          marks && marks.kind === 'error' && input ? `A large circle: radius ${Math.round(input.circle?.radius ?? 0)} px. Curved guides use it as the fish-eye circle.` : '',
+          planNotice,
+        ]
+          .filter(t => t !== '')
+          .join(' ')
+      : page
+        ? `Page ${page.page + 1}: ${page.size.width} × ${page.size.height} px`
+        : 'Reading the current page…';
   /**
-   * The pinned bottom of the screen: while the page is read for the panel or a draw runs, the step's name at the left and one bar
-   * at the right; otherwise a message from the last draw, or `notice` (the guides screen's "no guide line fits" sentence or a
-   * failed page read, TASK-0116). Then the full-width black button.
+   * The band under the title bar: while the page is read for the panel or a draw runs, the step and the one bar; otherwise
+   * what went wrong, or else what was found (TASK-0116, TASK-0131).
    */
-  const footer = (label: string, enabled: boolean, onPress: () => void, notice: string = '') => (
-    <View style={styles.footer}>
-      {phase !== null ? (
-        <View style={styles.progressRow}>
-          <Text style={styles.progressLabel} numberOfLines={1}>
-            {step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP}
-          </Text>
-          <Text style={styles.progressBar}>{drawBar()}</Text>
-        </View>
-      ) : (
-        (message !== '' || notice !== '') && <Text style={styles.footerMessage}>{message !== '' ? message : notice}</Text>
-      )}
-      <Pressable style={[styles.drawButton, !enabled && styles.disabled]} disabled={!enabled} onPress={onPress}>
-        <Text style={styles.drawButtonText}>{label}</Text>
-      </Pressable>
-    </View>
-  );
-
-  const title = onLayerPage ? 'Layer' : mode === 'guides' ? (onEdgesPage ? 'Panel edges' : 'Perspective guides') : 'One-point perspective';
+  const statusBand =
+    phase !== null ? (
+      <StatusBand text={step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP} squares={drawBar()} />
+    ) : (
+      <StatusBand text={message !== '' ? message : foundText} />
+    );
 
   return (
     <View style={styles.container}>
-      {/* The host lets the Line width drop-down open its list over the whole screen, list and footer included (TASK-0113). */}
+      {/* The host lets the Line width drop-down open its list over the whole screen, list included (TASK-0113). */}
       <DropDownHost>
-        <TitleBar title={title} onBack={onLayerPage || onEdgesPage ? () => setSubPage('main') : undefined} />
+        <TitleBar
+          title={busy && !onSubPage ? 'Drawing…' : title}
+          onBack={onSubPage ? () => setSubPage('main') : undefined}
+          leave={{label: drawEnded ? 'Close' : 'Cancel', on: !busy, onPress: () => closeScreen()}}
+          action={{...drawWord, on: drawWord.on && !busy}}
+        />
+        {/* A page behind a row has the band only while a draw runs. */}
+        {!onSubPage || busy ? statusBand : null}
 
         {mode === 'guides' && onEdgesPage ? (
           <ListWindow>
             {stopChoices.map(c => (
-              <SettingRow key={choiceKey(c)} name={choiceLabel(c)} bold onPress={() => setStopAt(toggleChoice(stopAt, c, stopChoices))}>
-                {isTicked(stopAt, c) && <Tick />}
+              <SettingRow key={choiceKey(c)} name={choiceLabel(c)} onPress={() => setStopAt(toggleChoice(stopAt, c, stopChoices))}>
+                <TickBox ticked={isTicked(stopAt, c)} />
               </SettingRow>
             ))}
           </ListWindow>
@@ -787,7 +774,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
               <SettingRow
                 key={l.layerId}
                 name={l.name}
-                bold
                 onPress={() => {
                   setLayerPick(l.layerId);
                   setSubPage('main');
@@ -795,7 +781,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
                 {layerPick === l.layerId && <Tick />}
               </SettingRow>
             ))}
-            <SettingRow name="+ New layer" bold disabled={!canMakeLayer(layers ?? [])} onPress={() => setLayerPick('new')}>
+            <SettingRow name="+ New layer" disabled={!canMakeLayer(layers ?? [])} onPress={() => setLayerPick('new')}>
               {layerPick === 'new' && <Tick />}
             </SettingRow>
             {!canMakeLayer(layers ?? []) && <Text style={styles.found}>{PAGE_FULL_MESSAGE}</Text>}
@@ -815,16 +801,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
         ) : mode === 'guides' ? (
           <>
             <ListWindow>
-              <Text style={styles.found}>
-                {marks ? describeMarks(marks, page?.size) : message !== '' ? '' : 'Reading the selection…'}
-              </Text>
-
-              {marks && marks.kind === 'error' && input && (
-                <Text style={styles.found}>
-                  {`A large circle: radius ${Math.round(input.circle?.radius ?? 0)} px. Curved guides use it as the fish-eye circle.`}
-                </Text>
-              )}
-
               {settingsShown && showRow('oldGuides') && oldGuidesRow}
               {settingsShown && countRow}
               {settingsShown && colourRow}
@@ -909,14 +885,10 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
               {layerVerdict.message && (input || (page && (isNote || recognition))) && <Text style={styles.found}>{layerVerdict.message}</Text>}
 
             </ListWindow>
-            {footer('Draw', canDraw, drawGuides, planNotice)}
           </>
         ) : (
           <>
             <ListWindow>
-              <Text style={styles.found}>
-                {page ? `Page ${page.page + 1}: ${page.size.width} × ${page.size.height} px` : 'Reading the current page…'}
-              </Text>
               {fanShown.includes('oldGuides') && oldGuidesRow}
               {!noLayers && countRow}
               {!noLayers && colourRow}
@@ -934,7 +906,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
                 )}
               {(noLayers || recognition) && <Text style={styles.found}>{layerVerdict.message}</Text>}
             </ListWindow>
-            {footer('Draw fan', !!page && !busy && !noLayers, draw)}
           </>
         )}
       </DropDownHost>
@@ -946,55 +917,43 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
 const CONTROL_WIDTH = 260;
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#ffffff'},
-  titleBar: {height: 72, backgroundColor: '#000000', flexDirection: 'row', alignItems: 'center'},
-  titleText: {position: 'absolute', left: 0, right: 0, textAlign: 'center', fontSize: 26, color: '#ffffff'},
-  barButton: {paddingHorizontal: 20, height: 72, justifyContent: 'center'},
-  barIcon: {fontSize: 34, color: '#ffffff'},
-  /** The ‹ of a sub-page: a square's left and bottom borders turned 45 degrees, about as big as the ✕. */
-  backChevron: {width: 22, height: 22, marginLeft: 8, borderLeftWidth: 2, borderBottomWidth: 2, borderColor: '#ffffff', transform: [{rotate: '45deg'}]},
-  found: {fontSize: 20, color: '#000000', marginHorizontal: 28, marginTop: 16},
-  setting: {marginHorizontal: 28, paddingVertical: 16, borderBottomWidth: 2, borderBottomColor: '#000000', flexDirection: 'row', alignItems: 'flex-start'},
+  container: {flex: 1, backgroundColor: WHITE},
+  found: {fontSize: SENTENCE_SIZE, color: BLACK, marginHorizontal: MARGIN, marginTop: 16},
+  setting: {marginHorizontal: MARGIN, paddingVertical: 16, borderBottomWidth: LINE, borderBottomColor: BLACK, flexDirection: 'row', alignItems: 'flex-start'},
+  pickLine: {borderStyle: 'dotted'},
   settingText: {flex: 1, marginRight: 24, minHeight: 44, justifyContent: 'center'},
   settingControl: {alignSelf: 'center', width: CONTROL_WIDTH, alignItems: 'flex-end'},
   choiceGroup: {flexDirection: 'row', alignSelf: 'stretch', gap: 10},
   spread: {flexDirection: 'row', alignSelf: 'stretch', alignItems: 'center', justifyContent: 'space-between'},
-  settingName: {fontSize: 24, color: '#000000'},
+  settingName: {fontSize: TEXT_SIZE, color: BLACK},
   settingNameBold: {fontWeight: '600'},
-  settingDescription: {fontSize: 19, lineHeight: 26, color: '#000000', marginTop: 6},
+  settingDescription: {fontSize: SENTENCE_SIZE, lineHeight: 26, color: BLACK, marginTop: 6},
   controls: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexShrink: 1, flexWrap: 'wrap', gap: 10},
-  value: {fontSize: 22, color: '#000000'},
+  value: {fontSize: TEXT_SIZE, color: BLACK},
   /** The "Panel edges" summary stays on one line in the control column; a long one ends in "…" (TASK-0076). */
   valueOneLine: {flexShrink: 1},
-  chevron: {fontSize: 40, color: '#000000', marginTop: -6},
-  stepButton: {width: 60, height: 52, borderWidth: 2, borderColor: '#000000', alignItems: 'center', justifyContent: 'center'},
-  stepText: {fontSize: 30, fontWeight: '700', color: '#000000'},
-  countText: {minWidth: 56, textAlign: 'center', fontSize: 26, fontWeight: '700', color: '#000000'},
-  swatchFrame: {padding: 4, borderWidth: 4, borderColor: '#ffffff'},
-  swatchFrameOn: {borderColor: '#000000'},
-  swatch: {width: 44, height: 44, borderWidth: 1, borderColor: '#000000'},
-  track: {width: 76, height: 40, borderRadius: 20, borderWidth: 3, borderColor: '#000000', justifyContent: 'center'},
-  trackOn: {backgroundColor: '#000000'},
+  // › is a mark that says the row opens a page, not text.
+  chevron: {fontSize: 40, color: BLACK, marginTop: -6},
+  stepButton: {width: 60, height: 52, borderWidth: LINE, borderColor: BLACK, alignItems: 'center', justifyContent: 'center'},
+  stepText: {fontSize: TEXT_SIZE, fontWeight: '700', color: BLACK},
+  countText: {minWidth: 56, textAlign: 'center', fontSize: TEXT_SIZE, fontWeight: '700', color: BLACK},
+  swatchFrame: {padding: 4, borderWidth: FRAME, borderColor: WHITE},
+  swatchFrameOn: {borderColor: BLACK},
+  swatch: {width: 44, height: 44, borderWidth: LINE, borderColor: BLACK},
+  // The ON/OFF switch is as it was (FEAT-0021, "Not changed"), its outline and words included.
+  track: {width: 76, height: 40, borderRadius: 20, borderWidth: 3, borderColor: BLACK, justifyContent: 'center'},
+  trackOn: {backgroundColor: BLACK},
   knob: {width: 26, height: 26, borderRadius: 13},
-  knobOn: {backgroundColor: '#ffffff', alignSelf: 'flex-end', marginRight: 6},
-  knobOff: {backgroundColor: '#000000', alignSelf: 'flex-start', marginLeft: 6},
-  toggleText: {fontSize: 20, color: '#000000'},
-  tick: {width: 36, height: 36, borderRadius: 18, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center'},
-  tickText: {fontSize: 22, fontWeight: '700', color: '#ffffff'},
-  nameBox: {marginHorizontal: 28, marginTop: 16},
-  nameInput: {borderWidth: 2, borderColor: '#000000', paddingVertical: 10, paddingHorizontal: 14, fontSize: 24, color: '#000000'},
-  choice: {flex: 1, minHeight: 52, borderWidth: 2, borderColor: '#000000', paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
-  choiceOn: {backgroundColor: '#000000'},
-  choiceText: {fontSize: 22, color: '#000000'},
-  choiceOnText: {color: '#ffffff'},
-  footer: {paddingHorizontal: 28, paddingTop: 12, paddingBottom: 28, backgroundColor: '#ffffff'},
-  footerMessage: {fontSize: 20, color: '#000000', marginBottom: 12},
-  progressRow: {flexDirection: 'row', alignItems: 'center', marginBottom: 12},
-  progressBar: {fontSize: 22, color: '#000000', marginLeft: 16},
-  progressLabel: {flex: 1, fontSize: 20, color: '#000000'},
-  drawButton: {backgroundColor: '#000000', paddingVertical: 24, alignItems: 'center'},
-  drawButtonText: {fontSize: 26, color: '#ffffff'},
-  disabled: {opacity: 0.4},
+  knobOn: {backgroundColor: WHITE, alignSelf: 'flex-end', marginRight: 6},
+  knobOff: {backgroundColor: BLACK, alignSelf: 'flex-start', marginLeft: 6},
+  toggleText: {fontSize: 20, color: BLACK},
+  nameBox: {marginHorizontal: MARGIN, marginTop: 16},
+  nameInput: {borderWidth: LINE, borderColor: BLACK, paddingVertical: 10, paddingHorizontal: 14, fontSize: TEXT_SIZE, color: BLACK},
+  choice: {flex: 1, minHeight: 52, borderWidth: LINE, borderColor: BLACK, paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
+  choiceOn: {backgroundColor: BLACK},
+  choiceText: {fontSize: TEXT_SIZE, color: BLACK},
+  choiceOnText: {color: WHITE},
+  disabled: {opacity: OFF_OPACITY},
 });
 
 export default PerspectiveScreen;

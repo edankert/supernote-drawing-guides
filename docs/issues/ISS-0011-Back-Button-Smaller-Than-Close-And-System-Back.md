@@ -64,3 +64,4 @@ Risk scan: no trigger applies (no new dependency, setting, path, long step or ex
 - [x] Planned into 1.3.0 as part of [[TASK-0093-Sub-Pages-Show-Only-Back]], which changes the same `TitleBar` (Edwin, 2026-12-18: "Can we include the open issues"). The screenshots are taken in [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
 - [ ] Take the tablet screenshot of the Supernote's own back icon to set the target size.
 - [ ] Name the matching issues in the other five plugins here once they are filed.
+- [ ] Built, and in build 1.2.30 since 2026-12-23: ‹ is drawn as a shape 18 units high, on a white bar as in Supernote's own Sticker plugin ([[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]). It stays open until Edwin has seen it on the tablet, in the release test of 2.0.0.

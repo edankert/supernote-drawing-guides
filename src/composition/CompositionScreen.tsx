@@ -2,9 +2,9 @@
  * The composition guides screen, opened by the "Composition guides" toolbar button or the "Composition" lasso button, which
  * `App.tsx` passes on as `press`. The main page shows a picture of the page with each panel's guides drawn
  * over it, a row for the selected panels, the rows every panel shares (layer, old guides, line width and colour), a message
- * line and one Draw. A tap on a panel selects it, and a second tap takes it away. Guides opens the guide page for the
- * selected panels, and ‹ there gives each of them the settings. Clear takes the selected panels' guides away, and Clear
- * all, with nothing selected, every panel's: what this opening set up, and the guides already drawn there on the picked
+ * band under the title bar, and Draw at the right of that bar. A tap on a panel selects it, and a second tap takes it
+ * away. Guides opens the guide page for the selected panels, and ‹ there gives each of them the settings. Clear takes
+ * the selected panels' guides away, and Clear All, with nothing selected, every panel's: what this opening set up, and the guides already drawn there on the picked
  * layer. Those are painted white on the picture and leave the note at Draw. Draw puts every panel's guides in as one
  * draw, then closes the plugin.
  * @format
@@ -21,6 +21,7 @@ import {
   GUIDES_BUTTON_LABEL,
   DRAW_BUTTON_LABEL,
   DRAWING_MESSAGE,
+  CLEARING_TITLE,
   GUIDES_LAYER_NAME,
   LINE_COLOURS,
   LINE_WIDTHS,
@@ -35,6 +36,7 @@ import {
   OLD_GUIDES_CHOICES,
   OLD_GUIDES_DEFAULT,
   PANEL_LAYERS_DESCRIPTION,
+  PANEL_LAYERS_ROW,
   PANEL_LAYERS_TITLE,
   PANEL_SEARCH_MESSAGE,
   PICTURE_FAILED_MESSAGE,
@@ -121,6 +123,7 @@ import {
   type PickedPanel,
   type ReadElement,
 } from '../panels';
+import {BLACK, FRAME, LINE, MARGIN, OFF_OPACITY, SENTENCE_SIZE, TEXT_SIZE, WHITE} from '../Look';
 import {PanelPicker, SettingRow, TitleBar, Tick, ListWindow, type PickerRow} from '../PanelPicker';
 import {DropDown, DropDownHost} from '../DropDown';
 import {GuideLinesView} from './Preview';
@@ -889,7 +892,6 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
             <SettingRow
               key={l.layerId}
               name={l.name}
-              bold
               onPress={() => {
                 setLayerPick(l.layerId);
                 setSubPage('main');
@@ -898,7 +900,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
             </SettingRow>
           ))}
           {freeLayerId(layers ?? []) !== null ? (
-            <SettingRow name="+ New layer" bold onPress={() => setLayerPick('new')}>
+            <SettingRow name="+ New layer" onPress={() => setLayerPick('new')}>
               {layerPick === 'new' && <Tick />}
             </SettingRow>
           ) : (
@@ -970,17 +972,9 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     .filter(t => t !== '')
     .join(' ');
   const clearBar = () => (step ? progressBar(stepShare(step.fraction, (Date.now() - step.since) / 1000, step.expected ?? 1)) : '');
-  const busyLine = busy
-    ? step
-      ? step.label + ' ' + (clearing ? clearBar() : drawBar())
-      : clearing
-        ? REMOVING_GUIDES_LABEL
-        : DRAWING_MESSAGE
-    : loading
-      ? step
-        ? step.label + ' ' + progressBar(step.fraction ?? 0)
-        : message
-      : '';
+  // The running step and its bar stand apart in the status band; before the first step there is no bar.
+  const stepLine = busy ? (step ? step.label : clearing ? REMOVING_GUIDES_LABEL : DRAWING_MESSAGE) : loading ? (step ? step.label : message) : '';
+  const stepSquares = !step || !(busy || loading) ? undefined : busy ? (clearing ? clearBar() : drawBar()) : progressBar(step.fraction ?? 0);
 
   return (
     <View style={styles.container}>
@@ -992,11 +986,12 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
           outlines={outlines}
           message={pageLine}
           busy={loading || busy}
-          progress={busyLine}
+          progress={stepLine}
+          squares={stepSquares}
           searching={searching}
           layersValue={sourcesSummary(sources)}
           rows={pickerRows}
-          texts={{title: SCREEN_TITLE, layersTitle: PANEL_LAYERS_TITLE, layersRow: PANEL_LAYERS_TITLE, next: DRAW_BUTTON_LABEL, searching: PANEL_SEARCH_MESSAGE, layersDescription: PANEL_LAYERS_DESCRIPTION}}
+          texts={{title: SCREEN_TITLE, layersTitle: PANEL_LAYERS_TITLE, layersRow: PANEL_LAYERS_ROW, next: DRAW_BUTTON_LABEL, searching: PANEL_SEARCH_MESSAGE, layersDescription: PANEL_LAYERS_DESCRIPTION}}
           onToggleRow={toggleRow}
           onTap={(p, time) => screenTap(p, time)}
           onPictureShown={ok => {
@@ -1022,7 +1017,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
           }
           below={rowsBelow}
           underPicture={selectionRow}
-          compactFooter
+          working={busy ? (clearing ? CLEARING_TITLE : DRAWING_MESSAGE) : undefined}
         />
       </DropDownHost>
     </View>
@@ -1044,32 +1039,33 @@ function isTickedIn(sources: PanelSources, choice: PanelChoice): boolean {
 }
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#ffffff'},
-  found: {fontSize: 20, color: '#000000', marginHorizontal: 28, marginTop: 16},
+  container: {flex: 1, backgroundColor: WHITE},
+  found: {fontSize: SENTENCE_SIZE, color: BLACK, marginHorizontal: MARGIN, marginTop: 16},
   choiceGroup: {flexDirection: 'row', alignSelf: 'stretch', gap: 10},
   controls: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexShrink: 1, flexWrap: 'wrap', gap: 10},
-  value: {fontSize: 22, color: '#000000'},
-  chevron: {fontSize: 40, color: '#000000', marginTop: -6},
+  value: {fontSize: TEXT_SIZE, color: BLACK},
+  // › is a mark that says the row opens a page, not text.
+  chevron: {fontSize: 40, color: BLACK, marginTop: -6},
   // Close together and at the right of the row.
   swatches: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 2},
-  swatchFrame: {padding: 3, borderWidth: 3, borderColor: '#ffffff'},
-  swatchFrameOn: {borderColor: '#000000'},
+  swatchFrame: {padding: 3, borderWidth: FRAME, borderColor: WHITE},
+  swatchFrameOn: {borderColor: BLACK},
   swatch: {width: 44, height: 44},
   // The white swatch is the colour of the paper: its outline lets it be seen.
-  swatchOutline: {borderWidth: 2, borderColor: '#000000'},
-  nameBox: {marginHorizontal: 28, marginTop: 16},
-  nameInput: {borderWidth: 2, borderColor: '#000000', paddingVertical: 10, paddingHorizontal: 14, fontSize: 24, color: '#000000'},
-  choice: {flex: 1, minHeight: 52, borderWidth: 2, borderColor: '#000000', paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
-  choiceOn: {backgroundColor: '#000000'},
-  choiceText: {fontSize: 22, color: '#000000'},
-  choiceOnText: {color: '#ffffff'},
+  swatchOutline: {borderWidth: LINE, borderColor: BLACK},
+  nameBox: {marginHorizontal: MARGIN, marginTop: 16},
+  nameInput: {borderWidth: LINE, borderColor: BLACK, paddingVertical: 10, paddingHorizontal: 14, fontSize: TEXT_SIZE, color: BLACK},
+  choice: {flex: 1, minHeight: 52, borderWidth: LINE, borderColor: BLACK, paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
+  choiceOn: {backgroundColor: BLACK},
+  choiceText: {fontSize: TEXT_SIZE, color: BLACK},
+  choiceOnText: {color: WHITE},
   // The selection row: one compact line directly under the picture, so the picture keeps its room.
-  selectionRow: {marginHorizontal: 28, paddingVertical: 8, borderBottomWidth: 2, borderBottomColor: '#000000', flexDirection: 'row', alignItems: 'center'},
-  selectionText: {flex: 1, fontSize: 22, color: '#000000'},
+  selectionRow: {marginHorizontal: MARGIN, paddingVertical: 8, borderBottomWidth: LINE, borderBottomColor: BLACK, flexDirection: 'row', alignItems: 'center'},
+  selectionText: {flex: 1, fontSize: TEXT_SIZE, color: BLACK},
   selectionButtons: {flexDirection: 'row', gap: 10},
-  rowButton: {minHeight: 48, minWidth: 140, borderWidth: 2, borderColor: '#000000', paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center'},
-  rowButtonOff: {opacity: 0.3},
-  rowButtonText: {fontSize: 22, color: '#000000'},
+  rowButton: {minHeight: 48, minWidth: 140, borderWidth: LINE, borderColor: BLACK, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center'},
+  rowButtonOff: {opacity: OFF_OPACITY},
+  rowButtonText: {fontSize: TEXT_SIZE, color: BLACK},
 });
 
 export default CompositionScreen;

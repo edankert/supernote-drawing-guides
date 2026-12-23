@@ -47,8 +47,8 @@ describe('part 1: straight guides', () => {
     setUp(xMark(960, 1000));
     const screen = await openGuides();
 
-    expect(screen.texts()[0]).toBe('Perspective guides');
-    expect(screen.has('Found 1 vanishing point.')).toBe(true);
+    expect(screen.texts()[0]).toBe('Perspective Guides');
+    expect(screen.hasPart('Found 1 vanishing point.')).toBe(true);
     expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid', 'Panel edges', 'Layer']);
     // Each row has its one line of text under the name.
     for (const key of ['oldGuides', 'count', 'colour', 'horizon', 'lines', 'verticals', 'grid', 'stopAt', 'layer'] as const) {
@@ -61,7 +61,7 @@ describe('part 1: straight guides', () => {
     expect(screen.isChosen('Straight', 'Lines')).toBe(true);
     expect(screen.isChosen('Curved', 'Lines')).toBe(false);
     expect(screen.hasButton('Draw')).toBe(true);
-    expect(screen.hasButton('Close')).toBe(true);
+    expect(screen.hasButton('Cancel')).toBe(true);
     expect(screen.hasButton('Back')).toBe(false);
     expect(screen.isDisabled('Draw')).toBe(false);
   });
@@ -114,7 +114,7 @@ describe('part 1: straight guides', () => {
   it('TST-0005.5 (step 5): after closing, the lasso button opens the screen on 24 lines and dark grey, on the same screen and on a fresh mount', async () => {
     setUp(xMark(960, 1000));
     const same = await openGuides();
-    await same.press('Close');
+    await same.press('Cancel');
     expect(sdk.callsTo('closePluginView')).toHaveLength(1);
     await same.pressLasso();
     expect(same.lineCount()).toBe(24);
@@ -127,7 +127,7 @@ describe('part 1: straight guides', () => {
     await same.press('Light grey');
     expect(same.lineCount()).toBe(4);
     expect(same.isColourChosen('Light grey')).toBe(true);
-    await same.press('Close');
+    await same.press('Cancel');
     unmountAll();
 
     const rebuilt = await openGuides('carry');
@@ -150,7 +150,7 @@ describe('part 1: straight guides', () => {
     const screen = await openGuides();
 
     const found = screen.sentence('A box:');
-    expect(found).toMatch(/^A box: 2 vanishing points, (both |one )?(on|off) the page\.$/);
+    expect(found).toMatch(/^A box: 2 vanishing points, (both |one )?(on|off) the page\. Could not read the template, so the guides cover the page\. fetch failed$/);
     expect(screen.texts().filter(t => t.includes('?'))).toEqual([]);
     expect(screen.isDisabled('Draw')).toBe(false);
   });
@@ -192,7 +192,7 @@ describe('part 2: curved guides', () => {
     const first = await openGuides();
     await first.press('Curved');
     await first.press('Bent', 'Spokes');
-    await first.press('Close');
+    await first.press('Cancel');
     unmountAll();
 
     const again = await openGuides('carry');
@@ -252,9 +252,9 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     const screen = await openGuides();
 
     await screen.press('Panel edges');
-    expect(screen.texts()[0]).toBe('Panel edges');
+    expect(screen.texts()[0]).toBe('Panel Edges');
     expect(screen.hasButton('Back')).toBe(true);
-    expect(screen.hasButton('Close')).toBe(false);
+    expect(screen.hasButton('Cancel')).toBe(false);
     expect(screen.rows(['Sketch', 'Guides', 'Main Layer', 'Background Layer'])).toEqual(['Sketch', 'Main Layer', 'Background Layer']);
     expect(screen.isTicked('Main Layer')).toBe(true);
     expect(screen.isTicked('Background Layer')).toBe(true);
@@ -262,7 +262,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     // A tap ticks or unticks the row and the page stays open.
     await screen.press('Sketch');
     expect(screen.isTicked('Sketch')).toBe(true);
-    expect(screen.texts()[0]).toBe('Panel edges');
+    expect(screen.texts()[0]).toBe('Panel Edges');
   });
 
   it('TST-0005.11 (step 45, the row): a 40-character summary shows in the "Panel edges" row as one piece of text kept to one line', async () => {
@@ -288,7 +288,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     await first.press('Background Layer');
     await first.press('Back');
     expect(first.rowValue('Panel edges')).toBe('None');
-    await first.press('Close');
+    await first.press('Cancel');
     unmountAll();
 
     const again = await openGuides('carry');
@@ -311,7 +311,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     await screen.press('Panel edges');
     await screen.press('Main Layer');
     await screen.press('Back');
-    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.texts()[0]).toBe('Perspective Guides');
     expect(screen.rowValue('Panel edges')).toBe('Main Layer');
   });
 
@@ -327,7 +327,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
 
     // A tap on the box opens the list over the guides screen; no page opens.
     await screen.press('Line width');
-    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.texts()[0]).toBe('Perspective Guides');
     expect(screen.hasButton('Back')).toBe(false);
     const sizes = ['0.05', '0.075', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1.0', '1.5', '2.0'];
     expect(screen.openList()).toEqual({labels: sizes, ticked: ['0.05']});
@@ -335,7 +335,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     // A pick closes the list and the box shows it.
     await screen.pickFromList('1.0');
     expect(screen.openList()).toBeNull();
-    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.texts()[0]).toBe('Perspective Guides');
     expect(screen.rowValue('Line width')).toBe('1.0');
 
     // Opened again, the tick is on 1.0; a tap outside closes the list and changes nothing.
@@ -343,7 +343,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(screen.openList()?.ticked).toEqual(['1.0']);
     await screen.pressOutside();
     expect(screen.openList()).toBeNull();
-    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.texts()[0]).toBe('Perspective Guides');
     expect(screen.rowValue('Line width')).toBe('1.0');
 
     // The choice stays while the plugin runs.
@@ -361,7 +361,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(screen.rowValue('Line width')).toBe('0.05');
 
     await screen.press('Line width');
-    expect(screen.texts()[0]).toBe('One-point perspective');
+    expect(screen.texts()[0]).toBe('One-Point Perspective');
     expect(screen.openList()?.labels).toHaveLength(14);
     expect(screen.openList()?.ticked).toEqual(['0.05']);
     await screen.pressOutside();
@@ -371,7 +371,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     await screen.press('Line width');
     await screen.pickFromList('2.0');
     expect(screen.openList()).toBeNull();
-    expect(screen.texts()[0]).toBe('One-point perspective');
+    expect(screen.texts()[0]).toBe('One-Point Perspective');
     expect(screen.rowValue('Line width')).toBe('2.0');
   });
 
@@ -384,7 +384,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     await screen.press('Layer');
     expect(screen.texts()[0]).toBe('Layer');
     expect(screen.hasButton('Back')).toBe(true);
-    expect(screen.hasButton('Close')).toBe(false);
+    expect(screen.hasButton('Cancel')).toBe(false);
     expect(screen.rows(['Sketch', 'Guides', 'Main Layer', 'Background Layer', '+ New layer'])).toEqual(['Sketch', 'Guides', 'Main Layer', '+ New layer']);
     expect(screen.isTicked('Guides')).toBe(true);
     expect(screen.isTicked('Sketch')).toBe(false);
@@ -425,15 +425,15 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     await screen.press('Layer');
     expect(screen.texts()[0]).toBe('Layer');
     expect(screen.hasButton('Back')).toBe(true);
-    expect(screen.hasButton('Close')).toBe(false);
+    expect(screen.hasButton('Cancel')).toBe(false);
     expect(screen.rows(['Sketch', 'Ink', 'Pencil', 'Main Layer', 'Background Layer', '+ New layer'])).toEqual(['Sketch', 'Ink', 'Pencil', 'Main Layer', '+ New layer']);
     expect(screen.isDisabled('+ New layer')).toBe(true);
     expect(screen.has(PAGE_FULL_MESSAGE)).toBe(true);
 
     await screen.press('Pencil');
-    expect(screen.texts()[0]).toBe('One-point perspective');
+    expect(screen.texts()[0]).toBe('One-Point Perspective');
     expect(screen.rowValue('Layer')).toBe('Pencil');
-    expect(screen.hasButton('Close')).toBe(true);
+    expect(screen.hasButton('Cancel')).toBe(true);
   });
 
   it('TST-0005.29 (step 28a): the fan screen has no Layer row on a page with room, or on a full page that has a Guides layer', async () => {
@@ -469,7 +469,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
 
     await screen.typeName('');
     await screen.press('Back');
-    expect(screen.texts()[0]).toBe('Perspective guides');
+    expect(screen.texts()[0]).toBe('Perspective Guides');
     expect(screen.rowValue('Layer')).toBe('New layer');
     expect(screen.isDisabled('Draw')).toBe(true);
 
@@ -487,7 +487,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     await screen.press('Layer');
     await screen.press('Sketch');
     expect(screen.rowValue('Layer')).toBe('Sketch');
-    await screen.press('Close');
+    await screen.press('Cancel');
 
     await screen.pressLasso();
     expect(screen.rowValue('Layer')).toBe('Guides');
@@ -506,13 +506,13 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     const screen = await mountScreen();
     await screen.pressFan();
 
-    expect(screen.texts()[0]).toBe('One-point perspective');
+    expect(screen.texts()[0]).toBe('One-Point Perspective');
     expect(screen.has('Page 1: 1920 × 2560 px')).toBe(true);
     expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon']);
-    expect(screen.hasButton('Draw fan')).toBe(true);
-    expect(screen.hasButton('Close')).toBe(true);
+    expect(screen.hasButton('Draw Fan')).toBe(true);
+    expect(screen.hasButton('Cancel')).toBe(true);
     expect(screen.hasButton('Back')).toBe(false);
-    expect(screen.isDisabled('Draw fan')).toBe(false);
+    expect(screen.isDisabled('Draw Fan')).toBe(false);
     expect(screen.lineCount()).toBe(24);
   });
 
@@ -539,7 +539,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(fanScreen.hasPart('clears undo')).toBe(false);
     expect(fanScreen.has(RECOGNITION_NOTE_MESSAGE)).toBe(true);
     expect(fanScreen.rows()).toEqual(['Number of lines', 'Line colour', 'Line width', 'Horizon']);
-    expect(fanScreen.isDisabled('Draw fan')).toBe(false);
+    expect(fanScreen.isDisabled('Draw Fan')).toBe(false);
   });
 
   it('TASK-0104: a standard note and a PDF do not show the undo warning, on either screen', async () => {
@@ -611,7 +611,7 @@ describe('TASK-0116: the guides screen finds the panel when it opens, and keeps 
 
     await screen.press('Curved');
     const sentence = screen.sentence(NO_FIT_PANEL_MESSAGE);
-    expect(sentence).toMatch(/^No guide line fits inside the panel around your marks\. Select the marks again, or change the ticks under Panel edges\. Panel: the box around your marks, from the template/);
+    expect(sentence).toMatch(/^Found 1 vanishing point\. No guide line fits inside the panel around your marks\. Select the marks again, or change the ticks under Panel edges\. Panel: the box around your marks, from the template/);
     expect(screen.isDisabled('Draw')).toBe(true);
     // Choosing Curved cut the guides again from the panel already found: no read.
     expect([templateCalls(), elementCalls()]).toEqual([1, 1]);
@@ -649,7 +649,7 @@ describe('TASK-0116: the guides screen finds the panel when it opens, and keeps 
     const calls = sdk.calls.length;
 
     await screen.press('Curved');
-    expect(screen.has(NO_FIT_FRAME_MESSAGE)).toBe(true);
+    expect(screen.hasPart(NO_FIT_FRAME_MESSAGE)).toBe(true);
     expect(screen.isDisabled('Draw')).toBe(true);
     expect(screen.texts().some(isBar)).toBe(false);
     expect(screen.hasPart('Reading the template')).toBe(false);
@@ -661,7 +661,7 @@ describe('TASK-0116: the guides screen finds the panel when it opens, and keeps 
     sdk.fail('PluginFileAPI', 'getNotePageTemplate', 500, 'no template');
     const screen = await openGuides();
 
-    expect(screen.sentence(TEMPLATE_FAILED_NOTE)).toBe(TEMPLATE_FAILED_NOTE + ' getNotePageTemplate failed: no template (code 500)');
+    expect(screen.sentence(TEMPLATE_FAILED_NOTE)).toBe('Found 1 vanishing point. ' + TEMPLATE_FAILED_NOTE + ' getNotePageTemplate failed: no template (code 500)');
     expect(screen.isDisabled('Draw')).toBe(false);
   });
 

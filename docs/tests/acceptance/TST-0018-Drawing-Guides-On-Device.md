@@ -33,7 +33,7 @@ after: []
 Shows on the tablet that the merged plugin installs over Perspective Guides, that each of its four buttons opens its own page, and that redrawing or clearing one kind of guides leaves the other kind on the page.
 
 ## Setup
-Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.29) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10.
+Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.30) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10.
 
 ## Steps
 1. On every page you keep that has composition guides: open Composition Guides, tap Clear all, then Draw. Then uninstall Composition Guides under Settings → Apps → Plugins.
@@ -42,15 +42,15 @@ Perspective Guides 1.2.x and the separate Composition Guides plugin are still in
 4. In the panel, draw two crosses on a horizon and lasso them. Read the lasso menu. Tap "Perspective guides" and tap Draw.
 5. Lasso something in the same panel and tap "Composition". Tap Guides, tick Rule of thirds, tap ‹ and tap Draw.
 6. Lasso the crosses again, with some thirds inside the lasso. Tap "Perspective guides", change the number of lines, keep Old guides on Replace, and tap Draw.
-7. Tap "Perspective" in the toolbar, keep Old guides on Replace, and tap "Draw fan". Then tap undo once, and then redo once.
+7. Tap "Perspective" in the toolbar, keep Old guides on Replace, and tap "Draw Fan". Then tap undo once, and then redo once.
 8. Tap "Composition guides", pick the panel, change its guide to Golden section, and tap Draw.
-9. Tap "Composition guides" again, tap Clear all and tap Draw.
+9. Tap "Composition guides" again, tap "Clear All" and tap "Draw".
 10. Open the PDF and look at the plugin's buttons in the toolbar.
 
 ## Expect
 - Step 1: The old composition guides are gone, and "Composition Guides" is no longer in the plugin list.
 - Step 2: The list shows "Drawing Guides" once, with a fan of lines in a panel as its icon, and no "Perspective Guides".
-- Step 3: "Composition guides" has the grid icon and opens the picture of the page. "Perspective" has the box icon and opens "One-point perspective".
+- Step 3: "Composition guides" has the grid icon and opens the picture of the page. "Perspective" has the box icon and opens "One-Point Perspective".
 - Step 4: The menu has both "Perspective guides" and "Composition". The first opens the page "Perspective guides", and the guides go in the panel.
 - Step 5: "Composition" opens the picture of the page with this panel picked. The thirds are added, and the perspective guides are still there.
 - Step 6: The page finds the same two vanishing points as before. The new perspective guides replace the old ones, and the thirds stay.

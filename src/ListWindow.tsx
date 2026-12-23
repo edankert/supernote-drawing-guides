@@ -5,10 +5,11 @@
  */
 import React, {useRef, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
+import {BLACK, LINE, MARGIN, WHITE} from './Look';
 import {MORE_BELOW_HEIGHT, showsMoreBelow} from './plan';
 
 /**
- * A scrolling list that fills the space above the footer. While part of a row lies below its lower edge, the bar
+ * A scrolling list that fills the space it is given. While part of a row lies below its lower edge, the bar
  * "▼ More below" shows at its foot, under a line across the screen, so the bar reads as the edge of the list and not as a
  * label on a row. The list has empty room as high as the bar under its last row: at the end nothing lies in the bar's place.
  */
@@ -54,7 +55,7 @@ export function ListWindow({children}: {children: React.ReactNode}): React.JSX.E
 
 const styles = StyleSheet.create({
   scroll: {flex: 1},
-  /** The bar at the foot of the list. Its line runs across the whole screen; the rows' own lines stop 28 from each side. */
+  /** The bar at the foot of the list. Its line runs across the whole screen; the rows' own lines stop at the side margin. */
   moreBelow: {
     position: 'absolute',
     left: 0,
@@ -62,12 +63,13 @@ const styles = StyleSheet.create({
     bottom: 0,
     height: MORE_BELOW_HEIGHT,
     justifyContent: 'center',
-    paddingHorizontal: 28,
-    backgroundColor: '#ffffff',
-    borderTopWidth: 2,
-    borderTopColor: '#000000',
+    paddingHorizontal: MARGIN,
+    backgroundColor: WHITE,
+    borderTopWidth: LINE,
+    borderTopColor: BLACK,
   },
   /** Empty room under the last row, as high as the bar, so at the end of the list the bar never lies over a row. */
   listEnd: {paddingBottom: MORE_BELOW_HEIGHT},
-  moreBelowText: {fontSize: 20, color: '#000000'},
+  // "▼ More below" keeps the size it had (FEAT-0021, "Not changed").
+  moreBelowText: {fontSize: 20, color: BLACK},
 });

@@ -33,7 +33,7 @@ after: ["[[TST-0007-Drawn-Panels-On-Device]]"]
 Shows on the device that the "Panel edges" page can tick several layers and the template, that the guides stop at lines on every ticked layer and at none on unticked ones, and that leaving the template out skips reading it.
 
 ## Setup
-Drawing Guides 1.2.29 is installed, with [[TASK-0076-Panel-Edges-Page-With-Ticks]] in it. A note page has the comic template of four horizontal panels, and three layers: Main Layer, a second layer called "Panels 2", and "Sketch" at the top. "Panel edges" has its starting choice, "Background Layer" and "Main Layer". The plugin remembers other ticks until the Supernote restarts it.
+Drawing Guides 1.2.30 is installed, with [[TASK-0076-Panel-Edges-Page-With-Ticks]] in it. A note page has the comic template of four horizontal panels, and three layers: Main Layer, a second layer called "Panels 2", and "Sketch" at the top. "Panel edges" has its starting choice, "Background Layer" and "Main Layer". The plugin remembers other ticks until the Supernote restarts it.
 
 ## Steps
 1. Draw two crosses on Sketch inside the second template box. Lasso them and tap "Perspective guides". Open "Panel edges".

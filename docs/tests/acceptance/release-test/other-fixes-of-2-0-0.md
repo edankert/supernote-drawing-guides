@@ -136,7 +136,7 @@ Start: the blank page with three Xs is open, and the USB cable is out.
 23. Lasso the three Xs and tap "Perspective guides". Set "Number of lines" to 96 and "Lines" to "Curved".
 24. Tap "Draw", put the tablet down, and do not touch it until the screen closes.
    - `TST-0020.20`
-25. Tap "Perspective", tap "Draw fan", and leave the tablet alone. Afterwards, put the USB cable back in.
+25. Tap "Perspective", tap "Draw Fan", and leave the tablet alone. Afterwards, put the USB cable back in.
    - `TST-0020.21`
 
 ## Not covered here

@@ -49,22 +49,22 @@ counters:
   CHG:
     last_date: 0
   DES: 0
-  FEAT: 20
+  FEAT: 21
   ISS: 12
   PHASE: 0
   REQ: 0
   RISK: 11
   REL: 3
-  TASK: 130
-  TST: 21
+  TASK: 132
+  TST: 22
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
-  feature: "FEAT-0020"
-  task: TASK-0128
-  note: "WAITING for Edwin's one tablet session, on build 1.2.29, `DrawingGuides.snplg`, which is in the tablet's MyStyle folder (copied 2026-12-23, not yet installed). Edwin walks docs/tests/acceptance/RELEASE-TEST.md from top to bottom. A page with guides of the version that is on the tablet now has to be made before 1.2.29 is installed; the first section says how. The session covers TASK-0128 (FEAT-0020, guides as pen strokes), TASK-0123 (the merge with Composition Guides), TASK-0129 (the new plugin icon), TASK-0096, TASK-0077, TASK-0080, TASK-0106 and TASK-0110, and the tablet boxes left in TASK-0112 to TASK-0127. The coded tasks stay doing until then. FEAT-0020 and TASK-0129 are coded and pass their computer tests. All 2.0.0 work is committed on main and not pushed. The 2.0.0 release starts with TASK-0130, the rename of the GitHub repo. FEAT-0018 (a preview on the guides screen) comes after 2.0.0."
+  feature: "FEAT-0021"
+  task: TASK-0132
+  note: "Supernote's look is in all screens (FEAT-0021) and in build 1.2.30, which is in the tablet's MyStyle folder since 2026-12-23. Edwin's one tablet session runs on 1.2.30: Edwin walks docs/tests/acceptance/RELEASE-TEST.md from top to bottom. A page with guides of the version that is on the tablet now has to be made before 1.2.30 is installed; the first section says how. After the session: the ledger, the draw times, a new README picture, and what was found about the look goes to supernote-plugins-common before the other four plugins copy src/Look.tsx."
   issue: ""
   release: ""
 
@@ -223,7 +223,24 @@ items:
       tasks: ["TASK-0125", "TASK-0126", "TASK-0127", "TASK-0128"]
       tests: ["TST-0021"]
       risks: ["RISK-0002", "RISK-0003", "RISK-0005"]
+    FEAT-0021:
+      file: "docs/features/supernotes-look/FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin.md"
+      title: "The screens look like Supernote's own plugin, with Cancel and Draw in the title bar"
+      status: doing
+      owner: "user:edwin"
+      tasks: ["TASK-0131", "TASK-0132"]
+      tests: ["TST-0022"]
   tasks:
+    TASK-0132:
+      file: docs/features/supernotes-look/plan/tasks/TASK-0132-The-New-Look-Runs-On-The-Tablet.md
+      status: doing
+      parent: FEAT-0021
+      depends: [TASK-0131]
+    TASK-0131:
+      file: docs/features/supernotes-look/plan/tasks/TASK-0131-The-Screens-Take-Over-Supernotes-Look.md
+      status: doing
+      parent: FEAT-0021
+      blocks: [TASK-0132]
     TASK-0130:
       file: docs/features/drawing-guides/plan/tasks/TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides.md
       status: backlog
@@ -869,6 +886,10 @@ items:
       title: "With both kinds of guides in one plugin, a fault in one can stop the other, and old composition guides cannot be cleared"
       status: open
   tests:
+    TST-0022:
+      file: "docs/tests/acceptance/TST-0022-Supernotes-Look-On-Device.md"
+      title: "The screens look like Supernote's own plugin on a Supernote, and Cancel and Draw in the title bar work"
+      status: active
     TST-0021:
       file: "docs/tests/acceptance/TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device.md"
       title: "Guides drawn as pen strokes on a Supernote: faster, the same look, and still undone, replaced and cleared"
@@ -992,11 +1013,11 @@ items:
 
 metrics:
   counts:
-    features_total: 20
+    features_total: 21
     features_done: 9
     phases_total: 1
     phases_done: 0
-    tasks_total: 130
+    tasks_total: 132
     tasks_done: 91
     tests_total: 4
     tests_passing: 0

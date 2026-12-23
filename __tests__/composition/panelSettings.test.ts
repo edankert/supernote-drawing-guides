@@ -333,7 +333,7 @@ describe("the guide page's rows", () => {
     }
   });
   it('has its title, and the main page its Draw button', () => {
-    expect(GUIDE_PAGE_TITLE).toBe('Guides for this panel');
+    expect(GUIDE_PAGE_TITLE).toBe('Guides For This Panel');
     expect(DRAW_BUTTON_LABEL).toBe('Draw');
   });
 });
@@ -533,7 +533,7 @@ describe('selecting panels on the main page (TASK-0024)', () => {
   it('the second button reads Clear with a selection and Clear all without', () => {
     expect(selectionButtons(newPanelBook(), before).second.label).toBe(CLEAR_ALL_BUTTON_LABEL);
     expect(selectionButtons(tapAll(newPanelBook(), [pa]), before).second.label).toBe(CLEAR_BUTTON_LABEL);
-    expect([GUIDES_BUTTON_LABEL, CLEAR_BUTTON_LABEL, CLEAR_ALL_BUTTON_LABEL]).toEqual(['Guides', 'Clear', 'Clear all']);
+    expect([GUIDES_BUTTON_LABEL, CLEAR_BUTTON_LABEL, CLEAR_ALL_BUTTON_LABEL]).toEqual(['Guides', 'Clear', 'Clear All']);
   });
   it('Clear is off when no selected panel has a guide; Clear all is off when no panel has a guide', () => {
     let book = leaveGuidePage(newPanelBook(), pa, thirds, before);
@@ -720,9 +720,9 @@ describe('selecting panels on the main page (TASK-0024)', () => {
   });
 
   it("the guide page title is 'Guides for this panel' for one panel and 'Guides for 3 panels' for three", () => {
-    expect(guidePageTitle(1)).toBe('Guides for this panel');
+    expect(guidePageTitle(1)).toBe('Guides For This Panel');
     expect(guidePageTitle(1)).toBe(GUIDE_PAGE_TITLE);
-    expect(guidePageTitle(3)).toBe('Guides for 3 panels');
+    expect(guidePageTitle(3)).toBe('Guides For 3 Panels');
   });
   it('starting settings: the same settings when all selected panels share them; else the selected panel set up last with a guide; else a copy of the panel set up last anywhere, or the default', () => {
     // Nothing set up: the default.

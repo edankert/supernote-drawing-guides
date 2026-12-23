@@ -19,7 +19,7 @@ tags: [surface]
 
 ## What it is
 
-The screen that opens when a person taps "Perspective" in the toolbar, with nothing lassoed. It sets one fan of guides from a point a little above the middle of the page, and "Draw fan" puts it there.
+The screen that opens when a person taps "Perspective" in the toolbar, with nothing lassoed. It sets one fan of guides from a point a little above the middle of the page, and "Draw Fan" puts it there.
 
 ## Boundaries
 

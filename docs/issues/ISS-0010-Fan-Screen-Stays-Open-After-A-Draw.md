@@ -45,3 +45,4 @@ The screen stays open and says "Done. Close this screen to see the lines." The f
 - [ ] Planned for 1.3.0 on 2026-12-17: [[TASK-0094-Fan-Screen-Closes-After-A-Good-Draw]], under [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]. The tablet check is [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
 - [ ] Not fixed yet. Assumed to follow Edwin's decision on [[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]]: fix it after the 1.2.0 release test, in the next release.
 - [ ] Whoever plans it: send the fan screen's good draw through the same close path as the guides screen. Update TST-0005's Expect line for step 30 and the computer test of `afterDrawMessage`.
+- [ ] Built, and in build 1.2.30 since 2026-12-23: the screen closes by itself after a good draw ([[TASK-0094-Fan-Screen-Closes-After-A-Good-Draw]]). A computer test covers it ("TST-0005.30" in `__tests__/device-checks/draw.test.tsx`). It stays open until Edwin has seen it on the tablet, in the release test of 2.0.0.

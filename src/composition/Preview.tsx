@@ -8,10 +8,11 @@
 import React from 'react';
 import {Image, StyleSheet, View} from 'react-native';
 import type {Rect, Size} from '../geometry';
+import {LINE, MARGIN} from '../Look';
 import {segmentBox, type PreviewSegment} from './plan';
 
 /** How far the preview stays from the sides of the screen, as the rows do, and the most height one panel takes. */
-export const PREVIEW_SIDE = 28;
+export const PREVIEW_SIDE = MARGIN;
 export const PREVIEW_MAX_HEIGHT = 560;
 
 /**
@@ -98,7 +99,7 @@ export function Preview({page, pictureUri, panels, colour}: PreviewProps): React
 const styles = StyleSheet.create({
   preview: {marginHorizontal: PREVIEW_SIDE, marginTop: 16, alignItems: 'center', gap: 16},
   panel: {overflow: 'hidden', backgroundColor: '#ffffff'},
-  outline: {borderWidth: 2, borderColor: '#000000'},
+  outline: {borderWidth: LINE, borderColor: '#000000'},
   at: {position: 'absolute'},
   ink: {backgroundColor: '#000000'},
   // A plain panel: grey around the panel's shape, which is white.

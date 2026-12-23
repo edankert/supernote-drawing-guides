@@ -40,11 +40,11 @@ The plugin `PerspectiveGuides.snplg` is installed (Settings → Apps → Plugins
 
 ## Steps
 1. Tap the "Perspective" button in the note toolbar.
-2. Tap "24", choose a line colour, then tap "Draw fan" (before versionCode 4 the button read "Draw fan in light grey" and had no colour choice).
+2. Tap "24", choose a line colour, then tap "Draw Fan" at the top right (before versionCode 4 the button read "Draw fan in light grey" and had no colour choice).
 3. Write down the report: inserted, failed, total time, slowest line.
-4. Close the plugin screen with ✕.
+4. If the plugin screen is still open, tap the word at the left of the title bar ("Cancel" or "Close").
 5. Tap undo once.
-6. Open the plugin again, tap "48", then "Draw fan", and write down the report.
+6. Open the plugin again, tap "48", then "Draw Fan", and write down the report.
 7. With the shape tool, draw one straight line. Lasso it and tap "Inspect shapes". Copy the JSON.
 
 ## Expect

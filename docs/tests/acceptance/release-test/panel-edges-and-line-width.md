@@ -137,7 +137,7 @@ Start: the page with the 1.0 guides is open.
 
 30. Lasso the marks again with some of the 1.0 guides inside the lasso, and draw at 0.3.
    - `TST-0010.5`
-31. Tap "Perspective" in the toolbar, tap the "Line width" box, pick 0.5, and tap "Draw fan".
+31. Tap "Perspective" in the toolbar, tap the "Line width" box, pick 0.5, and tap "Draw Fan".
    - `TST-0010.8`
 32. On page G, draw a cross in box 1 in grey, with the pen at 0.5. Draw guides from it.
 33. Draw guides from the same cross again, with "Old guides" on Replace.

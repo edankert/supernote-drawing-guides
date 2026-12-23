@@ -1,9 +1,9 @@
 /**
  * The guide page of the panels selected on the main page: a small preview with the guides at the top, then the eight
- * guides with a tick each. With one panel the preview shows that panel cut out of the picture of the page; with several it
+ * guides with a tick box each. With one panel the preview shows that panel cut out of the picture of the page; with several it
  * shows the first panel plain, with a sentence under it, because each panel gets the guides in its own shape. A ticked guide's own rows sit directly under it, indented, with a line down the left side, so it is clear which
  * guide they belong to. A row with three or more named choices is a drop-down, a two-way choice is two buttons, and Across
- * and Down have − and +. The page has no button: ‹ goes back to the main page and keeps what was set.
+ * and Down have − and +. The title bar has ‹ alone: it goes back to the main page and keeps what was set.
  * @format
  */
 
@@ -39,7 +39,8 @@ import {
   type GuideRow,
   type PanelSettings,
 } from './plan';
-import {ListWindow, SettingRow, TICK_SIZE, Tick, TitleBar} from '../PanelPicker';
+import {BLACK, BOX_SIZE, INDENT_SENTENCE_SIZE, LINE, MARGIN, OFF_OPACITY, SENTENCE_SIZE, TEXT_SIZE, TickBox, TitleBar, WHITE} from '../Look';
+import {ListWindow, SettingRow} from '../PanelPicker';
 import {DropDown, DropDownHost} from '../DropDown';
 import {PREVIEW_SIDE, Preview} from './Preview';
 
@@ -190,8 +191,8 @@ export function GuidePage(props: GuidePageProps): React.JSX.Element {
           const note = g.guide === 'spiral' ? sentence : null;
           return (
             <View key={g.guide}>
-              <SettingRow name={g.label} description={guideDescription(g.guide)} bold controlWidth={TICK_SIZE} onPress={() => onChange({...settings, guides: toggleGuide(settings.guides, g.guide)})}>
-                {g.ticked && <Tick />}
+              <SettingRow name={g.label} description={guideDescription(g.guide)} controlWidth={BOX_SIZE} onPress={() => onChange({...settings, guides: toggleGuide(settings.guides, g.guide)})}>
+                <TickBox ticked={g.ticked} />
               </SettingRow>
               {g.ticked && (g.rows.length > 0 || note) ? (
                 <View testID={'options-' + g.guide} style={styles.options}>
@@ -216,23 +217,24 @@ export function GuidePage(props: GuidePageProps): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  // Indented under the guide's own row, with a line down the left side.
-  options: {marginLeft: 52, marginRight: 28, paddingLeft: 20, borderLeftWidth: 4, borderLeftColor: '#000000', borderBottomWidth: 2, borderBottomColor: '#000000'},
-  option: {paddingVertical: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#bbbbbb'},
+  // Indented under the guide's own row, with a line down the left side. 24 further in than the rows.
+  options: {marginLeft: MARGIN + 24, marginRight: MARGIN, paddingLeft: 20, borderLeftWidth: LINE, borderLeftColor: BLACK, borderBottomWidth: LINE, borderBottomColor: BLACK},
+  // A grey line, lighter than the lines between guides.
+  option: {paddingVertical: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: LINE, borderBottomColor: '#bbbbbb'},
   optionText: {flex: 1, marginRight: 16},
-  optionName: {fontSize: 22, color: '#000000'},
-  optionDescription: {fontSize: 18, lineHeight: 24, color: '#000000', marginTop: 4},
+  optionName: {fontSize: TEXT_SIZE, fontWeight: '600', color: BLACK},
+  optionDescription: {fontSize: INDENT_SENTENCE_SIZE, lineHeight: 24, color: BLACK, marginTop: 4},
   optionControl: {width: OPTION_CONTROL_WIDTH, alignItems: 'flex-end'},
-  note: {fontSize: 18, lineHeight: 24, color: '#000000', paddingVertical: 12},
-  several: {fontSize: 20, lineHeight: 26, color: '#000000', textAlign: 'center', marginHorizontal: 28, marginTop: 10},
+  note: {fontSize: INDENT_SENTENCE_SIZE, lineHeight: 24, color: BLACK, paddingVertical: 12},
+  several: {fontSize: SENTENCE_SIZE, lineHeight: 26, color: BLACK, textAlign: 'center', marginHorizontal: MARGIN, marginTop: 10},
   choiceGroup: {flexDirection: 'row', alignSelf: 'stretch', gap: 10},
-  choice: {flex: 1, minHeight: 52, borderWidth: 2, borderColor: '#000000', paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
-  choiceOn: {backgroundColor: '#000000'},
-  choiceText: {fontSize: 22, color: '#000000'},
-  choiceOnText: {color: '#ffffff'},
+  choice: {flex: 1, minHeight: 52, borderWidth: LINE, borderColor: BLACK, paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
+  choiceOn: {backgroundColor: BLACK},
+  choiceText: {fontSize: TEXT_SIZE, color: BLACK},
+  choiceOnText: {color: WHITE},
   stepper: {flexDirection: 'row', alignItems: 'center', gap: 16},
-  step: {width: 64, height: 52, borderWidth: 2, borderColor: '#000000', alignItems: 'center', justifyContent: 'center'},
-  stepText: {fontSize: 30, color: '#000000'},
-  count: {fontSize: 24, color: '#000000', minWidth: 40, textAlign: 'center'},
-  off: {opacity: 0.3},
+  step: {width: 64, height: 52, borderWidth: LINE, borderColor: BLACK, alignItems: 'center', justifyContent: 'center'},
+  stepText: {fontSize: TEXT_SIZE, color: BLACK},
+  count: {fontSize: TEXT_SIZE, color: BLACK, minWidth: 40, textAlign: 'center'},
+  off: {opacity: OFF_OPACITY},
 });
