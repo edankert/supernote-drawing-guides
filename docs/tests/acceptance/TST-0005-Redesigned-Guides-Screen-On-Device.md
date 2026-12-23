@@ -38,7 +38,7 @@ Shows that the guides screen looks like a Supernote settings page and that every
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.27 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.29 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page A uses the blank template and holds a small X near its middle. Page E uses a template with boxes, for example the comic template, and that template has not been used with the plugin since the tablet was last switched on.
 - Step 18 adds a layer called "Sketch" to page A in the Layers panel, with a few strokes on it. Page A then has three layers to choose from: "Guides", "Main Layer" and "Sketch". Three layers are needed to check their order.
 - Steps 28 and 34 need a full page that has no "Guides" layer. Delete "Guides" first and fill the page with other layers. With a "Guides" layer on the page, the "Layer" row starts on "Guides", and the fan screen has no "Layer" row.

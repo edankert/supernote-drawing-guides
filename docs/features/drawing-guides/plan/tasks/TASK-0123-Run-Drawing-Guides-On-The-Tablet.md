@@ -23,14 +23,14 @@ Edwin installs the merged plugin on the Supernote and checks that both kinds of 
 
 ## Definition of Done
 - [x] Before the sitting: the build is 1.2.26 or later with TASK-0120, TASK-0121 and TASK-0122 in it, and it is in `MyStyle`. Its version and md5 are in Notes.
-- [x] Before the sitting: the release-test page has these checks (`docs/tests/acceptance/RELEASE-TEST.md`, by way of `tools/skills/release-test-prep/SKILL.md`). Evidence, 2026-12-22: the page has six sections for build 1.2.27, starting with [[TST-0018-Drawing-Guides-On-Device]], and [[TST-0019-Composition-Guides-On-Device]] is the fifth. `python3 tools/scripts/release-test.py --check --platform supernote` exits 0, and no owed check is outside the sections.
+- [x] Before the sitting: the release-test page has these checks (`docs/tests/acceptance/RELEASE-TEST.md`, by way of `tools/skills/release-test-prep/SKILL.md`). Evidence, 2026-12-22: the page has seven sections for build 1.2.29, starting with [[TST-0018-Drawing-Guides-On-Device]], and [[TST-0019-Composition-Guides-On-Device]] is the fifth. `python3 tools/scripts/release-test.py --check --platform supernote` exits 0, and no owed check is outside the sections.
 - [ ] Edwin runs every step of [[TST-0018-Drawing-Guides-On-Device]]. It comes first, because it starts with the old plugins still installed.
 - [ ] Edwin runs every step of [[TST-0019-Composition-Guides-On-Device]].
 - [ ] The results are in `docs/releases/ledgers/WORKING-supernote.json`, and each fault has a task or an issue.
 - [ ] What the run shows about undo and layers is passed on for `../supernote-plugins-common` (its REF-0002 and REF-0004), which still waits for it from Composition Guides' TASK-0009.
 
 ## Notes
-- Build for the sitting: 1.2.27 (versionCode 103), `DrawingGuides.snplg`, md5 `b4e6e2de5dd92ecb5f625ecaebea045b`, copied to `MyStyle` on 2026-12-22 with `npm run install:device`. It replaces 1.2.26 and holds everything in 1.2.25, so neither needs to be installed or tried first.
+- Build for the sitting: 1.2.29 (versionCode 105), `DrawingGuides.snplg`, md5 `bddae16e4e37cf1107165a05eb891cd1`, copied to `MyStyle` on 2026-12-23 with `npm run install:device`. It has guides drawn as pen strokes ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]) and a new icon for the plugin ([[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]). It replaces 1.2.28 and holds everything in 1.2.25 to 1.2.27, so none of them needs to be installed or tried first.
 - The old `PerspectiveGuides.snplg` and `CompositionGuides.snplg` can still be in `MyStyle`. Edwin picks `DrawingGuides.snplg`, and removes the old files if he wants to.
 - With a USB cable, the agent reads the device log after the run. In it, "native decode N ms" comes from `PerspectiveTemplateDecoder` for both kinds of guides.
 
@@ -59,3 +59,14 @@ Edwin installs the merged plugin on the Supernote and checks that both kinds of 
 > → Accept:
 > 1. Nothing of the 2.0.0 work is committed yet, and the release-test page leaves out most of its "What changed" lines until it is. Should I commit it before your tablet session? → Yes, on main, no push (Recommended): About 140 changed files, split into a few commits by subject. That includes the earlier uncommitted work of 19 to 22 December, not only the merge. The folder .claude/worktrees stays out. Nothing goes to GitHub.
 > 2. Do you accept ADR-0002, the note that records your merge decision? It says: one plugin, Drawing Guides, under the Perspective Guides pluginID, next release 2.0.0. → Accept (Recommended): The note changes from proposed to accepted. It also records what was decided in the design: the internal names and the GitHub repo name stay, and each half removes only its own lines.
+
+### Handoff update (2026-12-22, after build 1.2.28)
+- **Done:** the guides in a note are pen strokes ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]), and 1.2.28 with it is in `MyStyle` in place of 1.2.27. The release-test page has a seventh section for it, "Guides as pen strokes" ([[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]]).
+- **Next:** Edwin walks `docs/tests/acceptance/RELEASE-TEST.md` from top to bottom. One page has to be prepared first, with guides drawn by the version that is on the tablet now; the first section says how.
+- **Set aside:** pen strokes in a PDF and in a recognition note. They were never tried there, so guides stay straight lines in both.
+- **Edwin's words:** "Implement FEAT-0020 fully'".
+
+### Handoff update (2026-12-23, after build 1.2.29)
+- **Done:** the plugin has an icon of its own, and the four buttons keep theirs ([[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]). 1.2.29 with it is in `MyStyle` in place of 1.2.28. Steps 2 and 3 of [[TST-0018-Drawing-Guides-On-Device]] now also look at the icons.
+- **Next:** as in the update above, on 1.2.29.
+- **Edwin's words:** "The plugins icon should also change but the individual button icons should not change."

@@ -38,7 +38,7 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.27 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.29 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Pages A, B and C use the blank template, with no template lines. For 2.0.0, page A is a page of a copy of Edwin's Sketchbook note instead, because step 10 failed there ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]). The frame of that template then counts as the edge of the page.
 - A PDF document with at least one blank page is on the tablet, for step 15.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
@@ -123,7 +123,7 @@ Of 19 steps, 9 are computer only, 5 are both, and 5 are tablet only.
 ## Timings
 The person watching over USB records these from `adb logcat -d | rg PGTIME` after step 2, the first draw of the release test. Nothing here needs the person at the tablet. Steps 10, 11, 13, 17 and 18 now run on the computer, which cannot time the tablet, so their draws are no longer timed.
 - The whole draw: from the line "PGTIME awake: asked for …" to the line "PGTIME awake: released". The README says a draw takes about 20 s.
-- The lines drawn: the number and the time in the line "PGTIME draw: insertElements N … ms". One such line per draw shows the guides went in one batch.
+- The lines drawn: the number and the time in the lines "PGTIME draw: makeElements N … ms" and "PGTIME draw: convertElement2Sticker N … ms". One such pair per draw shows the guides went in one batch. A line "PGTIME draw: insertElements N … ms" appears only when the Supernote refused or dropped the sticker.
 - Removing old guides: the "PGTIME draw: deleteElements" line, when there is one.
 - Reading the template, on a page that has one: the "PGTIME panel: template" line.
 

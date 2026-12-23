@@ -38,7 +38,7 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.27 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.29 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page D uses the blank template, with no template lines. Page E uses a template with boxes, for example the comic template.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "A frame" is four straight lines whose ends meet at the corners. Each step that draws a frame uses a free part of page D.
@@ -112,9 +112,9 @@ Of 16 steps, 15 are computer only, 1 are both, and 0 are tablet only.
 | 16 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0004.16 (step 39): a box corner showing three faces, curved, gives three sets that meet at the three box points" | None |
 
 ## Timings
-The person watching over USB records these from `adb logcat -d | rg PGTIME` after step 13, the template draw on page C of the release test. Nothing here needs the person at the tablet. Its "insertElements" line still gives the number of curves and their time, for the 5 s target of [[FEAT-0003-Curved-Guides]]. Steps 2, 7, 14 and 16 now run on the computer, which cannot time the tablet, so their draws are no longer timed.
+The person watching over USB records these from `adb logcat -d | rg PGTIME` after step 13, the template draw on page C of the release test. Nothing here needs the person at the tablet. Its "makeElements" and "convertElement2Sticker" lines give the number of curves and their time, for the 5 s target of [[FEAT-0003-Curved-Guides]]. Steps 2, 7, 14 and 16 now run on the computer, which cannot time the tablet, so their draws are no longer timed.
 - The whole draw: from the second line "PGTIME awake: asked for …" to the second line "PGTIME awake: released". Since [[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]] the first pair of these lines frames the page read that runs when the screen opens, before Draw is tapped.
-- The curves drawn: the number and the time in the line "PGTIME draw: insertElements N … ms". [[FEAT-0003-Curved-Guides]] asks for 24 curves in about 5 s or less.
+- The curves drawn: the number and the times in the lines "PGTIME draw: makeElements N … ms" and "PGTIME draw: convertElement2Sticker N … ms", added together. [[FEAT-0003-Curved-Guides]] asks for 24 curves in about 5 s or less.
 - Reading the template, on page E: the "PGTIME panel: template" line. It is written when the screen opens, inside the first "awake" pair, not during the draw.
 
 ## Dropped steps

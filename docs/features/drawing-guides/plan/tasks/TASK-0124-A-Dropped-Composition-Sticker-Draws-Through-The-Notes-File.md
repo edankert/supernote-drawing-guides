@@ -60,6 +60,6 @@ Built on 2026-12-22; not yet in a build and not on the tablet. A composition dra
 
 ## Handoff (2026-12-22)
 - **Done:** every box is ticked. An implementer agent (Opus 5.6) wrote the code; the main session reviewed the diff and ran the checks again: 1396 of 1396 tests in 39 suites, types and eslint clean. Nothing is committed.
-- **Next:** Edwin installs 1.2.27 in the tablet session ([[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). The status stays `doing`, because [[TST-0019-Composition-Guides-On-Device]] has no tablet verdict yet.
+- **Next:** Edwin installs 1.2.29, which replaced 1.2.27 and 1.2.28, in the tablet session ([[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). The status stays `doing`, because [[TST-0019-Composition-Guides-On-Device]] has no tablet verdict yet.
 - **Set aside:** nothing beyond the Notes above.
 - **Edwin's words:** "Accept — option 1: Yes, fix it first (Recommended)" (cockpit card 79a469906790).

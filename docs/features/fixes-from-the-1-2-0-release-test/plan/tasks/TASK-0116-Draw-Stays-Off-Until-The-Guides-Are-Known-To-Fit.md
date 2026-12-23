@@ -149,4 +149,4 @@ These do not block the work; each has a default the implementer builds.
 
 ### Handoff update (2026-12-22, the plugin is now Drawing Guides)
 - **Done:** build 1.2.26, `DrawingGuides.snplg`, is in the tablet's `MyStyle` folder. It holds this task's work.
-- **Next:** Edwin installs 1.2.27, which replaced 1.2.26 the same day, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until its unticked tablet box is checked.
+- **Next:** Edwin installs 1.2.29, which replaced 1.2.26 to 1.2.28, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until its unticked tablet box is checked.

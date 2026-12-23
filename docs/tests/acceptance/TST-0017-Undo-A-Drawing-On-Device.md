@@ -33,7 +33,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 Shows on the tablet that one tap on the Supernote's own undo takes a whole drawing of guides away, that a second tap brings back the guides a Replace took away, and that the user's own strokes from before the draw can still be undone.
 
 ## Setup
-Drawing Guides 1.2.27 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
+Drawing Guides 1.2.29 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
 
 ## Steps
 1. Lasso marks for two-point guides and tap "Perspective guides" with "Old guides: Keep". Wait for the screen to close.

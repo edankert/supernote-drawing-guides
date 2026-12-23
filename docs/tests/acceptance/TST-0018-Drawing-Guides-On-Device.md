@@ -33,7 +33,7 @@ after: []
 Shows on the tablet that the merged plugin installs over Perspective Guides, that each of its four buttons opens its own page, and that redrawing or clearing one kind of guides leaves the other kind on the page.
 
 ## Setup
-Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.27) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10.
+Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.29) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10.
 
 ## Steps
 1. On every page you keep that has composition guides: open Composition Guides, tap Clear all, then Draw. Then uninstall Composition Guides under Settings → Apps → Plugins.
@@ -49,8 +49,8 @@ Perspective Guides 1.2.x and the separate Composition Guides plugin are still in
 
 ## Expect
 - Step 1: The old composition guides are gone, and "Composition Guides" is no longer in the plugin list.
-- Step 2: The list shows "Drawing Guides" once, and no "Perspective Guides".
-- Step 3: "Composition guides" opens the picture of the page. "Perspective" opens "One-point perspective".
+- Step 2: The list shows "Drawing Guides" once, with a fan of lines in a panel as its icon, and no "Perspective Guides".
+- Step 3: "Composition guides" has the grid icon and opens the picture of the page. "Perspective" has the box icon and opens "One-point perspective".
 - Step 4: The menu has both "Perspective guides" and "Composition". The first opens the page "Perspective guides", and the guides go in the panel.
 - Step 5: "Composition" opens the picture of the page with this panel picked. The thirds are added, and the perspective guides are still there.
 - Step 6: The page finds the same two vanishing points as before. The new perspective guides replace the old ones, and the thirds stay.
@@ -64,6 +64,7 @@ The release test prints one short line for each step, so the reasons are here.
 
 - **Step 7.** Undo does not bring the old guides back, because composition guides are on the layer. The old guides are then removed through the note's file, which empties the Supernote's undo list. Redo brings back what undo took, before step 8.
 - **Until 2026-12-22** this check had nine steps. Step 8 held the second Composition guides draw and Clear all in one step; they are now steps 8 and 9, and the PDF is step 10. Step 1 had no expected line. Nothing else changed in what the check asks.
+- **Since 2026-12-23** steps 2 and 3 also look at the icons ([[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]). The check had not been run yet.
 
 ## Not this check
 - The composition guides themselves: [[TST-0019-Composition-Guides-On-Device]].

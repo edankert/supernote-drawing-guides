@@ -10,9 +10,10 @@ tag: "v1.2.0"
 
 # What changed on supernote since v1.2.0
 
-The release test prints each line under its screen, in the section that tests that screen. The lines were written for the test of build 1.2.27, which is planned to be released as 2.0.0.
+The release test prints each line under its screen, in the section that tests that screen. The lines were written for the test of build 1.2.29, which is planned to be released as 2.0.0.
 
 - [[SUR-0004-Plugin-List]]: One plugin, "Drawing Guides", replaces Perspective Guides and the separate Composition Guides plugin. ([[CHG-20261222-Composition-Guides-Join-The-Plugin-Now-Called-Drawing-Guides]])
+- [[SUR-0004-Plugin-List]]: Drawing Guides has a new icon: a fan of lines in a panel. ([[CHG-20261223-The-Plugin-Has-An-Icon-Of-Its-Own]])
 - [[SUR-0005-Toolbar-And-Lasso-Menu]]: The lasso menu says "Perspective guides" where it said "Draw guides". ([[CHG-20261220-Lasso-Menu-Item-Says-Perspective-Guides]])
 - [[SUR-0005-Toolbar-And-Lasso-Menu]]: In a note, the toolbar also has "Composition guides", and the lasso menu also has "Composition". ([[CHG-20261222-Composition-Guides-Join-The-Plugin-Now-Called-Drawing-Guides]])
 - [[SUR-0001-Guides-Screen]]: "▼ More below" sits in its own bar and covers no row. A tap on "Line width" opens a list of fourteen sizes over the screen. ([[CHG-20261219-More-Below-Bar-And-Line-Width-Drop-Down]])
@@ -23,4 +24,6 @@ The release test prints each line under its screen, in the section that tests th
 - [[SUR-0006-Note-Page]]: "Old guides: Replace" no longer deletes a line of the Figure Guides plugin that is on the same layer. ([[CHG-20261218-Guide-Lines-Carry-A-Tag]])
 - [[SUR-0006-Note-Page]]: The guides also reach the page when you draw from another layer than the guides' layer. ([[CHG-20261220-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]])
 - [[SUR-0006-Note-Page]]: Replacing perspective guides leaves the composition guides, and replacing or clearing composition guides leaves the perspective guides. ([[CHG-20261222-Composition-Guides-Join-The-Plugin-Now-Called-Drawing-Guides]])
+- [[SUR-0006-Note-Page]]: The guides reach the page faster and look the same as before. ([[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]])
+- [[SUR-0006-Note-Page]]: The lasso selects a guide only when the whole guide lies inside it. ([[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]])
 - [[SUR-0003-Composition-Guides-Screen]]: This screen is new here. It shows a picture of the page, where you pick panels and the guides for each. ([[CHG-20261222-Composition-Guides-Join-The-Plugin-Now-Called-Drawing-Guides]])

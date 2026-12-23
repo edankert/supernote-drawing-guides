@@ -13,6 +13,7 @@ requires:
   10: [9]
 setup_for:
   old: all
+  old-b: all
   marks: [5]
   page: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
   pdf: [14]
@@ -27,6 +28,7 @@ The steps of TST-0018. They come first, because they need the old Perspective Gu
 ## Setup
 
 - [old] Before you install anything, find the page with the guides that Perspective Guides 1.2.0 drew on 17 December. Draw nothing on it. "Panel edges and line width" needs it, and only 1.2.0 can make it again.
+- [old-b] Also before you install: on a page with a comic template, draw a cross in a panel at the page's edge, and draw guides from it. Use Perspective Guides 1.2.10 or later. "Guides as pen strokes" needs this page.
 - [marks] Draw every mark with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - [page] Copy a note that uses a comic template with a tall panel, a wide panel and a panel at the edge of the page. Page 1 of the copy needs one empty panel. Do not use the template with four horizontal boxes: a later step needs that one unread.
 - [pdf] Have a PDF on the tablet with a small X drawn on a blank page. Two later sections use it too.

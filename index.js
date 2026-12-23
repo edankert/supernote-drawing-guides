@@ -13,14 +13,14 @@ AppRegistry.registerComponent(appName, () => App);
 
 PluginManager.init();
 
-const icon = Image.resolveAssetSource(require('./assets/icon.png')).uri;
+const perspectiveIcon = Image.resolveAssetSource(require('./assets/perspective-icon.png')).uri;
 const compositionIcon = Image.resolveAssetSource(require('./assets/composition-icon.png')).uri;
 
 // Toolbar button in NOTE and DOC: opens the screen that draws a one-point fan.
 PluginManager.registerButton(1, ['NOTE', 'DOC'], {
   id: BUTTON_DRAW,
   name: 'Perspective',
-  icon,
+  icon: perspectiveIcon,
   showType: 1,
 });
 
@@ -30,7 +30,7 @@ PluginManager.registerButton(1, ['NOTE', 'DOC'], {
 PluginManager.registerButton(2, ['NOTE', 'DOC'], {
   id: BUTTON_GUIDES,
   name: 'Perspective guides',
-  icon,
+  icon: perspectiveIcon,
   editDataTypes: [0, 5],
   showType: 1,
 });

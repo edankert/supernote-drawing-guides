@@ -74,7 +74,7 @@ This task does not depend on [[FEAT-0009-Panel-Edges-From-Several-Layers]] and i
 - The cell size and the widening of dark strokes by one cell (FEAT-0006, open question 2) are unchanged.
 
 ## Outcome
-Open again since 2026-12-22. The code is unchanged and finished. [[TST-0007-Drawn-Panels-On-Device]], which covers this task, was reopened for the test of build 1.2.27, and the validator refuses `done` while a linked check has no result. Set this task back to `done` when TST-0007 passes in [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]].
+Open again since 2026-12-22. The code is unchanged and finished. [[TST-0007-Drawn-Panels-On-Device]], which covers this task, was reopened for the test of the 2.0.0 build (1.2.29 now), and the validator refuses `done` while a linked check has no result. Set this task back to `done` when TST-0007 passes in [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]].
 
 The code was done on 2026-12-18; built into 1.2.6 for the 1.3.0 line (`npm run build:plugin`). A lone line or an X inside the panel no longer cuts the guides.
 - `fillInkIslands(region, walls)` is new in `src/pixels.ts`. `prepareTemplateRegion` calls it straight after the flood fill and logs `panel: fill islands <ms>`. Cut guides, curves and the removal of old guides all use the filled panel.

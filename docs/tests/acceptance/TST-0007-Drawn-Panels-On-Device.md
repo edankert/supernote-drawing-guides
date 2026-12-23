@@ -35,7 +35,7 @@ Shows that guides fill the panel the page shows: a template box split by a drawn
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-Drawing Guides 1.2.27 is installed. A note page uses the 4-horizontal-panels comic template. On the Main Layer, with a pen about as thick as the template lines (the marks in the steps go on another layer, "Layer 2"):
+Drawing Guides 1.2.29 is installed. A note page uses the 4-horizontal-panels comic template. On the Main Layer, with a pen about as thick as the template lines (the marks in the steps go on another layer, "Layer 2"):
 - Box 1 is split into a left and a right panel by a straight line from its top line to its bottom line.
 - The template line between box 2 and box 3 is covered with white pen from edge to edge, so boxes 2 and 3 read as one panel.
 - Box 4 is left as the template draws it.

@@ -9,9 +9,15 @@ beforeEach(() => sdk.reset());
 
 type Options = {id: number; name: string; icon: string; editDataTypes?: number[]; showType: number};
 
-/** Loads the plugin entry, `index.js`, afresh and returns the type, note types and options of each `registerButton` call by button id. */
+/**
+ * Loads the plugin entry, `index.js`, afresh and returns the type, note types and options of each `registerButton` call by button id.
+ * Under jest `Image.resolveAssetSource` answers `{testUri}` (the file's path) and no `uri`, so every icon would be `undefined`; the
+ * spy hands that path on as the `uri`, so each button's icon names its file.
+ */
 function registeredButtons(): Map<number, Options & {type: number; in: string[]}> {
   jest.isolateModules(() => {
+    const {Image} = require('react-native');
+    jest.spyOn(Image, 'resolveAssetSource').mockImplementation((source: any) => ({uri: source.testUri}) as any);
     require('../../index');
   });
   const found = new Map();
@@ -45,5 +51,15 @@ describe('the buttons the plugin registers', () => {
 
   it('the composition lasso button is 410, in notes only', () => {
     expect(registeredButtons().get(410)).toMatchObject({type: 2, in: ['NOTE'], name: 'Composition', editDataTypes: [0, 2, 5], showType: 1});
+  });
+
+  it('gives the perspective buttons the box icon and the composition buttons the grid icon', () => {
+    const icons = [...registeredButtons().values()].map(button => [button.id, button.icon.split('/').slice(-2).join('/')]);
+    expect(icons).toEqual([
+      [BUTTON_DRAW, 'assets/perspective-icon.png'],
+      [BUTTON_GUIDES, 'assets/perspective-icon.png'],
+      [BUTTON_PICK_PANEL, 'assets/composition-icon.png'],
+      [BUTTON_COMPOSITION, 'assets/composition-icon.png'],
+    ]);
   });
 });

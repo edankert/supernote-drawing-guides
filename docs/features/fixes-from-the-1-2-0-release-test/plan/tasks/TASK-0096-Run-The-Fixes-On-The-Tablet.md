@@ -42,6 +42,6 @@ The same session also runs [[TASK-0080-Run-Line-Width-On-Device]] ([[TST-0010-Li
 - [ ] Each issue's tablet step has passed before the issue is set to `fixed` (close-out of each fix task).
 
 ## Notes
-- The build in the tablet's `MyStyle` folder is 1.2.27, `DrawingGuides.snplg`, md5 `b4e6e2de5dd92ecb5f625ecaebea045b` (copied 2026-12-22). It replaces 1.2.25 and 1.2.26, which do not need to be tried first. The first box stays open while the build tasks wait for this session.
+- The build in the tablet's `MyStyle` folder is 1.2.29, `DrawingGuides.snplg`, md5 `bddae16e4e37cf1107165a05eb891cd1` (copied 2026-12-23). It replaces 1.2.25 to 1.2.28, which do not need to be tried first. The first box stays open while the build tasks wait for this session.
 - The tablet steps live in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), whose order is in `docs/tests/acceptance/RELEASE-TEST.md`. That section lists TST-0003, TST-0004 and TST-0005 today. For this session it also needs TST-0007, TST-0009 and TST-0010, and its `state:` line must name the 2.0.0 build. Run `python3 tools/scripts/release-test.py --check` and update the section (`tools/skills/release-test-procedure/SKILL.md`) before the session.
 - The guide tag's tablet look is here rather than in TASK-0073, so TASK-0073 can be done on the computer and does not hold up FEAT-0010, which depends on it.

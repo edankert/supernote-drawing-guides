@@ -18,7 +18,7 @@
 ## High-Value Paths
 - Core implementation entrypoints: `index.js` (the four buttons), `App.tsx` (only picks the screen for the button pressed), `src/PerspectiveScreen.tsx` (the perspective screens), `src/composition/` (the composition guides: `CompositionScreen.tsx`, `GuidePage.tsx`, `Preview.tsx`, `guides.ts`, `plan.ts`, `supernote.ts`), `src/PanelPicker.tsx` and `src/geometry.ts` (used by the composition screens), `src/marks.ts` (reads the lassoed lines as vanishing points and frames), `src/guides.ts` with `src/perspective.ts` and `src/grid.ts` (the guide lines, the fans and the floor grid), `src/pixels.ts` (finds the panel from a picture of the page), `src/plan.ts` (the screen's choices, texts and rules), `src/supernote.ts` (the perspective half's device calls)
 - Tests: `__tests__/`, run with `npm test`
-- Pictures used by the README: `docs/images/`. Plugin icon: `assets/icon.svg` and the PNG sizes made from it
+- Pictures used by the README: `docs/images/`. The plugin's icon: `assets/icon.svg`; the buttons' icons: `assets/perspective-icon.svg` and `assets/composition-icon.svg`; each with the PNG sizes made from it
 - Operational tooling: `tools/`
 - Optional non-lifecycle reference/source material: `docs/reference/`
 - Codex adapter: `tools/adapters/codex/ADAPTER.md`
