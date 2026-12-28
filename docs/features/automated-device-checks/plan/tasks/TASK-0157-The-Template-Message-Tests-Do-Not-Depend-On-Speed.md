@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0157
 title: "Three tests of the message \"Reading the template\" fail on GitHub's machine"
-status: doing
+status: done
 phase: ""
 owner: unassigned
 created: 2026-12-28
@@ -36,16 +36,13 @@ The three tests:
 - `template.test.tsx`, "TST-0004.13, TST-0005.9 (step 36, computer part): …" (line 111)
 - `template.test.tsx`, "TST-0005.10 (step 44, other side): after the plugin restarts, …" (line 192)
 
+## A second weakness, found at the tag
+The first push of the tag `v2.0.0` was refused, because the plugin-restart test passed Jest's limit of 5 seconds. The load on the Mac was 45: another project ran its tests at the same time. The test draws twice and took 2.1 seconds when the load was 19. So it is slow, and it does not hang. The second push, with a load of about 9, passed. The device checks get a higher limit.
+
 ## Definition of Done
 - [x] The cause is shown on this computer. (Node 20.18.1: the step 36 test and the TST-0005.9 test in `screen.test.tsx` fail as on GitHub. The third, the plugin restart, never failed here. Slower looks, the first guess, made nothing fail)
 - [x] The tests hold the read until they have looked at the screen, so the speed of the machine does not matter. They still fail when the message is not shown. (`pressLassoHoldingTemplate` stops the read twice; with the first `say('template', …)` line taken out, all three fail under Node 24 and Node 20)
 - [x] No other test has the same weakness, or it is fixed too. (the checks that the message is not shown depended on speed too, and now hold the picture; `screens.test.tsx` and `perspectiveLook.test.tsx` already hold their calls)
 - [x] No change to `src/`, so the 2.0.0 package stays the same. (`git diff` of `src`, `package.json` and `PluginConfig.json` is empty; md5 still `7afb97f4e6475e09114c9e505d9c9daf`)
-- [ ] Every test passes here, and GitHub's run is green.
-
-## Handoff (2026-12-28, 18:40)
-- **Done:** the rename on GitHub, build 2.0.0 (versionCode 129, md5 `7afb97f4e6475e09114c9e505d9c9daf`, also on the tablet) and the push of `main` (9fd8042). GitHub's run 52357160228 failed on the three tests above.
-- **Now:** the tests are changed; here 46 suites and 1746 tests pass, `tsc` is clean and eslint gives 0 errors. The change is committed and pushed, and GitHub's run is awaited.
-- **Next:** wait for GitHub's run (about 16 minutes). When it is green: tag `v2.0.0` on that commit, make the GitHub release with the package that is already built, and compare the md5 of the downloaded file. Then close TASK-0130 and [[REL-0004-v2.0.0]].
-- **If the plugin is at fault** and not the tests: `src/` changes, so 2.0.0 has to be built again, and Edwin is told.
-- **Edwin's decision**, 2026-12-28, in the question dialog: "Yes, publish 2.0.0 (Recommended)", which includes waiting "until the checks on GitHub are green".
+- [x] Every test passes here, and GitHub's run is green. (run 52367110102 on 99ac77a: success)
+- [ ] A busy computer does not make a device check fail by Jest's limit of 5 seconds for one test. (`test-support/deviceChecksTimeout.ts` gives every test in `__tests__/device-checks` 30 seconds; a test that waits 6 seconds passes there and fails among the unit tests; 46 suites and 1746 tests pass)

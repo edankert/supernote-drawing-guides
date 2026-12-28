@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0130
 title: "The GitHub repo is called supernote-drawing-guides"
-status: doing
+status: done
 phase: "[[PHASE-999-Parking-Lot]]"
 owner: user:edwin
 created: 2026-12-23
@@ -28,10 +28,10 @@ On 2026-12-28 it left FEAT-0019, so that the feature can close. It is still to b
 Edwin has to have asked for the 2.0.0 release, and the tablet session has to be over. The rename then comes before the 2.0.0 build and its tag, so that the released files hold the new links.
 
 ## Definition of Done
-- [ ] `gh repo view edankert/supernote-drawing-guides` shows the repo with its three old releases, and its description names both kinds of guides.
-- [ ] `git remote -v` in this folder shows the new address, and `git fetch` works.
-- [ ] The links in `README.md`, `package.json` and `LLM_BRIEF.md` have the new name, in the commit that is tagged `v2.0.0`.
-- [ ] The old address of the 1.2.0 release page still opens it.
+- [x] `gh repo view edankert/supernote-drawing-guides` shows the repo with its three old releases, and its description names both kinds of guides. (2026-12-28: 1.0.0, 1.1.0 and 1.2.0 are there next to 2.0.0; the description names perspective guides and composition guides)
+- [x] `git remote -v` in this folder shows the new address, and `git fetch` works. (2026-12-28)
+- [x] The links in `README.md`, `package.json` and `LLM_BRIEF.md` have the new name, in the commit that is tagged `v2.0.0`. (`git rev-parse v2.0.0^{commit}` is 99ac77a, whose files hold the new name)
+- [x] The old address of the 1.2.0 release page still opens it. (2026-12-28: it answers 200)
 
 ## Steps
 1. Check that `supernote-drawing-guides` is still free on Edwin's account.
