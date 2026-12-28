@@ -1166,7 +1166,8 @@ export const STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE = 0.083;
 export const LAYER_LOAD_SECONDS = 1;
 /**
  * How long putting the sticker on the page takes, in seconds: the wait after the guides' layer is opened (TASK-0114), then
- * the sticker with its move and its close (0.5 s; supernote-event-probe TST-0007).
+ * the sticker with its move and its close (0.5 s; supernote-event-probe TST-0007). A layer the draw has just made is open
+ * and has had its wait already, so there the wait is taken off (TASK-0138).
  */
 export const PLACE_SECONDS = LAYER_LOAD_SECONDS + 0.5;
 export const DRAW_STAGES: {stage: DrawStage; seconds: number}[] = [

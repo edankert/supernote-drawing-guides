@@ -40,12 +40,16 @@ const mockNote = {
   dropStickers: 0,
   /** The plugin's waits add up on this clock. The load after insertLayer takes `madeLoadMs` and ends at `madeLoadedAt` (TASK-0138). */
   clock: 0,
-  madeLoadMs: 700,
+  madeLoadMs: 135,
   madeLoadedAt: 0,
+  /** insertLayer makes the layer but leaves the open one as it was. */
+  keepShut: false,
   /** Every modifyLayers answers success and changes nothing. */
   loseModify: false,
-  /** getLayers gives no list once a layer was opened. */
+  /** getLayers gives no list once a layer was made or opened. */
   noListAfterOpen: false,
+  /** How many getLayers reads that follow a modifyLayers give no list. */
+  failReadsAfterOpen: 0,
 };
 const mockOpen = () => mockNote.layers.find(l => l.isCurrentLayer)!.layerId;
 const mockPoints = (e: El): Pt[] => (e.geometry ?? e.stroke!).points;
@@ -176,7 +180,7 @@ jest.mock('sn-plugin-lib', () => ({
       }),
   },
   PluginFileAPI: {
-    getLayers: async () => mockNote.noListAfterOpen && mockNote.calls.includes('modifyLayers') ? {success: false, error: {code: 1, message: 'no list'}} : mockAnswer('getLayers', () => [...mockNote.layers, {layerId: -1, name: 'Background Layer', isCurrentLayer: false, isVisible: true}]),
+    getLayers: async () => (mockNote.calls.at(-1) !== 'getLayers' && mockNote.calls.includes('modifyLayers') && mockNote.failReadsAfterOpen > 0 && mockNote.failReadsAfterOpen--) ? {success: false, error: {code: 1, message: 'no list'}} : mockNote.noListAfterOpen && (mockNote.calls.includes('insertLayer') || mockNote.calls.includes('modifyLayers')) ? {success: false, error: {code: 1, message: 'no list'}} : mockAnswer('getLayers', () => [...mockNote.layers, {layerId: -1, name: 'Background Layer', isCurrentLayer: false, isVisible: true}]),
     modifyLayers: async (_f: string, _p: number, layers: typeof mockNote.layers) =>
       mockAnswer('modifyLayers', () => {
         if (layers.some(l => l.layerId < 0)) {
@@ -190,7 +194,8 @@ jest.mock('sn-plugin-lib', () => ({
       }),
     insertLayer: async (_f: string, _p: number, layer: (typeof mockNote.layers)[0]) =>
       mockAnswer('insertLayer', () => {
-        mockNote.layers = [layer, ...mockNote.layers];
+        const opens = layer.isCurrentLayer && !mockNote.keepShut;
+        mockNote.layers = [{...layer, isCurrentLayer: opens}, ...mockNote.layers.map(l => (opens ? {...l, isCurrentLayer: false} : l))];
         mockNote.madeLoadedAt = mockNote.clock + mockNote.madeLoadMs;
         return true;
       }),
@@ -265,10 +270,12 @@ describe('a draw on the Supernote', () => {
       next: 100,
       dropStickers: 0,
       clock: 0,
-      madeLoadMs: 700,
+      madeLoadMs: 135,
       madeLoadedAt: 0,
+      keepShut: false,
       loseModify: false,
       noListAfterOpen: false,
+      failReadsAfterOpen: 0,
     });
   });
   afterEach(() => jest.restoreAllMocks());
@@ -404,8 +411,12 @@ describe('a draw on the Supernote', () => {
 
   it.each(['convertElement2Sticker', 'modifyLayers', 'insertSticker', 'resizeLassoRect'])('draws by way of the file when %s is refused', async name => {
     mockNote.refuse = [name];
+    if (name === 'modifyLayers') {
+      // Only a layer the page already has is opened with modifyLayers.
+      mockNote.layers = [{layerId: 1, name: 'Guides', isCurrentLayer: false, isVisible: true}, ...mockNote.layers];
+    }
     const lines = guide(LEFT);
-    const report = await draw(lines, [LEFT]);
+    const report = await draw(lines, [LEFT], name === 'modifyLayers' ? {layerId: 1} : undefined);
     expect(report).toMatchObject({inserted: 4, undo: 'refused', reloaded: true});
     expect(tagged().map(mockPoints)).toEqual(lines.map(l => l.points));
     expect(tagged().every(e => e.layerNum === 1)).toBe(true);
@@ -501,8 +512,62 @@ describe('a draw on the Supernote', () => {
       expect((console.log as jest.Mock).mock.calls.map(l => String(l[0]))).toContain('CGTIME layer: made 1, waiting 1000 ms for the note to load');
     });
 
+    /** Every wait of the draw, written into the list of device calls as "wait N". */
+    const waits = () =>
+      jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+        mockNote.calls.push('wait ' + ms);
+        mockNote.clock += ms ?? 0;
+        Promise.resolve().then(fn);
+        return 0;
+      }) as never);
+    const layerCalls = () => mockNote.calls.filter(c => ['insertLayer', 'modifyLayers', 'getLayers', 'insertSticker', 'wait ' + LAYER_LOAD_MS].includes(c));
+
+    it('makes the layer as the open one, waits, sees that it is open and places the sticker with no modifyLayers before it', async () => {
+      waits();
+      await draw(guide(LEFT), [LEFT]);
+      // The first getLayers is the read before the draw; the only modifyLayers opens the user's layer again.
+      expect(layerCalls()).toEqual(['getLayers', 'insertLayer', 'wait 1000', 'getLayers', 'insertSticker', 'modifyLayers']);
+      guidesAreOnGuides();
+    });
+
+    it('opens the new layer the ordinary way when insertLayer left it shut', async () => {
+      mockNote.keepShut = true;
+      waits();
+      const report = await draw(guide(LEFT), [LEFT]);
+      expect(report).toMatchObject({undo: 'works', leftOnLayer: false});
+      expect(layerCalls()).toEqual(['getLayers', 'insertLayer', 'wait 1000', 'getLayers', 'modifyLayers', 'wait 1000', 'getLayers', 'insertSticker', 'modifyLayers']);
+      guidesAreOnGuides();
+    });
+
     it.each([
-      ['the layer stays shut', () => (mockNote.madeLoadMs = 60_000)],
+      ['the sticker is refused', () => (mockNote.refuse = ['insertSticker'])],
+      ['the sticker file cannot be written', () => (mockNote.refuse = ['convertElement2Sticker'])],
+      ['the sticker is dropped twice', () => (mockNote.dropStickers = 2)],
+    ])('when %s after the layer was made, the user is on their own layer again', async (_what, arrange) => {
+      arrange();
+      waits();
+      const report = await draw(guide(LEFT), [LEFT]);
+      expect(report).toMatchObject({inserted: 4, undo: expect.not.stringMatching('works'), leftOnLayer: false});
+      expect(mockOpen()).toBe(0);
+      expect(mockNote.calls.indexOf('modifyLayers')).toBeGreaterThan(mockNote.calls.indexOf('wait 1000'));
+    });
+
+    it('when the draw ends in an error after the layer was made, the user is on their own layer again', async () => {
+      const push = mockNote.calls.push.bind(mockNote.calls);
+      mockNote.calls.push = (name: string) => {
+        if (name === 'insertSticker') {
+          // The sticker is refused, and then the note cannot be saved for the way through the file.
+          mockNote.refuse = ['insertSticker', 'saveCurrentNote'];
+        }
+        return push(name);
+      };
+      await expect(draw(guide(LEFT), [LEFT])).rejects.toThrow();
+      expect(mockNote.layers.map(l => l.layerId)).toContain(1);
+      expect(mockOpen()).toBe(0);
+    });
+
+    it.each([
+      ['the layer stays shut', () => Object.assign(mockNote, {keepShut: true, loseModify: true})],
       ['the layers cannot be listed afterwards', () => (mockNote.noListAfterOpen = true)],
     ])('when %s, no sticker and no lasso is sent, and the guides go on "Guides" through the file', async (_what, arrange) => {
       arrange();
@@ -530,7 +595,7 @@ describe('a draw on the Supernote', () => {
       expect(tagged()).toHaveLength(0);
     });
 
-    it('waits once more only when it made the layer', async () => {
+    it('waits once for a new layer and once for a layer the page has', async () => {
       const waited = () => mockNote.calls.filter(c => c === 'wait ' + LAYER_LOAD_MS).length;
       jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
         mockNote.calls.push('wait ' + ms);
@@ -539,10 +604,40 @@ describe('a draw on the Supernote', () => {
         return 0;
       }) as never);
       await draw(guide(LEFT), [LEFT]);
-      expect(waited()).toBe(2);
+      expect(waited()).toBe(1);
       mockNote.calls = [];
       await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
       expect(waited()).toBe(1);
+    });
+  });
+
+  describe('on a layer the page has, when the read after opening it fails (TASK-0138)', () => {
+    /** A page with the layer "Guides", closed, and Main Layer open. */
+    beforeEach(() => {
+      mockNote.layers = [{layerId: 1, name: 'Guides', isCurrentLayer: false, isVisible: true}, ...mockNote.layers];
+    });
+
+    it('a draw opens the user layer again', async () => {
+      mockNote.failReadsAfterOpen = 1;
+      const report = await draw(guide(LEFT), [LEFT], {layerId: 1});
+      expect(report).toMatchObject({inserted: 4, undo: 'refused', leftOnLayer: false});
+      expect(mockOpen()).toBe(0);
+    });
+
+    it('Clear opens the user layer again', async () => {
+      await draw(guide(LEFT), [LEFT], {layerId: 1});
+      mockNote.calls = [];
+      mockNote.failReadsAfterOpen = 1;
+      const report = await removeGuides(PAGE, {layerId: 1, targets: [{rect: LEFT, region: null}]});
+      expect(report).toMatchObject({removed: 4, leftOnLayer: false});
+      expect(mockOpen()).toBe(0);
+    });
+
+    it('a refused modifyLayers does not say that the user is left on the guides layer', async () => {
+      mockNote.refuse = ['modifyLayers'];
+      const report = await draw(guide(LEFT), [LEFT], {layerId: 1});
+      expect(report).toMatchObject({inserted: 4, undo: 'refused', leftOnLayer: false});
+      expect(mockOpen()).toBe(0);
     });
   });
 
@@ -559,8 +654,9 @@ describe('a draw on the Supernote', () => {
     const pageSteps = ['setLassoBoxState', 'lassoElements', 'insertSticker'];
 
     it('waits after opening the guides layer, before the next step on the page', async () => {
+      mockNote.layers = [{layerId: 1, name: 'Guides', isCurrentLayer: false, isVisible: true}, ...mockNote.layers];
       recordWaits();
-      await draw(guide(LEFT), [LEFT]);
+      await draw(guide(LEFT), [LEFT], {layerId: 1});
       const {calls} = mockNote;
       const opened = calls.indexOf('modifyLayers');
       expect(calls[opened + 1]).toBe('wait ' + LAYER_LOAD_MS);
@@ -720,10 +816,12 @@ describe('Clear takes guides already drawn off the note (TASK-0028)', () => {
       next: 100,
       dropStickers: 0,
       clock: 0,
-      madeLoadMs: 700,
+      madeLoadMs: 135,
       madeLoadedAt: 0,
+      keepShut: false,
       loseModify: false,
       noListAfterOpen: false,
+      failReadsAfterOpen: 0,
     });
     // Guides in two panels on the new layer "Guides" (1); the user is back on Main Layer.
     await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);

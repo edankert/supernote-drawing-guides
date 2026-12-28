@@ -410,8 +410,9 @@ async function makeElements(
 /**
  * Draws every segment on the chosen layer of the current page (`extra.layer`; default: the layer called "Guides") in one
  * `insertElements` batch (measured 2026-12-09: 48 lines in 4.2 s against 17.1 s one by one). A new layer is made with
- * `insertLayer` under the typed name, and the draw waits LAYER_LOAD_MS while the note loads it (TASK-0138); if that call
- * fails, nothing is drawn and the error is thrown. On a layer the page has,
+ * `insertLayer` under the typed name, as the open layer, and the draw waits LAYER_LOAD_MS while the note loads it, then
+ * reads that it is open (TASK-0138); if that call fails, nothing is drawn and the error is thrown. However the draw ends
+ * after that, the user's own layer is opened again. On a layer the page has,
  * old guides are removed first so they never pile up, unless `extra.oldGuides` is 'keep' (TASK-0064): then nothing is
  * removed and the new guides are added to the old ones. `oldGuidesAction` in plan.ts makes this decision. `panels` is
  * the area drawn: only the plugin's own guides (`isPluginGuide`) lying inside it are removed, so the user's strokes on
@@ -522,11 +523,13 @@ export async function drawSegments(
   let changedFile = false;
   let layerMade = false;
   // TASK-0108: old guides go with the lasso when they can, so the second undo brings them back. `oldWay` is true when guides
-  // had to go through the file instead (which empties the undo list). `switched` is true while the guides' layer is the open one.
+  // had to go through the file instead (which empties the undo list). `switched` is true while the guides' layer is, or may be, the open one.
   let note = exists ? 'Cleared the old guides first.' : 'Made the layer.';
   let oldWay = false;
   let lassoed = false;
   let switched = false;
+  // True when the guides' layer is known to be the open one.
+  let layerOpen = false;
   const known: Layer[] = layersRes.result;
   const home = pickableLayers(known).find(l => l.isCurrentLayer)?.layerId ?? null;
   const prepared: {value: {elements: Record<string, unknown>[]; stickerPath: string | null} | null} = {value: null};
@@ -547,6 +550,7 @@ export async function drawSegments(
     }
     const res = await lassoOldGuides(page, known, layerId, home, plan);
     switched = res.switched;
+    layerOpen = res.open;
     return res.deleted;
   };
   /** Takes the old guides numbered `nums` away, with the lasso when it can and else in the note's file; true when they are gone. */
@@ -602,7 +606,8 @@ export async function drawSegments(
     const made = (await PluginFileAPI.insertLayer(page.filePath, page.page, {
       layerId,
       name: target.name,
-      isCurrentLayer: false,
+      // The new layer is made as the open one, so no modifyLayers has to follow (TASK-0138).
+      isCurrentLayer: true,
       isVisible: true,
     })) as ApiResponse<boolean>;
     if (!made?.success) {
@@ -610,6 +615,8 @@ export async function drawSegments(
       console.log('PGERR insertLayer failed: ' + describeError(made));
       throw new Error(`Could not make the layer "${target.name}". Nothing was drawn.`);
     }
+    // The new layer is the open one from here on, so every way out below opens the user's layer again.
+    switched = true;
     // The note loads the page now and writes the list of layers back, so no layer is changed until that is done (TASK-0138).
     console.log('PGLOG layer: made ' + layerId + ', waiting ' + LAYER_LOAD_MS + ' ms for the note to load');
     say('save', 'Saving the note', undefined, LAYER_LOAD_SECONDS);
@@ -623,37 +630,53 @@ export async function drawSegments(
       note += ' ' + RELOAD_FAILED_NOTE;
     }
   }
-  const layers: Layer[] = layerMade ? [{layerId, name: target.name, isCurrentLayer: false, isVisible: true}, ...known] : known;
-  const {elements, stickerPath} = await prepare();
-  const label = elements.length === 1 ? 'Drawing 1 guide' : 'Drawing ' + elements.length + ' guides';
+  const layers: Layer[] = layerMade ? [{layerId, name: target.name, isCurrentLayer: true, isVisible: true}, ...known] : known;
 
   // The route of TASK-0107: the guides go on the page as one sticker: one undo step, plus one for each layer the draw opened.
   let undo: StickerOutcome = 'refused';
   let leftOnLayer = false;
-  if (stickerPath !== null) {
-    try {
-      // A sticker lands on the open layer, so the guides' layer is opened first (when it is not already), and the draw waits
-      // while the note loads again (TASK-0114). The wait is part of the placing step on the progress bar.
-      say('draw', label, undefined, PLACE_SECONDS);
-      switched = switched || (home !== layerId && (await openLayerForPage(page, layers, layerId)));
-      if (home === layerId || switched) {
-        undo = await placeSticker(stickerPath, boundsOf(segments.flatMap(pointsOf)));
+  let stickerFile: string | null = null;
+  let sheet: {elements: Record<string, unknown>[]; stickerPath: string | null};
+  try {
+    sheet = await prepare();
+    stickerFile = sheet.stickerPath;
+    if (stickerFile !== null) {
+      const label = sheet.elements.length === 1 ? 'Drawing 1 guide' : 'Drawing ' + sheet.elements.length + ' guides';
+      // A sticker lands on the open layer. A new layer is open already and has had its wait; another layer is opened first
+      // (when it is not open), and the draw waits while the note loads again (TASK-0114).
+      say('draw', label, undefined, layerMade ? PLACE_SECONDS - LAYER_LOAD_SECONDS : PLACE_SECONDS);
+      let open: boolean;
+      if (layerMade) {
+        open = await openNewLayer(page, layers, layerId);
+      } else if (home === layerId || layerOpen) {
+        open = true;
+      } else {
+        switched = true;
+        open = await openLayerForPage(page, layers, layerId);
       }
-    } finally {
-      await removeStickerFile(stickerPath);
-      if (switched) {
-        // Lines the file does not hold yet are on the page, so the note is saved before the layer changes in the file. A
-        // dropped sticker put nothing on the page, so it is treated like a refused one; with Replace the lasso's deletion is
-        // saved, so the file the guides then go into holds it (TASK-0117).
-        const nothingPlaced = undo === 'refused' || undo === 'dropped';
-        const saved = (nothingPlaced && !lassoed) || (await accepted('saveCurrentNote', () => PluginNoteAPI.saveCurrentNote()));
-        leftOnLayer = !saved || home === null || !(await openLayer(page, layers, home));
+      if (open) {
+        undo = await placeSticker(stickerFile, boundsOf(segments.flatMap(pointsOf)));
       }
     }
-    if (undo === 'lost') {
-      throw new Error(MISPLACED_MESSAGE);
+  } finally {
+    if (stickerFile !== null) {
+      await removeStickerFile(stickerFile);
+    }
+    if (switched) {
+      // Lines the file does not hold yet are on the page, so the note is saved before the layer changes in the file. A
+      // dropped sticker put nothing on the page, so it is treated like a refused one; with Replace the lasso's deletion is
+      // saved, so the file the guides then go into holds it (TASK-0117).
+      const nothingPlaced = undo === 'refused' || undo === 'dropped';
+      const saved = (nothingPlaced && !lassoed) || (await accepted('saveCurrentNote', () => PluginNoteAPI.saveCurrentNote()));
+      // The guides' layer may never have opened, so when the way back is not taken, the layers say where the user is.
+      leftOnLayer = home === null || ((!saved || !(await openLayer(page, layers, home))) && !(await isOpenLayer(page, home)));
     }
   }
+  if (undo === 'lost') {
+    throw new Error(MISPLACED_MESSAGE);
+  }
+  const {elements} = sheet;
+  const label = elements.length === 1 ? 'Drawing 1 guide' : 'Drawing ' + elements.length + ' guides';
   if (leftOnLayer) {
     note += ' ' + LEFT_ON_LAYER_MESSAGE;
   }
@@ -695,7 +718,9 @@ const LASSO_WAIT_MS = 200;
 /** How long the Supernote gets to add the step to its undo list after the selection closes (up to 0.55 s in supernote-composition-guides). */
 const SETTLE_MS = 1000;
 /**
- * How long the plugin waits after it opened another layer, before its next step on the page (TASK-0114). After a change of
+ * How long the plugin waits after it opened another layer, before its next step on the page (TASK-0114), and after it made
+ * a layer, before it reads which layer is open or changes it (TASK-0138: the note writes its list of layers back when the
+ * load after `insertLayer` ends). After a change of
  * layer the note app loads the note again, which took 0.5 to 0.7 s on the tablet on 2026-12-20. A sticker sent about 50 ms
  * after the change was answered with success and never placed: the log said "getStickerToLayer isLoadNoteDateFinish false".
  */
@@ -759,6 +784,14 @@ async function isOpenLayer(page: {filePath: string; page: number}, layerId: numb
     console.log('PGERR getLayers failed: ' + messageOf(e));
   }
   return false;
+}
+
+/**
+ * For the layer that `insertLayer` has just made as the open one, after the wait that followed: true when it is the open
+ * layer. When it is not, it is opened once as a layer the page already has is opened, and true when that worked (TASK-0138).
+ */
+async function openNewLayer(page: {filePath: string; page: number}, layers: Layer[], layerId: number): Promise<boolean> {
+  return (await isOpenLayer(page, layerId)) || openLayerForPage(page, layers, layerId);
 }
 
 /**
@@ -896,19 +929,17 @@ async function listElements(page: {filePath: string; page: number}): Promise<Lay
  * layer is opened first, because the lasso takes what is on the open layer, and the plugin waits while the note loads again
  * (TASK-0114; whether a lasso is dropped in that time is not known). What the lasso holds is read before anything is
  * deleted, and it is deleted only when it is exactly the old guides (`lassoVerdict`); anything else, such as a stroke of the
- * user's, stays and the caller goes the old way. `switched` says the guides' layer is now the open one, so the caller opens
+ * user's, stays and the caller goes the old way. `switched` says the guides' layer may be the open one now, and `open` that it is, so the caller opens
  * the user's layer again when it is done.
  */
-async function lassoOldGuides(page: {filePath: string; page: number}, layers: Layer[], layerId: number, home: number | null, plan: OldGuidesLasso): Promise<{deleted: boolean; switched: boolean}> {
-  let switched = false;
-  if (home !== layerId) {
-    switched = await openLayerForPage(page, layers, layerId);
-    if (!switched) {
-      return {deleted: false, switched};
-    }
+async function lassoOldGuides(page: {filePath: string; page: number}, layers: Layer[], layerId: number, home: number | null, plan: OldGuidesLasso): Promise<{deleted: boolean; switched: boolean; open: boolean}> {
+  // Once modifyLayers is sent, the guides' layer may be the open one, whatever the read after it says.
+  const switched = home !== layerId;
+  if (switched && !(await openLayerForPage(page, layers, layerId))) {
+    return {deleted: false, switched, open: false};
   }
   if (!(await accepted('lassoElements', () => PluginCommAPI.lassoElements(plan.rect)))) {
-    return {deleted: false, switched};
+    return {deleted: false, switched, open: true};
   }
   let verdict: 'works' | 'strokes' | 'refused' = 'refused';
   try {
@@ -923,10 +954,10 @@ async function lassoOldGuides(page: {filePath: string; page: number}, layers: La
     console.log('PGERR getLassoElements failed: ' + messageOf(e));
   }
   if (verdict === 'works' && (await accepted('deleteLassoElements ' + plan.count, () => PluginCommAPI.deleteLassoElements()))) {
-    return {deleted: true, switched};
+    return {deleted: true, switched, open: true};
   }
   await accepted('setLassoBoxState', () => PluginCommAPI.setLassoBoxState(LASSO_GONE));
-  return {deleted: false, switched};
+  return {deleted: false, switched, open: true};
 }
 
 /** Reloads the open note after its file changed, so the page matches it. */

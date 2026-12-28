@@ -438,6 +438,14 @@ async function isOpenLayer(page: PageInfo, layerId: number): Promise<boolean> {
 }
 
 /**
+ * For the layer that `insertLayer` has just made as the open one, after the wait that followed: true when it is the open
+ * layer. When it is not, it is opened once as a layer the page already has is opened, and true when that worked (TASK-0138).
+ */
+async function openNewLayer(page: PageInfo, layers: Layer[], layerId: number): Promise<boolean> {
+  return (await isOpenLayer(page, layerId)) || openLayerForPage(page, layers, layerId);
+}
+
+/**
  * Opens a layer before the plugin works on the page, then waits LAYER_LOAD_MS, so the note has loaded again before
  * the next lasso or sticker, and reads the layers to see that it is open (TASK-0138). Use it for every change of layer that is followed by a step on the page. Going back to the
  * user's own layer at the end needs no wait. Gives false, with no wait, when the device refused the layer, and after the
@@ -704,8 +712,9 @@ export async function removeGuides(page: PageInfo, opts: {layerId: number; targe
 
   let removed = 0;
   let undo: UndoVerdict = 'refused';
-  const switched = home !== layerId && (await openLayerForPage(page, layers, layerId));
-  if (home === layerId || switched) {
+  // Once modifyLayers is sent, the guides' layer may be the open one, whatever the read after it says.
+  const switched = home !== layerId;
+  if (!switched || (await openLayerForPage(page, layers, layerId))) {
     undo = 'works';
     // A selection left from the lasso button would be deleted with the guides.
     await closeLasso();
@@ -720,18 +729,20 @@ export async function removeGuides(page: PageInfo, opts: {layerId: number; targe
   }
 
   /** Opens the layer the user was on again. Gives true when they are left on the guides' layer. */
-  const leave = async (): Promise<boolean> => switched && (home === null || !(await openLayer(page, layers, home)));
+  const leave = async (): Promise<boolean> => switched && (home === null || (!(await openLayer(page, layers, home)) && !(await isOpenLayer(page, home))));
+  /** For a note that could not be saved, so the layer is not changed: true when the user is not on their own layer. */
+  const stranded = async (): Promise<boolean> => switched && (home === null || !(await isOpenLayer(page, home)));
 
   // The page has changed where the file has not, so the note is saved before anything changes in the file.
   const saved = !switched && undo === 'works' ? true : await accepted('saveCurrentNote', () => PluginNoteAPI.saveCurrentNote());
   if (undo === 'works') {
-    const leftOnLayer = saved ? await leave() : true;
+    const leftOnLayer = saved ? await leave() : await stranded();
     logLine('clear: undo works, removed ' + removed + ', left on the guides layer ' + leftOnLayer);
     return {...report, removed, leftOnLayer};
   }
   logLine('clear: by way of the file, because: ' + undo);
   if (!saved) {
-    return {...report, removed, undo, failed: true, leftOnLayer: switched};
+    return {...report, removed, undo, failed: true, leftOnLayer: await stranded()};
   }
   const rest = await listElements(page);
   const nums = rest ? oldGuideNumbers(rest, layerId, targets, null) : [];
@@ -807,7 +818,8 @@ export async function drawGuideLines(
   const listed = removes ? await listElements(page) : [];
   if (!target.exists) {
     const made = await accepted('insertLayer ' + layerId, () =>
-      PluginFileAPI.insertLayer(page.filePath, page.page, {layerId, name: target.name, isCurrentLayer: false, isVisible: true}),
+      // The new layer is made as the open one, so no modifyLayers has to follow (TASK-0138).
+      PluginFileAPI.insertLayer(page.filePath, page.page, {layerId, name: target.name, isCurrentLayer: true, isVisible: true}),
     );
     if (!made) {
       throw new Error(LAYER_NOT_MADE_MESSAGE);
@@ -815,59 +827,93 @@ export async function drawGuideLines(
     // The note loads the page now and writes the list of layers back, so no layer is changed until that is done (TASK-0138).
     logLine('layer: made ' + layerId + ', waiting ' + LAYER_LOAD_MS + ' ms for the note to load');
     await wait(LAYER_LOAD_MS);
-    layers = [{layerId, name: target.name, isCurrentLayer: false, isVisible: true}, ...layers];
+    layers = [{layerId, name: target.name, isCurrentLayer: true, isVisible: true}, ...layers];
   }
 
   let removed = 0;
   let undo: DrawUndo | 'lost' = 'refused';
-  const switched = sticker !== null && home !== layerId && (await openLayerForPage(page, layers, layerId));
-  if (sticker !== null && (home === layerId || switched)) {
-    undo = 'works';
-    // A selection left from the lasso button would be taken for the new lines.
-    await closeLasso();
-    for (const group of listed ? oldGuideGroups(listed, layerId, removeFrom, drawingId) : []) {
-      say('remove', REMOVING_GUIDES_LABEL, undefined, 3);
-      undo = await lassoAway(group, to);
-      if (undo !== 'works') {
-        break;
-      }
-      removed += group.nums.length;
-    }
-    if (undo === 'works') {
-      say('draw', drawingLabel(lines.length), undefined, PLACE_SECONDS);
-      undo = await placeSticker(sticker, boundsOf(lines.flatMap(l => l.points)));
-    }
-  }
+  // True while the guides' layer is the open one, or may be: a new layer is, from insertLayer on.
+  let switched = !target.exists;
+  let left = false;
 
   /** Opens the layer the user was on again. Gives true when they are left on the guides' layer. */
-  const leave = async (): Promise<boolean> => switched && (home === null || !(await openLayer(page, layers, home)));
+  const leave = async (): Promise<boolean> => {
+    left = true;
+    // The guides' layer may never have opened, so a refusal here need not mean the user was moved.
+    return switched && (home === null || (!(await openLayer(page, layers, home)) && !(await isOpenLayer(page, home))));
+  };
 
   let inserted = true;
   let removeFailed = listed === null;
   let reloaded = true;
-  let leftOnLayer = switched;
-  if (undo === 'works' || undo === 'lost') {
-    // The page holds lines that the file does not, so the note is saved before the layer changes in the file.
-    const saved = !switched || (await accepted('saveCurrentNote', () => PluginNoteAPI.saveCurrentNote()));
-    leftOnLayer = saved ? await leave() : true;
-    if (undo === 'lost') {
-      throw new Error(MISPLACED_MESSAGE);
+  let leftOnLayer = false;
+  try {
+    let open = false;
+    if (sticker !== null) {
+      if (!target.exists) {
+        open = await openNewLayer(page, layers, layerId);
+      } else if (home === layerId) {
+        open = true;
+      } else {
+        // Once modifyLayers is sent, the guides' layer may be the open one, whatever the read after it says.
+        switched = true;
+        open = await openLayerForPage(page, layers, layerId);
+      }
     }
-  } else {
-    if (undo === 'dropped') {
-      logLine('sticker: no selection came for the sticker after two sends');
+    if (sticker !== null && open) {
+      undo = 'works';
+      // A selection left from the lasso button would be taken for the new lines.
+      await closeLasso();
+      for (const group of listed ? oldGuideGroups(listed, layerId, removeFrom, drawingId) : []) {
+        say('remove', REMOVING_GUIDES_LABEL, undefined, 3);
+        undo = await lassoAway(group, to);
+        if (undo !== 'works') {
+          break;
+        }
+        removed += group.nums.length;
+      }
+      if (undo === 'works') {
+        // A new layer has had its wait already.
+        say('draw', drawingLabel(lines.length), undefined, target.exists ? PLACE_SECONDS : PLACE_SECONDS - LAYER_LOAD_MS / 1000);
+        undo = await placeSticker(sticker, boundsOf(lines.flatMap(l => l.points)));
+      }
     }
-    logLine('draw: by way of the file, because: ' + undo);
-    const done = await drawThroughFile(lines, to, {targets: removeFrom, replace: removes, style: opts.style}, drawingId);
-    inserted = done.inserted;
-    removed += done.removed;
-    removeFailed = done.failed;
-    leftOnLayer = await leave();
-    reloaded = done.inserted ? done.reloaded : true;
-    // The user's layer, opened again, has to be loaded; so does a new layer when the insert was refused.
-    if (switched || !done.inserted) {
-      reloaded = (await reloadNote()) && reloaded;
+
+    if (undo === 'works' || undo === 'lost') {
+      // The page holds lines that the file does not, so the note is saved before the layer changes in the file.
+      const saved = !switched || (await accepted('saveCurrentNote', () => PluginNoteAPI.saveCurrentNote()));
+      if (saved) {
+        leftOnLayer = await leave();
+      } else {
+        // Nothing may change the layer in the file now, and the way out of an error below must not either.
+        left = true;
+        leftOnLayer = switched && (home === null || !(await isOpenLayer(page, home)));
+      }
+      if (undo === 'lost') {
+        throw new Error(MISPLACED_MESSAGE);
+      }
+    } else {
+      if (undo === 'dropped') {
+        logLine('sticker: no selection came for the sticker after two sends');
+      }
+      logLine('draw: by way of the file, because: ' + undo);
+      const done = await drawThroughFile(lines, to, {targets: removeFrom, replace: removes, style: opts.style}, drawingId);
+      inserted = done.inserted;
+      removed += done.removed;
+      removeFailed = done.failed;
+      leftOnLayer = await leave();
+      reloaded = done.inserted ? done.reloaded : true;
+      // The user's layer, opened again, has to be loaded; so does a new layer when the insert was refused.
+      if (switched || !done.inserted) {
+        reloaded = (await reloadNote()) && reloaded;
+      }
     }
+  } catch (e) {
+    // An error must not leave the user on the guides' layer.
+    if (!left) {
+      await leave();
+    }
+    throw e;
   }
 
   let old: OldGuidesOutcome = action === 'keep' ? 'kept' : 'none';

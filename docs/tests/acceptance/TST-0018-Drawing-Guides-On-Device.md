@@ -5,7 +5,7 @@ title: "Drawing Guides replaces Perspective Guides on a Supernote, and its two k
 status: active
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-27
 source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
 scope: feature
 level: acceptance
@@ -33,7 +33,7 @@ after: []
 Shows on the tablet that the merged plugin installs over Perspective Guides, that each of its four buttons opens its own page, and that redrawing or clearing one kind of guides leaves the other kind on the page.
 
 ## Setup
-Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.30) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10.
+Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.42) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10. Two pages that have no layer "Guides" are needed for steps 11 to 13.
 
 ## Steps
 1. On every page you keep that has composition guides: open Composition Guides, tap Clear all, then Draw. Then uninstall Composition Guides under Settings → Apps → Plugins.
@@ -42,10 +42,13 @@ Perspective Guides 1.2.x and the separate Composition Guides plugin are still in
 4. In the panel, draw two crosses on a horizon and lasso them. Read the lasso menu. Tap "Perspective guides" and tap Draw.
 5. Lasso something in the same panel and tap "Composition". Tap Guides, tick Rule of thirds, tap ‹ and tap Draw.
 6. Lasso the crosses again, with some thirds inside the lasso. Tap "Perspective guides", change the number of lines, keep Old guides on Replace, and tap Draw.
-7. Tap "Perspective" in the toolbar, keep Old guides on Replace, and tap "Draw Fan". Then tap undo once, and then redo once.
+7. Tap "Perspective" in the toolbar, keep Old guides on Replace, and tap "Draw Fan". Then tap undo until the fan is gone, and redo until it is back.
 8. Tap "Composition guides", pick the panel, change its guide to Golden section, and tap Draw.
 9. Tap "Composition guides" again, tap "Clear All" and tap "Draw".
 10. Open the PDF and look at the plugin's buttons in the toolbar.
+11. In the note, on a page without the layer "Guides", stay on Main Layer, draw two crosses on a horizon, lasso them, tap "Perspective guides" and tap Draw. Open the layer list, then hide the layer "Guides".
+12. Show the layer again. Tap undo once and look at the page and the layer list. Tap undo again and look again.
+13. On the other page without the layer "Guides", stay on Main Layer, tap "Composition guides", tick a guide, tap Draw, and then do what steps 11 and 12 say about the layer and undo.
 
 ## Expect
 - Step 1: The old composition guides are gone, and "Composition Guides" is no longer in the plugin list.
@@ -58,8 +61,13 @@ Perspective Guides 1.2.x and the separate Composition Guides plugin are still in
 - Step 8: Golden section replaces the thirds, and the fan stays.
 - Step 9: The composition guides are gone. The fan and the crosses are still there.
 - Step 10: "Perspective" is there and "Composition guides" is not.
+- Step 11: All the guides are on "Guides" and go when it is hidden. The crosses stay. Main Layer is the open layer.
+- Step 12: Write down what each tap does. Expected: the first only opens "Guides", the second takes the guides.
+- Step 13: The same as in steps 11 and 12.
 
 ## More about the expected lines
+- **Steps 11 to 13** came on 2026-12-27 with the second change of [[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]. After the sticker the plugin opens your own layer again, which is an undo step of its own. Step 11 held on 2026-12-27 with 1.2.42 (57 guides on the new layer). Of step 12 only the first tap was tried, and it changed only the open layer. Step 13 held on the same day (12 composition lines on the new layer): the first tap changed only the open layer, the second took the lines, and the empty layer stayed.
+
 The release test prints one short line for each step, so the reasons are here.
 
 - **Step 7.** Undo does not bring the old guides back, because composition guides are on the layer. The old guides are then removed through the note's file, which empties the Supernote's undo list. Redo brings back what undo took, before step 8.

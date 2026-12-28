@@ -24,9 +24,11 @@
  *   on the open layer, whatever layer they name, as one pending selection in the middle of the page, 8 px wider on every side.
  *   `getLassoRect` answers that box, `resizeLassoRect` moves it, `setLassoBoxState(2)` closes it. `modifyLayers` makes one layer the open one.
  *   A note with no open layer in its setup opens its first layer that is not the background.
- * - Loading after a new layer (TASK-0138): `insertLayer` starts a load that has read the list of layers and writes it back at
- *   its end, `layerMadeLoadMs` later (700 ms by default). A `modifyLayers` sent before that answers success and is lost: the
- *   old layer stays open, and `getLayers` says so. `loseLayerChanges` loses every `modifyLayers`, on any layer.
+ * - Loading after a new layer (TASK-0138): `insertLayer` with `isCurrentLayer: true` opens the new layer and closes the others
+ *   (`keepNewLayerShut` makes it leave the old one open). It starts a load that has read the list of layers and writes it back
+ *   at its end, `layerMadeLoadMs` later (135 ms by default, the longest measured). A `modifyLayers` sent before that answers
+ *   success and is lost: `getLayers` shows the old list. A sticker sent before that is dropped. `loseLayerChanges` loses every
+ *   `modifyLayers`, on any layer.
  * - Loading after a change of layer (TASK-0114): when `modifyLayers` changes the open layer, the note loads again for
  *   `layerLoadMs` (700 ms by default, the longest seen on the tablet). An `insertSticker` sent before that is dropped as the
  *   tablet drops it: it answers success, places nothing and leaves no selection. The stand-in's clock moves only when the
@@ -79,7 +81,7 @@ export const MAIN: NoteLayer = {name: 'Main Layer', layerId: 0, isVisible: true}
 /** How long the note loads again after a change of layer, unless a test sets another time: the longest seen on the tablet (TASK-0114). */
 export const DEFAULT_LAYER_LOAD_MS = 700;
 /** How long the load that `insertLayer` starts takes before it writes its list of layers back (TASK-0138). */
-export const DEFAULT_LAYER_MADE_LOAD_MS = 700;
+export const DEFAULT_LAYER_MADE_LOAD_MS = 135;
 
 /** True when the line from a to b has a part inside the rectangle. */
 function touches(a: Pt, b: Pt, r: {left: number; top: number; right: number; bottom: number}): boolean {
@@ -163,6 +165,7 @@ export function createSdk() {
   let layerMadeLoadMs = DEFAULT_LAYER_MADE_LOAD_MS;
   let madeLoadedAt = 0;
   let loseChanges = false;
+  let newLayerShut = false;
   let dropped = 0;
   /** How many more stickers are dropped whatever the clock says (`dropStickers`). */
   let dropNext = 0;
@@ -296,6 +299,10 @@ export function createSdk() {
     setLayerMadeLoadMs(ms: number): void {
       layerMadeLoadMs = ms;
     },
+    /** `insertLayer` makes the layer but leaves the open one as it was, whatever `isCurrentLayer` says. */
+    keepNewLayerShut(value: boolean = true): void {
+      newLayerShut = value;
+    },
     /** Every `modifyLayers` answers success and changes nothing. */
     loseLayerChanges(value: boolean = true): void {
       loseChanges = value;
@@ -359,6 +366,7 @@ export function createSdk() {
       layerMadeLoadMs = DEFAULT_LAYER_MADE_LOAD_MS;
       madeLoadedAt = 0;
       loseChanges = false;
+      newLayerShut = false;
       dropped = 0;
       dropNext = 0;
     },
@@ -533,8 +541,13 @@ export function createSdk() {
       insertLayer: (...args: unknown[]) =>
         call('PluginFileAPI', 'insertLayer', args, () => {
           const layer = args[2] as NoteLayer;
-          note.layers.unshift({name: layer.name, layerId: layer.layerId, isVisible: layer.isVisible ?? true, isCurrentLayer: layer.isCurrentLayer ?? false});
+          const opens = !!layer.isCurrentLayer && !newLayerShut;
+          if (opens) {
+            note.layers.forEach(l => (l.isCurrentLayer = false));
+          }
+          note.layers.unshift({name: layer.name, layerId: layer.layerId, isVisible: layer.isVisible ?? true, isCurrentLayer: opens});
           madeLoadedAt = clock + layerMadeLoadMs;
+          loadedAt = Math.max(loadedAt, madeLoadedAt);
           return ok(true);
         }),
       insertElements: (...args: unknown[]) =>

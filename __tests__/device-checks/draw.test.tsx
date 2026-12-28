@@ -38,6 +38,8 @@ import {forgetModules, mountScreen, unmountAll, type Screen} from '../../test-su
 
 const PAGE = {width: 1920, height: 2560};
 const guidesLayer = {name: 'Guides', layerId: 1, isVisible: true};
+/** A page that already has the layer "Guides", with Main Layer open: the draw opens "Guides" with modifyLayers. */
+const closedGuides = [guidesLayer, {...MAIN, isCurrentLayer: true}, BACKGROUND];
 const sketchLayer = {name: 'Sketch', layerId: 2, isVisible: true};
 /** The layer the plugin makes first on a note that has only the Main Layer. */
 const GUIDES_ID = 1;
@@ -325,8 +327,10 @@ describe('part 1: straight guides', () => {
       const list = names();
       expect(list.filter(n => n === 'createElement').length).toBeGreaterThan(24);
       expect(list.lastIndexOf('createElement')).toBeLessThan(list.indexOf('convertElement2Sticker'));
-      expect(after(list, 'convertElement2Sticker', 'modifyLayers')).toBe(true);
-      expect(list.indexOf('modifyLayers')).toBeLessThan(list.indexOf('insertSticker'));
+      // The page had no layer "Guides": it is made as the open one, and the one modifyLayers opens the user's layer after.
+      expect(after(list, 'insertLayer', 'insertSticker')).toBe(true);
+      expect(list.filter(n => n === 'modifyLayers')).toHaveLength(1);
+      expect(after(list, 'setLassoBoxState', 'modifyLayers')).toBe(true);
       expect(after(list, 'convertElement2Sticker', 'insertSticker')).toBe(true);
       expect(after(list, 'insertSticker', 'getLassoRect')).toBe(true);
       expect(after(list, 'getLassoRect', 'setLassoBoxState')).toBe(true);
@@ -348,7 +352,8 @@ describe('part 1: straight guides', () => {
       await draw(screen);
 
       const opens = sdk.callsTo('modifyLayers').map(c => (c.args[2] as {layerId: number; isCurrentLayer: boolean}[]).find(l => l.isCurrentLayer)?.layerId);
-      expect(opens).toEqual([GUIDES_ID, 0]);
+      // The page had no layer "Guides", so insertLayer opened it: the one modifyLayers opens the user's layer again.
+      expect(opens).toEqual([0]);
       expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
       // The sticker landed on the open layer, which was the guides layer at that moment.
       expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
@@ -405,7 +410,9 @@ describe('part 1: straight guides', () => {
 
       expect(sdk.callsTo('insertSticker')).toHaveLength(0);
       expect(sdk.callsTo('insertElements')).toHaveLength(1);
-      expect(sdk.callsTo('modifyLayers')).toHaveLength(0);
+      // The new layer is open from insertLayer on, so the user's layer is opened again.
+      expect(sdk.callsTo('modifyLayers')).toHaveLength(1);
+      expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
       expect(sdk.callsTo('closePluginView')).toHaveLength(1);
       expect(afterDrawLine(log)).toContain(UNDO_LOST_MESSAGE);
     });
@@ -1767,7 +1774,7 @@ describe('TASK-0114 (TST-0013): after it opens the guides layer a draw waits for
   });
 
   it('from the Main Layer: opens the guides layer, waits 1000 ms, then sends one sticker, and the guides are on the page', async () => {
-    noteWith(xOnly);
+    noteWith(xOnly, closedGuides);
     const log = await logOf(async () => {
       const screen = await drawX();
       expect(sdk.callsTo('closePluginView')).toHaveLength(1);
@@ -1791,7 +1798,7 @@ describe('TASK-0114 (TST-0013): after it opens the guides layer a draw waits for
   });
 
   it('a sticker dropped once, because the note loads for longer than the wait, is sent again and placed', async () => {
-    noteWith(xOnly);
+    noteWith(xOnly, closedGuides);
     sdk.setLayerLoadMs(1500);
     const log = await logOf(async () => {
       const screen = await drawX();
@@ -1810,7 +1817,7 @@ describe('TASK-0114 (TST-0013): after it opens the guides layer a draw waits for
   });
 
   it('a sticker dropped twice, after exactly two sends, goes through the note\'s file and the screen closes (TASK-0117)', async () => {
-    noteWith(xOnly);
+    noteWith(xOnly, closedGuides);
     sdk.setLayerLoadMs(60_000);
     let screen: Screen | null = null;
     const log = await logOf(async () => {
@@ -1864,19 +1871,28 @@ describe('TASK-0114 (TST-0013): after it opens the guides layer a draw waits for
 
 describe('TASK-0138: a draw puts its guides on the layer "Guides" that it has just made', () => {
   const names = (): string[] => sdk.calls.map(c => c.name);
+  const openLayerId = () => sdk.note.layers.find(l => l.isCurrentLayer)?.layerId;
+  /** The layer each modifyLayers asked to open. */
+  const opens = () => sdk.callsTo('modifyLayers').map(c => (c.args[2] as {layerId: number; isCurrentLayer: boolean}[]).find(l => l.isCurrentLayer)?.layerId);
   /** The call each wait of 1 s came after. */
   const afterWaits = () => sdk.waits.filter(w => w.ms === 1000).map(w => names()[w.at - 1]);
 
   it('the stand-in loses a modifyLayers sent while the load after insertLayer runs, and getLayers says so', async () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     await sdk.PluginFileAPI.insertLayer(sdk.note.filePath, 0, {...guidesLayer, isCurrentLayer: false});
-    const openLayerId = () => sdk.note.layers.find(l => l.isCurrentLayer)?.layerId;
     const list = [{...guidesLayer, isCurrentLayer: true}, {...MAIN, isCurrentLayer: false}];
+    sdk.passTime(134);
     await sdk.PluginFileAPI.modifyLayers(sdk.note.filePath, 0, list);
     expect(openLayerId()).toBe(0);
-    sdk.passTime(700);
+    sdk.passTime(1);
     await sdk.PluginFileAPI.modifyLayers(sdk.note.filePath, 0, list);
     expect(openLayerId()).toBe(GUIDES_ID);
+  });
+
+  it('the stand-in opens the layer and closes the others when insertLayer says isCurrentLayer: true', async () => {
+    sdk.setNote({layers: [{...MAIN, isCurrentLayer: true}, BACKGROUND]});
+    await sdk.PluginFileAPI.insertLayer(sdk.note.filePath, 0, {...guidesLayer, isCurrentLayer: true});
+    expect(sdk.note.layers.filter(l => l.isCurrentLayer).map(l => l.layerId)).toEqual([GUIDES_ID]);
   });
 
   it('the guides are on "Guides", not on the Main Layer', async () => {
@@ -1890,13 +1906,53 @@ describe('TASK-0138: a draw puts its guides on the layer "Guides" that it has ju
     expect(sdk.callsTo('insertSticker')).toHaveLength(1);
     expect(sdk.callsTo('insertElements')).toHaveLength(0);
     expect(log).toContain('PGLOG layer: made 1, waiting 1000 ms for the note to load');
-    // One wait after the layer is made, one after it is opened and seen to be open. (The third wait of 1 s is for the undo list.)
+    // One wait, after the layer is made. (The second wait of 1 s is for the undo list.)
+    expect(afterWaits()).toEqual(['insertLayer', 'setLassoBoxState']);
+    expect(sdk.callsTo('insertLayer')[0].args[2]).toMatchObject({isCurrentLayer: true});
+    expect(opens()).toEqual([0]);
+    expect(openLayerId()).toBe(0);
+  });
+
+  it('opens the new layer the ordinary way when insertLayer left it shut, and then places the sticker', async () => {
+    noteWith(xOnly);
+    sdk.keepNewLayerShut();
+    await drawFrom(xOnly);
+
+    expect(opens()).toEqual([GUIDES_ID, 0]);
     expect(afterWaits()).toEqual(['insertLayer', 'modifyLayers', 'setLassoBoxState']);
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
+    expect(sdk.callsTo('insertElements')).toHaveLength(0);
+    expect(openLayerId()).toBe(0);
+  });
+
+  it.each([
+    ['the sticker is refused', () => sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused')],
+    ['the sticker file cannot be written', () => sdk.fail('PluginCommAPI', 'convertElement2Sticker', 1, 'refused')],
+    ['the file route fails too', () => {
+      sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
+      sdk.fail('PluginFileAPI', 'insertElements', 1, 'refused');
+    }],
+    ['a call ends the draw in an error', () => {
+      sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
+      sdk.failByThrowing('PluginFileAPI', 'insertElements', 'native error');
+    }],
+  ])('when %s after the layer was made, the user is on their own layer again, opened after the 1 s wait', async (_what, arrange) => {
+    noteWith(xOnly);
+    arrange();
+    const screen = await open(xOnly);
+    await screen.press('Draw');
+    await screen.waitForDrawEnd();
+
+    expect(openLayerId()).toBe(0);
+    expect(opens()).toEqual([0]);
+    const restore = names().indexOf('modifyLayers');
+    expect(sdk.waits.some(w => w.ms === 1000 && names()[w.at - 1] === 'insertLayer' && w.at <= restore)).toBe(true);
   });
 
   it('when the layer does not open, no sticker and no lasso is sent, the guides go on "Guides" through the file, and the undo warning is logged', async () => {
     noteWith(xOnly);
-    sdk.setLayerMadeLoadMs(60_000);
+    sdk.keepNewLayerShut();
+    sdk.loseLayerChanges();
     const log = await logOf(async () => {
       await drawFrom(xOnly);
     });
@@ -1908,6 +1964,43 @@ describe('TASK-0138: a draw puts its guides on the layer "Guides" that it has ju
     expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
     expect(log).toContain('PGERR layer: 1 is not the open layer after the wait');
     expect(afterDrawLine(log)).toContain(UNDO_LOST_MESSAGE);
+  });
+
+  it.each([
+    ['a draw', 1],
+    ['a draw with old guides, where the lasso and the sticker both lose the read', 2],
+  ])('on a layer the page has, when the read after opening it fails in %s, the user is on their own layer again', async (_what, times) => {
+    noteWith(xOnly, closedGuides);
+    if (times > 1) {
+      await drawFrom(xOnly);
+    }
+    const screen = await open(xOnly);
+    const before = sdk.callsTo('modifyLayers').length;
+    // The first getLayers of the draw passes; the reads after modifyLayers fail.
+    sdk.fail('PluginFileAPI', 'getLayers', 1, 'no list', times, 1);
+    const log = await logOf(async () => {
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+    });
+
+    expect(log).toContain('PGERR getLayers failed: no list (code 1)');
+    expect(opens().length).toBeGreaterThan(before + 1);
+    expect(opens().at(-1)).toBe(0);
+    expect(openLayerId()).toBe(0);
+    expect(afterDrawLine(log)).not.toContain(LEFT_ON_LAYER_MESSAGE);
+  });
+
+  it('on a layer the page has, a refused modifyLayers does not say that the user is left on the guides layer', async () => {
+    noteWith(xOnly, closedGuides);
+    sdk.fail('PluginFileAPI', 'modifyLayers', 1, 'refused');
+    const screen = await open(xOnly);
+    const log = await logOf(async () => {
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+    });
+
+    expect(openLayerId()).toBe(0);
+    expect(log.some(l => l.includes(LEFT_ON_LAYER_MESSAGE))).toBe(false);
   });
 
   it('a draw on a layer that exists waits once, after it opens the layer', async () => {
@@ -1933,7 +2026,7 @@ describe('TASK-0117 (TST-0013): a sticker the Supernote drops goes through the n
   }
 
   it('a sticker dropped twice in a standard note: the guides go into the note\'s file with insertElements, one reloadFile, and the screen closes', async () => {
-    noteWith(xOnly);
+    noteWith(xOnly, closedGuides);
     sdk.setLayerLoadMs(60_000);
     const {screen, log} = await drawOn(xOnly);
 
@@ -1952,7 +2045,7 @@ describe('TASK-0117 (TST-0013): a sticker the Supernote drops goes through the n
   });
 
   it('a second send refused after a first that was dropped: the same', async () => {
-    noteWith(xOnly);
+    noteWith(xOnly, closedGuides);
     sdk.setLayerLoadMs(60_000);
     sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused', 1, 1);
     const {screen, log} = await drawOn(xOnly);
@@ -2066,8 +2159,8 @@ describe('TASK-0117 (TST-0013): a sticker the Supernote drops goes through the n
 
   it('the user\'s own layer that could not be opened again: the screen closes and the device log says so', async () => {
     noteWith(xOnly);
-    // The first modifyLayers opens the guides layer; the second, back to the user's layer, is refused.
-    sdk.fail('PluginFileAPI', 'modifyLayers', 1, 'refused', 1, 1);
+    // The page has no layer "Guides", so the only modifyLayers is the one back to the user's layer. It is refused.
+    sdk.fail('PluginFileAPI', 'modifyLayers', 1, 'refused', 1);
     const {log} = await drawOn(xOnly);
 
     expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
