@@ -2,7 +2,8 @@
  * The rules of the plugin and every sentence its screen shows. Nothing here calls the device or imports sn-plugin-lib,
  * so it is all unit-tested.
  */
-import {elementPoints} from '../elementPoints';
+import {MAX_STROKES_BESIDE, elementPoints, lassoTakes, strokesBeside} from '../elementPoints';
+import {UNDO_WARNING} from '../plan';
 import type {Point, Rect, Size} from '../geometry';
 import {
   cornerNearest,
@@ -499,6 +500,64 @@ export function lassoVerdict(held: LayerElement[], layerId: number, group: OldGu
     return !!tag && isOwnMark(tag.mark) && group.ids.includes(tag.id) && el.layerNum === layerId;
   });
   return own.length === held.length && held.length === group.nums.length ? 'works' : 'refused';
+}
+
+/**
+ * Whether a draw on a layer the page has will take old guides out through the note's file, so that undo cannot bring them
+ * back (TASK-0156). `removeFrom` is the draw's: the cleared panels, and with Replace the panels that get new guides. It
+ * asks the draw's own rules about the elements `listed`: the groups (`oldGuideGroups`), the lasso for each
+ * (`lassoAround`), what it would hold (`lassoTakes`) and whether that may be deleted (`lassoVerdict`), group by group,
+ * each without the groups before it. False when more strokes lie beside the old guides than are read
+ * (`MAX_STROKES_BESIDE`), so it is not known. A step the Supernote refuses during the draw is not known here.
+ */
+export function drawLosesUndo(listed: LayerElement[], layerId: number, removeFrom: GuideTarget[], page: Size): boolean {
+  if (strokesBeside(listed, layerId, isCompositionGuide).length > MAX_STROKES_BESIDE) {
+    return false;
+  }
+  let left = listed;
+  return oldGuideGroups(listed, layerId, removeFrom, null).some(group => {
+    if (lassoVerdict(lassoTakes(left, layerId, lassoAround(group.bounds, page)), layerId, group) !== 'works') {
+      return true;
+    }
+    left = left.filter(el => !group.nums.includes(el.numInPage as number));
+    return false;
+  });
+}
+
+/** True for the `userData` of a composition guide with its tag; the layers that hold one have the strokes beside it read. */
+export const isCompositionGuide = (userData: unknown): boolean => isOwnMark(readTag(userData)?.mark ?? '');
+
+/** The warning when a cleared panel's guides are among those undo cannot bring back: "Old guides: Keep" does not keep them. */
+export const REMOVED_UNDO_WARNING = 'Undo will not bring the removed guides back.';
+
+/** What the composition screen knows about the coming Draw, as it stands. */
+export type BandState = {
+  /** The page's elements as read when the screen opened, or null when undo is not to be spoken of. */
+  listed: LayerElement[] | null;
+  /** The picked layer when the page has it, else null. */
+  layerId: number | null;
+  page: Size | null;
+  /** The cleared panels, whose guides go whatever "Old guides" says. */
+  cleared: GuideTarget[];
+  /** The panels that get new guides. */
+  replaced: GuideTarget[];
+  oldGuides: OldGuidesChoice;
+  /** How many panels with guides set up have their tap in no panel now. */
+  outside: number;
+};
+
+/**
+ * The warning of the composition screen's band, or '' (TASK-0156). Undo comes first, because it cannot be taken back, then
+ * `outsideMessage`. When a cleared panel has guides to remove, the undo words speak of the removed guides, also when
+ * replaced panels have old guides too: "Keep" would not keep the cleared ones.
+ */
+export function bandWarning({listed, layerId, page, cleared, replaced, oldGuides, outside}: BandState): string {
+  const removeFrom = oldGuides === 'keep' ? cleared : [...cleared, ...replaced];
+  let undo = '';
+  if (listed && layerId !== null && page && removeFrom.length > 0 && drawLosesUndo(listed, layerId, removeFrom, page)) {
+    undo = oldGuideGroups(listed, layerId, cleared, null).length > 0 ? REMOVED_UNDO_WARNING : UNDO_WARNING;
+  }
+  return [undo, outside > 0 ? outsideMessage(outside) : ''].filter(t => t !== '').join(' ');
 }
 
 /**

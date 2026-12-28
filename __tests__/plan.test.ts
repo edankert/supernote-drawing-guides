@@ -13,6 +13,9 @@ import {guideLines} from '../src/guides';
 import type {GuidePart} from '../src/tag';
 import type {Point, Segment} from '../src/perspective';
 
+/** The page of a Manta, for the calls that take the page's size. */
+const PAGE_SIZE = {width: 1920, height: 2560};
+
 describe('chooseGuidesLayer', () => {
   it('reuses the layer named Guides', () => {
     const layers = [
@@ -1297,16 +1300,23 @@ describe('the lasso route for old guides (TASK-0108)', () => {
   const mixed = [tagged(4, 'aaaaaa', 50), tagged(5, 'aaaaaa', 400), {numInPage: 6, layerNum: 1, geometry: {points: [{x: 10, y: 10}, {x: 20, y: 20}]}}];
 
   it('draws a rectangle 20 px wider than the guides, never left of or above the page', () => {
-    expect(plan.oldGuidesLasso(mixed, [4, 5])?.rect).toEqual({left: 30, top: 80, right: 520, bottom: 320});
-    expect(plan.oldGuidesLasso([tagged(1, 'aaaaaa', 5)], [1])?.rect.left).toBe(0);
+    expect(plan.oldGuidesLasso(mixed, [4, 5], PAGE_SIZE)?.rect).toEqual({left: 30, top: 80, right: 520, bottom: 320});
+    expect(plan.oldGuidesLasso([tagged(1, 'aaaaaa', 5)], [1], PAGE_SIZE)?.rect.left).toBe(0);
+  });
+  it('ends at the right and bottom edge of the page it is given, so the Supernote does not refuse it (TASK-0154)', () => {
+    const edges = [{numInPage: 1, layerNum: 1, userData: 'pg1|aaaaaa|guide', geometry: {points: [{x: 0, y: 0}, {x: 1920, y: 2560}]}}];
+    expect(plan.oldGuidesLasso(edges, [1], PAGE_SIZE)?.rect).toEqual({left: 0, top: 0, right: 1920, bottom: 2560});
+    // A landscape page, and a smaller one: the size given decides, not a fixed one.
+    expect(plan.oldGuidesLasso(edges, [1], {width: 2560, height: 1920})?.rect).toEqual({left: 0, top: 0, right: 1940, bottom: 1920});
+    expect(plan.oldGuidesLasso(edges, [1], {width: 1404, height: 1872})?.rect).toEqual({left: 0, top: 0, right: 1404, bottom: 1872});
   });
   it('refuses a plan when an old guide has no tag, is missing from the list, or there is nothing to measure', () => {
-    expect(plan.oldGuidesLasso(mixed, [4, 6])).toBeNull();
-    expect(plan.oldGuidesLasso(mixed, [4, 9])).toBeNull();
-    expect(plan.oldGuidesLasso(mixed, [])).toBeNull();
+    expect(plan.oldGuidesLasso(mixed, [4, 6], PAGE_SIZE)).toBeNull();
+    expect(plan.oldGuidesLasso(mixed, [4, 9], PAGE_SIZE)).toBeNull();
+    expect(plan.oldGuidesLasso(mixed, [], PAGE_SIZE)).toBeNull();
   });
   it('lets the lasso delete only exactly the old guides', () => {
-    const lasso = plan.oldGuidesLasso(mixed, [4, 5]) as plan.OldGuidesLasso;
+    const lasso = plan.oldGuidesLasso(mixed, [4, 5], PAGE_SIZE) as plan.OldGuidesLasso;
     expect(plan.lassoVerdict([tagged(4, 'aaaaaa', 50), tagged(5, 'aaaaaa', 400)], 1, lasso)).toBe('works');
     expect(plan.lassoVerdict([tagged(4, 'aaaaaa', 50), tagged(5, 'aaaaaa', 400), mixed[2]], 1, lasso)).toBe('strokes');
     expect(plan.lassoVerdict([tagged(4, 'aaaaaa', 50)], 1, lasso)).toBe('refused');
@@ -1518,6 +1528,6 @@ describe('pen-stroke guides, whose points were read into guidePoints (FEAT-0020)
 
   it('oldGuidesLasso puts its rectangle round the points of the strokes', () => {
     const els = [stroke(1, tagged, inside), stroke(2, tagged, [{x: 100, y: 40}, {x: 700, y: 900}])];
-    expect(plan.oldGuidesLasso(els, [1, 2])).toEqual({rect: {left: 0, top: 0, right: 720, bottom: 920}, count: 2, ids: ['k3x9a2']});
+    expect(plan.oldGuidesLasso(els, [1, 2], PAGE_SIZE)).toEqual({rect: {left: 0, top: 0, right: 720, bottom: 920}, count: 2, ids: ['k3x9a2']});
   });
 });

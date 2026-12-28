@@ -6,7 +6,7 @@ import {NativeModules, Vibration} from 'react-native';
 import {FileUtils, PluginCommAPI, PluginFileAPI, PluginManager, PluginNoteAPI} from 'sn-plugin-lib';
 import type {MarkShape} from './marks';
 import {CELL, PEN_UNITS_PER_PX, emptyGrid, inkMapRows, parsePng, templateWalls, unpackInkBits, type CellGrid, type PageStroke} from './pixels';
-import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
+import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, WHOLE_LAYER, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
 import {findPanel, stackRanks, wallsFromEntries, type PanelSources, type WallEntry} from './panels';
 import type {Point, Rect, Segment, Size} from './perspective';
 import {newDrawingId, readTag, writeTag} from './tag';
@@ -434,7 +434,7 @@ async function makeElements(
  */
 export async function drawSegments(
   segments: Drawable[],
-  page: {filePath: string; page: number},
+  page: PageInfo,
   panels: Rect[] | null,
   style: {penColor: number; penWidth: number} = {penColor: PEN_COLOR.lightGray, penWidth: PEN_WIDTH_MIN},
   colours: number[] | undefined,
@@ -545,7 +545,7 @@ export async function drawSegments(
   };
   /** Takes the old guides numbered `nums` away with the lasso when the plan allows it; true when they are gone. */
   const lassoOff = async (listed: LayerElement[], nums: number[]): Promise<boolean> => {
-    const plan = oldGuidesLasso(listed, nums);
+    const plan = oldGuidesLasso(listed, nums, page.size);
     if (!plan || (await prepare()).stickerPath === null) {
       return false;
     }
@@ -710,8 +710,6 @@ export async function drawSegments(
 
 // ---- Putting the guides on the page as one sticker (TASK-0107) ----------------------------------------------------------
 
-/** A rectangle that holds every line of a layer, wherever it lies: a draw has no need of the page's size for it. */
-const WHOLE_LAYER: Rect = {left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity};
 /** setLassoBoxState's number for taking the selection away. */
 const LASSO_GONE = 2;
 /** How often the plugin asks for the selection of a newly placed sticker, and how long it waits before each ask. It came after about 0.4 s. */

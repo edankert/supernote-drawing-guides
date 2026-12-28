@@ -19,7 +19,8 @@
  *   empty list is -1 and `getRange` past the end gives nothing. The note keeps plain arrays, and `getElements` and
  *   `getLassoElements` hand out lists again. The list calls are recorded as `ElementDataAccessor` calls.
  * - `lassoElements` takes a pen stroke only when it lies wholly inside the rectangle, and a straight line when the rectangle
- *   touches it (supernote-event-probe TST-0018).
+ *   touches it (supernote-event-probe TST-0018). A rectangle that goes past the page is refused with code 905, as the tablet
+ *   refused one on 2026-12-28 (TASK-0154).
  * - Stickers (TASK-0107): `convertElement2Sticker` keeps the elements under the sticker path (and a file there), `insertSticker` puts them
  *   on the open layer, whatever layer they name, as one pending selection in the middle of the page, 8 px wider on every side.
  *   `getLassoRect` answers that box, `resizeLassoRect` moves it, `setLassoBoxState(2)` closes it. `modifyLayers` makes one layer the open one.
@@ -141,6 +142,8 @@ export function createSdk() {
   let lassoElements: unknown[] | null = null;
   let calls: Call[] = [];
   let failures = new Map<string, Failure>();
+  /** The calls a test holds back (`hold`): how many of them still answer at once, and the answers waiting. */
+  let holds = new Map<string, {after: number; waiting: (() => void)[]}>();
   let listeners: ButtonListener[] = [];
   let permission = 1;
   let pluginDir: string | null = '/data/plugin';
@@ -188,6 +191,12 @@ export function createSdk() {
         return Promise.reject(new Error(f.throws));
       }
       return Promise.resolve({success: false, error: {code: f.code, message: f.message}});
+    }
+    const held = holds.get(key);
+    if (held && held.after > 0) {
+      held.after -= 1;
+    } else if (held) {
+      return new Promise(resolve => held.waiting.push(() => resolve(run())));
     }
     try {
       return Promise.resolve(run());
@@ -294,6 +303,15 @@ export function createSdk() {
     dropStickers(times: number = Infinity): void {
       dropNext = times;
     },
+    /** Holds the answers of the call back, after the first `after` of them, until the function this returns is called. */
+    hold(api: string, name: string, after: number = 0): () => void {
+      const held = {after, waiting: [] as (() => void)[]};
+      holds.set(api + '.' + name, held);
+      return () => {
+        holds.delete(api + '.' + name);
+        held.waiting.splice(0).forEach(answer => answer());
+      };
+    },
     clearFailures(): void {
       failures = new Map();
     },
@@ -358,6 +376,7 @@ export function createSdk() {
       lassoTakes = null;
       calls = [];
       failures = new Map();
+      holds = new Map();
       listeners = [];
       permission = 1;
       pluginDir = '/data/plugin';
@@ -410,6 +429,9 @@ export function createSdk() {
       lassoElements: (...args: unknown[]) =>
         call('PluginCommAPI', 'lassoElements', args, () => {
           const r = args[0] as {left: number; top: number; right: number; bottom: number};
+          if (r.left < 0 || r.top < 0 || r.right > note.size.width || r.bottom > note.size.height) {
+            return {success: false, error: {code: 905, message: 'Invalid selection area. Cannot call the API!'}};
+          }
           const open = note.layers.find(l => l.isCurrentLayer)?.layerId;
           selected = note.elements
             .filter(e => lassoEveryLayer || e.layerNum === open)

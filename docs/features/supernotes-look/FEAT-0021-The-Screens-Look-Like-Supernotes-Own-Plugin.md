@@ -6,18 +6,18 @@ status: done
 phase:
 owner: user:edwin
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-28
 source: ["Edwin, 2026-12-23, cockpit card 459911c9d164: \"As Supernote does (Recommended)\" and \"All of them before we release them.\"", "Edwin, 2026-12-23, showing Supernote's Sticker plugin: \"use this to fine tune our plugin UX guidelines ... and suggest how we should update our plugins to match this more closer.\""]
 goal: "Someone who knows Supernote's own Sticker plugin finds the same title bar, sizes and lines in Drawing Guides."
 requirements: []
-tasks: ["[[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]", "[[TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude]]", "[[TASK-0142-No-Page-Opens-While-A-Draw-Runs]]"]
+tasks: ["[[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]", "[[TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude]]", "[[TASK-0142-No-Page-Opens-While-A-Draw-Runs]]", "[[TASK-0155-The-Band-Can-Show-A-Warning]]", "[[TASK-0156-The-Screens-Warn-Before-A-Draw]]"]
 tests: ["[[TST-0022-Supernotes-Look-On-Device]]", "[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
 reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
-review_date: 2026-12-24
+review_date: 2026-12-28
 review_verdict: approved
 review_round: 2
 related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]]", "[[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]]", "[[ISS-0011-Back-Button-Smaller-Than-Close-And-System-Back]]", "[[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]"]
@@ -121,8 +121,23 @@ Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-p
 
 What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
+Round 1 for the work after build 1.2.48 (TASK-0154, TASK-0155, TASK-0156), 2026-12-28: two independent reviewers, each in a fresh context, on packet FEAT-0021-e (a diff of 1,344 lines). Combined verdict: **changes-requested**. Neither found wrong behaviour in the claims they checked. The lasso at the edge of the page, the band and the words of the warnings hold.
+
+| # | Refuted or found | Evidence | What was done |
+|---|---|---|---|
+| 1 | The tests notice when Draw no longer stops the read of the strokes, on the composition screen | Both: with the stop removed, 151 of 151 tests pass | See [[TASK-0156-The-Screens-Warn-Before-A-Draw]] |
+| 2 | The tests notice when the composition screen reads above 500 strokes, when the perspective screen warns while Draw is off, and when panels without lines count | Reviewer 2: each broken, no test fails | See TASK-0156 |
+| 3 | A circle shape of the user's between the old guides gives no warning | Reviewer 2 tried it: the prediction says no | Withdrawn: nothing on the Supernote makes such a shape (Edwin, 2026-12-28) |
+| 4 | A read that fails halfway counts as nothing read | Reviewer 2, from the code | See TASK-0156 |
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
+
+Round 2 for that work, 2026-12-28: one independent reviewer, fresh context, on packet FEAT-0021-f. Verdict: **approved**. The reviewer broke the code for findings 1, 2, 3, 5, 7 and 8, and each time exactly one test failed. For the guard "no warning while Draw is off" the reviewer named the test, and the author ran it: with the guard removed, 1 of 48 tests fails. The circle finding is withdrawn. The reviewer has not seen the removal of the circle code. The hook counted 38 calls against the 15 of a second round.
+
 ## Verification
 On the computer, `__tests__/look.test.tsx` checks the bar, the band and the ticks, and `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` check what each screen shows before, during and after a draw. On the tablet, screenshots of the Composition Guides screen on 1.2.30 to 1.2.38 (over USB, not kept in the repo) showed the black bar, the message band with its line, bold row names, "Panel layers" with its three names on one line and the closed Line width box. Edwin used the look from 2026-12-23, asked for five changes and got them. The "Perspective Guides" screen's pages and a fan draw were not looked at. [[TST-0022-Supernotes-Look-On-Device]] has a `partial` ledger entry.
+
+Full test run, 2026-12-28, on the code of build 1.2.52 (TASK-0154, TASK-0155 and TASK-0156): `npm test` 46 suites and 1746 tests pass; `npx tsc --noEmit` is clean; eslint gives 0 errors and the 4 old warnings.
 
 Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.
 

@@ -17,7 +17,7 @@ import {
   type TwoPointsChoice,
 } from './guides';
 import {isCompositionTag, isOtherPluginTag, readTag, type GuidePart, type Tag} from './tag';
-import {elementPoints} from './elementPoints';
+import {MAX_STROKES_BESIDE, elementPoints, lassoTakes, strokesBeside} from './elementPoints';
 import {NO_SOURCES_LABEL, TEMPLATE_LABEL, WHITE_PEN, tagMarkOf, wallKind, type PanelSources} from './panels';
 import {pageRect, type Point, type Rect, type Segment, type Size} from './perspective';
 
@@ -538,10 +538,11 @@ export type OldGuidesLasso = {rect: Rect; count: number; ids: string[]};
 /**
  * The lasso for old guides, or null when the lasso route is not allowed. It is allowed only when every old guide carries this
  * plugin's `pg1` tag (a guide drawn by 1.2.0 or earlier has none, so it goes the old way), and has a line to measure.
- * The rectangle is a little wider than the guides and starts inside the page. It may hold other things too; what the lasso
- * holds is read before anything is deleted (`lassoVerdict`).
+ * The rectangle is a little wider than the guides and stays inside the page (`page`) on all four sides: the Supernote
+ * refuses a lasso that goes past it, and the guides then go through the file, which empties the undo list (TASK-0154). It
+ * may hold other things too; what the lasso holds is read before anything is deleted (`lassoVerdict`).
  */
-export function oldGuidesLasso(elements: LayerElement[], nums: number[]): OldGuidesLasso | null {
+export function oldGuidesLasso(elements: LayerElement[], nums: number[], page: Size): OldGuidesLasso | null {
   const wanted = new Set(nums);
   const old = elements.filter(el => typeof el?.numInPage === 'number' && wanted.has(el.numInPage));
   if (old.length === 0 || old.length !== wanted.size) {
@@ -554,10 +555,41 @@ export function oldGuidesLasso(elements: LayerElement[], nums: number[]): OldGui
   }
   const b = boundsOf(points);
   return {
-    rect: {left: Math.max(0, Math.floor(b.left - LASSO_EDGE)), top: Math.max(0, Math.floor(b.top - LASSO_EDGE)), right: Math.ceil(b.right + LASSO_EDGE), bottom: Math.ceil(b.bottom + LASSO_EDGE)},
+    rect: {
+      left: Math.max(0, Math.floor(b.left - LASSO_EDGE)),
+      top: Math.max(0, Math.floor(b.top - LASSO_EDGE)),
+      right: Math.min(page.width, Math.ceil(b.right + LASSO_EDGE)),
+      bottom: Math.min(page.height, Math.ceil(b.bottom + LASSO_EDGE)),
+    },
     count: old.length,
     ids: [...new Set(tags.map(t => (t as Tag).drawingId))],
   };
+}
+
+/** A rectangle that holds every line of a layer, wherever it lies: a draw on the whole layer needs no page size for it. */
+export const WHOLE_LAYER: Rect = {left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity};
+
+/** True for the `userData` of a perspective guide with its tag; the layers that hold one have the strokes beside it read. */
+export const isPerspectiveGuide = (userData: unknown): boolean => readTag(userData) !== null;
+
+/** The warning on the screens before a draw that has to take old guides out through the note's file (TASK-0156). */
+export const UNDO_WARNING = 'Undo will not bring the old guides back. To keep them, set "Old guides" to Keep.';
+
+/**
+ * Whether a draw with Replace, on a layer the page has, will take old guides out through the note's file, so that undo
+ * cannot bring them back (TASK-0156). It asks the draw's own rules about the elements `listed`: which guides go
+ * (`guideElementsToRemove`), whether the lasso may be used for them (`oldGuidesLasso`), what it would hold (`lassoTakes`)
+ * and whether that may be deleted (`lassoVerdict`). False when there is no old guide to remove, and when more strokes lie
+ * beside them than are read (`MAX_STROKES_BESIDE`), so it is not known. A step the Supernote refuses during the draw is not
+ * known here.
+ */
+export function drawLosesUndo(listed: LayerElement[], layerId: number, panels: Rect[] | null, page: Size, region?: CellGrid | null): boolean {
+  const nums = guideElementsToRemove(listed, layerId, panels ?? [WHOLE_LAYER], undefined, region);
+  if (nums.length === 0 || strokesBeside(listed, layerId, isPerspectiveGuide).length > MAX_STROKES_BESIDE) {
+    return false;
+  }
+  const lasso = oldGuidesLasso(listed, nums, page);
+  return !lasso || lassoVerdict(lassoTakes(listed, layerId, lasso.rect), layerId, lasso) !== 'works';
 }
 
 /**

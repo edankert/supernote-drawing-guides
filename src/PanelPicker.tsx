@@ -112,6 +112,8 @@ export type PickerProps = {
   outlines: Rect[];
   /** The sentence in the status band, when no work runs. */
   message: string;
+  /** Optional: what the next run does that the user may not expect, above `message` in the band; not shown while `busy` or `searching`. */
+  warning?: string;
   /** Optional: with it the status band of the main page has a "?" that calls it, except while `working` is set. */
   onHelp?: () => void;
   /** True while the page is read; the picture stays and taps are queued by the caller. */
@@ -193,7 +195,7 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
 
   /** With `onHelp` the band of the main page has its "?"; a page behind a row and a running draw have none. */
   const band = (onHelp?: () => void) =>
-    props.busy ? <StatusBand text={props.progress} squares={props.squares} onHelp={onHelp} /> : <StatusBand text={props.searching ? texts.searching : props.message} onHelp={onHelp} />;
+    props.busy ? <StatusBand text={props.progress} squares={props.squares} onHelp={onHelp} /> : <StatusBand text={props.searching ? texts.searching : props.message} warning={props.searching ? undefined : props.warning} onHelp={onHelp} />;
 
   if (layersOpen) {
     return (

@@ -2013,6 +2013,45 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
     expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
   });
 
+  describe('a fan over a fan whose guides reach every edge of the page (TASK-0154)', () => {
+    async function fan(curved: boolean): Promise<void> {
+      unmountAll();
+      sdk.setLasso([]);
+      const screen = await mountScreen();
+      await screen.pressFan();
+      await screen.press(curved ? 'Curved' : 'Straight', 'Lines');
+      await screen.press('Draw Fan');
+      await screen.waitForDrawEnd();
+    }
+
+    it.each([
+      ['straight', false, {width: 1920, height: 2560}],
+      ['curved', true, {width: 1920, height: 2560}],
+      ['straight, landscape', false, {width: 2560, height: 1920}],
+      ['curved, landscape', true, {width: 2560, height: 1920}],
+    ])('%s: the old fan goes with the lasso, which stays on the page', async (_name, curved, size) => {
+      sdk.setNote({layers: [MAIN, BACKGROUND], size});
+      await fan(curved);
+      const old = noteGuides(GUIDES_ID).map(g => g.numInPage as number);
+      const points = noteGuides(GUIDES_ID).flatMap(g => g.points);
+      // The case is only a test of the edge when the guides reach the right and bottom one.
+      expect(Math.max(...points.map(q => q.x))).toBeGreaterThan(size.width - 20);
+      expect(Math.max(...points.map(q => q.y))).toBeGreaterThan(size.height - 20);
+      const from = sdk.calls.length;
+
+      await fan(curved);
+
+      const lassos = sdk.calls.slice(from).filter(c => c.name === 'lassoElements');
+      expect(lassos).toHaveLength(1);
+      const r = lassos[0].args[0] as {right: number; bottom: number};
+      expect([r.right, r.bottom]).toEqual([size.width, size.height]);
+      expect(sdk.lassoDeletions.map(d => sortedNumbers(d.nums))).toEqual([sortedNumbers(old)]);
+      expect(sdk.calls.slice(from).map(c => c.name)).not.toContain('deleteElements');
+      expect(sdk.calls.slice(from).map(c => c.name)).not.toContain('reloadFile');
+      expect(noteGuides(GUIDES_ID)).toHaveLength(lastInserted().length);
+    });
+  });
+
   describe('the fan screen', () => {
     async function fanTwice(between: () => void = () => {}): Promise<{old: number[]; from: number; said: string}> {
       noteWith(xOnly);

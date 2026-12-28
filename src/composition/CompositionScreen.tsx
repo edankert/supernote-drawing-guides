@@ -79,7 +79,8 @@ import {
   newPanelBook,
   noFreeLayerLine,
   ownGuides,
-  outsideMessage,
+  bandWarning,
+  isCompositionGuide,
   paintThickness,
   clipPaint,
   panelsGuideLines,
@@ -155,6 +156,8 @@ import {
   whileAwake,
   type PageInfo,
 } from './supernote';
+import {MAX_STROKES_BESIDE, strokesBeside} from '../elementPoints';
+import {readStrokesBeside} from '../penStrokes';
 
 /*
  * The choices below are kept for as long as the plugin runs: the screen is rebuilt on each button press, and a module
@@ -377,6 +380,8 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
   /** True while the guides are drawn. The ref answers a tap at once; the state redraws the screen. */
   const [busy, setBusy] = useState(false);
   const drawing = useRef(false);
+  /** True from a tap on Draw until the next page read, so a read still going on in the background ends there (TASK-0156). */
+  const drawTapped = useRef(false);
   /** True while the panel under a tap is looked for; the main page then says so. */
   const [searching, setSearching] = useState(false);
   /**
@@ -724,6 +729,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
       if (run !== s.run) {
         return;
       }
+      drawTapped.current = false;
       s.elements = els;
       s.guides = ownGuides(els.map(r => r.el));
       setNoteGuides(s.guides);
@@ -861,6 +867,32 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     }
   };
 
+  // ---- The warning before a draw ------------------------------------------------------------------------------------------
+
+  /** The page's elements as read when this opening began; a draw lists them again, and closes the screen. */
+  const pageElements = (): LayerElement[] | null => session.current.elements?.map(r => r.el as LayerElement) ?? null;
+  const guidedTargets = (): GuideTarget[] => guided.panels.map(p => ({rect: p.panel.bounds, region: p.panel.region}));
+
+  /**
+   * The strokes beside the old guides have no points from the page read, so they are read after it, with nothing waiting
+   * (TASK-0156): none when there are too many, and no further from the tap on Draw on.
+   */
+  const [, setStrokesRead] = useState(0);
+  useEffect(() => {
+    const listed = pageElements();
+    if (!walls || !listed || drawnLayerId === null) {
+      return;
+    }
+    const strokes = strokesBeside(listed, drawnLayerId, isCompositionGuide);
+    let left = false;
+    if (strokes.length <= MAX_STROKES_BESIDE) {
+      readStrokesBeside(strokes, () => left || drawTapped.current, LOG_PREFIX).then(read => read > 0 && setStrokesRead(n => n + 1));
+    }
+    return () => {
+      left = true;
+    };
+  }, [walls, drawnLayerId]);
+
   // ---- The draw -----------------------------------------------------------------------------------------------------------
 
   const isNote = page ? isNoteFile(page.filePath) : true;
@@ -914,6 +946,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     }
     const removeOnly = allLines.length === 0 && clearedTargets.length > 0;
     drawing.current = true;
+    drawTapped.current = true;
     setStep(null);
     setClearing(removeOnly);
     setBusy(true);
@@ -929,7 +962,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
         const lines = await timed('panel: guide lines', async () => allLines);
         const drawn = await drawGuideLines(lines, pg, {
           layer: layerChoice,
-          targets: guided.panels.map(p => ({rect: p.panel.bounds, region: p.panel.region})),
+          targets: guidedTargets(),
           oldGuides,
           style: {penColor: shade.penColor, penWidth: width.units},
           cleared: clearedTargets,
@@ -1092,7 +1125,6 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
   const pageLine = [
     message,
     noLayers && isNote ? (layerVerdict.message ?? '') : '',
-    ready && guided.outside > 0 ? outsideMessage(guided.outside) : '',
     ready && noLines ? NO_LINES_MESSAGE : '',
     layerLine ?? '',
   ]
@@ -1102,8 +1134,18 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
   const onlyCleared = cleared.keys.filter(key => !guided.panels.some(g => g.key === key));
   const pageDrawn = guided.panels.some(g => g.key === WHOLE_PAGE_KEY);
   const pageCleared = onlyCleared.includes(WHOLE_PAGE_KEY);
-  // With nothing to report, the band says what Draw will do, or what to tap first.
-  const bandLine = pageLine !== '' || !ready || busy ? pageLine : drawSentence(guided.panels.length - (pageDrawn ? 1 : 0), onlyCleared.length - (pageCleared ? 1 : 0), book.selected.length, {
+  // Undo is spoken of only while Draw can be tapped. With no lines, Draw takes only the cleared panels' guides.
+  const warning = !ready || busy ? '' : bandWarning({
+    listed: canDraw ? pageElements() : null,
+    layerId: drawnLayerId,
+    page: page?.size ?? null,
+    cleared: cleared.targets,
+    replaced: allLines.length === 0 ? [] : guidedTargets(),
+    oldGuides,
+    outside: guided.outside,
+  });
+  // With nothing to report, the band says what Draw will do, or what to tap first; a warning takes that hint's place.
+  const bandLine = pageLine !== '' || warning !== '' || !ready || busy ? pageLine : drawSentence(guided.panels.length - (pageDrawn ? 1 : 0), onlyCleared.length - (pageCleared ? 1 : 0), book.selected.length, {
     drawn: pageDrawn,
     cleared: pageCleared,
     tap: walls?.kind === 'whole' ? 'page' : walls?.openArea ? 'either' : undefined,
@@ -1122,6 +1164,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
           shades={selection.shades}
           outlines={outlines}
           message={bandLine}
+          warning={warning}
           onHelp={() => setSubPage('help')}
           busy={loading || busy}
           progress={stepLine}

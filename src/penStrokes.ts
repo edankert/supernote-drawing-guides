@@ -117,3 +117,30 @@ export async function readGuidePoints(elements: StrokeElement[], isMine: (userDa
   );
   return mine.length;
 }
+
+/** How many strokes `readStrokesBeside` asks for at once: after a tap on Draw at most this many are still on their way. */
+const STROKES_PER_BATCH = 20;
+
+/**
+ * Reads the points of the strokes beside the old guides (`strokesBeside`), so the screen can tell before a draw whether the
+ * lasso around the old guides would hold them (TASK-0156). Nothing waits for it. It asks a few at a time and stops as soon
+ * as `stopped` says so, which it does from the tap on Draw on. Gives the number of strokes read; when a batch cannot be
+ * read it stops there and gives the number read before it. With strokes unread the screen can miss its warning, and never
+ * shows one it would not show with all of them. `prefix` starts its line in the device log.
+ */
+export async function readStrokesBeside(strokes: StrokeElement[], stopped: () => boolean, prefix: string): Promise<number> {
+  const t = Date.now();
+  let read = 0;
+  try {
+    for (let at = 0; at < strokes.length && !stopped(); at += STROKES_PER_BATCH) {
+      read += await readGuidePoints(strokes.slice(at, at + STROKES_PER_BATCH), () => true);
+    }
+  } catch (e) {
+    console.log(prefix + ' reading the strokes beside the guides failed: ' + (e instanceof Error ? e.message : String(e)));
+    return read;
+  }
+  if (strokes.length > 0) {
+    console.log(prefix + ' read the points of ' + read + ' other strokes on the guides layer ' + (Date.now() - t) + ' ms');
+  }
+  return read;
+}

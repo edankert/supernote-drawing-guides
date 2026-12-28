@@ -307,7 +307,7 @@ describe('the time estimates of a draw', () => {
     setProgressListener((stage, _label, _fraction, expected) => {
       seen[stage] = expected;
     });
-    await drawSegments(lines, {filePath, page: 0}, null, undefined, undefined, {parts});
+    await drawSegments(lines, {filePath, page: 0, size: {width: 1920, height: 2560}}, null, undefined, undefined, {parts});
     return seen;
   }
 

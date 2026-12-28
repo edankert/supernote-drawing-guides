@@ -16,6 +16,7 @@ related: ["[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0012-Guide-
 1. [[TASK-0107-Guides-Go-On-The-Page-As-One-Sticker]]: the sticker route in `drawSegments` (`src/supernote.ts`) for both draw buttons, the new progress steps in `src/plan.ts`, the tests and the README.
 2. [[TASK-0108-Replace-Takes-Old-Guides-Away-With-The-Lasso]]: Replace and the fan screen's Replace take tagged old guides away with the lasso.
 3. [[TASK-0144-Undo-Of-A-Drawing-Is-Told-And-Tested-In-Full]] (2026-12-28): what the independent review found, in the help page, the tests and a log line.
+4. [[TASK-0154-Undo-Works-After-Replacing-Guides-At-The-Page-Edge]] (2026-12-28): the lasso around old guides stays inside the page on all four sides.
 
 [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]], a walk through every step of [[TST-0017-Undo-A-Drawing-On-Device]], is cancelled: Edwin asked for the minimum of testing on 2026-12-24. Its note says which device questions have an answer.
 

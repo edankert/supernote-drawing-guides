@@ -22,6 +22,10 @@ import {
   readTag,
   resolveLayerChoice,
   writeTag,
+  REMOVED_UNDO_WARNING,
+  bandWarning,
+  outsideMessage,
+  type BandState,
   awakeAskedLine,
   asksAgain,
   panelCorner,
@@ -44,6 +48,8 @@ import {
   INSERT_SECONDS_PER_LINE,
   MAKE_SECONDS_PER_LINE,
 } from '../../src/composition/plan';
+import {MAX_STROKES_BESIDE} from '../../src/elementPoints';
+import {UNDO_WARNING} from '../../src/plan';
 import {PLUS_PX, SPIRAL_DEFAULT, cornerNearest, guideLines, guidePoints, type GuideId, type GuideSettings} from '../../src/composition/guides';
 import {CORNERS, PHI, SPIRAL_DIRECTIONS, SPIRAL_SQUARES, largestOnCross, spiralEye, spiralFrame, type GuideLine} from '../../src/composition/guides';
 import {wallsAndCrosses, type ReadElement} from '../../src/panels';
@@ -564,5 +570,55 @@ describe('the rows under each guide on the guide page', () => {
 describe('how long the progress bar expects a line to take (FEAT-0020)', () => {
   it('has the times of pen strokes', () => {
     expect([MAKE_SECONDS_PER_LINE, INSERT_SECONDS_PER_LINE]).toEqual([0.03, 0.045]);
+  });
+});
+
+describe('the warning of the composition screen (TASK-0156)', () => {
+  const PANEL = {left: 0, top: 0, right: 900, bottom: 900};
+  const OTHER = {left: 1000, top: 0, right: 1900, bottom: 900};
+  const target = (rect: typeof PANEL) => ({rect, region: null});
+  const line = (numInPage: number, x: number, userData?: string): LayerElement => ({
+    numInPage,
+    layerNum: 1,
+    userData,
+    geometry: {points: [{x, y: 100}, {x: x + 100, y: 800}]},
+  });
+  const tag = writeTag('k3x9a2', 'thirds');
+  /** Guides in both panels, and a line of the user's among those of the panel at `x`. */
+  const listed = (x: number) => [line(1, 100, tag), line(2, 600, tag), line(3, 1100, tag), line(4, 1600, tag), line(5, x)];
+  const state = (more: Partial<BandState>): BandState => ({
+    listed: listed(300),
+    layerId: 1,
+    page: {width: 1920, height: 2560},
+    cleared: [],
+    replaced: [target(PANEL)],
+    oldGuides: 'replace',
+    outside: 0,
+    ...more,
+  });
+
+  it.each<[string, Partial<BandState>, string]>([
+    ['a replaced panel loses undo', {}, UNDO_WARNING],
+    ['a cleared panel loses undo', {replaced: [], cleared: [target(PANEL)]}, REMOVED_UNDO_WARNING],
+    ['a cleared panel loses undo, whatever "Old guides" says', {replaced: [], cleared: [target(PANEL)], oldGuides: 'keep'}, REMOVED_UNDO_WARNING],
+    ['a cleared and a replaced panel, undo lost in the cleared one', {replaced: [target(OTHER)], cleared: [target(PANEL)]}, REMOVED_UNDO_WARNING],
+    ['a cleared and a replaced panel, undo lost in the replaced one: the cleared guides go too', {replaced: [target(PANEL)], cleared: [target(OTHER)]}, REMOVED_UNDO_WARNING],
+    ['the same with Keep, which leaves the replaced one alone', {replaced: [target(PANEL)], cleared: [target(OTHER)], oldGuides: 'keep'}, ''],
+    ['Keep', {oldGuides: 'keep'}, ''],
+    ['nothing among the old guides', {replaced: [target(OTHER)]}, ''],
+    ['no old guide in the panel', {listed: [line(5, 300)]}, ''],
+    ['a layer not made yet', {layerId: null}, ''],
+    ['the elements not known', {listed: null}, ''],
+    ['a panel outside', {listed: null, outside: 1}, outsideMessage(1)],
+    ['both, the one that cannot be taken back first', {outside: 2}, UNDO_WARNING + ' ' + outsideMessage(2)],
+  ])('%s', (_case, more, words) => {
+    expect(bandWarning(state(more))).toBe(words);
+  });
+
+  it('says nothing about undo when more strokes lie beside the old guides than are read', () => {
+    const stroke = (numInPage: number): LayerElement => ({numInPage, layerNum: 1, type: 0, stroke: {points: {size: () => 0}}} as LayerElement);
+    const beside = (count: number) => [...listed(300), ...Array.from({length: count}, (_, i) => stroke(100 + i))];
+    expect(bandWarning(state({listed: beside(MAX_STROKES_BESIDE)}))).toBe(UNDO_WARNING);
+    expect(bandWarning(state({listed: beside(MAX_STROKES_BESIDE + 1)}))).toBe('');
   });
 });

@@ -74,6 +74,10 @@ import {
   type OldGuidesChoice,
   fanDrawSeconds,
   holdMs,
+  UNDO_WARNING,
+  drawLosesUndo,
+  isPerspectiveGuide,
+  oldGuidesAction,
 } from './plan';
 import {
   PEN_COLOR,
@@ -90,6 +94,8 @@ import {
   type Drawable,
   type PageInfo,
 } from './supernote';
+import {MAX_STROKES_BESIDE, strokesBeside} from './elementPoints';
+import {readStrokesBeside} from './penStrokes';
 import {choiceKey, choiceLabel, isTicked, panelChoices, sourcesAfterRemember, startingSources, toggleChoice, type PanelSources} from './panels';
 import type {MarkShape} from './marks';
 
@@ -495,6 +501,8 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const readDone = useRef<string | null>(null);
   /** True once a draw from this screen changed the page, so the next draw lists the page's elements again. */
   const pageChanged = useRef(false);
+  /** True from the tap on Draw on: the strokes beside the guides are read no further (TASK-0156). */
+  const drawTapped = useRef(false);
   // Reads the page for the panel once the screen knows the lasso and the layers, and again when the "Panel edges" ticks change.
   // It starts only on the main screen, so ticks changed on the "Panel edges" page are read once, on return (TASK-0116).
   useEffect(() => {
@@ -524,6 +532,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       // A result for settings the screen no longer shows is thrown away.
       if (wantedKey.current === key) {
         pageChanged.current = false;
+        drawTapped.current = false;
         setPanelRead({key, found: result});
       }
     });
@@ -592,6 +601,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       return;
     }
     const opening = openings.current;
+    drawTapped.current = true;
     setBusy(true);
     setMessage('Drawing…');
     try {
@@ -630,6 +640,32 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     plan.refusal === null &&
     layerVerdict.canDraw &&
     (!isNote || layerTarget !== null);
+  /** Set when points read after the page read arrive, so the screen is drawn again and the warning worked out anew (TASK-0156). */
+  const [, setStrokesRead] = useState(0);
+  useEffect(() => {
+    if (!found?.listed || !layerTarget?.exists) {
+      return;
+    }
+    // None is read when there are too many, and none after Draw or after a change that asks for another read.
+    const strokes = strokesBeside(found.listed, layerTarget.layerId, isPerspectiveGuide);
+    let left = false;
+    if (strokes.length <= MAX_STROKES_BESIDE) {
+      readStrokesBeside(strokes, () => left || drawTapped.current, 'PGTIME').then(read => read > 0 && setStrokesRead(n => n + 1));
+    }
+    return () => {
+      left = true;
+    };
+  }, [found, layerTarget?.exists, layerTarget?.layerId]);
+  /**
+   * The warning under the title bar: Draw, as the rows stand, will take old guides out through the note's file, so undo
+   * cannot bring them back (TASK-0156). It asks about the elements the page read listed, the ones Draw will use; with no
+   * such list (lassoed frames, a PDF, nothing ticked under "Panel edges", and the fan screen, which reads no page) it is not
+   * known and nothing is said. Nothing is said while Draw cannot be tapped either.
+   */
+  const warning =
+    canDraw && pageSize && layerTarget?.exists && oldGuidesAction(true, oldGuides) === 'remove' && plan?.listed && !pageChanged.current && drawLosesUndo(plan.listed, layerTarget.layerId, plan.removeIn, pageSize, plan.region)
+      ? UNDO_WARNING
+      : undefined;
 
   const choiceButton = (key: string, label: string, on: boolean, onPress: () => void) => (
     <Pressable key={key} style={[styles.choice, on && styles.choiceOn]} onPress={onPress}>
@@ -794,7 +830,8 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     phase !== null ? (
       <StatusBand text={step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP} squares={drawBar()} onHelp={openHelp} />
     ) : (
-      <StatusBand text={message !== '' ? message : foundText} onHelp={openHelp} />
+      // Under a warning stands only an answer or a read that went wrong: what was found is a hint, and gives way to it.
+      <StatusBand text={message !== '' ? message : warning ? planNotice : foundText} warning={warning} onHelp={openHelp} />
     );
 
   // Nothing of the screen changes for it, so a page read that runs goes on and ‹ comes back to every choice.

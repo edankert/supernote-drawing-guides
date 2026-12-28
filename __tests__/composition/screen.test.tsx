@@ -750,6 +750,8 @@ describe('the screens', () => {
     await back();
     expect(pictureLines().length).toBe(4);
     expect(texts()).toContain('The guides of 1 panel are not drawn');
+    // A warning of the band, in place of the sentence that says what Draw will do (TASK-0156).
+    expect(bandText()).toBe('! The guides of 1 panel are not drawn: with these Panel layers its tap is in no panel.');
     expect([mockDevice.elementReads, mockDevice.templateReads]).toEqual([1, 1]);
   });
 
@@ -1991,6 +1993,26 @@ describe('the screens', () => {
     }
   });
 
+  it.each([
+    ['the other panel has lines, so its old guides go', false, true],
+    ['the other panel has no line, so only the cleared panel\'s guides go', true, false],
+  ])('warns about old guides among the user\'s lines only when Draw takes them: %s (TASK-0156)', async (_, noLines, warns) => {
+    const none = noLines ? noLinesLeftOf(Infinity) : null;
+    try {
+      twoPanelsWithGuidesLayer();
+      const mine = drawnLine(900, 3, 1300, 500, 1400, 600);
+      mockDevice.elements = [...mockDevice.elements, ...drawnThirds(500, 3, 200, 200, 800, 1000), ...drawnThirds(600, 3, 1000, 200, 1700, 1000), {...mine, el: {...mine.el, userData: undefined}}];
+      await open(BUTTON_PICK_PANEL);
+      await tap(400, 400);
+      await pressRow('Clear');
+      await setUp(1200, 400, ['Rule of thirds']);
+      expect(off('Draw')).toBe(false);
+      expect(bandText().includes('Undo will not')).toBe(warns);
+    } finally {
+      none?.mockRestore();
+    }
+  });
+
   it('the band says what went wrong with a read, once, at the same height', async () => {
     mockDevice.readError = new Error('no lines');
     await open(BUTTON_PICK_PANEL);
@@ -2329,7 +2351,8 @@ describe('the screens', () => {
       await open(BUTTON_PICK_PANEL);
       await tap(600, 600);
       await pressRow('Clear');
-      expect([bandText(), paintLines().length]).toEqual(['Removes the guides from 1 panel.', 4]);
+      // The line of the whole page lies in the lasso around the box's guides too, so this removal goes through the file (TASK-0156).
+      expect([bandText(), paintLines().length]).toEqual(['! Undo will not bring the removed guides back.', 4]);
       await pressLabel('Draw');
       await drawEnds();
       expect(mockDevice.removed).toEqual([500, 501, 502, 503]);
