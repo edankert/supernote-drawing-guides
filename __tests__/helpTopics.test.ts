@@ -4,12 +4,12 @@
  */
 import {readFileSync} from 'fs';
 import {join} from 'path';
-import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW} from '../src/composition/plan';
+import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW, selectionText} from '../src/composition/plan';
 import type {HelpTopic} from '../src/HelpPage';
 import {COMPOSITION_HELP, PERSPECTIVE_HELP, type MarkedLine} from '../src/helpTopics';
 import {readMarks, type MarkShape, type MarksResult} from '../src/marks';
 import {wallKind} from '../src/panels';
-import {GUIDES_LAYER_NAME, OLD_GUIDES_CHOICES, PEN_SIZES} from '../src/plan';
+import {GUIDES_LAYER_NAME, guidesScreenState, LINES_CHOICES, OLD_GUIDES_CHOICES, PEN_SIZES, TWO_POINTS_CHOICES} from '../src/plan';
 
 /** A picture's marks as the lasso would give them, on a page where the picture is five times as large. */
 const PAGE_SCALE = 5;
@@ -39,23 +39,63 @@ describe('the marks in the pictures are read as the text says', () => {
     expect([read(marks, 1).points.length, read(marks, 1).leftOut]).toEqual([2, 0]);
   });
 
-  it('the box gives the two points its sides run to, and no frame', () => {
+  it('three crosses are three vanishing points, one at each cross (TASK-0145)', () => {
     const r = read(marks, 2);
+    expect([r.points.length, r.panels.length, r.leftOut]).toEqual([3, 0, 0]);
+    const found = r.points.map(q => [Math.round(q.x / PAGE_SCALE), Math.round(q.y / PAGE_SCALE)]).sort((a, b) => a[0] - b[0]);
+    expect(found).toEqual([[40, 45], [110, 135], [180, 45]]);
+    expect(marks.figures![2].text).toBe('Three crosses: three vanishing points. A box seen from above or below can give three too.');
+  });
+
+  it('the box gives the two points its sides run to, and no frame', () => {
+    const r = read(marks, 3);
     expect([r.points.length, r.panels.length, r.leftOut]).toEqual([2, 0, 0]);
     expect(r.points.map(q => Math.round(q.y / PAGE_SCALE))).toEqual([30, 30]);
   });
 
   it('the frame is a frame around one point, and its guides stay inside it', () => {
-    const r = read(marks, 3);
+    const r = read(marks, 4);
     expect([r.points.length, r.panels.length]).toEqual([1, 1]);
     const [frame] = r.panels;
-    const guides = marks.figures![3].picture.lines.filter(l => l.tone === 'guide');
+    const guides = marks.figures![4].picture.lines.filter(l => l.tone === 'guide');
     expect(guides.length).toBeGreaterThan(8);
     for (const q of guides.flatMap(l => [l.a, l.b])) {
       expect(q.x * PAGE_SCALE).toBeGreaterThanOrEqual(frame.left - 0.01);
       expect(q.x * PAGE_SCALE).toBeLessThanOrEqual(frame.right + 0.01);
       expect(q.y * PAGE_SCALE).toBeGreaterThanOrEqual(frame.top - 0.01);
       expect(q.y * PAGE_SCALE).toBeLessThanOrEqual(frame.bottom + 0.01);
+    }
+  });
+});
+
+describe('fish-eye and 4-point guides (TASK-0145)', () => {
+  const topic = named(PERSPECTIVE_HELP, 'Fish-eye and 4-point guides');
+  const panel = {left: 2, top: 2, right: 298, bottom: 198};
+  const guides = (figure: number) => topic.figures![figure].picture.lines.filter(l => l.tone === 'guide');
+  /** How many guide pieces start or end at this point of a picture. */
+  const meeting = (figure: number, x: number, y: number) => guides(figure).flatMap(l => [l.a, l.b]).filter(q => Math.hypot(q.x - x, q.y - y) <= 1).length;
+  const points = (figure: number) => read(topic, figure).points.map(q => ({x: q.x / PAGE_SCALE, y: q.y / PAGE_SCALE}));
+
+  it('comes right after "Marks you can use"', () => {
+    const names = PERSPECTIVE_HELP.map(t => t.name);
+    expect(names.indexOf(topic.name)).toBe(names.indexOf('Marks you can use') + 1);
+  });
+
+  it('one cross is read as one point, the screen draws curves for it, and the picture shows lines from the cross and bent ones', () => {
+    expect(points(0)).toEqual([{x: 150, y: 100}]);
+    expect(guidesScreenState(points(0), panel, 'curved')).toMatchObject({canDraw: true, showTwoPoints: false});
+    expect(meeting(0, 150, 100)).toBeGreaterThan(8);
+    // A bent line: a slanted piece that does not point at the cross, which no straight guide of one point has.
+    const offCross = (l: MarkedLine) => Math.abs((l.b.x - l.a.x) * (100 - l.a.y) - (l.b.y - l.a.y) * (150 - l.a.x)) / Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y);
+    expect(guides(0).filter(l => Math.abs(l.a.x - l.b.x) > 2 && Math.abs(l.a.y - l.b.y) > 2 && offCross(l) > 20).length).toBeGreaterThan(8);
+  });
+
+  it('two crosses at one height get the row "Type", and the picture of "4-point" shows curves through them and through two more points', () => {
+    expect(points(1)).toEqual([{x: 54, y: 100}, {x: 246, y: 100}]);
+    expect(guidesScreenState(points(1), panel, 'curved', 'ends')).toMatchObject({canDraw: true, showTwoPoints: true});
+    // The two crosses, and the points above and below the middle, half their distance away.
+    for (const [x, y] of [[54, 100], [246, 100], [150, 4], [150, 196]]) {
+      expect(meeting(1, x, y)).toBeGreaterThanOrEqual(4);
     }
   });
 });
@@ -72,11 +112,22 @@ describe('the pen sizes the help names', () => {
 });
 
 describe('removing guides in a note (TASK-0139)', () => {
-  it('says to undo until the guides are gone, and then to look which layer is open', () => {
-    expect(named(PERSPECTIVE_HELP, 'Change or remove guides').steps!.slice(1, 3)).toEqual([
-      "To remove them in a note, tap the Supernote's undo until they are gone.",
+  it('says to undo right after the draw until the guides are gone, and then to look which layer is open', () => {
+    expect(named(PERSPECTIVE_HELP, 'Change or remove guides').steps!.slice(1, 4)).toEqual([
+      "To remove them in a note, tap the Supernote's undo right after the draw.",
+      'Tap until the guides are gone. The first tap may change nothing.',
       `Then look in the Layers panel which layer is open: it can be "${GUIDES_LAYER_NAME}".`,
     ]);
+  });
+});
+
+describe('what a real-time recognition note does not have (TASK-0145)', () => {
+  // The rows "Old guides", "Panel edges" and "Layer" are missing there, so what rests on them is said of a standard note.
+  it('says "standard note" for the panel search, for "Replace" and for hiding the guides', () => {
+    expect(named(PERSPECTIVE_HELP, 'Keep the guides inside a panel').steps![0]).toBe('In a standard note, the plugin looks for the panel around your marks.');
+    const change = named(PERSPECTIVE_HELP, 'Change or remove guides').steps!;
+    expect(change[0]).toBe('To change them, select the same marks and draw again. In a standard note, "Replace" removes the old guides.');
+    expect(change[4]).toBe(`If undo does not remove them, hide the layer "${GUIDES_LAYER_NAME}" in the Layers panel of a standard note.`);
   });
 });
 
@@ -103,12 +154,17 @@ describe('the words of the help', () => {
       GUIDE_CHOICES.find(g => g.value === 'spiral')!.label,
       OLD_GUIDES_CHOICES[0].label,
       GUIDES_LAYER_NAME,
+      LINES_CHOICES[1].label,
+      TWO_POINTS_CHOICES[1].label,
+      selectionText(1, true),
     ];
     const written: [string, string][] = [
       ['Perspective', 'index.js'],
       ['Perspective guides', 'index.js'],
       ['Draw Fan', 'src/PerspectiveScreen.tsx'],
       ['Panel edges', 'src/PerspectiveScreen.tsx'],
+      ['Lines', 'src/PerspectiveScreen.tsx'],
+      ['Type', 'src/PerspectiveScreen.tsx'],
     ];
     for (const [word, path] of written) {
       expect(source(path)).toContain(`'${word}'`);

@@ -50,21 +50,21 @@ counters:
     last_date: 0
   DES: 0
   FEAT: 23
-  ISS: 13
+  ISS: 14
   PHASE: 0
   REQ: 0
   RISK: 11
   REL: 3
-  TASK: 142
+  TASK: 148
   TST: 23
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
-  feature: "FEAT-0019"
-  task: TASK-0138
-  note: "A draw that makes the layer \"Guides\" puts the guides on it: Edwin saw both halves do so on the tablet on 2026-12-27 with build 1.2.42 (TASK-0138). On a page without panels, Composition Guides selects the whole page (TASK-0137), new in build 1.2.39. The help pages behind the ? under Draw are built (FEAT-0022, TASK-0135); Edwin reads them on the tablet (TASK-0136). Supernote's look is in all screens (FEAT-0021) and in build 1.2.39, which is in the tablet's MyStyle folder since 2026-12-23. Edwin's one tablet session runs on 1.2.39: Edwin walks docs/tests/acceptance/RELEASE-TEST.md from top to bottom. A page with guides of the version that is on the tablet now has to be made before 1.2.39 is installed; the first section says how. After the session: the ledger, the draw times, a new README picture, and what was found about the look goes to supernote-plugins-common before the other four plugins copy src/Look.tsx."
+  feature: "FEAT-0022"
+  task: ""
+  note: "Build 1.2.45 is in MyStyle. Every task of 2.0.0 that needed the tablet or code is done. Every feature of 2.0.0 is done. What is left for 2.0.0 is the release itself: the rename on GitHub (TASK-0130), the InkHub title picture and the release test, when Edwin asks for it."
   issue: ""
   release: ""
 
@@ -75,9 +75,10 @@ items:
     FEAT-0019:
       file: "docs/features/drawing-guides/FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin.md"
       title: "Perspective guides and composition guides are in one plugin, called Drawing Guides"
-      status: doing
+      status: done
       owner: "user:edwin"
-      tasks: ["TASK-0120", "TASK-0121", "TASK-0122", "TASK-0123", "TASK-0124", "TASK-0129", "TASK-0130", "TASK-0134", "TASK-0137", "TASK-0138"]
+      tasks: ["TASK-0120", "TASK-0121", "TASK-0122", "TASK-0123", "TASK-0124", "TASK-0129", "TASK-0134", "TASK-0137", "TASK-0138", "TASK-0143"]
+      deferred: ["TASK-0130"]
       tests: ["TST-0018", "TST-0019"]
       risks: ["RISK-0011"]
     FEAT-0001:
@@ -141,9 +142,9 @@ items:
     FEAT-0008:
       file: "docs/features/guides-in-recognition-notes/FEAT-0008-Guides-In-Real-Time-Recognition-Notes.md"
       title: "Guides in real-time recognition notes, drawn as in a PDF"
-      status: doing
+      status: done
       owner: "user:edwin"
-      tasks: ["TASK-0104", "TASK-0105", "TASK-0106"]
+      tasks: ["TASK-0104", "TASK-0105", "TASK-0106", "TASK-0146"]
       tests: ["TST-0016"]
     FEAT-0012:
       file: "docs/features/guide-line-tags/FEAT-0012-Guide-Lines-Carry-A-Tag.md"
@@ -172,10 +173,10 @@ items:
       owner: "user:edwin"
     FEAT-0015:
       file: "docs/features/undo-a-drawing/FEAT-0015-Undo-A-Drawing-With-One-Tap.md"
-      title: "Undo a drawing with one tap"
-      status: doing
+      title: "Undo takes a whole drawing away at once, not line by line"
+      status: done
       owner: "user:edwin"
-      tasks: ["TASK-0107", "TASK-0108", "TASK-0109", "TASK-0110", "TASK-0114", "TASK-0117", "TASK-0139"]
+      tasks: ["TASK-0107", "TASK-0108", "TASK-0109", "TASK-0110", "TASK-0114", "TASK-0117", "TASK-0139", "TASK-0144", "TASK-0147"]
       tests: ["TST-0017"]
     FEAT-0016:
       file: "docs/features/panel-found-in-about-a-second/FEAT-0016-Panel-Found-In-About-A-Second.md"
@@ -233,9 +234,9 @@ items:
     FEAT-0022:
       file: "docs/features/help-page/FEAT-0022-A-Help-Page-Behind-A-Question-Mark.md"
       title: "A question mark under \"Draw\" opens a help page"
-      status: doing
+      status: done
       owner: "user:edwin"
-      tasks: ["TASK-0135", "TASK-0136"]
+      tasks: ["TASK-0135", "TASK-0136", "TASK-0145", "TASK-0148"]
       tests: ["TST-0023"]
     FEAT-0023:
       file: "docs/features/composition-guides-as-a-sticker/FEAT-0023-Composition-Guides-As-A-Sticker.md"
@@ -243,6 +244,30 @@ items:
       status: backlog
       owner: "user:edwin"
   tasks:
+    TASK-0148:
+      file: docs/features/help-page/plan/tasks/TASK-0148-Two-Help-Sentences-Are-Exact-And-The-Pages-Are-Tested-On-The-Screens.md
+      status: done
+      parent: FEAT-0022
+    TASK-0146:
+      file: docs/features/guides-in-recognition-notes/plan/tasks/TASK-0146-Tests-For-The-Fan-The-Frame-And-The-Template-In-A-Recognition-Note.md
+      status: done
+      parent: FEAT-0008
+    TASK-0147:
+      file: docs/features/undo-a-drawing/plan/tasks/TASK-0147-The-Composition-Half-Tests-Its-Tag-Check-In-A-Whole-Draw.md
+      status: done
+      parent: FEAT-0015
+    TASK-0145:
+      file: docs/features/help-page/plan/tasks/TASK-0145-The-Help-Covers-Three-Points-Fish-Eye-And-The-4-Point-Grid.md
+      status: done
+      parent: FEAT-0022
+    TASK-0143:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral.md
+      status: done
+      parent: FEAT-0019
+    TASK-0144:
+      file: docs/features/undo-a-drawing/plan/tasks/TASK-0144-Undo-Of-A-Drawing-Is-Told-And-Tested-In-Full.md
+      status: done
+      parent: FEAT-0015
     TASK-0140:
       file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked.md
       status: done
@@ -257,27 +282,27 @@ items:
       parent: FEAT-0021
     TASK-0139:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes.md
-      status: doing
+      status: done
       parent: FEAT-0015
     TASK-0138:
       file: docs/features/drawing-guides/plan/tasks/TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw.md
-      status: doing
+      status: done
       parent: FEAT-0019
     TASK-0137:
       file: docs/features/drawing-guides/plan/tasks/TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels.md
-      status: doing
+      status: done
       parent: FEAT-0019
     TASK-0135:
       file: docs/features/help-page/plan/tasks/TASK-0135-The-Question-Mark-And-The-Two-Help-Pages.md
-      status: doing
+      status: done
       parent: FEAT-0022
     TASK-0136:
       file: docs/features/help-page/plan/tasks/TASK-0136-The-Help-Pages-Run-On-The-Tablet.md
-      status: doing
+      status: done
       parent: FEAT-0022
     TASK-0134:
       file: docs/features/drawing-guides/plan/tasks/TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture.md
-      status: doing
+      status: done
       parent: FEAT-0019
     TASK-0133:
       file: docs/features/supernotes-look/plan/tasks/TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude.md
@@ -295,11 +320,12 @@ items:
       blocks: [TASK-0132]
     TASK-0130:
       file: docs/features/drawing-guides/plan/tasks/TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides.md
-      status: backlog
-      parent: FEAT-0019
+      status: deferred
+      phase: PHASE-999
+      origin: FEAT-0019
     TASK-0129:
       file: docs/features/drawing-guides/plan/tasks/TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own.md
-      status: doing
+      status: done
       parent: FEAT-0019
     TASK-0128:
       file: docs/features/guides-as-pen-strokes/plan/tasks/TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet.md
@@ -324,28 +350,28 @@ items:
       blocks: [TASK-0126, TASK-0128]
     TASK-0124:
       file: docs/features/drawing-guides/plan/tasks/TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File.md
-      status: doing
+      status: done
       parent: FEAT-0019
     TASK-0123:
       file: docs/features/drawing-guides/plan/tasks/TASK-0123-Run-Drawing-Guides-On-The-Tablet.md
-      status: backlog
+      status: done
       parent: FEAT-0019
       depends: [TASK-0120, TASK-0121, TASK-0122]
     TASK-0122:
       file: docs/features/drawing-guides/plan/tasks/TASK-0122-The-Plugin-Is-Called-Drawing-Guides.md
-      status: doing
+      status: done
       parent: FEAT-0019
       depends: [TASK-0120]
       blocks: [TASK-0096]
     TASK-0121:
       file: docs/features/drawing-guides/plan/tasks/TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone.md
-      status: doing
+      status: done
       parent: FEAT-0019
       depends: [TASK-0120]
       blocks: [TASK-0096]
     TASK-0120:
       file: docs/features/drawing-guides/plan/tasks/TASK-0120-Composition-Guides-Move-Into-This-Plugin.md
-      status: doing
+      status: done
       parent: FEAT-0019
       blocks: [TASK-0096]
     TASK-0119:
@@ -358,7 +384,7 @@ items:
       parent: FEAT-0009
     TASK-0117:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File.md
-      status: doing
+      status: done
       parent: FEAT-0015
       depends: [TASK-0114]
       blocks: [TASK-0096]
@@ -375,7 +401,7 @@ items:
       blocks: [TASK-0096]
     TASK-0114:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer.md
-      status: doing
+      status: done
       parent: FEAT-0015
     TASK-0113:
       file: docs/features/line-width/plan/tasks/TASK-0113-Line-Width-Is-A-Drop-Down.md
@@ -392,7 +418,7 @@ items:
       parent: FEAT-0013
     TASK-0110:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0110-Run-Undo-Of-A-Drawing-On-Device.md
-      status: backlog
+      status: cancelled
       parent: FEAT-0015
       depends: [TASK-0108]
     TASK-0109:
@@ -402,17 +428,17 @@ items:
       depends: [TASK-0108]
     TASK-0108:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0108-Replace-Takes-Old-Guides-Away-With-The-Lasso.md
-      status: doing
+      status: done
       parent: FEAT-0015
       depends: [TASK-0107]
     TASK-0107:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0107-Guides-Go-On-The-Page-As-One-Sticker.md
-      status: doing
+      status: done
       parent: FEAT-0015
       depends: [TASK-0073, TASK-0079, TASK-0095, TASK-0104]
     TASK-0106:
       file: docs/features/guides-in-recognition-notes/plan/tasks/TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device.md
-      status: backlog
+      status: done
       parent: FEAT-0008
       depends: [TASK-0104]
     TASK-0105:
@@ -422,7 +448,7 @@ items:
       depends: [TASK-0104]
     TASK-0104:
       file: docs/features/guides-in-recognition-notes/plan/tasks/TASK-0104-A-Recognition-Note-Draws-Guides-As-A-PDF-Does.md
-      status: doing
+      status: done
       parent: FEAT-0008
       depends: [TASK-0095]
     TASK-0103:
@@ -1066,15 +1092,15 @@ items:
 metrics:
   counts:
     features_total: 23
-    features_done: 16
+    features_done: 20
     phases_total: 1
     phases_done: 0
-    tasks_total: 142
-    tasks_done: 113
+    tasks_total: 148
+    tasks_done: 137
     tests_total: 4
     tests_passing: 0
     tests_failing: 0
-    issues_open: 1
+    issues_open: 2
     issues_triage: 0
     risks_open: 10
     releases_total: 3

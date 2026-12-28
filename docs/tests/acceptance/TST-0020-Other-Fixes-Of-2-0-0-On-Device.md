@@ -33,7 +33,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0007-Drawn-Panels-On-
 Several tasks of 2.0.0 ask for a look on the tablet that no acceptance check held. This check collects those looks, so the release test prints them and each gets a result. Every step comes from a task that is still open; the table below names it.
 
 ## Setup
-- Drawing Guides 1.2.42 is installed on the Supernote.
+- Drawing Guides 1.2.45 is installed on the Supernote.
 - Page H uses the template of Edwin's Sketchbook note, in a copy of that note. On "Main Layer" it holds an X near the middle and, beside it, a closed square of four straight lines. A layer "Sketch" holds one stroke.
 - Page G uses the comic template with four horizontal boxes, and all four are empty.
 - Page D is the page of [[TST-0007-Drawn-Panels-On-Device]]: box 1 is split by a straight line, and boxes 2 and 3 are joined with white pen.

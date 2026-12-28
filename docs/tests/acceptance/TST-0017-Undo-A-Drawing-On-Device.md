@@ -33,7 +33,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 Shows on the tablet that the Supernote's own undo takes a whole drawing of guides away in one step, that the next step brings back the guides a Replace took away, and that the user's own strokes from before the draw can still be undone.
 
 ## Setup
-Drawing Guides 1.2.42 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
+Drawing Guides 1.2.45 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
 
 ## Steps
 1. Lasso marks for two-point guides and tap "Perspective guides" with "Old guides: Keep". Wait for the screen to close.
@@ -69,5 +69,5 @@ The release test prints one short line for each step. What the longer lines said
 - **The number of taps was corrected on 2026-12-24, before anyone ran the steps.** Opening the guides' layer and going back are undo steps of their own, and they show nothing on the page ([[TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes]]).
 
 ## Not this check
-- Undo in a PDF or in a real-time recognition note: [[TST-0016-Guides-In-A-Recognition-Note-On-Device]] step 6 records it; a PDF page is recorded in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].
+- Undo in a PDF or in a real-time recognition note: [[TST-0016-Guides-In-A-Recognition-Note-On-Device]] step 6 records it; undo in a PDF is not checked.
 - Guides that carry the tag: [[TST-0003-Guides-From-Marks-On-Device]] through [[TASK-0096-Run-The-Fixes-On-The-Tablet]].

@@ -88,7 +88,7 @@ A page of the ruled or dotted template, with nothing on it but handwriting, is n
 ## Where the steps come from
 Steps 17 and 18 changed on 2026-12-23, before anyone ran them: a page without panels is now selected whole ([[TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels]]). Step 19 came in the same day, after a drawing with one box was taken for a comic page in build 1.2.37. Step 20 was step 18. Step 18 also hides the layer since build 1.2.39, because a draw that made the layer "Guides" put the guides on Main Layer in the build before ([[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]); the page of step 17 must not have that layer yet.
 
-The notes named here are in `../supernote-composition-guides/docs/`. Until 2026-12-22 this check had 12 steps, and some of them had several expected lines. Each step now has one line, so there are 18. What the check asks is the same, except in step 14.
+The notes named here are in `../supernote-composition-guides/docs/`. Until 2026-12-22 this check had 12 steps, and some of them had several expected lines. Each step then had one line, so there were 18; now there are 20. What the check asks is the same, except in step 14.
 
 Step 14 was corrected on 2026-12-22, before anyone ran it. It said "Clear all". The hand stroke of step 11 lies between the wide panel's guides, so clearing that panel goes through the note's file and empties the undo list, and step 15 could not pass. "Clear all" is step 9 of [[TST-0018-Drawing-Guides-On-Device]].
 

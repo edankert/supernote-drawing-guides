@@ -170,6 +170,7 @@ import {
   segmentBox,
   type GuidePanel,
 } from '../../src/composition/plan';
+import {COMPOSITION_HELP} from '../../src/helpTopics';
 import {closeScreen} from '../../src/composition/supernote';
 import type {GuideId} from '../../src/composition/guides';
 import {templateWalls, type CellGrid} from '../../src/pixels';
@@ -807,6 +808,41 @@ describe('the screens', () => {
     expect(ends[1].x).toBeGreaterThan(1350);
     expect(ends[1].y).toBeGreaterThan(600);
     // Put the guides back for the other tests.
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+  });
+
+  /** A cross of two lines as `cross` gives it, in a pen and with a tag as given. */
+  const crossIn = (x: number, y: number, ref: number, pen: {penColor: number; penWidth?: number}, userData?: string) =>
+    cross(x, y, ref).map(r => ({...r, el: {...r.el, userData, geometry: {...r.el.geometry, ...pen}}}));
+  /** Opens the guide page of the panel at this point with the golden spiral alone ticked. */
+  const spiralPage = async (x: number, y: number) => {
+    await guidesFor(x, y);
+    await tickOnly(['Golden spiral']);
+  };
+
+  it('two old guides with no tag that cross are no cross for the spiral, and a cross drawn by hand on the same layer still is (TASK-0143)', async () => {
+    mockDevice.elements = [...mockDevice.elements, ...crossIn(360, 420, 30, {penColor: 201, penWidth: 100}), ...box(40, 0, 1000, 200, 1700, 1000), ...crossIn(1500, 800, 60, {penColor: 0, penWidth: 300})];
+    await open(BUTTON_PICK_PANEL);
+    await spiralPage(600, 800);
+    expect(texts()).not.toContain(CROSS_USED_MESSAGE);
+    expect((await openList('spiral', 'Fit')).labels).toEqual(['Fill panel', 'True shape']);
+    await pressLabel('Close the list');
+    await back();
+    await spiralPage(1100, 300);
+    expect(texts()).toContain(CROSS_USED_MESSAGE);
+    // Put the guides back for the other tests.
+    await back();
+    await open(BUTTON_PICK_PANEL);
+    await setUp(400, 400, ['Rule of thirds']);
+  });
+
+  it.each(['pg1|k3x9a2|guide', 'cg1|k3x9a2|thirds'])('two guides tagged %s that cross are no cross for the spiral', async tag => {
+    mockDevice.elements = [...mockDevice.elements, ...crossIn(360, 420, 30, {penColor: 0, penWidth: 300}, tag)];
+    await open(BUTTON_PICK_PANEL);
+    await spiralPage(600, 800);
+    expect(texts()).not.toContain(CROSS_USED_MESSAGE);
+    await back();
     await open(BUTTON_PICK_PANEL);
     await setUp(400, 400, ['Rule of thirds']);
   });
@@ -2151,6 +2187,19 @@ describe('the screens', () => {
       expect((console.log as jest.Mock).mock.calls.flat().filter(l => String(l).includes('panel search:'))).toEqual([expect.stringMatching(/1 panels, open area 8[78] % of the page, \d+ ms/)]);
     });
 
+    it('the last two steps of "When a tap finds no panel" open the guides of the whole page after a tap that selected nothing (TASK-0148)', async () => {
+      mockDevice.elements = eighth();
+      await open(BUTTON_PICK_PANEL);
+      await tap(1500, 2000);
+      expect([selectedLine(), rowButtons()[0]]).toEqual(['Nothing selected', ['Guides', false]]);
+      // "tap there until the row says "Whole page selected""
+      await tap(1500, 2000);
+      expect(selectedLine()).toBe('Whole page selected');
+      // "Then tap "Guides"."
+      await pressRow('Guides');
+      expect(title()).toBe('Guides For The Whole Page');
+    });
+
     it('a ruled page with one box of an eighth of the page is open', async () => {
       mockDevice.elements = eighth();
       mockDevice.template = ruled();
@@ -2282,6 +2331,9 @@ describe('the screens', () => {
     await pressLabel('Help');
     expect(title()).toBe('Composition Help');
     expect([byLabel('Help'), buttonWith('Draw'), byTestId('status-band').length]).toEqual([undefined, undefined, 0]);
+    const topics = byTestId('help-topic').map(n => n.findAllByType(Text).map(x => [x.props.children].flat().join('')));
+    expect(topics[0]).toEqual(expect.arrayContaining(['Put guides in a panel', COMPOSITION_HELP[0].steps![0]]));
+    expect(topics[topics.length - 1]).toEqual(expect.arrayContaining(['When a tap finds no panel', COMPOSITION_HELP[COMPOSITION_HELP.length - 1].steps![0]]));
     await back();
     expect(title()).toBe('Composition Guides');
     expect(state()).toEqual(before);

@@ -2,24 +2,24 @@
 type: "[[feature]]"
 id: FEAT-0022
 title: "A question mark under \"Draw\" opens a help page"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-23
-updated: 2026-12-23
+updated: "2026-12-28"
 source: ["Edwin, 2026-12-23: \"Now one more thing I think we should provide with each of our plugins a help section or a howto section. Can you review/research this and suggest how to implement this?\"", "Edwin, 2026-12-23, cockpit card aff6f16b367d: \"I think this button needs to be in the same place on all the plugins and I think it should be to the right of the status bar underneath the action button\" and \"Before 2.0.0\""]
 goal: "Someone who opens Drawing Guides for the first time can find out on the tablet how to get guides on the page."
 requirements: []
-tasks: ["[[TASK-0135-The-Question-Mark-And-The-Two-Help-Pages]]", "[[TASK-0136-The-Help-Pages-Run-On-The-Tablet]]"]
-tests: ["[[TST-0023-Help-Pages-On-Device]]"]
+tasks: ["[[TASK-0135-The-Question-Mark-And-The-Two-Help-Pages]]", "[[TASK-0136-The-Help-Pages-Run-On-The-Tablet]]", "[[TASK-0145-The-Help-Covers-Three-Points-Fish-Eye-And-The-4-Point-Grid]]", "[[TASK-0148-Two-Help-Sentences-Are-Exact-And-The-Pages-Are-Tested-On-The-Screens]]"]
+tests: ["[[TST-0023-Help-Pages-On-Device]]", "[[TST-0001-Geometry-Unit-Tests]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-28
+review_verdict: approved
+review_round: 2
 related: ["[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]", "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]", "[[ISS-0013-Guides-Stop-At-A-Square-Drawn-Inside-The-Panel]]"]
 ---
 
@@ -62,24 +62,31 @@ A round "?" stands at the right end of the message band, right under "Draw". A t
    2. Select the cross with the lasso.
    3. Tap "Perspective guides" in the lasso menu. It can be behind "⋯".
    4. Change the settings if you like, then tap "Draw".
-2. **Marks you can use** (four small pictures, each with its line)
+2. **Marks you can use** (five small pictures, each with its line)
    - One cross: one vanishing point, the point where the guides meet.
    - Two crosses: two vanishing points.
+   - Three crosses: three vanishing points. A box seen from above or below can give three too.
    - A box in perspective: the plugin finds its vanishing points.
    - A frame around the marks: the guides stay inside it.
-3. **A quick fan without marks**
+3. **Fish-eye and 4-point guides** (one cross with fish-eye guides, and two crosses with a 4-point grid; added on 2026-12-28 after Edwin read the page, [[TASK-0145-The-Help-Covers-Three-Points-Fish-Eye-And-The-4-Point-Grid]])
+   1. Select one cross, or two crosses at the same height, and tap "Perspective guides".
+   2. Set "Lines" to "Curved". The guides bend, as through a fish-eye lens.
+   3. With two crosses, set "Type" to "4-point". Two more points are added, above and below.
+4. **A quick fan without marks**
    1. Tap "Perspective" in the toolbar.
    2. Tap "Draw Fan". The guides meet near the middle of the page.
-4. **Keep the guides inside a panel**
-   1. In a note, the plugin looks for the panel around your marks.
+5. **Keep the guides inside a panel**
+   1. In a standard note, the plugin looks for the panel around your marks.
    2. Tap "Panel edges" and tick the layers that hold the panel's border.
    3. A closed shape of straight lines stops the guides too. Untick its layer to let them through.
    4. Lines drawn with pen size 0.1 or 0.2 are never a border.
    5. With nothing ticked, the guides cover the whole page.
-5. **Change or remove guides**
-   1. To change them, select the same marks and draw again. In a note, "Replace" removes the old guides.
+6. **Change or remove guides**
+   1. To change them, select the same marks and draw again. In a standard note, "Replace" removes the old guides.
    2. To remove them in a note, tap the Supernote's undo right after the draw.
-   3. To hide them in a note, hide the layer "Guides" in the Layers panel.
+   3. Tap until the guides are gone. The first tap may change nothing.
+   4. Then look in the Layers panel which layer is open: it can be "Guides".
+   5. If undo does not remove them, hide the layer "Guides" in the Layers panel of a standard note.
 
 ### The text of "Composition Help"
 1. **Put guides in a panel** (picture: a page with three panels, one grey, beside the same page with a golden spiral in that panel)
@@ -102,15 +109,21 @@ A round "?" stands at the right end of the message band, right under "Draw". A t
    1. A panel is an area closed in by straight lines.
    2. Tap "Panel layers" and tick the layers that hold those lines.
    3. Lines drawn with pen size 0.1 or 0.2 do not count.
-   4. When most of the page is outside the panels, tap "Guides" for the whole page.
+   4. When most of the page is outside the panels, tap there until the row says "Whole page selected".
+   5. Then tap "Guides".
 
 The implementer checks every sentence against the code. Where the screen does something else, the text follows the screen, and the note says so.
 
 ## Acceptance Criteria
-- [ ] The "?" stands at the same place on all three main screens, and a tap opens the right page.
-- [ ] ‹ goes back with every choice kept.
-- [ ] Edwin has read both pages on the tablet ([[TST-0023-Help-Pages-On-Device]]).
+- [x] The "?" stands at the same place on all three main screens, and a tap opens the right page. (Computer tests for all three. On the tablet Edwin opened both pages on 2026-12-28.)
+- [x] ‹ goes back with every choice kept. (Computer tests; not looked at on the tablet.)
+- [x] Edwin has read both pages on the tablet ([[TST-0023-Help-Pages-On-Device]]). (2026-12-28, build 1.2.42: "Help pages are good but no mention of fish eye or 3/4 point perspectives?" Those came after, in TASK-0145, and were looked at on a rendering, not on the tablet.)
 - [x] The rule for the "?" and the help page is in REF-0008 of `../supernote-plugins-common`, so the other plugins can follow it. (2026-12-23, in the list of rules at the top of "Contents", with the files to copy.)
+
+## Verification
+- **Computer, 2026-12-28, build 1.2.45:** `npm test` passes (45 suites, 1645 tests), and `npx tsc --noEmit` is clean.
+- **Tablet, 2026-12-28, build 1.2.42:** Edwin opened and read both pages and called them good. A screenshot shows "Perspective Help" sharp and whole on one screen.
+- **Not seen on the tablet:** the topic "Fish-eye and 4-point guides" and the picture of three crosses, which came after that reading. With them the page is longer than one screen, so "▼ More below" should show.
 
 ## Impact analysis
 - **REF-0008, the message band** ("one line high"): the band becomes 47 instead of 43 high. It stays one line high.
@@ -120,3 +133,25 @@ The implementer checks every sentence against the code. Where the screen does so
 
 ## Risk scan
 No new dependency, permission, variable or path. The package gets no new image files.
+
+## Review
+Round 1, 2026-12-28: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0022-r1 (a diff of 5,022 lines, accepted). Combined verdict: **changes-requested**.
+
+| # | Refuted claim | Evidence | What was done |
+|---|---|---|---|
+| 1 | "Composition Help": "When most of the page is outside the panels, tap "Guides" for the whole page" | Both reviewers: a tap beside the panels takes the whole page out of the selection, and "Guides" is then grey | Two exact steps, in [[TASK-0148-Two-Help-Sentences-Are-Exact-And-The-Pages-Are-Tested-On-The-Screens]] |
+| 2 | "Perspective Help": "tap the Supernote's undo until they are gone" | Not possible after a draw that took old guides away through the note's file, and later it undoes the user's own strokes first | The step says "right after the draw", and a new one says what to do when undo does not remove them (TASK-0148) |
+| 3 | Computer tests show that ‹ keeps every choice | With ‹ setting "Number of lines" back, 82 tests still passed | A test in TASK-0148 |
+| 4 | TST-0012 fails when the help breaks | With both pages empty, 82 tests still passed. TST-0012 runs only one file, and the help is not in it | A test of the topics on each screen (TASK-0148). FEAT-0022 now names TST-0001, which runs every test file, the help tests too |
+
+The place of the "?", the pages it opens and the pictures held. Also corrected: REF-0008 said that the "?" had not been seen on the tablet.
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
+
+Round 2, 2026-12-28: one independent reviewer, in a fresh context, on what changed since round 1. Verdict: **approved**. All four findings are fixed. The reviewer broke two guards again in a copy: ‹ setting the count back, and both pages empty. The tests failed each time. Swapping the two pages was not tried again; the implementer had done that (TASK-0148).
+
+## Decision record
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-28 (user:edwin)
+> May I commit the work since build 1.2.42 on main, without pushing it?
+> → Accept — option 1: Yes, on main, no push (Recommended): Code, tests, README and notes up to build 1.2.45, as a few commits by feature. The folder .claude/worktrees stays out and nothing goes to GitHub. The notes in supernote-plugins-common stay uncommitted.

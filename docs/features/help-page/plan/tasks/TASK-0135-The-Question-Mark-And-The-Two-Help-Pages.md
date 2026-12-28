@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0135
 title: "The question mark under \"Draw\" and the two help pages"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 source: ["Edwin, 2026-12-23, cockpit card aff6f16b367d"]
 parent: "[[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]"
 effort: "S"

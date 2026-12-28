@@ -69,6 +69,7 @@ jest.mock('../src/supernote', () => ({
 
 import App from '../App';
 import {BUTTON_DRAW, BUTTON_GUIDES} from '../src/buttons';
+import {PERSPECTIVE_HELP} from '../src/helpTopics';
 import {parallelLines, xMark} from '../test-support/shapes';
 
 let tree: TestRenderer.ReactTestRenderer;
@@ -303,11 +304,17 @@ describe('the "?" on the guides and fan screens (TASK-0135)', () => {
   ])('the %s screen opens "Perspective Help", and ‹ goes back with every choice kept', async (_name, id, screen) => {
     await open(id);
     await press('Light grey');
+    const unchanged = look();
+    await press('More lines');
+    expect(look()).not.toBe(unchanged);
     const before = look();
     const reads = mockDevice.pageReads;
     await press('Help');
     expect(title()).toBe('Perspective Help');
     expect(helpPage()).toHaveLength(1);
+    const topics = byTestId('help-topic').map(words);
+    expect(topics[0]).toEqual(expect.arrayContaining(['Draw guides from a cross', PERSPECTIVE_HELP[0].steps![0]]));
+    expect(topics[topics.length - 1]).toEqual(expect.arrayContaining(['Change or remove guides', PERSPECTIVE_HELP[PERSPECTIVE_HELP.length - 1].steps![0]]));
     expect([byTestId('status-band'), byLabel('Draw'), byLabel('Help')]).toEqual([[], undefined, undefined]);
     await press('Back');
     expect(title()).toBe(screen);

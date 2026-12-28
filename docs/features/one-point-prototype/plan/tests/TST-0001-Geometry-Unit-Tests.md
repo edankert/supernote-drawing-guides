@@ -12,7 +12,7 @@ level: unit
 entrypoint: "__tests__/"
 command: "npm test"
 last_verified: 2026-12-15
-covers: ["[[FEAT-0001-One-Point-Prototype]]", "[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]", "[[FEAT-0016-Panel-Found-In-About-A-Second]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]", "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"]
+covers: ["[[FEAT-0001-One-Point-Prototype]]", "[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]", "[[FEAT-0016-Panel-Found-In-About-A-Second]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]", "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]", "[[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]", "[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]", "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]", "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"]
 issues: []
 tasks: ["[[TASK-0001-Scaffold-And-Fan]]"]
 artifacts: []

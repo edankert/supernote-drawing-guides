@@ -33,7 +33,7 @@ after: []
 Shows on the tablet that the merged plugin installs over Perspective Guides, that each of its four buttons opens its own page, and that redrawing or clearing one kind of guides leaves the other kind on the page.
 
 ## Setup
-Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.42) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10. Two pages that have no layer "Guides" are needed for steps 11 to 13.
+Perspective Guides 1.2.x and the separate Composition Guides plugin are still installed. `DrawingGuides.snplg` (build 1.2.45) is in `MyStyle`. A copy of a note with a comic template and one empty panel is open. A PDF is at hand for step 10. Two pages that have no layer "Guides" are needed for steps 11 to 13.
 
 ## Steps
 1. On every page you keep that has composition guides: open Composition Guides, tap Clear all, then Draw. Then uninstall Composition Guides under Settings → Apps → Plugins.

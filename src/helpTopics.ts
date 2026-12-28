@@ -7,10 +7,10 @@
  */
 
 import {spiralLines, largestOnCross, SPIRAL_DEFAULT} from './composition/guides';
-import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW} from './composition/plan';
-import {guideLines} from './guides';
+import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW, selectionText} from './composition/plan';
+import {curvedGuides, guideLines} from './guides';
 import type {HelpLine, HelpPicture, HelpPoint, HelpTopic} from './HelpPage';
-import {GUIDES_LAYER_NAME, OLD_GUIDES_CHOICES} from './plan';
+import {GUIDES_LAYER_NAME, LINES_CHOICES, OLD_GUIDES_CHOICES, TWO_POINTS_CHOICES} from './plan';
 
 export const PERSPECTIVE_HELP_TITLE = 'Perspective Help';
 export const COMPOSITION_HELP_TITLE = 'Composition Help';
@@ -49,6 +49,14 @@ const fan = (p: HelpPoint, r: Box, count: number): MarkedLine[] => {
 
 const picture = (width: number, height: number, lines: MarkedLine[]): HelpPicture => ({width, height, lines});
 
+/** Curves as straight pieces. A curve has many points, far more than a small picture shows: at most `most` pieces of each are kept. */
+const curves = (lines: HelpPoint[][], most: number): MarkedLine[] =>
+  lines.flatMap(points => {
+    const step = Math.max(1, Math.ceil((points.length - 1) / most));
+    const kept = points.filter((_, i) => i % step === 0 || i === points.length - 1);
+    return kept.slice(1).map((end, i) => guide(kept[i], end));
+  });
+
 const PANEL: Box = {left: 2, top: 2, right: 298, bottom: 198};
 const POINT = at(120, 80);
 const FRAME: Box = {left: 20, top: 15, right: 200, bottom: 135};
@@ -65,6 +73,21 @@ const BOX_LINES: MarkedLine[] = [
   mark(50, 51, 110, 46.15),
   mark(170, 51, 110, 46.15),
 ];
+
+/** The curved guides of these points inside the panel, as the draw works them out: fish-eye for one, the 4-point grid for two. */
+const bent = (points: HelpPoint[]): MarkedLine[] => {
+  const {horizons, others} = curvedGuides(points, PANEL, CURVED_COUNT, {twoPoints: 'ends'})!;
+  return curves([...horizons, ...others], CURVED_PIECES);
+};
+/** "Number of lines" in the curved pictures, and the most pieces of one curve: few enough for a small picture. */
+const CURVED_COUNT = 10;
+const CURVED_PIECES = 12;
+const FISH_EYE_POINT = at(150, 100);
+const FOUR_POINT_PAIR = [at(54, 100), at(246, 100)];
+const LINES_ROW = 'Lines';
+const TYPE_ROW = 'Type';
+const [, CURVED] = LINES_CHOICES;
+const [, FOUR_POINT] = TWO_POINTS_CHOICES;
 
 const PERSPECTIVE_GUIDES_BUTTON = 'Perspective guides';
 const [REPLACE] = OLD_GUIDES_CHOICES;
@@ -88,11 +111,30 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
     figures: [
       {picture: picture(220, 160, cross(at(110, 80))), text: 'One cross: one vanishing point, the point where the guides meet.'},
       {picture: picture(220, 160, [...cross(at(45, 70)), ...cross(at(175, 70))]), text: 'Two crosses: two vanishing points.'},
+      {
+        picture: picture(220, 160, [...cross(at(40, 45)), ...cross(at(180, 45)), ...cross(at(110, 135))]),
+        text: 'Three crosses: three vanishing points. A box seen from above or below can give three too.',
+      },
       {picture: picture(220, 160, BOX_LINES), text: 'A box in perspective: the plugin finds its vanishing points.'},
       {
         picture: picture(220, 160, [...fan(FRAME_POINT, FRAME, 12), ...sides(FRAME, mark), ...cross(FRAME_POINT)]),
         text: 'A frame around the marks: the guides stay inside it.',
       },
+    ],
+  },
+  {
+    name: 'Fish-eye and 4-point guides',
+    figures: [
+      {picture: picture(300, 200, [...bent([FISH_EYE_POINT]), ...sides(PANEL, ink), ...cross(FISH_EYE_POINT)]), text: 'One cross: fish-eye guides.'},
+      {
+        picture: picture(300, 200, [...bent(FOUR_POINT_PAIR), ...sides(PANEL, ink), ...FOUR_POINT_PAIR.flatMap(cross)]),
+        text: 'Two crosses at the same height: a 4-point grid.',
+      },
+    ],
+    steps: [
+      `Select one cross, or two crosses at the same height, and tap "${PERSPECTIVE_GUIDES_BUTTON}".`,
+      `Set "${LINES_ROW}" to "${CURVED.label}". The guides bend, as through a fish-eye lens.`,
+      `With two crosses, set "${TYPE_ROW}" to "${FOUR_POINT.label}". Two more points are added, above and below.`,
     ],
   },
   {
@@ -102,7 +144,7 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
   {
     name: 'Keep the guides inside a panel',
     steps: [
-      'In a note, the plugin looks for the panel around your marks.',
+      'In a standard note, the plugin looks for the panel around your marks.',
       'Tap "Panel edges" and tick the layers that hold the panel\'s border.',
       'A closed shape of straight lines stops the guides too. Untick its layer to let them through.',
       'Lines drawn with pen size 0.1 or 0.2 are never a border.',
@@ -112,10 +154,11 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
   {
     name: 'Change or remove guides',
     steps: [
-      `To change them, select the same marks and draw again. In a note, "${REPLACE.label}" removes the old guides.`,
-      'To remove them in a note, tap the Supernote\'s undo until they are gone.',
+      `To change them, select the same marks and draw again. In a standard note, "${REPLACE.label}" removes the old guides.`,
+      'To remove them in a note, tap the Supernote\'s undo right after the draw.',
+      'Tap until the guides are gone. The first tap may change nothing.',
       `Then look in the Layers panel which layer is open: it can be "${GUIDES_LAYER_NAME}".`,
-      `To hide them in a note, hide the layer "${GUIDES_LAYER_NAME}" in the Layers panel.`,
+      `If undo does not remove them, hide the layer "${GUIDES_LAYER_NAME}" in the Layers panel of a standard note.`,
     ],
   },
 ];
@@ -128,14 +171,6 @@ const LEFT: Box = {left: 14, top: 112, right: 94, bottom: 246};
 const RIGHT: Box = {left: 106, top: 112, right: 186, bottom: 246};
 const PAGE_LINES: MarkedLine[] = [PAGE, TOP, LEFT, RIGHT].flatMap(r => sides(r, ink));
 
-/** A spiral's lines as pieces. Its curve has hundreds of points, far more than a small picture shows: every few are kept. */
-const spiral = (lines: {points: HelpPoint[]}[]): MarkedLine[] =>
-  lines.flatMap(line => {
-    const step = Math.max(1, Math.ceil((line.points.length - 1) / 40));
-    const kept = line.points.filter((_, i) => i % step === 0 || i === line.points.length - 1);
-    return kept.slice(1).map((b, i) => guide(kept[i], b));
-  });
-
 const CROSS_PANEL: Box = {left: 2, top: 2, right: 298, bottom: 198};
 const EYE = at(200, 130);
 
@@ -147,7 +182,7 @@ export const COMPOSITION_HELP: HelpTopic[] = [
     name: 'Put guides in a panel',
     figures: [
       {picture: {...picture(200, 260, PAGE_LINES), greys: [{left: LEFT.left, top: LEFT.top, width: LEFT.right - LEFT.left, height: LEFT.bottom - LEFT.top}]}},
-      {picture: picture(200, 260, [...spiral(spiralLines(LEFT)), ...PAGE_LINES])},
+      {picture: picture(200, 260, [...curves(spiralLines(LEFT).map(l => l.points), 40), ...PAGE_LINES])},
     ],
     steps: [
       'Tap a panel on the picture of the page. It turns grey.',
@@ -165,7 +200,7 @@ export const COMPOSITION_HELP: HelpTopic[] = [
     figures: [
       {
         picture: picture(300, 200, [
-          ...spiral(spiralLines(CROSS_PANEL, {...largestOnCross(CROSS_PANEL, EYE, SPIRAL_DEFAULT), eye: EYE}, {squares: true, shape: 'true'})),
+          ...curves(spiralLines(CROSS_PANEL, {...largestOnCross(CROSS_PANEL, EYE, SPIRAL_DEFAULT), eye: EYE}, {squares: true, shape: 'true'}).map(l => l.points), 40),
           ...sides(CROSS_PANEL, ink),
           ...cross(EYE),
         ]),
@@ -183,6 +218,6 @@ export const COMPOSITION_HELP: HelpTopic[] = [
   },
   {
     name: 'When a tap finds no panel',
-    steps: ['A panel is an area closed in by straight lines.', `Tap "${PANEL_LAYERS_ROW}" and tick the layers that hold those lines.`, 'Lines drawn with pen size 0.1 or 0.2 do not count.', `When most of the page is outside the panels, tap "${GUIDES_BUTTON_LABEL}" for the whole page.`],
+    steps: ['A panel is an area closed in by straight lines.', `Tap "${PANEL_LAYERS_ROW}" and tick the layers that hold those lines.`, 'Lines drawn with pen size 0.1 or 0.2 do not count.', `When most of the page is outside the panels, tap there until the row says "${selectionText(1, true)}".`, `Then tap "${GUIDES_BUTTON_LABEL}".`],
   },
 ];
