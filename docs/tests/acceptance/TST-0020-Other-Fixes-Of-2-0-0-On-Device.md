@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-18: \"One sitting only: Everything is tried at the end in TASK-0096; a surprise there costs more rework.\""]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button and the toolbar's Perspective button"
+entrypoint: "Perspective lasso button and the toolbar's Perspective button"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]"]
@@ -33,19 +33,19 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0007-Drawn-Panels-On-
 Several tasks of 2.0.0 ask for a look on the tablet that no acceptance check held. This check collects those looks, so the release test prints them and each gets a result. Every step comes from a task that is still open; the table below names it.
 
 ## Setup
-- Drawing Guides 1.2.45 is installed on the Supernote.
+- Drawing Guides 1.2.46 is installed on the Supernote.
 - Page H uses the template of Edwin's Sketchbook note, in a copy of that note. On "Main Layer" it holds an X near the middle and, beside it, a closed square of four straight lines. A layer "Sketch" holds one stroke.
 - Page G uses the comic template with four horizontal boxes, and all four are empty.
 - Page D is the page of [[TST-0007-Drawn-Panels-On-Device]]: box 1 is split by a straight line, and boxes 2 and 3 are joined with white pen.
 - There is one page each with the ruled, the dotted and the grid template, and a PDF with a blank page.
 - The Figure Guides plugin is installed, for step 11.
 - A USB cable connects the tablet to the computer, except in steps 20 and 21. The agent takes screenshots and reads the device log over it.
-- "Draw guides from" a mark means: lasso it, tap "Perspective guides" in the lasso menu, then tap "Draw".
+- "Draw guides from" a mark means: lasso it, tap "Perspective" in the lasso menu, then tap "Draw".
 
 ## Steps
 1. Open Settings → Apps → Plugins and tap "Drawing Guides".
 2. On page H, lasso the X and tap "⋯" in the lasso menu.
-3. Tap "Perspective guides", then tap the "Layer" row.
+3. Tap "Perspective", then tap the "Layer" row.
 4. Tap ‹, then tap the "Panel edges" row.
 5. Tick "Background Layer", "Main Layer" and "Sketch", and tap ‹.
 6. Untick "Sketch" under "Panel edges", tap ‹, and tap "Draw".
@@ -54,9 +54,9 @@ Several tasks of 2.0.0 ask for a look on the tablet that no acceptance check hel
 9. Add layers in the Layers panel until it refuses another. Lasso the X, tap the "Layer" row, and scroll its list to the end.
 10. In the Layers panel, delete the middle one of the three layers above "Main Layer". Lasso the X, tap the "Layer" row, tap "+ New layer", tap ‹, and tap "Draw".
 11. On a new page, draw a figure with the Figure Guides plugin on the layer "Guides". Draw an X beside it, and draw guides from the X twice with "Old guides: Replace".
-12. In an empty box of page G, draw a long line that leans a few degrees, and a shorter line straight across it. Lasso both and tap "Perspective guides".
+12. In an empty box of page G, draw a long line that leans a few degrees, and a shorter line straight across it. Lasso both and tap "Perspective".
 13. Tap "Draw".
-14. In another empty box, draw two long lines that cross at about 50 degrees. Lasso them and tap "Perspective guides".
+14. In another empty box, draw two long lines that cross at about 50 degrees. Lasso them and tap "Perspective".
 15. In another empty box, draw an X and draw guides from it with "Line width" at 0.5. Beside a guide, draw a straight line with the Supernote pen at 0.5.
 16. Draw guides from the same X with "Line width" at 0.05. Tap undo once, then redo once.
 17. On page D, with "Background Layer" and "Main Layer" ticked under "Panel edges", draw guides in the left half of box 1, and then in the joined boxes 2 and 3.
@@ -66,8 +66,8 @@ Several tasks of 2.0.0 ask for a look on the tablet that no acceptance check hel
 21. Tap "Perspective", tap "Draw Fan", and leave the tablet alone. Then put the cable back in.
 
 ## Expect
-- Step 1: The plugin's page shows the whole description, down to "Composition: in a note, tap Composition guides."
-- Step 2: The list shows "Perspective guides" whole, with the box icon.
+- Step 1: The plugin's page shows the whole description, down to "Composition: in a note, tap Composition in the toolbar."
+- Step 2: The list shows "Perspective" whole, with the box icon.
 - Step 3: The bar is white and has only ‹, about as big as the ‹ on the Supernote's own pages.
 - Step 4: This page too has a white bar with only ‹.
 - Step 5: The "Panel edges" row names the ticked sources on one line.

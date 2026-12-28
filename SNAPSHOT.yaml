@@ -55,16 +55,16 @@ counters:
   REQ: 0
   RISK: 11
   REL: 3
-  TASK: 148
+  TASK: 150
   TST: 23
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
-  feature: "FEAT-0022"
+  feature: ""
   task: ""
-  note: "Build 1.2.45 is in MyStyle. Every task of 2.0.0 that needed the tablet or code is done. Every feature of 2.0.0 is done. What is left for 2.0.0 is the release itself: the rename on GitHub (TASK-0130), the InkHub title picture and the release test, when Edwin asks for it."
+  note: "Build 1.2.46 is in MyStyle. Every feature of 2.0.0 is done; the last changes were TASK-0149 (every draw ends with the screen closing) and TASK-0150 (the same button names in the toolbar and the lasso menu). What is left is the release itself: the rename on GitHub (TASK-0130), the InkHub title picture and the release test, when Edwin asks for it."
   issue: ""
   release: ""
 
@@ -77,7 +77,7 @@ items:
       title: "Perspective guides and composition guides are in one plugin, called Drawing Guides"
       status: done
       owner: "user:edwin"
-      tasks: ["TASK-0120", "TASK-0121", "TASK-0122", "TASK-0123", "TASK-0124", "TASK-0129", "TASK-0134", "TASK-0137", "TASK-0138", "TASK-0143"]
+      tasks: ["TASK-0120", "TASK-0121", "TASK-0122", "TASK-0123", "TASK-0124", "TASK-0129", "TASK-0134", "TASK-0137", "TASK-0138", "TASK-0143", "TASK-0149", "TASK-0150"]
       deferred: ["TASK-0130"]
       tests: ["TST-0018", "TST-0019"]
       risks: ["RISK-0011"]
@@ -244,6 +244,14 @@ items:
       status: backlog
       owner: "user:edwin"
   tasks:
+    TASK-0150:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0150-The-Buttons-Have-The-Same-Names-In-The-Toolbar-And-The-Lasso-Menu.md
+      status: done
+      parent: FEAT-0019
+    TASK-0149:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0149-Every-Draw-Ends-With-The-Screen-Closing.md
+      status: done
+      parent: FEAT-0019
     TASK-0148:
       file: docs/features/help-page/plan/tasks/TASK-0148-Two-Help-Sentences-Are-Exact-And-The-Pages-Are-Tested-On-The-Screens.md
       status: done
@@ -1095,8 +1103,8 @@ metrics:
     features_done: 20
     phases_total: 1
     phases_done: 0
-    tasks_total: 148
-    tasks_done: 137
+    tasks_total: 150
+    tasks_done: 139
     tests_total: 4
     tests_passing: 0
     tests_failing: 0

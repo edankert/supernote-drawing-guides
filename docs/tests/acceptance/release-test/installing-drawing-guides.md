@@ -52,33 +52,33 @@ Start: the old Perspective Guides and Composition Guides are both installed.
 
 Start: page 1 of the copied note is open.
 
-4. Tap "Composition guides" in the toolbar and close it. Then tap "Perspective" and close it.
+4. Tap "Composition" in the toolbar and close it. Then tap "Perspective" and close it.
    - `TST-0018.3`
 5. In the empty panel, draw two crosses on a horizon. Lasso them and read the lasso menu.
-6. Tap "Perspective guides", then tap "Draw".
+6. Tap "Perspective", then tap "Draw".
    - `TST-0018.4`
 7. Lasso something in the same panel, tap "Composition", and look at the picture.
 8. Tap "Guides", tick "Rule of thirds", tap ‹, and tap "Draw".
    - `TST-0018.5`
-9. Lasso the crosses again, with some of the new lines inside the lasso, and tap "Perspective guides".
+9. Lasso the crosses again, with some of the new lines inside the lasso, and tap "Perspective".
 10. Change "Number of lines", keep "Old guides" on Replace, and tap "Draw".
    - `TST-0018.6`
 11. Tap "Perspective", keep Replace, and tap "Draw Fan". Tap undo until it is gone, then redo until it is back.
    - `TST-0018.7`
-12. Tap "Composition guides", pick the panel, change its guide to "Golden section", and tap "Draw".
+12. Tap "Composition", pick the panel, change its guide to "Golden section", and tap "Draw".
    - `TST-0018.8`
-13. Tap "Composition guides" again, tap "Clear All", and tap "Draw".
+13. Tap "Composition" again, tap "Clear All", and tap "Draw".
    - `TST-0018.9`
 
 ### A page without the layer "Guides"
 
 Start: a page without the layer "Guides" is open, on Main Layer.
 
-14. Draw two crosses, lasso them, tap "Perspective guides" and "Draw". Then hide the layer "Guides".
+14. Draw two crosses, lasso them, tap "Perspective" and "Draw". Then hide the layer "Guides".
    - `TST-0018.11`
 15. Show the layer again. Tap undo, look at page and layer list, and do both once more.
    - `TST-0018.12`
-16. On the other such page, draw with "Composition guides", hide the layer, then undo twice.
+16. On the other such page, draw with "Composition", hide the layer, then undo twice.
    - `TST-0018.13`
 
 ### The PDF

@@ -9,7 +9,7 @@
  * points of each inserted element, and which elements were deleted. Geometry is compared with a tolerance in page pixels
  * (test-support/draw.ts), because the plugin rounds every point to a whole pixel.
  */
-import {INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, UNDO_LOST_MESSAGE, progressBar} from '../../src/plan';
+import {INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, progressBar} from '../../src/plan';
 import {BACKGROUND, MAIN, installFileFetch, lineElement, sdk, type NoteElement, type Pt} from '../../test-support/sdk';
 import {encodePng} from '../../test-support/template';
 import {
@@ -900,7 +900,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     expect(userBefore.every(n => noteNumbers().includes(n))).toBe(true);
   });
 
-  it('TASK-0116: a second draw from a screen that stayed open lists the page again, so Replace takes away the guides the first draw put there', async () => {
+  it('TASK-0116: a draw after a reopen reads the page again, so Replace takes away the guides the draw before it put there', async () => {
     noteWith(xOnly);
     const screen = await open(xOnly);
     // With the template unticked the screen's read lists the page's elements, and Draw would reuse that list.
@@ -908,18 +908,21 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     await screen.press('Background Layer');
     await screen.press('Back');
     await screen.press('Keep', 'Old guides');
-    // Since TASK-0117 a draw whose guides reached the page closes the screen. The screen stays open when the note could not
-    // be reloaded after the guides went into its file, and then a second draw can follow.
+    // Every draw closes the screen (TASK-0149), also one after which the note could not be reloaded; the next draw comes after
+    // a new press in the lasso menu.
     sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused', 1);
     sdk.fail('PluginCommAPI', 'reloadFile', 1, 'busy', 1);
-    await screen.press('Draw');
-    await screen.waitForDrawEnd();
-    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-    expect(screen.hasPart('Could not reload the note')).toBe(true);
+    const log = await logOf(async () => {
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+    });
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(afterDrawLine(log)).toContain('Could not reload the note');
     const first = noteGuides(GUIDES_ID).map(g => g.numInPage as number);
     expect(first.length).toBeGreaterThan(24);
     const lists = sdk.callsTo('getElements').length;
 
+    await screen.pressLasso();
     await screen.press('Replace', 'Old guides');
     await screen.press('Draw');
     await screen.waitForDrawEnd();
@@ -987,7 +990,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     expect(noteGuides(sketchLayer.layerId).length).toBe(lastInserted().length);
   });
 
-  it('TST-0005.28 (step 62, computer part): when insertLayer fails, nothing is drawn and the screen shows the error sentence', async () => {
+  it('TST-0005.28 (step 62, computer part): when insertLayer fails, nothing is drawn, the screen closes and the device log has the error sentence', async () => {
     noteWith(xOnly, [guidesLayer, MAIN, BACKGROUND]);
     const before = noteNumbers();
     // The tablet's own limit and its code are not known; any failing answer must be reported the same way.
@@ -997,17 +1000,15 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     await screen.press('+ New layer');
     await screen.typeName('Too many');
     await screen.press('Back');
-    await draw(screen);
+    const log = await logOf(() => draw(screen));
 
     expect(sdk.callsTo('insertLayer')).toHaveLength(1);
     expect(sdk.callsTo('insertElements')).toHaveLength(0);
     expect(noteNumbers()).toEqual(before);
     expect(sdk.note.layers.map(l => l.name)).toEqual(['Guides', 'Main Layer', 'Background Layer']);
-    // The screen gets a plain sentence; the SDK's own text goes to the device log (TASK-0095).
-    expect(screen.has('Could not make the layer "Too many". Nothing was drawn.')).toBe(true);
-    expect(screen.texts().some(t => t.includes('code 1599') || t.includes('insertLayer failed'))).toBe(false);
-    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-    expect(screen.isDisabled('Draw')).toBe(false);
+    // The log gets a plain sentence; the SDK's own text goes there on its own line (TASK-0095).
+    expect(log).toContain('PGLOG draw: failed: Could not make the layer "Too many". Nothing was drawn.');
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
   });
 
   it('TST-0005.28 (step 28, computer part): on a page with ids 1 and 3, a new layer takes id 2 and the guides carry layer number 2', async () => {
@@ -1089,7 +1090,7 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     expect(afterDrawLine(log)).toMatch(/^PGLOG after draw: Done\. Kept .*\.$/);
   });
 
-  it('TST-0005.30 (step 64): a failed fan draw stays open and says what failed', async () => {
+  it('TST-0005.30 (step 64): a failed fan draw closes the screen and the device log says what failed', async () => {
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     sdk.fail('PluginCommAPI', 'insertSticker', 1, 'no room');
     sdk.fail('PluginFileAPI', 'insertElements', 1, 'no room');
@@ -1101,12 +1102,11 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
       await screen.waitForDrawEnd();
     });
 
-    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-    // TASK-0117: a plain sentence on the screen; the SDK's own text goes to the device log.
-    expect(screen!.sentence(INSERT_REFUSED_MESSAGE)).toBe(INSERT_REFUSED_MESSAGE);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    // TASK-0117: a plain sentence, and the SDK's own text on a line of its own, both in the device log.
+    expect(afterDrawLine(log)).toBe('PGLOG after draw: ' + INSERT_REFUSED_MESSAGE);
     expect(screen!.hasPart('no room')).toBe(false);
     expect(log).toContain('PGERR insertElements failed: no room (code 1)');
-    expect(screen!.isDisabled('Draw Fan')).toBe(false);
   });
 
   it('TST-0005.31 (step 65, computer part): the fan screen takes the old guides off the "Guides" layer with the lasso, and the note keeps only the fan, which meets near (960, 1024)', async () => {
@@ -2164,20 +2164,20 @@ describe('TASK-0117 (TST-0013): a sticker the Supernote drops goes through the n
     expect(afterDrawLine(log)).toContain(RECOGNITION_UNDO_WARNING);
   });
 
-  it('guides left in the middle of the page (resizeLassoRect and deleteLassoElements refused): the screen stays open and says so', async () => {
+  it('guides left in the middle of the page (resizeLassoRect and deleteLassoElements refused): the screen closes and the device log says so', async () => {
     noteWith(frame1Marks);
     sdk.fail('PluginCommAPI', 'resizeLassoRect', 1, 'refused');
     sdk.fail('PluginCommAPI', 'deleteLassoElements', 1, 'refused');
-    const {screen} = await drawOn(frame1Marks);
+    const {log} = await drawOn(frame1Marks);
 
     expect(sdk.callsTo('resizeLassoRect')).toHaveLength(1);
     expect(sdk.callsTo('insertElements')).toHaveLength(0);
-    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-    expect(screen.has(MISPLACED_MESSAGE)).toBe(true);
-    expect(MISPLACED_MESSAGE).toBe('The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.');
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(log).toContain('PGLOG draw: failed: ' + MISPLACED_MESSAGE);
+    expect(MISPLACED_MESSAGE).toBe('The Supernote did not let the guides be moved into place, so they are in the middle of the page. Tap undo to take them away.');
   });
 
-  it('a refused insert after Replace took the old guides away: the screen stays open and says both, and the SDK\'s text goes to the device log', async () => {
+  it('a refused insert after Replace took the old guides away: the screen closes and the device log says both, and the SDK\'s text goes to the device log', async () => {
     noteWith(xOnly);
     await drawFrom(xOnly);
     unmountAll();
@@ -2186,21 +2186,21 @@ describe('TASK-0117 (TST-0013): a sticker the Supernote drops goes through the n
     const {screen, log} = await drawOn(xOnly);
 
     expect(sdk.lassoDeletions).toHaveLength(1);
-    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
-    expect(screen.has(INSERT_REFUSED_MESSAGE + ' The old guides were already taken away.')).toBe(true);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(2);
+    expect(afterDrawLine(log)).toContain('PGLOG after draw: ' + INSERT_REFUSED_MESSAGE + ' The old guides were already taken away.');
     expect(screen.hasPart('page locked')).toBe(false);
     expect(log).toContain('PGERR insertElements failed: page locked (code 1)');
   });
 
-  it('a note that could not be reloaded keeps the screen open with the sentence that says so', async () => {
+  it('a note that could not be reloaded closes the screen, and the device log says so', async () => {
     noteWith(xOnly);
     sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
     sdk.fail('PluginCommAPI', 'reloadFile', 1, 'busy');
-    const {screen} = await drawOn(xOnly);
+    const {log} = await drawOn(xOnly);
 
     expect(sdk.callsTo('insertElements')).toHaveLength(1);
-    expect(sdk.callsTo('closePluginView')).toHaveLength(0);
-    expect(screen.hasPart('Could not reload the note; close and reopen it to see the lines.')).toBe(true);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(afterDrawLine(log)).toContain('Could not reload the note; close and reopen it to see the lines.');
   });
 
   it('old guides that could not be removed in the panel: the screen closes and the device log says so', async () => {
@@ -2238,5 +2238,71 @@ describe('TASK-0117 (TST-0013): a sticker the Supernote drops goes through the n
     } finally {
       restore();
     }
+  });
+});
+
+describe('TASK-0149: every draw closes the screen once, and the device log says why it failed', () => {
+  type Failure = [string, () => void, string];
+  const failures: Failure[] = [
+    ['a refused insert', () => {
+      sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
+      sdk.fail('PluginFileAPI', 'insertElements', 1, 'page locked');
+    }, 'PGLOG after draw: ' + INSERT_REFUSED_MESSAGE],
+    ['a note that could not be reloaded', () => {
+      sdk.fail('PluginCommAPI', 'insertSticker', 1, 'refused');
+      sdk.fail('PluginCommAPI', 'reloadFile', 1, 'busy');
+    }, 'PGLOG after draw: '],
+    ['a layer that could not be made', () => sdk.fail('PluginFileAPI', 'insertLayer', 1599, 'too many layers'), 'PGLOG draw: failed: Could not make the layer'],
+    ['a refused permission', () => sdk.setPermission(0), 'PGLOG draw: failed: Permission plugin.permission.FILE:WRITE was not granted.'],
+    ['a note that could not be saved', () => sdk.fail('PluginNoteAPI', 'saveCurrentNote', 1, 'busy'), 'PGLOG draw: failed: Could not save the note first, so nothing was drawn.'],
+  ];
+  const screens: [string, string, () => Promise<Screen>][] = [
+    ['guides', 'Draw', () => open(xOnly)],
+    ['fan', 'Draw Fan', async () => {
+      unmountAll();
+      const screen = await mountScreen();
+      await screen.pressFan();
+      return screen;
+    }],
+  ];
+
+  // Only the guides screen: the fan reaches all four edges of the page, so its sticker lands in place and is never moved.
+  it('guides left in the middle of the page', async () => {
+    noteWith(frame1Marks);
+    const screen = await open(frame1Marks);
+    sdk.fail('PluginCommAPI', 'resizeLassoRect', 1, 'refused');
+    sdk.fail('PluginCommAPI', 'deleteLassoElements', 1, 'refused');
+    const log = await logOf(async () => {
+      await screen.press('Draw');
+      await screen.waitForDrawEnd();
+    });
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(log.filter(l => l.startsWith('PGLOG draw: failed: ' + MISPLACED_MESSAGE))).toHaveLength(1);
+  });
+
+  it('the fan is never moved after it lands', async () => {
+    noteWith(xOnly);
+    const screen = await screens[1][2]();
+    await screen.press('Draw Fan');
+    await screen.waitForDrawEnd();
+    expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+    expect(sdk.callsTo('resizeLassoRect')).toHaveLength(0);
+  });
+
+  describe.each(screens)('on the %s screen', (_name, word, openScreen) => {
+    it.each(failures)('%s', async (_what, breakIt, said) => {
+      noteWith(xOnly);
+      const screen = await openScreen();
+      breakIt();
+      const log = await logOf(async () => {
+        await screen.press(word);
+        await screen.waitForDrawEnd();
+      });
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+      expect(log.filter(l => l.startsWith(said))).toHaveLength(1);
+      if (said === 'PGLOG after draw: ') {
+        expect(afterDrawLine(log)).toContain(RELOAD_FAILED_NOTE);
+      }
+    });
   });
 });

@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button, Panel edges row"
+entrypoint: "Perspective lasso button, Panel edges row"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0009-Panel-Edges-From-Several-Layers]]"]
@@ -33,10 +33,10 @@ after: ["[[TST-0007-Drawn-Panels-On-Device]]"]
 Shows on the device that the "Panel edges" page can tick several layers and the template, that the guides stop at lines on every ticked layer and at none on unticked ones, and that leaving the template out skips reading it.
 
 ## Setup
-Drawing Guides 1.2.45 is installed, with [[TASK-0076-Panel-Edges-Page-With-Ticks]] in it. A note page has the comic template of four horizontal panels, and three layers: Main Layer, a second layer called "Panels 2", and "Sketch" at the top. "Panel edges" has its starting choice, "Background Layer" and "Main Layer". The plugin remembers other ticks until the Supernote restarts it.
+Drawing Guides 1.2.46 is installed, with [[TASK-0076-Panel-Edges-Page-With-Ticks]] in it. A note page has the comic template of four horizontal panels, and three layers: Main Layer, a second layer called "Panels 2", and "Sketch" at the top. "Panel edges" has its starting choice, "Background Layer" and "Main Layer". The plugin remembers other ticks until the Supernote restarts it.
 
 ## Steps
-1. Draw two crosses on Sketch inside the second template box. Lasso them and tap "Perspective guides". Open "Panel edges".
+1. Draw two crosses on Sketch inside the second template box. Lasso them and tap "Perspective". Open "Panel edges".
 2. Look at the page: Sketch, Panels 2, Main Layer (top first), then "Background Layer". "Background Layer" and "Main Layer" are ticked. Tap ‹.
 3. On Panels 2, draw a straight line splitting the second box. Draw again with the starting choice.
 4. Open "Panel edges", tick "Panels 2", go back, and draw again.

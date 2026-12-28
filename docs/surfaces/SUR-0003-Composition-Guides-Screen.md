@@ -19,7 +19,7 @@ tags: [surface]
 
 ## What it is
 
-The screen that opens from "Composition guides" in the toolbar or "Composition" in the lasso menu. It shows a picture of the page. A person taps panels in the picture, picks guides for them such as the rule of thirds, and draws them all with "Draw". The pages behind "Guides" and "Panel layers" belong to it.
+The screen that opens from "Composition" in the toolbar or in the lasso menu. It shows a picture of the page. A person taps panels in the picture, picks guides for them such as the rule of thirds, and draws them all with "Draw". The pages behind "Guides" and "Panel layers" belong to it.
 
 ## Boundaries
 

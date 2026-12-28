@@ -60,7 +60,7 @@ A round "?" stands at the right end of the message band, right under "Draw". A t
 1. **Draw guides from a cross** (picture: a panel with a small cross and a dashed lasso around it, beside the same panel with guides)
    1. Draw a small cross with two straight lines, where the guides should meet.
    2. Select the cross with the lasso.
-   3. Tap "Perspective guides" in the lasso menu. It can be behind "⋯".
+   3. Tap "Perspective" in the lasso menu. It can be behind "⋯".
    4. Change the settings if you like, then tap "Draw".
 2. **Marks you can use** (five small pictures, each with its line)
    - One cross: one vanishing point, the point where the guides meet.
@@ -69,7 +69,7 @@ A round "?" stands at the right end of the message band, right under "Draw". A t
    - A box in perspective: the plugin finds its vanishing points.
    - A frame around the marks: the guides stay inside it.
 3. **Fish-eye and 4-point guides** (one cross with fish-eye guides, and two crosses with a 4-point grid; added on 2026-12-28 after Edwin read the page, [[TASK-0145-The-Help-Covers-Three-Points-Fish-Eye-And-The-4-Point-Grid]])
-   1. Select one cross, or two crosses at the same height, and tap "Perspective guides".
+   1. Select one cross, or two crosses at the same height, and tap "Perspective" in the lasso menu.
    2. Set "Lines" to "Curved". The guides bend, as through a fish-eye lens.
    3. With two crosses, set "Type" to "4-point". Two more points are added, above and below.
 4. **A quick fan without marks**

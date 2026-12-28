@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button and the toolbar's Perspective button, then the Supernote's undo"
+entrypoint: "Perspective lasso button and the toolbar's Perspective button, then the Supernote's undo"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"]
@@ -33,13 +33,13 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 Shows on the tablet that the Supernote's own undo takes a whole drawing of guides away in one step, that the next step brings back the guides a Replace took away, and that the user's own strokes from before the draw can still be undone.
 
 ## Setup
-Drawing Guides 1.2.45 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
+Drawing Guides 1.2.46 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
 
 ## Steps
-1. Lasso marks for two-point guides and tap "Perspective guides" with "Old guides: Keep". Wait for the screen to close.
+1. Lasso marks for two-point guides and tap "Perspective" with "Old guides: Keep". Wait for the screen to close.
 2. Tap undo until the new guides are gone, and count the taps. Look at the undo button.
 3. Tap redo until the guides are back.
-4. Tap "Perspective guides" again on the same marks with "Old guides: Replace". Wait for the screen to close.
+4. Tap "Perspective" again on the same marks with "Old guides: Replace". Wait for the screen to close.
 5. Tap undo until the new guides are gone. Then tap undo until the old ones are back.
 6. Tap undo until your own stroke goes, and look at the page after each tap.
 7. Repeat step 1 with "Lines: Curved" and one point (fish-eye).

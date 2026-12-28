@@ -42,7 +42,7 @@ The steps of TST-0003, TST-0004 and TST-0005 that only the tablet can show, and 
 
 - [usb] Keep the Supernote connected by USB; the agent reads the device log.
 - [pen] Draw every mark with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
-- [lasso] "Lasso the X" means: lasso the X and tap "Perspective guides" in the lasso menu. "Draw guides from" marks means: lasso them, tap "Perspective guides", then tap "Draw".
+- [lasso] "Lasso the X" means: lasso the X and tap "Perspective" in the lasso menu. "Draw guides from" marks means: lasso them, tap "Perspective", then tap "Draw".
 - [rows] Change a row on the guides screen only when a step says so. If "Lines" shows "Curved" at the start, choose "Straight" once.
 - [page-a] Copy your Sketchbook note. Page A is a new page of the copy, with its usual template; the frame of that template counts as the page edge. Draw a small X near the middle on "Main Layer", and keep the top and bottom quarters empty. Add a layer "Sketch" with a few strokes away from the X, then make "Main Layer" current again.
 - [page-b] Page B of the same note uses the blank template. Draw one face of a box in perspective in the middle: its top and bottom edges slant towards each other.
@@ -115,7 +115,7 @@ Start: page A has the layers "Guides" and "Sketch".
 
 Start: page B shows the box face.
 
-23. Write a short word next to the box face. At once, lasso both, tap "Perspective guides", then "Draw".
+23. Write a short word next to the box face. At once, lasso both, tap "Perspective", then "Draw".
    - `TST-0003.19`
 24. Open the PDF. Lasso its X, read the screen, and tap "Draw".
 25. Close the PDF and open it again.

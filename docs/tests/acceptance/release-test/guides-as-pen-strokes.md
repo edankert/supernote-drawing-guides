@@ -52,21 +52,21 @@ Every step of TST-0021. Guides are now written like strokes of the pen, which is
 
 Start: page A is open, and "Main Layer" is current.
 
-1. Lasso both crosses, tap "Perspective guides", set "Number of lines" to 24, and turn "Floor grid" on.
+1. Lasso both crosses, tap "Perspective", set "Number of lines" to 24, and turn "Floor grid" on.
 2. Tap "Draw".
    - `TST-0021.1`
 3. Look closely at the guides, at the page's edge and where many meet at a cross.
    - `TST-0021.2`
 4. Close the note and open it again.
    - `TST-0021.3`
-5. Lasso both crosses with the guides under them, and tap "Perspective guides". Read the sentence, then tap "Draw".
+5. Lasso both crosses with the guides under them, and tap "Perspective". Read the sentence, then tap "Draw".
    - `TST-0021.4`
 6. Tap undo until the new guides are gone, then until the old ones are back.
    - `TST-0021.5`
 
 ### Curved guides on page A
 
-7. Lasso one cross, tap "Perspective guides", and choose "Curved" under "Lines".
+7. Lasso one cross, tap "Perspective", and choose "Curved" under "Lines".
 8. Tap "Draw", and look along the widest and the smallest curves.
    - `TST-0021.6`
 
@@ -74,7 +74,7 @@ Start: page A is open, and "Main Layer" is current.
 
 Start: page B is open.
 
-9. Lasso the cross in the panel with the old guides, tap "Perspective guides", and choose "Straight".
+9. Lasso the cross in the panel with the old guides, tap "Perspective", and choose "Straight".
 10. Tap "Draw".
    - `TST-0021.7`
 11. Tap undo until the new guides are gone, then until the old ones are back.
@@ -84,10 +84,10 @@ Start: page B is open.
 
 Start: page C is open.
 
-12. Tap "Composition guides", pick the panel at the edge, and tick only "Golden spiral".
+12. Tap "Composition", pick the panel at the edge, and tick only "Golden spiral".
 13. Tap "Draw", and look along the whole spiral.
    - `TST-0021.9`
-14. Open "Composition guides" again, pick that panel, tap "Clear", and tap "Draw".
+14. Open "Composition" again, pick that panel, tap "Clear", and tap "Draw".
 15. Tap undo until the spiral is back.
    - `TST-0021.10`
 
@@ -97,9 +97,9 @@ Start: page A is open.
 
 16. Open the layer "Guides" and rub out a part of one guide. Go back to "Main Layer".
    - `TST-0021.11`
-17. Lasso both crosses, tap "Perspective guides", choose "Straight", and tap "Draw".
+17. Lasso both crosses, tap "Perspective", choose "Straight", and tap "Draw".
    - `TST-0021.12`
-18. In the PDF, lasso the X, tap "Perspective guides", choose "Curved", and tap "Draw".
+18. In the PDF, lasso the X, tap "Perspective", choose "Curved", and tap "Draw".
    - `TST-0021.13`
 
 ## Not covered here

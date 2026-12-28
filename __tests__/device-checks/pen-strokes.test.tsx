@@ -153,13 +153,16 @@ describe('when the Supernote refuses', () => {
     ['the points', 'ElementDataAccessor', 'setRange', 0, 'createElement failed: setRange on stroke.points: '],
     ['the pressures', 'ElementDataAccessor', 'setRange', 1, 'createElement failed: setRange on stroke.pressures: '],
     ['the flags', 'ElementDataAccessor', 'setRange', 2, 'createElement failed: setRange on stroke.flagDraw: '],
-  ])('%s: the draw stops with the message and nothing reaches the page', async (_name, api, call, after, message) => {
+  ])('%s: the draw stops with the message in the log, the screen closes and nothing reaches the page', async (_name, api, call, after, message) => {
     noteWithX();
     const screen = await open();
     sdk.fail(api, call, 7, 'no', 1, after);
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
     await screen.press('Draw');
-    await screen.settle();
-    expect(screen.hasPart(message)).toBe(true);
+    await screen.waitForDrawEnd();
+    expect(log.mock.calls.map(c => String(c[0])).filter(l => l.startsWith('PGLOG draw: failed: ' + message))).toHaveLength(1);
+    log.mockRestore();
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
     for (const name of ['convertElement2Sticker', 'insertSticker', 'insertElements', 'insertPageElements']) {
       expect(sdk.callsTo(name)).toHaveLength(0);
     }

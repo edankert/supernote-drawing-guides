@@ -1,6 +1,6 @@
 /**
- * The buttons the plugin registers when it starts: the two perspective buttons keep their ids and labels (TASK-0115),
- * because the Supernote remembers buttons by id, and the two composition buttons follow them (TASK-0120).
+ * The buttons the plugin registers when it starts: the four buttons keep their ids and places,
+ * because the Supernote remembers buttons by id, and each half has one name in both places (TASK-0150).
  */
 import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL} from '../../src/buttons';
 import {sdk} from '../../test-support/sdk';
@@ -34,9 +34,9 @@ describe('the buttons the plugin registers', () => {
     expect([BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, BUTTON_COMPOSITION]).toEqual([100, 400, 110, 410]);
   });
 
-  it('the lasso button keeps id 400 and is named "Perspective guides"', () => {
+  it('the lasso button keeps id 400 and is named "Perspective"', () => {
     const lasso = registeredButtons().get(400);
-    expect(lasso).toMatchObject({type: 2, in: ['NOTE', 'DOC'], name: 'Perspective guides', editDataTypes: [0, 5], showType: 1});
+    expect(lasso).toMatchObject({type: 2, in: ['NOTE', 'DOC'], name: 'Perspective', editDataTypes: [0, 5], showType: 1});
   });
 
   it('the toolbar button keeps id 100 and is named "Perspective"', () => {
@@ -45,7 +45,7 @@ describe('the buttons the plugin registers', () => {
 
   it('the composition toolbar button is 110, in notes only', () => {
     const toolbar = registeredButtons().get(110);
-    expect(toolbar).toMatchObject({type: 1, in: ['NOTE'], name: 'Composition guides', showType: 1});
+    expect(toolbar).toMatchObject({type: 1, in: ['NOTE'], name: 'Composition', showType: 1});
     expect(toolbar?.editDataTypes).toBeUndefined();
   });
 

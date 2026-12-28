@@ -31,7 +31,7 @@ Users install one plugin, Drawing Guides, instead of Perspective Guides and Comp
 
 This reverses two earlier decisions of his:
 - "Own plugin, later" of 2026-12-16 (cockpit card 6f839c6beb40, [[ISS-0006-Composition-Guides-Plugin-For-Later]]).
-- "Keep name" of 2026-12-20 (cockpit card 1f3556911945, [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]]). The other half of that answer, the lasso label "Perspective guides", stays.
+- "Keep name" of 2026-12-20 (cockpit card 1f3556911945, [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]]). The other half of that answer, the lasso label "Perspective guides", stays. (On 2026-12-28 Edwin shortened the label to "Perspective", [[TASK-0150-The-Buttons-Have-The-Same-Names-In-The-Toolbar-And-The-Lasso-Menu]].)
 
 **What sets the identity of a plugin.** This answers the question in his second message. It was read from the Supernote's plugin host, PluginHost.apk 1.00.2611200.
 - The host finds an installed plugin by its `pluginID` only. The id is in `PluginConfig.json`. `buildPlugin.sh` makes a new one only when that file is missing.

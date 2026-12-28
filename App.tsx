@@ -1,6 +1,6 @@
 /**
  * The plugin's view. It holds the only button listener and shows the screen of the button pressed: the perspective screen for
- * "Perspective" and "Perspective guides", the composition screen for "Composition guides" and "Composition". Each press is
+ * the "Perspective" buttons, the composition screen for the "Composition" buttons. Each press is
  * passed on as the button's id and a number that rises with every press, so the screen opens afresh each time.
  * @format
  */

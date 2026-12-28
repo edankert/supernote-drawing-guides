@@ -9,7 +9,7 @@ updated: 2026-12-15
 source: ["Edwin, 2026-12-12, answering \"Which of the missing perspective features should be filed as features with tasks?\": \"I think we need to be able to create a floor grid in perspective first and fix the tilted up-rights together. Some of the other items are not necessarily guides and might need a different plugin? Can you group these into extra guide functionality and drawing aides?\""]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button"
+entrypoint: "Perspective lasso button"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"]
@@ -38,14 +38,14 @@ Shows these things on the device. Upright lines stay at right angles to a tilted
 The plugin `PerspectiveGuides.snplg` with this feature (build 1.1.13 or later) is installed (`npm run install:device`). Note pages with the 4-horizontal-panels comic template; each step uses a fresh, empty panel unless it says "again". Marks are drawn with the Smart Straight Line feature, which shows each line's angle in degrees while it is drawn. "Lines" is "Straight" and "Number of lines" is 24 unless a step says otherwise.
 
 ## Steps
-1. **Two points at different heights.** Draw two Xs, the right one clearly higher than the left. Lasso them, tap "Perspective guides", leave "Vertical lines: On", and tap "Draw".
+1. **Two points at different heights.** Draw two Xs, the right one clearly higher than the left. Lasso them, tap "Perspective", leave "Vertical lines: On", and tap "Draw".
 2. **Two points at the same height.** Draw two Xs at the same height. Lasso them and draw guides with the same settings.
 3. **Uprights off.** Draw again in the panel of step 1 with "Vertical lines: Off".
-4. **A tilted cross.** Draw one "+" whose flatter bar the Supernote shows at about 15 degrees. Lasso it, open "Perspective guides", read the text above the rows, and draw with "Vertical lines: On".
+4. **A tilted cross.** Draw one "+" whose flatter bar the Supernote shows at about 15 degrees. Lasso it, open "Perspective", read the text above the rows, and draw with "Vertical lines: On".
 5. **A slightly tilted cross.** Draw one "+" whose flatter bar the Supernote shows at about 3 degrees. Lasso it, read the text above the rows, and draw.
 6. **A level cross.** Draw one "+" whose flatter bar the Supernote shows at 0 degrees. Lasso it, read the text above the rows, and draw.
 7. **An X.** Draw one X (bars at about 45 degrees). Lasso it, read the text above the rows, and draw.
-8. **Grid row shown or not.** Lasso two Xs and open "Perspective guides" with "Lines: Straight"; then switch to "Lines: Curved" (with "2-point" chosen, then with "4-point"). Then lasso three Xs that are all level points and open "Perspective guides".
+8. **Grid row shown or not.** Lasso two Xs and open "Perspective" with "Lines: Straight"; then switch to "Lines: Curved" (with "2-point" chosen, then with "4-point"). Then lasso three Xs that are all level points and open "Perspective".
 9. **Grid from two crosses.** Draw two Xs at the same height, above the panel's middle. Lasso them, turn "Floor grid" on, and draw. Time the draw.
 10. **Grid with a small and a large "Number of lines".** Draw again in the panel of step 9 with "Number of lines" at 8, then again at 96. Time the draw at 96.
 11. **Grid from a box.** Draw a box in perspective. Lasso it, turn "Floor grid" on, and draw.
@@ -53,12 +53,12 @@ The plugin `PerspectiveGuides.snplg` with this feature (build 1.1.13 or later) i
 13. **Grid under a tilted cross.** Draw one "+" leaning about 15 degrees, above the panel's middle. Lasso it, turn "Floor grid" on, and draw.
 14. **Horizon below the panel.** Draw a panel frame (four straight lines), and two Xs at the same height below its bottom edge. Lasso the frame and the Xs, turn "Floor grid" on and draw.
 15. **Grid off again.** Draw again in the panel of step 9 with "Floor grid" off.
-16. **Fish-eye guides with "Floor grid" on.** Draw one X above the panel's middle. Lasso it, open "Perspective guides", switch to "Lines: Curved", and look for the "Floor grid" row. Turn it on and draw; then draw again in the same panel with it off. Look at the spokes: they are closer together near the horizon than near the upright line.
+16. **Fish-eye guides with "Floor grid" on.** Draw one X above the panel's middle. Lasso it, open "Perspective", switch to "Lines: Curved", and look for the "Floor grid" row. Turn it on and draw; then draw again in the same panel with it off. Look at the spokes: they are closer together near the horizon than near the upright line.
 17. **4-point curved grid with "Floor grid" on.** Draw two Xs at the same height in a comic panel, about 100 px in from each side. Lasso them, switch to "Lines: Curved", choose "4-point", and look for the "Floor grid" row. Turn it on and draw; draw again in the same panel with it off; then choose "2-point" and look for the row. Repeat with the right X clearly higher than the left, and with two Xs low in a tall panel so the panel reaches below the circle through them.
 18. **Fish-eye guides under a leaning cross.** Draw one "+" whose flatter bar the Supernote shows at about 15 degrees, with its centre in the panel. Lasso it, switch to "Lines: Curved", and draw with "Floor grid" off; then draw again in the same panel with it on.
-19. **Bent spokes and the "Bend" row.** Draw one X above the panel's middle. Lasso it, open "Perspective guides", switch to "Lines: Curved", and choose "Spokes: Bent". Look for a row "Bend" below "Spokes" and read its text and the "Spokes" text. Draw with "To vertical"; draw again in a fresh panel with "To horizon". Repeat with a "+" leaning about 15 degrees. Count the rows on the screen, and read every row's one-line text on the screen (build 1.1.14 reworded all twelve), checking that each stays on one line. Choose "Black" for "Line colour" and read its text.
-20. **Curves from two crosses and from a box.** Draw two Xs at the same height, about 100 px in from each side of a comic panel. Lasso them, open "Perspective guides", switch to "Lines: Curved", choose "Type: 2-point", and draw. Then draw a box in perspective in a fresh panel, lasso it, keep "Lines: Curved", and draw. Look at the curves from each of the two points on the horizon, and at the curves from the third point.
-21. **A long leaning horizon with one line across it.** Draw one long straight line across most of a comic panel (over 250 px, the Supernote showing about 5 degrees), and one other line across it at about a right angle, also over 250 px. Lasso both, open "Perspective guides", read the text above the rows, and draw with "Vertical lines: On". Then draw two long lines that meet at about 50 degrees, lasso them and read the text.
+19. **Bent spokes and the "Bend" row.** Draw one X above the panel's middle. Lasso it, open "Perspective", switch to "Lines: Curved", and choose "Spokes: Bent". Look for a row "Bend" below "Spokes" and read its text and the "Spokes" text. Draw with "To vertical"; draw again in a fresh panel with "To horizon". Repeat with a "+" leaning about 15 degrees. Count the rows on the screen, and read every row's one-line text on the screen (build 1.1.14 reworded all twelve), checking that each stays on one line. Choose "Black" for "Line colour" and read its text.
+20. **Curves from two crosses and from a box.** Draw two Xs at the same height, about 100 px in from each side of a comic panel. Lasso them, open "Perspective", switch to "Lines: Curved", choose "Type: 2-point", and draw. Then draw a box in perspective in a fresh panel, lasso it, keep "Lines: Curved", and draw. Look at the curves from each of the two points on the horizon, and at the curves from the third point.
+21. **A long leaning horizon with one line across it.** Draw one long straight line across most of a comic panel (over 250 px, the Supernote showing about 5 degrees), and one other line across it at about a right angle, also over 250 px. Lasso both, open "Perspective", read the text above the rows, and draw with "Vertical lines: On". Then draw two long lines that meet at about 50 degrees, lasso them and read the text.
 
 ## Expect
 - Step 1: the dark grey horizon runs through both Xs and tilts; every upright line is at right angles to it, and the upright lines cover the panel.

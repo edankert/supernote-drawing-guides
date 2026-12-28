@@ -9,7 +9,7 @@ updated: 2026-12-23
 source: ["Edwin, 2026-12-23, cockpit card 459911c9d164: \"As Supernote does (Recommended)\" and \"All of them before we release them.\""]
 scope: feature
 level: acceptance
-entrypoint: "The lasso button Perspective guides and the toolbar buttons Perspective and Composition guides"
+entrypoint: "The lasso button Perspective and the toolbar buttons Perspective and Composition"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"]
@@ -36,13 +36,13 @@ Shows on the tablet that the new title bar works, that a draw can't be left half
 The build of [[TASK-0132-The-New-Look-Runs-On-The-Tablet]] is installed. Page 1 of the copied note of [[TST-0018-Drawing-Guides-On-Device]] is open, with two crosses in a panel. A USB cable connects the tablet to the computer, so the agent can take pictures of the screens.
 
 ## Steps
-1. Lasso the crosses and tap "Perspective guides". Read the whole screen at the distance you normally hold the tablet.
+1. Lasso the crosses and tap "Perspective". Read the whole screen at the distance you normally hold the tablet.
 2. Tap the "Panel edges" row, tick and untick a line, and tap ‹.
 3. Tap the "Layer" row, look at the page, and tap ‹.
 4. Tap the "Line width" box, look at the list, and pick the value that has the ✓.
 5. Tap "Cancel".
 6. Tap "Perspective" in the toolbar, set "Number of lines" to 96, and tap "Draw Fan". While it draws, tap "Cancel" once.
-7. Tap "Composition guides", pick a panel, tap "Guides", tick two guides, tap ‹, and tap "Draw".
+7. Tap "Composition", pick a panel, tap "Guides", tick two guides, tap ‹, and tap "Draw".
 
 ## Expect
 - Step 1: A black bar has "Cancel", "Perspective Guides" and "Draw". A line is under the messages. Nothing is at the bottom. All text is readable.

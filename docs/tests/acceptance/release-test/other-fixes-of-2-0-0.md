@@ -37,7 +37,7 @@ Every step of TST-0020: the fixes that no other check asks about. The steps with
 
 - [usb] Keep the Supernote connected by USB until the last group. The agent takes a screenshot of the plugin's page in Settings, the lasso menu, the "Layer" page and the "Panel edges" page; keep each open until it has one.
 - [marks] Draw every mark with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
-- [from] "Draw guides from" marks means: lasso them, tap "Perspective guides" in the lasso menu, then tap "Draw".
+- [from] "Draw guides from" marks means: lasso them, tap "Perspective" in the lasso menu, then tap "Draw".
 - [page-h] Page H is a new page of the copied Sketchbook note, with its usual template. On "Main Layer", draw an X near the middle and, beside it, a closed square of four straight lines. Add a layer "Sketch" with one stroke, then make "Main Layer" current.
 - [figure] The Figure Guides plugin is installed. Without it, skip this step and record that it was not run.
 - [page-g] Page G is the page of the last section, with boxes 2, 3 and 4 empty.
@@ -61,7 +61,7 @@ Start: the Supernote's Settings are open.
 
 Start: the lasso menu of page H is open.
 
-3. Tap "Perspective guides", then tap the "Layer" row.
+3. Tap "Perspective", then tap the "Layer" row.
    - `TST-0020.3`
 4. Tap ‹, then tap the "Panel edges" row.
    - `TST-0020.4`
@@ -101,11 +101,11 @@ Start: a new page is open.
 Start: page G is open.
 
 13. In box 2, draw a long line that leans a few degrees, and a shorter line straight across it.
-14. Lasso both lines, tap "Perspective guides", and read the text above the rows.
+14. Lasso both lines, tap "Perspective", and read the text above the rows.
    - `TST-0020.12`
 15. Tap "Draw".
    - `TST-0020.13`
-16. In box 3, draw two long lines crossing at about 50 degrees. Lasso them, tap "Perspective guides", read, and close.
+16. In box 3, draw two long lines crossing at about 50 degrees. Lasso them, tap "Perspective", read, and close.
    - `TST-0020.14`
 17. In box 4, draw guides from an X at 0.5. Beside a guide, draw a pen line at 0.5.
    - `TST-0020.15`
@@ -133,7 +133,7 @@ Start: the PDF is open.
 
 Start: the blank page with three Xs is open, and the USB cable is out.
 
-23. Lasso the three Xs and tap "Perspective guides". Set "Number of lines" to 96 and "Lines" to "Curved".
+23. Lasso the three Xs and tap "Perspective". Set "Number of lines" to 96 and "Lines" to "Curved".
 24. Tap "Draw", put the tablet down, and do not touch it until the screen closes.
    - `TST-0020.20`
 25. Tap "Perspective", tap "Draw Fan", and leave the tablet alone. Afterwards, put the USB cable back in.

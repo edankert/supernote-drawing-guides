@@ -23,6 +23,7 @@ Three build tasks put both kinds of guides in one plugin, and one tablet task le
 6. [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]: what Edwin saw on the tablet with the merged plugin, the last time on 2026-12-27 with build 1.2.42.
 7. [[TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture]], [[TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels]] and [[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]: three things Edwin found or asked for while using the merged plugin.
 8. [[TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral]] (2026-12-28): what the independent review found.
+9. [[TASK-0149-Every-Draw-Ends-With-The-Screen-Closing]] and [[TASK-0150-The-Buttons-Have-The-Same-Names-In-The-Toolbar-And-The-Lasso-Menu]] (2026-12-28): the last two changes, in build 1.2.46.
 
 [[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]], the rename on GitHub, is deferred to the start of the 2.0.0 release. Edwin chose that moment ([[ADR-0003-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]).
 

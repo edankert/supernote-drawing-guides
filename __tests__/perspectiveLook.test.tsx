@@ -114,6 +114,11 @@ const press = async (label: string) => {
   });
   await settle();
 };
+/** Waits out the moment the full bar stands after a draw, before the screen closes. */
+const afterDraw = () =>
+  act(async () => {
+    await new Promise<void>(resolve => setTimeout(resolve, 800));
+  });
 const bar = /^[■□]{20}$/;
 const PARALLEL = 'Two of the lines you selected run parallel';
 
@@ -127,7 +132,7 @@ afterEach(() => {
 });
 
 describe('the status band of the guides screen', () => {
-  it('holds in turn the reading, the panel search with the squares, what was found, the draw with the squares and what went wrong, each once, at one height', async () => {
+  it('holds in turn the reading, the panel search with the squares, what was found, the draw with the squares and, after a failure, the full bar, each once, at one height', async () => {
     await open(BUTTON_GUIDES, ['page', 'panel']);
     expect(band()).toEqual(['Reading the selection…']);
     expect(onScreen('Reading the selection…')).toBe(1);
@@ -154,10 +159,14 @@ describe('the status band of the guides screen', () => {
     expect(onScreen('Drawing 24 guides')).toBe(1);
     expect(bandHeight()).toBe(47);
 
+    // The draw throws: the bar stands full for a moment, then the screen closes, and the log has why (TASK-0149).
     await release('draw');
-    expect(band()).toEqual(['The Supernote refused the guides, so nothing was drawn.']);
-    expect(onScreen('The Supernote refused the guides, so nothing was drawn.')).toBe(1);
+    expect(band()[1]).toBe('■'.repeat(20));
     expect(bandHeight()).toBe(47);
+    expect(mockDevice.closes).toBe(0);
+    await afterDraw();
+    expect(mockDevice.closes).toBe(1);
+    expect(console.log).toHaveBeenCalledWith('PGLOG draw: failed: The Supernote refused the guides, so nothing was drawn.');
   });
 
   it('holds the reason why "Draw" is grey', async () => {
@@ -172,7 +181,7 @@ describe('the status band of the guides screen', () => {
 });
 
 describe('the status band of the fan screen', () => {
-  it('holds in turn the reading, what was found, the draw with the squares and what went wrong, each once, at one height', async () => {
+  it('holds in turn the reading, what was found, the draw with the squares and, after a failure, the full bar, each once, at one height', async () => {
     await open(BUTTON_DRAW, ['page']);
     expect(band()).toEqual(['Reading the current page…']);
     expect(onScreen('Reading the current page…')).toBe(1);
@@ -192,10 +201,14 @@ describe('the status band of the fan screen', () => {
     expect(band()[1]).toMatch(bar);
     expect(bandHeight()).toBe(47);
 
+    // The draw throws: the bar stands full for a moment, then the screen closes, and the log has why (TASK-0149).
     await release('draw');
-    expect(band()).toEqual(['The Supernote refused the guides, so nothing was drawn.']);
-    expect(onScreen('The Supernote refused the guides, so nothing was drawn.')).toBe(1);
+    expect(band()[1]).toBe('■'.repeat(20));
     expect(bandHeight()).toBe(47);
+    expect(mockDevice.closes).toBe(0);
+    await afterDraw();
+    expect(mockDevice.closes).toBe(1);
+    expect(console.log).toHaveBeenCalledWith('PGLOG draw: failed: The Supernote refused the guides, so nothing was drawn.');
   });
 });
 
@@ -218,7 +231,7 @@ describe.each([
     expect(mockDevice.closes).toBe(1);
   });
 
-  it('says "Drawing…" during a draw, with neither word taking a tap, and offers "Close" after a draw that kept the screen open', async () => {
+  it('says "Drawing…" during a draw, with neither word taking a tap, and closes after a draw that failed (TASK-0149)', async () => {
     await open(id);
     mockDevice.held.add('draw');
     mockDevice.drawError = new Error('Nothing was drawn.');
@@ -226,16 +239,28 @@ describe.each([
     expect(title()).toBe('Drawing…');
     expect([off('Cancel'), off(draw)]).toEqual([true, true]);
     await release('draw');
-    expect(title()).toBe(heading);
-    expect(byLabel('Cancel')).toBeUndefined();
-    expect(off('Close')).toBe(false);
-    await press('Close');
+    await afterDraw();
     expect(mockDevice.closes).toBe(1);
-    // The next opening starts with "Cancel" again.
+    // "Cancel" is the only word at the left, in this opening and in the next.
+    expect([title(), byLabel('Close')]).toEqual([heading, undefined]);
     act(() => mockPress({id}));
     await settle();
     expect(byLabel('Cancel')).toBeDefined();
     expect(byLabel('Close')).toBeUndefined();
+  });
+
+  it('a draw that fails after the screen was opened again does not close the newer screen (TASK-0149)', async () => {
+    await open(id);
+    mockDevice.held.add('draw');
+    mockDevice.drawError = new Error('Nothing was drawn.');
+    await press(draw);
+    act(() => mockPress({id}));
+    await settle();
+    await release('draw');
+    await afterDraw();
+    expect(mockDevice.closes).toBe(0);
+    expect(title()).toBe(heading);
+    expect(console.log).toHaveBeenCalledWith('PGLOG draw: failed: Nothing was drawn.');
   });
 });
 

@@ -9,7 +9,7 @@ updated: "2026-12-22"
 source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button"
+entrypoint: "Perspective lasso button"
 command: "npm test -- __tests__/device-checks -t TST-0005"
 hand_steps: [2, 7, 9, 19, 21, 23, 28, 30, 31, 33, 34]
 last_verified: ""
@@ -38,13 +38,13 @@ Shows that the guides screen looks like a Supernote settings page and that every
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.45 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.46 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page A uses the blank template and holds a small X near its middle. Page E uses a template with boxes, for example the comic template, and that template has not been used with the plugin since the tablet was last switched on.
 - Step 18 adds a layer called "Sketch" to page A in the Layers panel, with a few strokes on it. Page A then has three layers to choose from: "Guides", "Main Layer" and "Sketch". Three layers are needed to check their order.
 - Steps 28 and 34 need a full page that has no "Guides" layer. Delete "Guides" first and fill the page with other layers. With a "Guides" layer on the page, the "Layer" row starts on "Guides", and the fan screen has no "Layer" row.
 - A real-time recognition note is on the tablet, for step 32. It is a note without layers.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
-- "Lasso the X" means: lasso the X near the middle of page A and tap "Perspective guides" in the lasso menu.
+- "Lasso the X" means: lasso the X near the middle of page A and tap "Perspective" in the lasso menu.
 - Draw times are not part of this check; [[TST-0003-Guides-From-Marks-On-Device]] and [[TST-0004-Curved-Guides-On-Device]] record them.
 
 ## Steps
@@ -56,14 +56,14 @@ Shows that the guides screen looks like a Supernote settings page and that every
 6. Choose the black square on the "Line colour" row and tap "Draw".
 7. Lasso the X again, choose the light grey square and tap "Draw".
 8. Lasso the X again, choose "Horizon: Thin", choose the light grey square, and tap "Draw".
-9. On page E, draw one X inside a box of the template. Lasso it, tap "Perspective guides", watch the line under the title bar, and tap "Draw" once it is no longer greyed out.
-10. On page E, draw one X in another box. Lasso it, tap "Perspective guides", and tap "Draw".
-11. On page E, draw one X in a third box. Lasso it, tap "Perspective guides", and tap the "Panel edges" row.
+9. On page E, draw one X inside a box of the template. Lasso it, tap "Perspective", watch the line under the title bar, and tap "Draw" once it is no longer greyed out.
+10. On page E, draw one X in another box. Lasso it, tap "Perspective", and tap "Draw".
+11. On page E, draw one X in a third box. Lasso it, tap "Perspective", and tap the "Panel edges" row.
 12. Untick "Main Layer" and "Background Layer" so that nothing is ticked, tap ‹, and tap "Draw".
-13. Lasso the X of step 11 again and tap "Perspective guides".
+13. Lasso the X of step 11 again and tap "Perspective".
 14. Tap the "Panel edges" row, tick "Main Layer" (the page stays open), tap ‹, and tap "Cancel".
 15. Lasso the X and choose "Old guides: Keep". Tap "Draw".
-16. Lasso the X again and tap "Perspective guides".
+16. Lasso the X again and tap "Perspective".
 17. Choose "Old guides: Replace" and tap "Draw".
 18. Add the layer "Sketch" to page A and draw a few strokes on it, as under Setup. Lasso the X and tap the "Layer" row.
 19. Open the Layers panel from the toolbar and compare its order with the plugin's list from step 18. Close the Layers panel.
@@ -79,7 +79,7 @@ Shows that the guides screen looks like a Supernote settings page and that every
 29. Delete the layers added in step 28. Tap the "Perspective" button in the toolbar.
 30. Tap "Draw Fan".
 31. Look at the page.
-32. Open the real-time recognition note. Draw a small X, lasso it and tap "Perspective guides".
+32. Open the real-time recognition note. Draw a small X, lasso it and tap "Perspective".
 33. Say whether the guides screen looks right.
 34. On the full page of step 28, before step 29, tap the "Perspective" button in the toolbar. Look at the "Layer" row, then tap "Draw Fan".
 
@@ -173,7 +173,7 @@ Of 34 steps, 23 are computer only, 7 are both, and 4 are tablet only.
 | 34 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 28a): on a full page with no "Guides" layer the fan screen shows a Layer row on the current layer, and the Layer page has only the back button"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 28a): the fan screen has no Layer row on a page with room, or on a full page that has a Guides layer"; [[TST-0013-Draws-Against-An-In-Memory-Note]]: the three tests of "the fan screen on a full page with no "Guides" layer (TASK-0095)" | Tablet only, in [[TASK-0096-Run-The-Fixes-On-The-Tablet]] |
 
 ## Dropped steps
-- The old step 10, "make a draw fail on purpose with four Xs and Curved", is dropped: the Draw button is greyed out for those marks, so the draw cannot start. Step 15 checked instead that the screen stays open when it has something to say. Since TASK-0117 a draw with Keep closes the screen too, and step 15 checks that.
+- The old step 10, "make a draw fail on purpose with four Xs and Curved", is dropped: the Draw button is greyed out for those marks, so the draw cannot start. Step 15 checked instead that the screen stays open when it has something to say. Since TASK-0149 the screen closes after every draw, and step 15 checks that for a draw with Keep.
 - The old step 1 expectation of a fixed-width label column and a normal-width Draw button is replaced: [[TASK-0032-Supernote-Style-Screen-With-Descriptions]] changed the screen to full-width rows and a full-width Draw button, and Edwin approved it on 2026-12-10 ("I think that is perfect").
 - The old step 3 drew once with each "Lines" button: straight and curved drawing are [[TST-0003-Guides-From-Marks-On-Device]] and [[TST-0004-Curved-Guides-On-Device]].
 - The old step 4 checked the "Type" row: [[TST-0004-Curved-Guides-On-Device]] steps 6 to 9 now check it, with the same marks.

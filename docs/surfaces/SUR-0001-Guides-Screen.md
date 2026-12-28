@@ -19,7 +19,7 @@ tags: [surface]
 
 ## What it is
 
-The screen that opens when a person lassoes marks in a note and taps "Perspective guides" in the lasso menu. Its rows set the lines, the number of lines, the colour, the width and the layer of the perspective guides, and "Draw" puts them on the page. The pages behind the "Layer" and "Panel edges" rows belong to it.
+The screen that opens when a person lassoes marks in a note and taps "Perspective" in the lasso menu. Its rows set the lines, the number of lines, the colour, the width and the layer of the perspective guides, and "Draw" puts them on the page. The pages behind the "Layer" and "Panel edges" rows belong to it.
 
 ## Boundaries
 

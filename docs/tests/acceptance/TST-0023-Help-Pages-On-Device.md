@@ -9,7 +9,7 @@ updated: 2026-12-23
 source: ["Edwin, 2026-12-23, cockpit card aff6f16b367d"]
 scope: feature
 level: acceptance
-entrypoint: "The ? at the right of the message band, on the screens behind Perspective guides, Perspective and Composition guides"
+entrypoint: "The ? at the right of the message band, on the screens behind the Perspective and Composition buttons"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]"]
@@ -39,7 +39,7 @@ The build of [[TASK-0136-The-Help-Pages-Run-On-The-Tablet]] is installed. Page 1
 1. Tap "Perspective" in the toolbar, set "Number of lines" to 48, and tap the "?" under "Draw Fan".
 2. Read the whole page, down to its end.
 3. Tap ‹, look at "Number of lines", and tap "Cancel".
-4. Tap "Composition guides", tap a panel, and tap the "?" under "Draw".
+4. Tap "Composition", tap a panel, and tap the "?" under "Draw".
 5. Read the whole page, tap ‹, and tap "Cancel".
 
 ## Expect

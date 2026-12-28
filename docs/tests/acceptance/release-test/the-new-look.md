@@ -40,7 +40,7 @@ The steps of TST-0022 and TST-0023. They come right after the installation, beca
 
 Start: page 1 of the copied note is open.
 
-1. Lasso the crosses and tap "Perspective guides". Read the whole screen at the distance you normally hold the tablet.
+1. Lasso the crosses and tap "Perspective". Read the whole screen at the distance you normally hold the tablet.
    - `TST-0022.1`
 2. Tap the "Panel edges" row, tick and untick a line, and tap ‹.
    - `TST-0022.2`
@@ -57,7 +57,7 @@ Start: page 1 of the copied note is open, and no plugin screen is.
 
 6. Tap "Perspective", set "Number of lines" to 96, and tap "Draw Fan". Tap "Cancel" once while it draws.
    - `TST-0022.6`
-7. Tap "Composition guides", pick a panel, tap "Guides", tick two guides, tap ‹, and tap "Draw".
+7. Tap "Composition", pick a panel, tap "Guides", tick two guides, tap ‹, and tap "Draw".
    - `TST-0022.7`
 
 ### The help pages
@@ -70,7 +70,7 @@ Start: page 1 of the copied note is open, and no plugin screen is.
    - `TST-0023.2`
 10. Tap ‹, look at "Number of lines", and tap "Cancel".
    - `TST-0023.3`
-11. Tap "Composition guides", tap a panel, and tap the "?" under "Draw".
+11. Tap "Composition", tap a panel, and tap the "?" under "Draw".
    - `TST-0023.4`
 12. Read the whole page, tap ‹, and tap "Cancel".
    - `TST-0023.5`

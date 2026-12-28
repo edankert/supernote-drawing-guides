@@ -6,6 +6,7 @@
  * @format
  */
 
+import {PERSPECTIVE_BUTTON_NAME} from './buttons';
 import {spiralLines, largestOnCross, SPIRAL_DEFAULT} from './composition/guides';
 import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW, selectionText} from './composition/plan';
 import {curvedGuides, guideLines} from './guides';
@@ -89,7 +90,6 @@ const TYPE_ROW = 'Type';
 const [, CURVED] = LINES_CHOICES;
 const [, FOUR_POINT] = TWO_POINTS_CHOICES;
 
-const PERSPECTIVE_GUIDES_BUTTON = 'Perspective guides';
 const [REPLACE] = OLD_GUIDES_CHOICES;
 
 export const PERSPECTIVE_HELP: HelpTopic[] = [
@@ -102,7 +102,7 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
     steps: [
       'Draw a small cross with two straight lines, where the guides should meet.',
       'Select the cross with the lasso.',
-      `Tap "${PERSPECTIVE_GUIDES_BUTTON}" in the lasso menu. It can be behind "⋯".`,
+      `Tap "${PERSPECTIVE_BUTTON_NAME}" in the lasso menu. It can be behind "⋯".`,
       `Change the settings if you like, then tap "${DRAW_BUTTON_LABEL}".`,
     ],
   },
@@ -132,14 +132,14 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
       },
     ],
     steps: [
-      `Select one cross, or two crosses at the same height, and tap "${PERSPECTIVE_GUIDES_BUTTON}".`,
+      `Select one cross, or two crosses at the same height, and tap "${PERSPECTIVE_BUTTON_NAME}" in the lasso menu.`,
       `Set "${LINES_ROW}" to "${CURVED.label}". The guides bend, as through a fish-eye lens.`,
       `With two crosses, set "${TYPE_ROW}" to "${FOUR_POINT.label}". Two more points are added, above and below.`,
     ],
   },
   {
     name: 'A quick fan without marks',
-    steps: ['Tap "Perspective" in the toolbar.', 'Tap "Draw Fan". The guides meet near the middle of the page.'],
+    steps: [`Tap "${PERSPECTIVE_BUTTON_NAME}" in the toolbar.`, 'Tap "Draw Fan". The guides meet near the middle of the page.'],
   },
   {
     name: 'Keep the guides inside a panel',

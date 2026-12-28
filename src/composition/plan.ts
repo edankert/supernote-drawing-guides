@@ -519,7 +519,7 @@ export function sameBox(a: Rect, b: Rect): boolean {
   return [a.left - b.left, a.top - b.top, a.right - b.right, a.bottom - b.bottom].every(d => Math.abs(d) <= 1);
 }
 
-export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.';
+export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Tap undo to take them away.';
 
 /** What a draw does about old guides: 'make-layer' (the layer is new, nothing to remove), 'keep', or 'replace'. */
 export type OldGuidesAction = 'make-layer' | 'keep' | 'replace';

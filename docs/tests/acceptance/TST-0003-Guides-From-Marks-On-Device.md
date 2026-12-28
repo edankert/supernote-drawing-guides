@@ -9,7 +9,7 @@ updated: "2026-12-22"
 source: []
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button"
+entrypoint: "Perspective lasso button"
 command: "npm test -- __tests__/device-checks -t TST-0003"
 hand_steps: [2, 3, 4, 5, 6, 7, 8, 10, 15, 19]
 last_verified: ""
@@ -38,16 +38,16 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.45 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.46 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Pages A, B and C use the blank template, with no template lines. For 2.0.0, page A is a page of a copy of Edwin's Sketchbook note instead, because step 10 failed there ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]). The frame of that template then counts as the edge of the page.
 - A PDF document with at least one blank page is on the tablet, for step 15.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
-- "Draw guides from" some marks means: lasso the marks, tap "Perspective guides" in the lasso menu, then tap "Draw" without changing any row.
+- "Draw guides from" some marks means: lasso the marks, tap "Perspective" in the lasso menu, then tap "Draw" without changing any row.
 - The guides screen starts with these values unless a step says otherwise: "Old guides: Replace", "Number of lines: 24", "Line colour: dark grey", "Horizon: Thick", "Lines: Straight", "Vertical lines: ON", "Floor grid: OFF", "Layer: Guides".
 - Draw times come from the tablet's log, read over USB with `adb logcat -d | rg PGTIME`. The person watching over USB reads them after each draw; the person at the tablet does nothing for them. See "Timings" below.
 
 ## Steps
-1. On page A, draw a small X near the middle of the page. Lasso it and tap "Perspective guides".
+1. On page A, draw a small X near the middle of the page. Lasso it and tap "Perspective".
 2. Tap "Draw".
 3. Open the Layers panel from the toolbar.
 4. Close the Layers panel and tap undo until the guides are gone.
@@ -59,10 +59,10 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 10. In the bottom quarter of page A, draw a nearly level line across the page and two lines that cross it, one far to the left and one far to the right. Draw guides from these three lines.
 11. On page B, draw a frame in the top half of the page: four straight lines whose ends meet at the corners. Draw a small X inside it. Draw guides from the frame and the X.
 12. On page B, draw a second frame in the bottom half of the page with a small X inside it. Draw guides from the second frame and its X.
-13. Lasso the first frame and its X again, tap "Perspective guides", set "Number of lines" to 48 and tap "Draw".
-14. In a top corner of page C, draw two parallel lines. Lasso them and tap "Perspective guides".
+13. Lasso the first frame and its X again, tap "Perspective", set "Number of lines" to 48 and tap "Draw".
+14. In a top corner of page C, draw two parallel lines. Lasso them and tap "Perspective".
 15. Open the PDF, draw a small X on a blank page and draw guides from it. Close the PDF and open it again.
-16. In the middle of page C, draw one face of a box in perspective: four lines joined end to end, with the top and bottom edges slanting towards each other. Lasso it and tap "Perspective guides".
+16. In the middle of page C, draw one face of a box in perspective: four lines joined end to end, with the top and bottom edges slanting towards each other. Lasso it and tap "Perspective".
 17. Tap "Draw".
 18. Lower on page C, draw a box corner that shows three faces. Draw guides from it.
 19. Next to the box of step 16, write a short word by hand. At once, lasso the box together with the word and draw guides from them.
@@ -86,7 +86,7 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 - The screen says "A box: 2 vanishing points" and says whether the points are on or off the page. No question is asked.
 - The guides fan from both points, also from a point off the page, with vertical lines.
 - The screen said "A box: 3 vanishing points". The guides fan from all three points, and no separate vertical lines are added.
-- "Perspective guides" was in the lasso menu. The guides come from the box alone, and the handwritten word is still on the page.
+- "Perspective" was in the lasso menu. The guides come from the box alone, and the handwritten word is still on the page.
 
 ## More about the expected lines
 - **Step 10.** Until 2026-12-22 this line said: "Found 2 vanishing points." A horizon through both crossings, a fan from each, vertical lines. The guides from the top two lines are gone. The guides run past the X of step 1 without a gap. The new line says the same in fewer words, because the release test prints it.

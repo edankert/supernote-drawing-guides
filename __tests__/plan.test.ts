@@ -1,5 +1,5 @@
 import {floodFill, type CellGrid} from '../src/pixels';
-import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, closesAfterDraw, drawFailure, afterDrawLog, INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, FAN_ROWS, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, edgesValueText, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
+import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, drawFailure, afterDrawLog, INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, FAN_ROWS, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, edgesValueText, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
 import {MORE_BELOW_HEIGHT, showsMoreBelow} from '../src/geometry';
 
 /** The tolerance `showsMoreBelow` has when none is given. */
@@ -554,34 +554,11 @@ describe('guideElementsToRemove', () => {
   });
 });
 
-describe('closesAfterDraw', () => {
-  const ok = {requested: 10, inserted: 10, failed: 0, note: 'Removed the old guides in this panel.'};
-  it('closes after a clean draw', () => {
-    expect(closesAfterDraw(ok)).toBe(true);
-  });
-  it('TASK-0117: closes in each of the five cases where the guides reached the page', () => {
-    // 1. "Old guides: Keep".
-    expect(closesAfterDraw({...ok, note: 'Kept 57 old guides in this panel.', kept: true})).toBe(true);
-    // 2. Undo will not take the drawing away (old guides or the guides went through the note's file).
-    expect(closesAfterDraw({...ok, note: 'Made the layer. ' + UNDO_LOST_MESSAGE, undoLost: true})).toBe(true);
-    // 3. The old guides in the panel could not be removed.
-    expect(closesAfterDraw({...ok, note: 'Could not remove the old guides in this panel. ' + UNDO_LOST_MESSAGE, undoLost: true})).toBe(true);
-    // 4. The user's own layer could not be opened again.
-    expect(closesAfterDraw({...ok, note: 'Made the layer. ' + LEFT_ON_LAYER_MESSAGE})).toBe(true);
-    // 5. The page read went wrong: the read's sentence is not in the report, so the draw closes like a clean one.
-    expect(closesAfterDraw({...ok, note: 'Made the layer.'})).toBe(true);
-  });
-  it('stays open when nothing was drawn, or the note could not be reloaded', () => {
-    expect(closesAfterDraw({...ok, inserted: 0, failed: 10})).toBe(false);
-    expect(closesAfterDraw({...ok, inserted: 0, failed: 10, kept: true})).toBe(false);
-    expect(closesAfterDraw({...ok, requested: 0, inserted: 0})).toBe(false);
-    // Fewer lines went in than asked for, with none reported failed (TASK-0091).
-    expect(closesAfterDraw({...ok, inserted: ok.requested - 1, failed: 0})).toBe(false);
-    expect(closesAfterDraw({...ok, note: 'Made the layer. ' + RELOAD_FAILED_NOTE})).toBe(false);
-    expect(closesAfterDraw({...ok, note: 'Kept the old guides on this layer. ' + RELOAD_FAILED_NOTE + ' ' + UNDO_LOST_MESSAGE, kept: true, undoLost: true})).toBe(false);
+describe('the sentences a draw writes to the device log', () => {
+  it('name no screen to close, since it closes by itself (TASK-0149)', () => {
     expect(RELOAD_FAILED_NOTE).toBe('Could not reload the note; close and reopen it to see the lines.');
-    // The guides in the middle of the page are a thrown error, so that draw never reaches closesAfterDraw; the screen shows the error.
-    expect(MISPLACED_MESSAGE).toBe('The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.');
+    expect(UNDO_LOST_MESSAGE).toBe("The Supernote's undo will not take this drawing away.");
+    expect(MISPLACED_MESSAGE).toBe('The Supernote did not let the guides be moved into place, so they are in the middle of the page. Tap undo to take them away.');
   });
 });
 
@@ -590,6 +567,10 @@ describe('afterDrawLog (TASK-0117)', () => {
   it('is null for a clean draw', () => {
     expect(afterDrawLog(ok)).toBeNull();
     expect(afterDrawLog({...ok, note: 'Removed the old guides in this panel.'})).toBeNull();
+  });
+  it('gives the sentence of guides the Supernote refused (TASK-0149)', () => {
+    expect(afterDrawLog({...ok, failed: 10, note: ''})).toBe('PGLOG after draw: ' + INSERT_REFUSED_MESSAGE);
+    expect(afterDrawLog({...ok, failed: 10, removed: 3}, ['read'])).toBe('PGLOG after draw: ' + INSERT_REFUSED_MESSAGE + ' The old guides were already taken away. read');
   });
   it('gives one PGLOG line with the sentence of each of the five cases', () => {
     expect(afterDrawLog({...ok, note: 'Kept 57 old guides in this panel.', kept: true})).toBe('PGLOG after draw: Done. Kept 57 old guides in this panel.');
@@ -1136,14 +1117,11 @@ describe('the line after a draw that kept the old guides', () => {
     expect(keptSentence(null, true)).toBe('Kept the old guides in this panel.');
     expect(keptSentence(null, false)).toBe('Kept the old guides on this layer.');
   });
-  it('TASK-0117: closes the guides screen after a Keep draw; the "Done. Kept" sentence goes to the device log', () => {
+  it('TASK-0117: the "Done. Kept" sentence of a Keep draw goes to the device log', () => {
     const ok = {requested: 10, inserted: 10, failed: 0, note: 'Kept 57 old guides in this panel.'};
-    expect(closesAfterDraw({...ok, kept: true})).toBe(true);
-    expect(closesAfterDraw({...ok, kept: false})).toBe(true);
     expect(afterDrawMessage({...ok, kept: true})).toBe('Done. Kept 57 old guides in this panel.');
     expect(afterDrawMessage({...ok, note: 'Kept the old guides on this layer.', kept: true})).toBe('Done. Kept the old guides on this layer.');
     const unreloaded = 'Kept the old guides in this panel. ' + RELOAD_FAILED_NOTE;
-    expect(closesAfterDraw({...ok, note: unreloaded, kept: true})).toBe(false);
     expect(afterDrawMessage({...ok, note: unreloaded, kept: true})).toBe('Done. ' + unreloaded);
   });
   it('says what it said before for a Replace draw and for a failure', () => {
@@ -1302,10 +1280,8 @@ describe('the sticker route helpers (TASK-0107)', () => {
     expect(plan.sameBox(rect, box)).toBe(false);
     expect(plan.sameBox(rect, {left: rect.left + 1, top: rect.top - 1, right: rect.right, bottom: rect.bottom})).toBe(true);
   });
-  it('TASK-0117: closes the screen after a draw whose undo does not work, and logs the sentence', () => {
+  it('TASK-0117: logs the sentence of a draw whose undo does not work', () => {
     const ok = {requested: 10, inserted: 10, failed: 0, note: 'Made the layer.'};
-    expect(plan.closesAfterDraw({...ok, undoLost: false})).toBe(true);
-    expect(plan.closesAfterDraw({...ok, undoLost: true})).toBe(true);
     expect(plan.afterDrawLog({...ok, note: ok.note + ' ' + plan.UNDO_LOST_MESSAGE, undoLost: true})).toContain('undo will not take this drawing away');
   });
 });

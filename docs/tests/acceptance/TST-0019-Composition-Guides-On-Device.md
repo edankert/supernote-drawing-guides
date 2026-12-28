@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
 scope: feature
 level: acceptance
-entrypoint: "The toolbar button Composition guides and the lasso button Composition"
+entrypoint: "The button Composition, in the toolbar and in the lasso menu"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"]
@@ -42,7 +42,7 @@ Drawing Guides from [[TST-0018-Drawing-Guides-On-Device]] is installed. Use a co
 A page of the ruled or dotted template, with nothing on it but handwriting, is needed for steps 17 and 18. A page with a drawing that holds one closed box, about an eighth of the page, is needed for step 19, and a real-time recognition note for step 20. A USB cable for the device log helps but is not needed.
 
 ## Steps
-1. Draw one stroke by hand on Main Layer. Stay on Main Layer. Tap "Composition guides", and tap a panel as soon as the picture shows.
+1. Draw one stroke by hand on Main Layer. Stay on Main Layer. Tap "Composition", and tap a panel as soon as the picture shows.
 2. Tap the panel again, then tap outside every panel. Look at the whole page: the picture, the rows and Draw.
 3. Open Panel layers, tick the second layer, tap ‹, and tap one half of the divided panel. Tap it again to take it away.
 4. Pick the tall panel and the wide panel and tap Guides. Tick Rule of thirds and Golden spiral, and set Fit to On the cross. Look at the foot of the list.
@@ -51,17 +51,17 @@ A page of the ruled or dotted template, with nothing on it but handwriting, is n
 7. Pick the panel at the edge and tap Guides. Untick what is ticked, tick Armature, tap ‹, and tap Draw.
 8. Tap undo until the guides are gone, then redo until they are back.
 9. Tap undo until your first stroke is gone too, then redo until all is back.
-10. Tap "Composition guides", pick the tall panel, tick only Golden triangles, choose White under Line colour and 0.3 under Line width, and tap Draw.
+10. Tap "Composition", pick the tall panel, tick only Golden triangles, choose White under Line colour and 0.3 under Line width, and tap Draw.
 11. Open the layer "Guides" and draw one stroke by hand across the guides of the wide panel. Go back to Main Layer. Give the wide panel Golden section, with Old guides on Replace, and tap Draw.
 12. Tap undo twice. If something goes, tap redo until it is back.
-13. Open "Composition guides" again, pick the edge panel and tap Clear. Pick the same panel again. Tap "Cancel" and look at the note.
+13. Open "Composition" again, pick the edge panel and tap Clear. Pick the same panel again. Tap "Cancel" and look at the note.
 14. Open it again, pick the edge panel and the tall panel, tap Clear and tap Draw.
 15. Tap undo until the guides are back.
 16. Give the edge panel Grid, set Old guides to Keep, and tap Draw.
-17. On the ruled or dotted page, tap "Composition guides". Look at the picture and the message.
+17. On the ruled or dotted page, tap "Composition". Look at the picture and the message.
 18. Tap "Guides", tick only Rule of thirds, tap ‹, and tap Draw. Then hide the layer "Guides".
-19. On the page with the drawing, tap "Composition guides". Tap inside the box, then tap outside it.
-20. In the recognition note, tap "Composition guides".
+19. On the page with the drawing, tap "Composition". Tap inside the box, then tap outside it.
+20. In the recognition note, tap "Composition".
 
 ## Expect
 - Step 1: The panel is shaded within about 2 seconds, and nobody has to tap twice.

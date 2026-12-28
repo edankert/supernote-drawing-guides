@@ -1,9 +1,9 @@
 {
   "name": "Drawing Guides",
-  "desc": "Draws perspective guides and composition guides. Perspective: draw crosses or a box, lasso them and tap Perspective guides. Composition: in a note, tap Composition guides.",
+  "desc": "Draws perspective guides and composition guides. Perspective: draw crosses or a box, lasso them and tap Perspective in the lasso menu. Composition: in a note, tap Composition in the toolbar.",
   "iconPath": "assets/icon@3x.png",
-  "versionName": "1.2.45",
-  "versionCode": "121",
+  "versionName": "1.2.46",
+  "versionCode": "122",
   "pluginID": "qy1ef10hdmy5o2cw",
   "pluginKey": "PerspectiveGuides",
   "jsMainPath": "index",

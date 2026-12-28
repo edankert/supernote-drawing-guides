@@ -14,9 +14,9 @@ Drawing Guides is a Supernote plugin that draws perspective guides and compositi
 
 ## The four buttons
 `index.js` registers them, and `src/buttons.ts` holds their ids. `App.tsx` holds the only button listener and only picks the screen: `src/PerspectiveScreen.tsx` for the two perspective buttons, `src/composition/CompositionScreen.tsx` for the two composition buttons. Each press reaches the screen as the button's number and a counter, so a second press of the same button opens the page afresh. The device remembers a button by its id, so the ids never change.
-- **"Perspective guides"**, in the lasso menu of notes and documents. It shows when the selection holds straight lines, with or without handwriting. It opens the guides screen.
+- **"Perspective"**, in the lasso menu of notes and documents. It shows when the selection holds straight lines, with or without handwriting. It opens the guides screen.
 - **"Perspective"**, in the toolbar of notes and documents. It opens a smaller screen that draws one fan of lines from a point a little above the middle of the page.
-- **"Composition"** (lasso, notes only, id 410) and **"Composition guides"** (toolbar, notes only, id 110). Both open a picture of the page where panels are picked and given composition guides; the lasso button also picks the panel under the lasso.
+- **"Composition"**, in the lasso menu (id 410) and in the toolbar (id 110), in notes only. Both open a picture of the page where panels are picked and given composition guides; the lasso button also picks the panel under the lasso.
 
 ## What happens when the user draws guides
 1. **Read the selection.** `readLassoShapes` in `src/supernote.ts` asks the device for the straight lines inside the lasso.

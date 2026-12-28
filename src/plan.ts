@@ -231,30 +231,20 @@ export function horizonWidth(choice: HorizonChoice, lineUnits: number = LINE_WID
 export const RELOAD_FAILED_NOTE = 'Could not reload the note; close and reopen it to see the lines.';
 
 /**
- * True when the screen should close by itself: every guide reached the page and the page shows them (TASK-0117, Edwin
- * 2026-12-20). It closes after "Old guides: Keep", after a draw that undo will not take away, and after a "Could not"
- * sentence about the old guides, the user's layer or the page read; `afterDrawLog` writes those sentences to the device log.
- * It stays open when nothing was drawn, and when the note could not be reloaded, because then the user must reopen the note.
- */
-export function closesAfterDraw(report: {requested: number; inserted: number; failed: number; note: string; kept?: boolean; undoLost?: boolean}): boolean {
-  return report.requested > 0 && report.failed === 0 && report.inserted === report.requested && !report.note.includes(RELOAD_FAILED_NOTE);
-}
-
-/**
- * The device log line for a draw that closed the screen with something the screen used to say: kept old guides, an undo
- * that will not take the drawing away, a "Could not" sentence, or a page read that went wrong (`readNotes`). Null for a
- * clean draw. The screen shows none of these sentences (TASK-0117, Edwin 2026-12-20).
+ * The device log line for a draw that has something to say: guides the Supernote refused, kept old guides, an undo that
+ * will not take the drawing away, a "Could not" sentence, or a page read that went wrong (`readNotes`). Null for a clean
+ * draw. The screen closes after every draw and shows none of these sentences (TASK-0149).
  */
 export function afterDrawLog(report: {requested: number; failed: number; note: string; kept?: boolean; undoLost?: boolean; removed?: number}, readNotes: string[] = []): string | null {
-  const said = report.kept || report.undoLost || /could not/i.test(report.note) ? [afterDrawMessage(report)] : [];
+  const said = report.failed > 0 || report.kept || report.undoLost || /could not/i.test(report.note) ? [afterDrawMessage(report)] : [];
   said.push(...readNotes);
   return said.length > 0 ? 'PGLOG after draw: ' + said.join(' ') : null;
 }
 
 /** The sentence after a draw in a note that had to go through the note's file: the Supernote's undo will not take it away (TASK-0107). */
-export const UNDO_LOST_MESSAGE = "The Supernote's undo will not take this drawing away. Close this screen to see the lines.";
+export const UNDO_LOST_MESSAGE = "The Supernote's undo will not take this drawing away.";
 /** The error when the sticker's guides are on the page but the Supernote refused to move them into place, and to take them away again (TASK-0117). */
-export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.';
+export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Tap undo to take them away.';
 /** The sentence when the plugin could not open the user's own layer again after the draw. */
 export const LEFT_ON_LAYER_MESSAGE = 'Could not open your own layer again, so the guides layer is still the open one.';
 
@@ -303,8 +293,7 @@ export function sameBox(a: Rect, b: Rect): boolean {
 
 /**
  * What a draw has to say: the failure when nothing was drawn; for a draw that kept the old guides, "Done." with the
- * sentence saying so (TASK-0064); otherwise the report's note. The screen shows it when it stays open (a failure, or a
- * note that could not be reloaded); after a draw that closed the screen it goes to the device log (`afterDrawLog`).
+ * sentence saying so (TASK-0064); otherwise the report's note. It goes to the device log (`afterDrawLog`).
  */
 export function afterDrawMessage(report: {requested: number; failed: number; note: string; kept?: boolean; removed?: number}): string {
   const failure = drawFailure(report);
@@ -319,8 +308,8 @@ export const INSERT_REFUSED_MESSAGE = 'The Supernote refused the guides, so noth
 
 /**
  * One plain sentence for a draw whose guides the Supernote refused; null when every line went in. Every route puts all the
- * lines in with one call, so a refusal means nothing was drawn. The SDK's own text goes to the device log, not the screen
- * (TASK-0117). When "Old guides: Replace" had already taken old guides away (`removed`), the sentence says so.
+ * lines in with one call, so a refusal means nothing was drawn. The SDK's own text goes to the device log on its own line.
+ * When "Old guides: Replace" had already taken old guides away (`removed`), the sentence says so.
  */
 export function drawFailure(report: {requested: number; failed: number; removed?: number}): string | null {
   if (report.failed === 0) {

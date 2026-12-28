@@ -36,7 +36,7 @@ Every step of TST-0016, in the real-time recognition note that the last section 
 
 Start: the recognition note is open, and nothing was drawn in it by the plugin.
 
-1. Draw two small crosses on a horizon, lasso them, and tap "Perspective guides".
+1. Draw two small crosses on a horizon, lasso them, and tap "Perspective".
    - `TST-0016.1`
 2. Read the rows and the sentence.
    - `TST-0016.2`

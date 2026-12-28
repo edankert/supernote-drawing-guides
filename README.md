@@ -10,16 +10,16 @@ Composition guides come with version 2.0.0, which is not released yet. The lates
 
 | Button | Where | What it opens |
 |---|---|---|
-| Perspective guides | lasso menu, notes and documents | perspective guides from the marks you selected |
+| Perspective | lasso menu, notes and documents | perspective guides from the marks you selected |
 | Perspective | toolbar, notes and documents | a quick one-point fan, with no marks needed |
-| Composition guides | toolbar, notes only | a picture of the page, to pick panels on |
+| Composition | toolbar, notes only | a picture of the page, to pick panels on |
 | Composition | lasso menu, notes only | the same picture, with the panel you lassoed in already picked |
 
 On each of these screens a "?" under "Draw" (or "Draw Fan") opens a page with the steps.
 
 ## Perspective guides
 
-You mark where the vanishing points are, select the marks with the lasso, and tap "Perspective guides". The plugin then draws grey lines that fan out from each vanishing point, plus a darker horizon line. It works in notes, in real-time recognition notes (a note that turns handwriting into text) and in documents, with straight guides for ordinary perspective, curved guides for a fish-eye look, and an optional floor grid.
+You mark where the vanishing points are, select the marks with the lasso, and tap "Perspective" in the lasso menu. The plugin then draws grey lines that fan out from each vanishing point, plus a darker horizon line. It works in notes, in real-time recognition notes (a note that turns handwriting into text) and in documents, with straight guides for ordinary perspective, curved guides for a fish-eye look, and an optional floor grid.
 
 ![A box drawn in two-point perspective, with grey guide lines fanning out from its two vanishing points, vertical lines, and lines across the floor](docs/images/two-point-box.png)
 
@@ -28,14 +28,14 @@ You mark where the vanishing points are, select the marks with the lasso, and ta
 ### Draw guides from your marks
 
 1. Draw the vanishing points as marks on the page, made of straight lines (see "Marks the plugin understands" below).
-2. Select the marks with the lasso. When the selection holds straight lines, the lasso menu has a "Perspective guides" item (in the "⋯" list when the menu is full). The lasso may also catch some of your sketch lines: the plugin reads only the straight lines and ignores the rest.
+2. Select the marks with the lasso. When the selection holds straight lines, the lasso menu has a "Perspective" item (in the "⋯" list when the menu is full). The lasso may also catch some of your sketch lines: the plugin reads only the straight lines and ignores the rest.
 
-   ![A box selected with the lasso, and the lasso menu's list open with the Perspective guides item](docs/images/lasso-draw-guides.png)
+   ![A box selected with the lasso, and the lasso menu's list open with the plugin's item for perspective guides](docs/images/lasso-draw-guides.png)
 
-3. Tap "Perspective guides". The guides screen opens and tells you what it found, for example "Found 2 vanishing points".
+3. Tap "Perspective". The guides screen opens and tells you what it found, for example "Found 2 vanishing points".
 4. Change a setting if you like (see "The guides screen" below), then tap "Draw" at the top right. "Cancel" at the top left closes the screen without drawing.
 5. While it draws, the title reads "Drawing…" and the line under it says what the plugin is doing ("Reading the strokes on Main Layer", "Drawing 47 guides") with a bar of blocks that fills up. "Cancel" is greyed out then, because a draw cannot be stopped halfway. A draw in a note takes about 6 seconds; one with many guides takes longer, and so does a draw in a document. On a page with a template the plugin first reads the template, which takes about a second. Later draws reuse it until the Supernote restarts the plugin.
-6. The screen closes and the guides appear on the page. It also closes after a draw with "Old guides" set to Keep. If the Supernote refused the guides, nothing is drawn, and the screen stays open and says so; "Close" at the top left then closes it. The screen also stays open when the note could not be reloaded after the draw; close and reopen the note to see the guides.
+6. When the draw ends, the screen closes and the guides appear on the page. It closes after every draw, also when the draw failed. If the Supernote refused the guides, nothing is drawn. If the note could not be reloaded after the draw, close and reopen the note to see the guides.
 
 In a note, the Supernote's undo takes the whole drawing away at once, and your own strokes from before the draw can still be undone. The plugin puts the guides on the page as one sticker, and the Supernote counts that as one step. Opening another layer is a step too. So when you draw on "Main Layer" and the guides go on "Guides", the first tap on undo changes nothing you can see, and the next one takes the guides away. The layer "Guides" is then the open one: tap undo once more, or pick your own layer in the Layers panel. With "Old guides: Replace", the plugin takes the old perspective guides away with the lasso, so the undo after the one that takes the new guides away brings the old ones back. It does this only when the lasso around the old guides holds nothing but the plugin's own guides. If it also holds a stroke of yours or a composition guide, or an old guide was drawn by version 1.2.0 or earlier (those have no tag), the old guides go through the note's file, which empties the undo list, so undo will not take this drawing away. In a real-time recognition note there are no layers, so there is no step for a layer: undo takes the guides away. A draw in a document cannot be undone this way. If the Supernote refuses a step of the sticker, or drops the sticker (no selection appears after two tries), the plugin draws the old way, through the note's file. The guides still reach the page and the screen closes, but undo will not take this drawing away.
 
@@ -65,7 +65,7 @@ Every guide the plugin draws carries a hidden tag, and that tag is how it recogn
 
 ### The guides screen
 
-The screen opens when you tap "Perspective guides". At the top it says what it found. Below that is one row for each setting, with its name and one line of explanation. The bullets below explain each row in full. Some rows only appear when they apply to your marks. "Number of lines" and "Line colour" start at 24 and dark grey each time the screen opens; the other rows, apart from Layer, keep your last choice until the Supernote restarts the plugin. When the rows do not all fit on the screen, "▼ More below" shows in a bar at the foot of the list while part of a row is hidden.
+The screen opens when you tap "Perspective" in the lasso menu. At the top it says what it found. Below that is one row for each setting, with its name and one line of explanation. The bullets below explain each row in full. Some rows only appear when they apply to your marks. "Number of lines" and "Line colour" start at 24 and dark grey each time the screen opens; the other rows, apart from Layer, keep your last choice until the Supernote restarts the plugin. When the rows do not all fit on the screen, "▼ More below" shows in a bar at the foot of the list while part of a row is hidden.
 
 ![The guides screen in a real-time recognition note: number of lines, line colour, line width, horizon, straight or curved lines, vertical lines and floor grid](docs/images/guides-screen.png)
 
@@ -120,7 +120,7 @@ You can tick several guides for one panel, and each panel has its own. A line th
 
 ### Draw composition guides
 
-1. Open the note page and tap "Composition guides" in the toolbar. Or lasso something inside a panel and tap "Composition": the main page opens with the panel under the middle of the lasso box already selected. When the page has no panels, or more than half of it is empty space around the panels, the whole page is already selected.
+1. Open the note page and tap "Composition" in the toolbar. Or lasso something inside a panel and tap "Composition" in the lasso menu: the main page opens with the panel under the middle of the lasso box already selected. When the page has no panels, or more than half of it is empty space around the panels, the whole page is already selected.
 2. The main page shows a picture of the page. Tap a panel to select it: it is shaded. Tap more panels to select them too; a second tap on a selected panel takes it out of the selection. The row right under the picture says how many panels are selected. When the page has no panels, or more than half of it is empty space around the panels, the whole page is selected for you, the row says "Whole page selected" and the message says so, so you can go straight to "Guides". On such a page you have either the whole page selected or panels: a tap on a panel selects it and takes the whole page out, and a tap outside the panels selects the whole page and takes the panels out. A second tap takes the selection away. Guides set for the whole page and for panels are all drawn. On other pages, such as a comic page, a tap between the panels selects nothing.
 3. Tap "Guides" in that row. With one panel selected the page is called "Guides For This Panel" and its preview shows that panel. With the whole page selected it is called "Guides For The Whole Page". With several it is called, for example, "Guides For 3 Panels", and the preview shows the first panel you selected as a plain white shape, because each panel gets the guides in its own shape. A panel that you set up before opens with its own settings. When the selected panels have different settings, the page opens with those of the panel you set up last; when none has a guide yet, with a copy of the panel you set up last anywhere. The first panel starts with Rule of thirds.
 4. Tick the guides you want. Under each ticked guide sit its own options. A small preview of the panel stays at the top and changes with each option. ‹ goes back to the main page and gives every selected panel its own copy of what you set. The selection is then cleared.

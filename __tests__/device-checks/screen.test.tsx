@@ -29,7 +29,7 @@ function setUp(shapes: unknown[], layers = [MAIN, BACKGROUND]): void {
   sdk.setLasso(shapes);
 }
 
-/** Mounts the screen and presses the lasso button, as a tap on "Perspective guides" does. */
+/** Mounts the screen and presses the lasso button, as a tap on "Perspective" in the lasso menu does. */
 async function openGuides(memory: 'fresh' | 'carry' = 'fresh'): Promise<Screen> {
   const screen = await mountScreen({memory});
   await screen.pressLasso();

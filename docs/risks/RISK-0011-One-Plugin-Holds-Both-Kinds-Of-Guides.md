@@ -22,7 +22,7 @@ Someone who only uses perspective guides now also gets the composition code, whi
 - **Old composition guides stay behind.** Lines drawn by the separate Composition Guides plugin belong to that plugin's id. Drawing Guides cannot see their tags. Its composition pages can neither clear nor recognise them. Its perspective Replace may even remove some: a line drawn at 0.05 in black or grey looks like an old perspective guide. Until 1.2.40 "Draw fan" with Replace also emptied the "Guides" layer when it saw no composition guide there. Found while coding TASK-0121 on 2026-12-22.
 - **Undo is lost more often for the fan.** With composition guides on the layer, the old fan nearly always goes through the note's file, and that empties the Supernote's undo list.
 - **The package could hold the old code.** The build folder keeps the old `.bundle` file, and the Supernote runs the first one it finds ([[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]).
-- **Two more buttons.** Users of 1.2.0 find "Composition guides" in the toolbar and "Composition" in the lasso menu without having asked for them.
+- **Two more buttons.** Users of 1.2.0 find "Composition" in the toolbar and in the lasso menu without having asked for them.
 - **Composition parts not yet tried on the tablet.** These come from the risk notes of `supernote-composition-guides`: undo after a draw and Replace with the lasso (its RISK-0001 and RISK-0002), and the time of the preview with six panels (its RISK-0003).
 
 ## Mitigation

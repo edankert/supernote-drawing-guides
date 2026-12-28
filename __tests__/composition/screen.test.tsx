@@ -1931,20 +1931,64 @@ describe('the screens', () => {
     await drawEnds();
   });
 
-  it('the band says what went wrong after a draw that kept the screen open, once, and the word at the left stays "Cancel"', async () => {
-    const none = jest.spyOn(require('../../src/composition/plan'), 'panelsGuideLines').mockReturnValue([]);
-    await open(BUTTON_PICK_PANEL);
-    await setUp(400, 400, ['Rule of thirds']);
-    await act(async () => {
-      await drawButton().props.onPress();
-    });
-    await settle();
-    expect(bandText()).toBe(NO_LINES_MESSAGE);
-    expect(onScreen(NO_LINES_MESSAGE)).toBe(1);
-    expect(height()).toBe(47);
-    expect(byLabel('Cancel')).toBeDefined();
-    expect(byLabel('Close')).toBeUndefined();
-    none.mockRestore();
+  /** Makes no guide line fit a panel whose left edge is at `right` px or less. */
+  const noLinesLeftOf = (right: number) => {
+    const plan = require('../../src/composition/plan');
+    const real = plan.panelsGuideLines;
+    return jest.spyOn(plan, 'panelsGuideLines').mockImplementation((...args: unknown[]) => ((args[0] as GuidePanel[])[0].bounds.left < right ? [] : real(...args)));
+  };
+
+  it('"Draw" is grey when no guide line fits, and the band says so before any tap (TASK-0149)', async () => {
+    const none = noLinesLeftOf(Infinity);
+    try {
+      await open(BUTTON_PICK_PANEL);
+      await setUp(400, 400, ['Rule of thirds']);
+      expect([off('Draw'), bandText()]).toEqual([true, NO_LINES_MESSAGE]);
+      expect(onScreen(NO_LINES_MESSAGE)).toBe(1);
+      expect(height()).toBe(47);
+      expect(byLabel('Cancel')).toBeDefined();
+      expect([mockDevice.draws.length, closed.mock.calls.length]).toEqual([0, 0]);
+    } finally {
+      none.mockRestore();
+    }
+  });
+
+  it('"Draw" works when one of two panels has a line (TASK-0149)', async () => {
+    const some = noLinesLeftOf(900);
+    try {
+      twoPanelsWithGuidesLayer();
+      await open(BUTTON_PICK_PANEL);
+      await setUp(400, 400, ['Rule of thirds']);
+      expect([off('Draw'), bandText()]).toEqual([true, NO_LINES_MESSAGE]);
+      await setUp(1200, 400, ['Rule of thirds']);
+      expect(off('Draw')).toBe(false);
+      expect(bandText()).not.toContain(NO_LINES_MESSAGE);
+      await pressLabel('Draw');
+      await drawEnds();
+      expect([mockDevice.draws.length, mockDevice.draws[0].lines.length, closed.mock.calls.length]).toEqual([1, 4, 1]);
+    } finally {
+      some.mockRestore();
+    }
+  });
+
+  it('"Draw" works with only cleared panels, also beside a panel whose guides have no line (TASK-0149)', async () => {
+    const some = noLinesLeftOf(Infinity);
+    try {
+      twoPanelsWithGuidesLayer();
+      mockDevice.elements = [...mockDevice.elements, ...drawnThirds(500, 3, 200, 200, 800, 1000)];
+      await open(BUTTON_PICK_PANEL);
+      await tap(400, 400);
+      await pressRow('Clear');
+      expect(off('Draw')).toBe(false);
+      await setUp(1200, 400, ['Rule of thirds']);
+      expect(off('Draw')).toBe(false);
+      expect(bandText()).not.toContain(NO_LINES_MESSAGE);
+      await pressLabel('Draw');
+      await drawEnds();
+      expect([mockDevice.draws.length, mockDevice.removed, closed.mock.calls.length]).toEqual([0, [500, 501, 502, 503], 1]);
+    } finally {
+      some.mockRestore();
+    }
   });
 
   it('the band says what went wrong with a read, once, at the same height', async () => {

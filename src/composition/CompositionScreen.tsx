@@ -1,5 +1,5 @@
 /**
- * The composition guides screen, opened by the "Composition guides" toolbar button or the "Composition" lasso button, which
+ * The composition guides screen, opened by the "Composition" toolbar button or the "Composition" lasso button, which
  * `App.tsx` passes on as `press`. The main page shows a picture of the page with each panel's guides drawn
  * over it, a row for the selected panels, the rows every panel shares (layer, old guides, line width and colour), a message
  * band under the title bar, and Draw at the right of that bar. A tap on a panel selects it, and a second tap takes it
@@ -927,13 +927,6 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
         }
         // The lines over the picture: the same function gave them for these settings.
         const lines = await timed('panel: guide lines', async () => allLines);
-        if (lines.length === 0) {
-          // Nothing reached the device: the page stays open and says why.
-          if (s.run !== RETIRED_RUN) {
-            setMessage(NO_LINES_MESSAGE);
-          }
-          return;
-        }
         const drawn = await drawGuideLines(lines, pg, {
           layer: layerChoice,
           targets: guided.panels.map(p => ({rect: p.panel.bounds, region: p.panel.region})),
@@ -954,7 +947,9 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     }
   };
 
-  const canDraw = !!page && !busy && !loading && !!walls && guidesState.canDraw && !!layers && layerVerdict.canDraw && layerTarget !== null;
+  /** Guides are set but none of their lines fits its panel, and no cleared panel waits: Draw would have nothing to do. */
+  const noLines = guidesState.canDraw && allLines.length === 0 && cleared.targets.length === 0;
+  const canDraw = !!page && !busy && !loading && !!walls && guidesState.canDraw && !noLines && !!layers && layerVerdict.canDraw && layerTarget !== null;
 
   /** How full the draw's one bar is: never less than it has been during this draw. */
   const drawBar = () => {
@@ -1098,6 +1093,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     message,
     noLayers && isNote ? (layerVerdict.message ?? '') : '',
     ready && guided.outside > 0 ? outsideMessage(guided.outside) : '',
+    ready && noLines ? NO_LINES_MESSAGE : '',
     layerLine ?? '',
   ]
     .filter(t => t !== '')

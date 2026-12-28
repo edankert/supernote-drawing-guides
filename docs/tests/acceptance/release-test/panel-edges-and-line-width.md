@@ -49,7 +49,7 @@ Every step of TST-0007, TST-0009 and TST-0010. All pages use the comic template 
 
 - [usb] Keep the Supernote connected by USB. The agent takes screenshots of the "Line width" list and of the wide guides beside the pen lines; keep the screen open until it has them.
 - [marks] Draw every mark with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
-- [from] "Draw guides from" marks means: lasso them, tap "Perspective guides" in the lasso menu, then tap "Draw". A "Panel edges" choice stays until a step changes it.
+- [from] "Draw guides from" marks means: lasso them, tap "Perspective" in the lasso menu, then tap "Draw". A "Panel edges" choice stays until a step changes it.
 - [page-d] Page D is new. On "Main Layer", with a pen about as thick as the template lines, split box 1 into a left and a right half with a straight line from its top line to its bottom line. Cover the template line between boxes 2 and 3 with white pen, from edge to edge. Then add a layer "Layer 2" and make it current; every mark on this page goes there.
 - [page-e] Page E is new. Add a layer "Panels 2" and above it a layer "Sketch". Make "Sketch" current.
 - [page-old] The page with the guides that Perspective Guides 1.2.0 drew on 17 December. If its marks are gone, draw one X in that panel.
@@ -62,7 +62,7 @@ Every step of TST-0007, TST-0009 and TST-0010. All pages use the comic template 
 
 Start: page D is open and "Layer 2" is current.
 
-1. Draw two Xs in the left half of box 1. Lasso them and tap "Perspective guides".
+1. Draw two Xs in the left half of box 1. Lasso them and tap "Perspective".
 2. Under "Panel edges", tick only "Main Layer". Tap ‹, then tap "Draw".
    - `TST-0007.1`
 3. Draw one X in the right half of box 1, and draw guides from it.
@@ -73,7 +73,7 @@ Start: page D is open and "Layer 2" is current.
    - `TST-0007.4`
 6. On "Layer 2", draw a straight line across the joined boxes. Draw guides from the same Xs again.
    - `TST-0007.5`
-7. Lasso the same Xs and tap "Perspective guides". Read the "Panel edges" row, tap it, and then close the screen.
+7. Lasso the same Xs and tap "Perspective". Read the "Panel edges" row, tap it, and then close the screen.
    - `TST-0007.9`
 8. In box 4, draw a small freehand loop with an X on each side. Draw guides from the Xs.
    - `TST-0007.6`
@@ -86,7 +86,7 @@ Start: page D is open and "Layer 2" is current.
 
 Start: page E is open and "Sketch" is current.
 
-11. Draw two crosses in box 2. Lasso them, tap "Perspective guides", and tap the "Panel edges" row.
+11. Draw two crosses in box 2. Lasso them, tap "Perspective", and tap the "Panel edges" row.
    - `TST-0009.1`
 12. Tick and untick a few lines. Leave only "Background Layer" and "Main Layer" ticked.
    - `TST-0009.2`
@@ -109,7 +109,7 @@ Start: page E is open and "Sketch" is current.
 
 Start: the page with the 1.2.0 guides is open.
 
-21. Lasso the marks and tap "Perspective guides". Tick "Background Layer" and "Main Layer" under "Panel edges", and tap ‹.
+21. Lasso the marks and tap "Perspective". Tick "Background Layer" and "Main Layer" under "Panel edges", and tap ‹.
 22. Read the rows, then tap the box on the "Line width" row.
    - `TST-0010.1`
 23. Scroll the list to its end.

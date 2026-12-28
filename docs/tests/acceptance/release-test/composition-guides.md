@@ -46,7 +46,7 @@ Every step of TST-0019, on page 2 of the note that the first section copied.
 
 Start: page 2 is open, and "Main Layer" is current.
 
-1. Draw one stroke by hand. Tap "Composition guides", and tap a panel as soon as the picture shows.
+1. Draw one stroke by hand. Tap "Composition", and tap a panel as soon as the picture shows.
    - `TST-0019.1`
 2. Tap the panel again, then tap outside every panel. Look at the picture, the rows and "Draw".
    - `TST-0019.2`
@@ -76,7 +76,7 @@ Start: the picture shows guides in the tall and the wide panel.
 
 Start: the note shows the guides of all three panels.
 
-12. Tap "Composition guides", pick the tall panel, tap "Guides", tick only "Golden triangles", and tap ‹.
+12. Tap "Composition", pick the tall panel, tap "Guides", tick only "Golden triangles", and tap ‹.
 13. Choose White under "Line colour" and 0.3 under "Line width", and tap "Draw".
    - `TST-0019.10`
 14. On layer "Guides", draw one stroke across the wide panel's guides, inside that panel. Make "Main Layer" current again.
@@ -89,9 +89,9 @@ Start: the note shows the guides of all three panels.
 
 Start: the note shows guides in all three panels.
 
-17. Tap "Composition guides", pick the edge panel, and tap "Clear". Pick it again. Tap "Cancel" and look at the note.
+17. Tap "Composition", pick the edge panel, and tap "Clear". Pick it again. Tap "Cancel" and look at the note.
    - `TST-0019.13`
-18. Tap "Composition guides", pick the edge panel and the tall panel, tap "Clear", and tap "Draw".
+18. Tap "Composition", pick the edge panel and the tall panel, tap "Clear", and tap "Draw".
    - `TST-0019.14`
 19. Tap undo until the guides are back. If undo is greyed out, write that down.
    - `TST-0019.15`
@@ -102,13 +102,13 @@ Start: the note shows guides in all three panels.
 
 Start: the ruled page is open.
 
-21. Tap "Composition guides". Look at the picture and the message.
+21. Tap "Composition". Look at the picture and the message.
    - `TST-0019.17`
 22. Tap "Guides", tick only "Rule of thirds", tap ‹, and tap "Draw". Then hide the layer "Guides".
    - `TST-0019.18`
-23. On the page with the drawing, tap "Composition guides". Tap inside the box, then tap outside it.
+23. On the page with the drawing, tap "Composition". Tap inside the box, then tap outside it.
    - `TST-0019.19`
-24. Open the recognition note and tap "Composition guides".
+24. Open the recognition note and tap "Composition".
    - `TST-0019.20`
 
 ## Not covered here

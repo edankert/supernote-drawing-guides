@@ -19,7 +19,7 @@ tags: [surface]
 
 ## What it is
 
-The buttons that the plugin adds to the Supernote's own menus. In a note, the toolbar has "Perspective" and "Composition guides", and the lasso menu has "Perspective guides" and "Composition". In a PDF only the perspective buttons show.
+The buttons that the plugin adds to the Supernote's own menus. In a note, the toolbar and the lasso menu each have "Perspective" and "Composition". In a PDF only the perspective buttons show.
 
 ## Boundaries
 

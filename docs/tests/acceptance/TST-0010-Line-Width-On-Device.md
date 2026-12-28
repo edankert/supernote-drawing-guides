@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button, Line width row"
+entrypoint: "Perspective lasso button, Line width row"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0010-Line-Width]]"]
@@ -33,10 +33,10 @@ after: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]"]
 Shows on the device that the "Line width" row draws guides at every Supernote pen size and at 0.05 and 0.075, that each size is as wide as the Supernote's pen of that size, that the plugin still finds and replaces its own wide lines, and that it never takes a wide guide for a mark or a panel edge.
 
 ## Setup
-Drawing Guides 1.2.45 is installed. It has [[TASK-0079-Line-Width-Lists-Every-Pen-Size]] and [[TASK-0113-Line-Width-Is-A-Drop-Down]] in it. A note page with the comic template is open, on which Perspective Guides 1.2.0 drew guides in one panel (untagged, at 100 units). Such a page can only be made with 1.2.0, so keep one from the release test of 2026-12-17. "Line width" is still 0.05: the plugin remembers another choice until the Supernote restarts it.
+Drawing Guides 1.2.46 is installed. It has [[TASK-0079-Line-Width-Lists-Every-Pen-Size]] and [[TASK-0113-Line-Width-Is-A-Drop-Down]] in it. A note page with the comic template is open, on which Perspective Guides 1.2.0 drew guides in one panel (untagged, at 100 units). Such a page can only be made with 1.2.0, so keep one from the release test of 2026-12-17. "Line width" is still 0.05: the plugin remembers another choice until the Supernote restarts it.
 
 ## Steps
-1. Lasso the marks in the panel with the 1.2.0 guides and tap "Perspective guides". Look at the rows, then tap the box on the "Line width" row.
+1. Lasso the marks in the panel with the 1.2.0 guides and tap "Perspective". Look at the rows, then tap the box on the "Line width" row.
 2. Pick 1.0 from the list, set "Horizon: Thick" and "Old guides: Replace", and draw. Steps 9 and 10 come before this one, while the list of step 1 is open.
 3. Beside a guide, draw a straight line with the Supernote pen at 1.0, and another at 1.5. Repeat with guides and pen lines at 0.1 and 2.0 in an empty panel.
 4. In an empty panel, draw guides at 0.05, then at 0.075 in the next panel, then at 0.1 in the next.

@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: []
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button"
+entrypoint: "Perspective lasso button"
 command: "npm test -- __tests__/device-checks -t TST-0004"
 hand_steps: [13]
 last_verified: ""
@@ -38,30 +38,30 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.45 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.46 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page D uses the blank template, with no template lines. Page E uses a template with boxes, for example the comic template.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "A frame" is four straight lines whose ends meet at the corners. Each step that draws a frame uses a free part of page D.
-- "Draw guides from" some marks means: lasso the marks, tap "Perspective guides" in the lasso menu, then tap "Draw" without changing any row.
+- "Draw guides from" some marks means: lasso the marks, tap "Perspective" in the lasso menu, then tap "Draw" without changing any row.
 - The guides screen starts with "Old guides: Replace", "Number of lines: 24", "Line colour: dark grey" and "Horizon: Thick". The rows "Lines", "Spokes", "Bend" and "Type" keep their last choice until the Supernote restarts the plugin.
 - Draw times come from the tablet's log, read over USB with `adb logcat -d | rg PGTIME`. The person watching over USB reads them; the person at the tablet does nothing for them. See "Timings" below.
 
 ## Steps
-1. On page D, draw a frame about half the page wide with a small X in its middle. Lasso both, tap "Perspective guides", and choose "Lines: Curved".
+1. On page D, draw a frame about half the page wide with a small X in its middle. Lasso both, tap "Perspective", and choose "Lines: Curved".
 2. Tap "Draw".
-3. Lasso the same frame and X again, tap "Perspective guides", and choose "Spokes: Bent".
+3. Lasso the same frame and X again, tap "Perspective", and choose "Spokes: Bent".
 4. Tap "Draw".
-5. Lasso the same frame and X again, and tap "Perspective guides".
-6. Tap "Cancel". On page D, draw a new frame with two small Xs at the same height, near its left and right edges. Lasso them with the frame and tap "Perspective guides".
+5. Lasso the same frame and X again, and tap "Perspective".
+6. Tap "Cancel". On page D, draw a new frame with two small Xs at the same height, near its left and right edges. Lasso them with the frame and tap "Perspective".
 7. Choose "Type: 4-point" and tap "Draw".
 8. In a new frame, draw two Xs with the right X a little higher than the left. Draw guides from them with "Type: 4-point".
-9. Lasso the frame of step 6 with its two Xs again, tap "Perspective guides", choose "Type: 2-point" and tap "Draw".
-10. In a new frame, draw four Xs. Lasso them with the frame and tap "Perspective guides".
+9. Lasso the frame of step 6 with its two Xs again, tap "Perspective", choose "Type: 2-point" and tap "Draw".
+10. In a new frame, draw four Xs. Lasso them with the frame and tap "Perspective".
 11. Choose "Lines: Straight", then "Lines: Curved" again, and tap "Cancel".
 12. In a new frame, draw three Xs in a wide, flat triangle: two low Xs far apart and one X not far above them. Draw guides from them.
 13. On page E, draw one X inside a box of the template. Draw guides from it.
-14. On page D, draw a box in perspective with two vanishing points: one face, its top and bottom edges slanting towards each other. Lasso it, tap "Perspective guides", choose "Type: 2-point" and tap "Draw".
-15. Lasso the same box again, tap "Perspective guides", choose "Type: 4-point" and tap "Draw".
+14. On page D, draw a box in perspective with two vanishing points: one face, its top and bottom edges slanting towards each other. Lasso it, tap "Perspective", choose "Type: 2-point" and tap "Draw".
+15. Lasso the same box again, tap "Perspective", choose "Type: 4-point" and tap "Draw".
 16. On page D, draw a box corner that shows three faces. Draw guides from it.
 
 ## Expect

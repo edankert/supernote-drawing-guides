@@ -5,6 +5,7 @@
 import {readFileSync} from 'fs';
 import {join} from 'path';
 import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW, selectionText} from '../src/composition/plan';
+import {PERSPECTIVE_BUTTON_NAME} from '../src/buttons';
 import type {HelpTopic} from '../src/HelpPage';
 import {COMPOSITION_HELP, PERSPECTIVE_HELP, type MarkedLine} from '../src/helpTopics';
 import {readMarks, type MarkShape, type MarksResult} from '../src/marks';
@@ -157,10 +158,9 @@ describe('the words of the help', () => {
       LINES_CHOICES[1].label,
       TWO_POINTS_CHOICES[1].label,
       selectionText(1, true),
+      PERSPECTIVE_BUTTON_NAME,
     ];
     const written: [string, string][] = [
-      ['Perspective', 'index.js'],
-      ['Perspective guides', 'index.js'],
       ['Draw Fan', 'src/PerspectiveScreen.tsx'],
       ['Panel edges', 'src/PerspectiveScreen.tsx'],
       ['Lines', 'src/PerspectiveScreen.tsx'],

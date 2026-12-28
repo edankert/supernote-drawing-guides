@@ -115,7 +115,7 @@ export function timedNow<T>(label: string, run: () => T): T {
 
 /**
  * Closes the plugin's screen. Builds 1.0.10 to 1.0.16 first called `setLassoBoxState(2)` here, for a greyed-out
- * "Perspective guides" lasso button (ISS-0002). That call always failed with code 904, because the device removes the lasso itself
+ * "Perspective" lasso button (ISS-0002; then named "Perspective guides"). That call always failed with code 904, because the device removes the lasso itself
  * when the screen closes, and it delayed the close by about 2 s. The real cause was a stray stroke in the lasso
  * (TASK-0047), so the call is gone.
  */

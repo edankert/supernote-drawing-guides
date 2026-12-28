@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button and the toolbar's Perspective button, in a real-time recognition note"
+entrypoint: "Perspective lasso button and the toolbar's Perspective button, in a real-time recognition note"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]"]
@@ -33,10 +33,10 @@ after: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]"]
 Shows on the tablet that Perspective Guides draws its guides in a real-time recognition note the way it does in a PDF, that the note does not turn the guides into text, whether the sticker route (one undo) works there, and what one tap on undo does afterwards.
 
 ## Setup
-A real-time recognition note with a few lines of handwriting that the note has already turned into text, and room on the page for marks. Drawing Guides 1.2.45 is installed. A USB cable for the device log is optional; the steps can be read without it.
+A real-time recognition note with a few lines of handwriting that the note has already turned into text, and room on the page for marks. Drawing Guides 1.2.46 is installed. A USB cable for the device log is optional; the steps can be read without it.
 
 ## Steps
-1. On a page of the recognition note, draw two small crosses on a horizon, lasso them and tap "Perspective guides".
+1. On a page of the recognition note, draw two small crosses on a horizon, lasso them and tap "Perspective".
 2. Read the screen's rows and its sentence, then tap "Draw".
 3. Wait for the screen to close and look at the page.
 4. Open the note's recognised text (the note's text view) and read it.
@@ -45,7 +45,7 @@ A real-time recognition note with a few lines of handwriting that the note has a
 7. Tap "Perspective" in the toolbar on the same page, read the rows, and tap "Draw Fan".
 
 ## Expect
-- Step 1: The page "Perspective guides" opens.
+- Step 1: The page "Perspective Guides" opens.
 - Step 2: "Old guides", "Panel edges" and "Layer" are missing. A sentence says the note has no layers, so guides go on the page. Nothing about undo.
 - Step 3: The screen closes by itself, and the guides are on the page, as in a PDF.
 - Step 4: The recognised text is the same as before the draw. No guide line has become a letter, a word or a shape in it.

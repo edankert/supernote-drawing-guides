@@ -7,7 +7,7 @@ import {AppRegistry, Image} from 'react-native';
 import App from './App';
 import {name as appName} from './app.json';
 import {PluginManager} from 'sn-plugin-lib';
-import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL} from './src/buttons';
+import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, COMPOSITION_BUTTON_NAME, PERSPECTIVE_BUTTON_NAME} from './src/buttons';
 
 AppRegistry.registerComponent(appName, () => App);
 
@@ -19,7 +19,7 @@ const compositionIcon = Image.resolveAssetSource(require('./assets/composition-i
 // Toolbar button in NOTE and DOC: opens the screen that draws a one-point fan.
 PluginManager.registerButton(1, ['NOTE', 'DOC'], {
   id: BUTTON_DRAW,
-  name: 'Perspective',
+  name: PERSPECTIVE_BUTTON_NAME,
   icon: perspectiveIcon,
   showType: 1,
 });
@@ -29,7 +29,7 @@ PluginManager.registerButton(1, ['NOTE', 'DOC'], {
 // around the marks on a busy page often catches a stray sketch stroke (ISS-0002, TASK-0047).
 PluginManager.registerButton(2, ['NOTE', 'DOC'], {
   id: BUTTON_GUIDES,
-  name: 'Perspective guides',
+  name: PERSPECTIVE_BUTTON_NAME,
   icon: perspectiveIcon,
   editDataTypes: [0, 5],
   showType: 1,
@@ -38,7 +38,7 @@ PluginManager.registerButton(2, ['NOTE', 'DOC'], {
 // Button in the toolbar, in notes only: opens the composition guides screen with no panel picked.
 PluginManager.registerButton(1, ['NOTE'], {
   id: BUTTON_PICK_PANEL,
-  name: 'Composition guides',
+  name: COMPOSITION_BUTTON_NAME,
   icon: compositionIcon,
   showType: 1,
 });
@@ -47,7 +47,7 @@ PluginManager.registerButton(1, ['NOTE'], {
 // shapes (5): opens the composition guides screen with the panel under the selection picked.
 PluginManager.registerButton(2, ['NOTE'], {
   id: BUTTON_COMPOSITION,
-  name: 'Composition',
+  name: COMPOSITION_BUTTON_NAME,
   icon: compositionIcon,
   editDataTypes: [0, 2, 5],
   showType: 1,

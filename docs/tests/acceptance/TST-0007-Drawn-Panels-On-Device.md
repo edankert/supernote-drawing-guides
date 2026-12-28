@@ -9,7 +9,7 @@ updated: 2026-12-22
 source: ["Edwin, 2026-12-11: how comic pages are made today (quoted under Goal)", "Edwin, 2026-12-11, asked whether the added lines are straight lines: \"I am not sure if I used straight lines but could do from now on if really required but ideally not, I used white pen to cover the lines.\"", "Edwin, 2026-12-11, correcting the earlier answer: \"Sorry, the panel lines are always using straight lines, I am not sure about the white pen covering the template lines though.\"", "Agreed with Edwin, 2026-12-11: fix it inside Perspective Guides first; the panel is found from the page as it looks"]
 scope: feature
 level: acceptance
-entrypoint: "Perspective guides lasso button"
+entrypoint: "Perspective lasso button"
 command: ""
 last_verified: ""
 covers: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]"]
@@ -35,13 +35,13 @@ Shows that guides fill the panel the page shows: a template box split by a drawn
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-Drawing Guides 1.2.45 is installed. A note page uses the 4-horizontal-panels comic template. On the Main Layer, with a pen about as thick as the template lines (the marks in the steps go on another layer, "Layer 2"):
+Drawing Guides 1.2.46 is installed. A note page uses the 4-horizontal-panels comic template. On the Main Layer, with a pen about as thick as the template lines (the marks in the steps go on another layer, "Layer 2"):
 - Box 1 is split into a left and a right panel by a straight line from its top line to its bottom line.
 - The template line between box 2 and box 3 is covered with white pen from edge to edge, so boxes 2 and 3 read as one panel.
 - Box 4 is left as the template draws it.
 
 ## Steps
-1. In the left half of box 1, draw two Xs. Lasso them, tap "Perspective guides", open "Panel edges", tick "Main Layer" and untick "Background Layer" (so only Main Layer is ticked), tap ‹, and tap "Draw".
+1. In the left half of box 1, draw two Xs. Lasso them, tap "Perspective", open "Panel edges", tick "Main Layer" and untick "Background Layer" (so only Main Layer is ticked), tap ‹, and tap "Draw".
 2. In the right half of box 1, draw one X. Lasso it, draw guides with the same settings.
 3. Erase the guides' marks, draw two new Xs in the left half of box 1, lasso them and draw again.
 4. Inside the merged boxes 2 and 3, draw two Xs. Lasso them and draw guides with "Panel edges" on Main Layer only.
@@ -49,7 +49,7 @@ Drawing Guides 1.2.45 is installed. A note page uses the 4-horizontal-panels com
 6. Draw a closed freehand shape (a small loop) in box 4, put two Xs so that their midpoint falls inside the shape, lasso the Xs and draw guides. The guides fill the whole of box 4, because freehand strokes make no panel edge.
 7. Draw two Xs in box 4 away from the shape, lasso them and draw guides with "Panel edges" on Main Layer only.
 8. In the left half of box 1, draw two new Xs, lasso them and draw guides with "Panel edges" on "Background Layer" only (the template; untick Main Layer).
-9. After step 5, lasso the same Xs and tap "Perspective guides". Read the "Panel edges" row, then tap it.
+9. After step 5, lasso the same Xs and tap "Perspective". Read the "Panel edges" row, then tap it.
 
 ## Expect
 - Step 1: The guides fill only the left half of box 1 and stop at the drawn line. The screen closes by itself after the draw.

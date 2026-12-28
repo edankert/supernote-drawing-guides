@@ -122,10 +122,10 @@ afterEach(() => {
 });
 
 const OPENS: [string, number, string, string][] = [
-  ['Perspective', BUTTON_DRAW, 'One-Point Perspective', 'p:page'],
-  ['Perspective guides', BUTTON_GUIDES, 'Perspective Guides', 'p:lasso'],
-  ['Composition guides', BUTTON_PICK_PANEL, SCREEN_TITLE, 'c:page'],
-  ['Composition', BUTTON_COMPOSITION, SCREEN_TITLE, 'c:page'],
+  ['Perspective, toolbar', BUTTON_DRAW, 'One-Point Perspective', 'p:page'],
+  ['Perspective, lasso menu', BUTTON_GUIDES, 'Perspective Guides', 'p:lasso'],
+  ['Composition, toolbar', BUTTON_PICK_PANEL, SCREEN_TITLE, 'c:page'],
+  ['Composition, lasso menu', BUTTON_COMPOSITION, SCREEN_TITLE, 'c:page'],
 ];
 
 describe('each button opens its own page', () => {

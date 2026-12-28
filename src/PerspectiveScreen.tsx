@@ -1,5 +1,5 @@
 /**
- * The perspective screen. Opened by the "Perspective" toolbar button (the one-point fan) or the "Perspective guides" lasso
+ * The perspective screen. Opened by the "Perspective" toolbar button (the one-point fan) or the "Perspective" lasso
  * button (the guides screen), which `App.tsx` passes on as `press`.
  * @format
  */
@@ -33,7 +33,6 @@ import {
   edgesValueText,
   guidesInput,
   guidesScreenState,
-  closesAfterDraw,
   PAGE_FULL_MESSAGE,
   canMakeLayer,
   defaultLayerChoice,
@@ -70,7 +69,6 @@ import {
   OLD_GUIDES_CHOICES,
   OLD_GUIDES_DEFAULT,
   afterDrawLog,
-  afterDrawMessage,
   fanRows,
   type OldGuidesChoice,
   fanDrawSeconds,
@@ -200,8 +198,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   };
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>('');
-  /** True once a draw of this opening ended with the screen still open: the word at the left is then "Close". */
-  const [drawEnded, setDrawEnded] = useState(false);
   /** The draw step running now, from the device code, and when it started; it sets how full the one bar of the draw is. */
   const [step, setStep] = useState<{stage: DrawStage; label: string; fraction?: number; expected?: number; since: number} | null>(null);
   /** Whether this draw reads the template, so the bar counts its share; and the fullest the bar has been, so it never goes back. */
@@ -270,7 +266,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const open = (id: number) => {
     setSubPage('main');
     setMessage('');
-    setDrawEnded(false);
     setMarks(null);
     // Each opening reads the page for the panel afresh (TASK-0116).
     openings.current += 1;
@@ -352,34 +347,36 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   }, [press?.n]);
 
   /**
-   * A draw whose guides reached the page closes the screen, and what the screen used to say about it goes to the device log
-   * (`readNotes`: a page read that went wrong). A failure, or a note that could not be reloaded, keeps the screen open with
-   * one plain sentence (TASK-0117).
+   * Fills the bar, waits a moment so it can be seen, and closes the plugin. A draw of an earlier opening, or of a screen that
+   * has gone, leaves the screen and the plugin as they are.
    */
-  const finishDraw = useCallback(async (drawn: DrawReport, opening: number, readNotes: string[] = []) => {
-    if (closesAfterDraw(drawn)) {
+  const closeAfterDraw = useCallback(async (opening: number) => {
+    if (opening !== openings.current) {
+      return;
+    }
+    // Show the bar full for a moment, so the draw visibly ends before the screen closes (Edwin: "the last block never filled").
+    drawRun.current.full = true;
+    setTick(t => t + 1);
+    await new Promise<void>(resolve => setTimeout(resolve, 700));
+    if (opening === openings.current) {
+      closeScreen();
+    }
+  }, []);
+
+  /**
+   * Every draw closes the screen, whatever it reports (TASK-0149). What there is to say about it goes to the device log, also
+   * a page read that went wrong (`readNotes`).
+   */
+  const finishDraw = useCallback(
+    async (drawn: DrawReport, opening: number, readNotes: string[] = []) => {
       const logged = afterDrawLog(drawn, readNotes);
       if (logged) {
         console.log(logged);
       }
-      // A draw of an earlier opening, or of a screen that has gone, leaves the screen and the plugin as they are.
-      if (opening !== openings.current) {
-        return;
-      }
-      // Show the bar full for a moment, so the draw visibly ends before the screen closes (Edwin: "the last block never filled").
-      drawRun.current.full = true;
-      setTick(t => t + 1);
-      await new Promise<void>(resolve => setTimeout(resolve, 700));
-      if (opening === openings.current) {
-        closeScreen();
-      }
-      return;
-    }
-    if (opening === openings.current) {
-      setMessage(afterDrawMessage(drawn));
-      setDrawEnded(true);
-    }
-  }, []);
+      await closeAfterDraw(opening);
+    },
+    [closeAfterDraw],
+  );
 
   const draw = useCallback(async () => {
     if (!page) {
@@ -413,14 +410,12 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       );
       await finishDraw(drawn, opening);
     } catch (e) {
-      if (opening === openings.current) {
-        setMessage((e as Error).message);
-        setDrawEnded(true);
-      }
+      console.log('PGLOG draw: failed: ' + (e as Error).message);
+      await closeAfterDraw(opening);
     } finally {
       setBusy(false);
     }
-  }, [page, count, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw, recognition]);
+  }, [page, count, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw, closeAfterDraw, recognition]);
 
   /** The layer the guides screen draws on, as chosen in the layer row. */
   const layerChoice: LayerChoice = useMemo(
@@ -599,16 +594,14 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
         await finishDraw(drawn, opening, found ? readProblems(found.notes) : []);
       });
     } catch (e) {
-      if (opening === openings.current) {
-        setMessage((e as Error).message);
-        setDrawEnded(true);
-      }
+      console.log('PGLOG draw: failed: ' + (e as Error).message);
+      await closeAfterDraw(opening);
     } finally {
       // The page changed: a next draw from this screen lists the page's elements again (the panel stays as it was).
       pageChanged.current = true;
       setBusy(false);
     }
-  }, [page, plan, found, shade, horizon, lineWidth, layerChoice, oldGuides, finishDraw]);
+  }, [page, plan, found, shade, horizon, lineWidth, layerChoice, oldGuides, finishDraw, closeAfterDraw]);
 
   const canDraw =
     !!page &&
@@ -773,7 +766,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
         <TitleBar
           title={busy && !onSubPage ? 'Drawing…' : title}
           onBack={onSubPage ? () => setSubPage('main') : undefined}
-          leave={{label: drawEnded ? 'Close' : 'Cancel', on: !busy, onPress: () => closeScreen()}}
+          leave={{label: 'Cancel', on: !busy, onPress: () => closeScreen()}}
           action={{...drawWord, on: drawWord.on && !busy}}
         />
         {/* A page behind a row has the band only while a draw runs. */}
