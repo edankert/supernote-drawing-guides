@@ -1,7 +1,7 @@
 ---
 type: "[[plan]]"
 title: "Guides in real-time recognition notes: plan"
-status: draft
+status: active
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-22

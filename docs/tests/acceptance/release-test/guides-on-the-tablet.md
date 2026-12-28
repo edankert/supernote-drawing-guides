@@ -36,11 +36,11 @@ tags: [release-test, procedure]
 
 # Procedure — Guides on the tablet
 
-The steps of TST-0003, TST-0004 and TST-0005 that only the tablet can show, and all of TST-0017, undo. The other steps of the first three checks run on the computer, in `npm test` and CI. The order lets later steps reuse the marks and layers of earlier ones.
+The steps of TST-0003, TST-0004 and TST-0005 that only the tablet can show, and all of TST-0017, undo. The other steps of the first three checks run on the computer, in `npm test` and CI. Later steps reuse earlier marks and layers.
 
 ## Setup
 
-- [usb] Keep the Supernote connected by USB. The agent reads the draw times and the undo list from the device log, and you do nothing for them.
+- [usb] Keep the Supernote connected by USB; the agent reads the device log.
 - [pen] Draw every mark with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - [lasso] "Lasso the X" means: lasso the X and tap "Perspective guides" in the lasso menu. "Draw guides from" marks means: lasso them, tap "Perspective guides", then tap "Draw".
 - [rows] Change a row on the guides screen only when a step says so. If "Lines" shows "Curved" at the start, choose "Straight" once.
@@ -57,15 +57,15 @@ Start: page A is open with the X and the "Sketch" layer, and "Main Layer" is cur
 
 1. Lasso the X and tap "Draw".
    - `TST-0003.2`
-2. Open the Layers panel.
+2. Open the panel "Layers".
    - `TST-0003.3`
-3. Close the Layers panel and tap undo once.
+3. Close the panel and tap undo until the guides are gone.
    - `TST-0003.4`
-4. Tap redo once.
+4. Tap redo until they are back.
    - `TST-0003.5`
 5. In the Layers panel, hide "Guides".
    - `TST-0003.6`
-6. Show "Guides" again and close the Layers panel.
+6. Show "Guides" again and close the panel.
    - `TST-0003.7`
 
 ### Replacing old guides
@@ -90,12 +90,12 @@ Start: page A has no "Guides" layer, and the Layers panel is closed.
 13. Tap the "Layer" row, write down the order of its list, and close the screen.
 14. Open the Layers panel and compare its order with the plugin's list.
    - `TST-0005.19`
-15. Close the panel. Lasso the X, tap the "Layer" row, choose "Sketch", and tap "Draw".
+15. Close it. Lasso the X, tap "Layer", choose "Sketch", and tap "Draw".
 16. In the Layers panel, hide "Sketch", then show it again.
    - `TST-0005.21`
-17. Lasso the X, tap the "Layer" row, tap "+ New layer", and tap the name field. Then close the screen.
+17. Lasso the X, tap "Layer", tap "+ New layer", and tap the name field. Then close the screen.
    - `TST-0005.23`
-18. Tap "Perspective" in the toolbar and tap "Draw Fan".
+18. Tap "Perspective" and tap "Draw Fan".
    - `TST-0005.30`
    - `TST-0005.31`
 
@@ -104,11 +104,11 @@ Start: page A has no "Guides" layer, and the Layers panel is closed.
 Start: page A has the layers "Guides" and "Sketch".
 
 19. In the Layers panel, delete "Guides" and add layers until it refuses another. Make "Main Layer" current.
-20. Lasso the X, tap the "Layer" row, tap "+ New layer", choose "Main Layer", tap ‹, and tap "Draw".
+20. Lasso the X, tap "Layer", tap "+ New layer", choose "Main Layer", tap ‹, and tap "Draw".
    - `TST-0005.28`
-21. Tap "Perspective" in the toolbar, read the "Layer" row, and tap "Draw Fan".
+21. Tap "Perspective", read the "Layer" row, and tap "Draw Fan".
    - `TST-0005.34`
-22. Lasso the X, keep "Old guides" on Replace, and tap "Draw". Then tap undo twice.
+22. Lasso the X, keep "Old guides" on Replace, and tap "Draw". Then tap undo until those guides go.
    - `TST-0017.10`
 
 ### Page B and the PDF
@@ -117,7 +117,7 @@ Start: page B shows the box face.
 
 23. Write a short word next to the box face. At once, lasso both, tap "Perspective guides", then "Draw".
    - `TST-0003.19`
-24. Open the PDF. Lasso its X, tap "Perspective guides", read the screen, and tap "Draw".
+24. Open the PDF. Lasso its X, read the screen, and tap "Draw".
 25. Close the PDF and open it again.
    - `TST-0003.15`
 
@@ -125,7 +125,7 @@ Start: page B shows the box face.
 
 Start: page C is open, and "Main Layer" is current.
 
-26. Lasso the X in box 1 and watch the line under the title bar. Choose "Curved" and tap "Draw".
+26. Lasso the X in box 1 and watch the title bar. Choose "Curved" and tap "Draw".
    - `TST-0004.13`
    - `TST-0005.9`
 
@@ -135,30 +135,30 @@ Start: page C shows the curved guides in box 1.
 
 27. Draw one stroke by hand on "Main Layer". Draw guides from the crosses in box 2 with "Straight" and "Keep".
    - `TST-0017.1`
-28. Tap undo once, and look at the undo button.
+28. Tap undo until the new guides are gone, counting taps.
    - `TST-0017.2`
-29. Tap redo once.
+29. Tap redo until they are back.
    - `TST-0017.3`
 30. Draw guides from the same crosses with "Old guides" on Replace.
    - `TST-0017.4`
-31. Tap undo once, look, and tap it once more.
+31. Tap undo until the new guides are gone, then until the old ones are back.
    - `TST-0017.5`
-32. Tap undo twice more, and look at the page after each tap.
+32. Tap undo until your own stroke goes.
    - `TST-0017.6`
-33. Draw guides from the X in box 1 with "Curved" and "Keep". Tap undo once, then redo once.
+33. Draw guides from the X in box 1 with "Curved" and "Keep". Undo them, then redo.
    - `TST-0017.7`
-34. Draw guides from the crosses with "Straight", "Keep" and "Line width" 2.0. Tap undo once, then redo once.
+34. Draw guides from the crosses with "Straight", "Keep" and "Line width" 2.0. Undo, then redo.
    - `TST-0017.8`
-35. Tap "Perspective", set "Line width" to 0.05 and "Old guides" to Replace, and tap "Draw Fan". Tap undo once.
+35. Tap "Perspective", set "Line width" to 0.05, keep Replace, and tap "Draw Fan". Tap undo until it is gone.
    - `TST-0017.9`
 
 ### The guides screen as a whole
 
 Start: page A is open.
 
-36. Lasso the X, look at the guides screen, then close it.
+36. Lasso the X, look at the screen, then close it.
    - `TST-0005.33`
 
 ## Not covered here
 
-Every step these four checks owe by hand is covered. The other steps of TST-0003, TST-0004 and TST-0005 run on the computer; each check lists them under "Where each step is checked".
+Each check lists its computer steps under "Where each step is checked".

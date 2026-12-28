@@ -46,12 +46,12 @@ The build of [[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]] is installed. A U
 2. Look closely at the thin guides, at the edge of the page and where many of them meet at a cross.
 3. Close the note and open it again.
 4. Lasso both crosses with the guides under them, tap "Perspective guides", read the number of vanishing points, and tap "Draw".
-5. Tap undo twice, and look after each tap.
+5. Tap undo until the new guides are gone, then until the old ones are back.
 6. Lasso one cross, tap "Perspective guides", choose "Curved" under "Lines", and tap "Draw". Look along the widest and the smallest curves.
 7. On page B, lasso the cross in the panel with the old guides, tap "Perspective guides", choose "Straight" and tap "Draw".
-8. Tap undo twice, and look after each tap.
+8. Tap undo until the new guides are gone, then until the old ones are back.
 9. On page C, tap "Composition guides", pick the panel at the edge, tick only Golden spiral, and tap "Draw". Look along the whole spiral.
-10. Open "Composition guides" again, pick that panel, tap "Clear" and tap "Draw". Then tap undo once.
+10. Open "Composition guides" again, pick that panel, tap "Clear" and tap "Draw". Then tap undo until the spiral is back.
 11. On page A, open the layer "Guides" and rub out a part of one guide with the eraser. Go back to "Main Layer".
 12. Lasso both crosses, tap "Perspective guides", and tap "Draw".
 13. In the PDF, lasso the X, tap "Perspective guides", choose "Curved" and tap "Draw".
@@ -61,10 +61,10 @@ The build of [[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]] is installed. A U
 - Step 2: The guides are even and thin, without gaps. No blots show where they meet.
 - Step 3: The guides are still there and look the same.
 - Step 4: The screen says it found 2 vanishing points. The new guides replace the old ones.
-- Step 5: The first undo takes the new guides away. The second brings the old ones back.
+- Step 5: The new guides go all at once. Then the old ones come back.
 - Step 6: No corner shows in a wide curve, and no small curve looks jagged.
 - Step 7: The new guides replace the old ones in that panel.
-- Step 8: The first undo takes the new guides away. The second brings the old ones back.
+- Step 8: The new guides go all at once. Then the old ones come back.
 - Step 9: The spiral lies in the panel, up to its edges, and is round everywhere.
 - Step 10: The spiral goes with the draw and comes back with the undo.
 - Step 11: Only the part under the eraser goes.

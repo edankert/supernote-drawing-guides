@@ -1,29 +1,29 @@
 ---
 type: "[[feature]]"
 id: FEAT-0020
-title: "Guides are drawn as pen strokes, so a draw takes less than half the time"
-status: doing
+title: "Guides are drawn as pen strokes, which the Supernote writes in less than half the time"
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-22, in supernote-event-probe: \"Update the common plugin info and create the separate notes in each of the projects.\"", "supernote-event-probe TST-0018, Event Probe 0.0.33 on an A5 X2, 2026-12-22", "Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
-goal: "After Draw, the guides are on the page in less than half the time it takes today, and they look the same."
+goal: "After Draw, the Supernote writes the guides in less than half the time it took before, and they look the same."
 requirements: []
 tasks: ["[[TASK-0125-Perspective-Guides-Are-Drawn-As-Pen-Strokes]]", "[[TASK-0126-Composition-Guides-Are-Drawn-As-Pen-Strokes]]", "[[TASK-0127-Curved-Guides-Get-Enough-Points]]", "[[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]]"]
-tests: ["[[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]]"]
+tests: ["[[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]]", "[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-24
+review_verdict: approved
+review_round: 2
 related: ["[[RISK-0002-Line-Insert-Speed]]", "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]", "[[FEAT-0018-Preview-Of-The-Guides-Before-Draw]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]", "[[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]]", "[[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]]", "[[RISK-0003-New-SDK-Calls]]", "[[RISK-0005-Drawing-On-A-Users-Layer]]"]
 ---
 
-# Guides are drawn as pen strokes, so a draw takes less than half the time
+# Guides are drawn as pen strokes, which the Supernote writes in less than half the time
 
 Until this feature every guide is a straight line element, and the Supernote takes 92 to 129 ms to write each one. With this feature the guides are pen strokes, which it writes in about 20 ms. It covers both halves of Drawing Guides, perspective and composition. It is part of 2.0.0 and is tried in the one tablet session that is still to be run ([[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). The order of the work is in [[docs/features/guides-as-pen-strokes/plan/PLAN|the plan]]. The code is finished and in build 1.2.28; what a user notices is in [[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]].
 
@@ -80,18 +80,40 @@ Chosen on 2026-12-22 from our code, the SDK's source and the Supernote's own plu
 - The files shared with other repos stay as they are: `src/panels.ts`, `src/pixels.ts`, `src/geometry.ts`, `src/PanelPicker.tsx` and `src/DropDown.tsx`. `__tests__/shared-files.test.ts` checks this.
 
 ## Acceptance
-- [ ] On the tablet, the guides of a full-page perspective draw at 24 lines are made and on the page in less than half the time a guide of the 10.5 s for 101 guides in [[RISK-0002-Line-Insert-Speed]]: under 52 ms a guide ([[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]]).
-- [ ] The guides look as they did, also after the note is closed and opened again. No curve shows a corner.
-- [ ] One undo takes a drawing away. After Replace, the next undo brings the old guides back.
-- [ ] Replace, Clear and Clear all find pen-stroke guides, straight-line guides of older builds, and, for perspective, untagged guides of 1.2.0.
-- [ ] Nothing the user drew is removed, and a pen stroke without our tag is never taken for a guide.
-- [ ] Guides inside the lasso are never read as marks or taken for panel edges.
-- [ ] A PDF and a real-time recognition note still get straight lines, and draw as before.
+- [x] On the tablet, the guides of a perspective draw are made and on the page in less than half the time a guide of the 10.5 s for 101 guides in [[RISK-0002-Line-Insert-Speed]]: under 52 ms a guide. Narrowed on 2026-12-24 from "a full-page draw at 24 lines": the draw in the log filled one panel. (Log of 2026-12-23 11:12, 1.2.30, 57 guides: made in 243 ms, turned into a sticker in 721 ms, placed on the page in 486 ms. Together 1.45 s, 25 ms a guide. The whole draw took about 6 s, most of it reading and removing 64 old guides and saving the note.)
+- [~] The guides look as they did, also after the note is closed and opened again. No curve shows a corner. Only the spirals were seen, round (2026-12-23). Perspective curves and reopening the note were not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). The computer tests in `__tests__/guides.test.ts` hold each curve within 0.25 px.
+- [~] A drawing is one undo step; opening its layer and going back are steps of their own (TASK-0139). After Replace, the next undo brings the old guides back. Narrowed on 2026-12-24 from "One undo takes a drawing away". Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing).
+- [x] Replace, Clear and Clear all find pen-stroke guides, straight-line guides of older builds, and, for perspective, untagged guides of 1.2.0. (`__tests__/device-checks/pen-strokes.test.tsx` and `__tests__/composition/oldGuides.test.ts`; Replace and Clear seen on the tablet on 2026-12-23.)
+- [x] Nothing the user drew is removed, and a pen stroke without our tag is never taken for a guide. (`__tests__/device-checks/pen-strokes.test.tsx`.)
+- [x] Guides inside the lasso are never read as marks or taken for panel edges. (`__tests__/device-checks/pen-strokes.test.tsx`; not looked at on the tablet.)
+- [x] A PDF and a real-time recognition note still get straight lines, and draw as before. (`__tests__/device-checks/draw.test.tsx` and `pen-strokes.test.tsx`; not looked at on the tablet.)
 
 ## Open questions
-Questions 1, 2, 3 and 5 stay open until the tablet session.
-1. **How do curves look?** Whether the Supernote rounds a pen stroke between its points is not known. What we do now: curves get enough points to look round either way. [[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]] looks at them closely.
-2. **What happens in a PDF and in a real-time recognition note?** Pen strokes were tried in neither. What we do now: guides stay straight lines there. The session only checks that they still draw; pen strokes there need a trial of their own.
-3. **How long does it take to read the points of old guides back?** Each stroke is two calls. What we do now: all strokes are read at once, only our own, and the time is logged. The session reads it from the log.
+Edwin did not walk the steps of the tablet check. The answers below come from the tablet's log and screenshots of Edwin's own drawing on 2026-12-23.
+1. **How do curves look?** Whether the Supernote rounds a pen stroke between its points is not known. What we do now: curves get enough points to look round either way. [[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]] looks at them closely. Answer (2026-12-24): composition spirals looked round on the tablet on 2026-12-23; perspective curves were not tried. Whether the Supernote rounds a stroke is not known.
+2. **What happens in a PDF and in a real-time recognition note?** Pen strokes were tried in neither. What we do now: guides stay straight lines there. The session only checks that they still draw; pen strokes there need a trial of their own. Answer (2026-12-24): not tried.
+3. **How long does it take to read the points of old guides back?** Each stroke is two calls. What we do now: all strokes are read at once, only our own, and the time is logged. The session reads it from the log. Answer (2026-12-24): 23 pen strokes were read back in 54 ms (2026-12-23 11:35, 1.2.30).
 4. **When?** Answered on 2026-12-22: in 2.0.0. Edwin asked for it in full: "Implement FEAT-0020 fully'".
-5. **What happens to a guide the user rubbed out in part?** Found while planning. The Supernote then keeps pieces whose points list is empty (supernote-plugins-common REF-0016), and whether they keep our tag is not known. The plugin cannot tell where such a piece lies, so Replace and Clear may leave it on the page. What we do now: it stays, and nothing of the user's is removed. The session shows what happens.
+5. **What happens to a guide the user rubbed out in part?** Found while planning. The Supernote then keeps pieces whose points list is empty (supernote-plugins-common REF-0016), and whether they keep our tag is not known. The plugin cannot tell where such a piece lies, so Replace and Clear may leave it on the page. What we do now: it stays, and nothing of the user's is removed. The session shows what happens. Answer (2026-12-24): not tried.
+
+
+## Review
+
+Round 1, 2026-12-24: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0020-r1 (a diff of 3,043 lines, accepted). Combined verdict: **changes-requested**. No fault in the code: three guards were broken by each reviewer and every break was caught.
+
+| # | Refuted claim | Evidence | What was done |
+|---|---|---|---|
+| 1 | A full-page draw at 24 lines takes under 52 ms a guide, on the page | The draw in the log filled one panel, and placing the sticker was not counted | Criterion 1 reworded, with the placing time from the same log: 25 ms a guide |
+| 2 | Title and goal: a draw takes less than half the time | Only the writing of the guides was measured, not a whole draw against an old one | Title and goal reworded |
+| 3 | TST-0021 is evidence | Edwin did not walk it; the ledger entry is from the log | Its result is `partial`, and "Verification" lists what was not looked at |
+
+Also corrected: the change note and RISK-0002 still said "not yet timed".
+
+Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0020-r2. Verdict: **approved**. The three findings are fixed. The reviewer asked for two more corrections in the change note (its title and its time estimate); both are made.
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
+
+## Verification
+Closed on 2026-12-24, at Edwin's request. On the tablet, 1.2.30, 2026-12-23: a perspective draw from 2 marks made 57 pen-stroke guides in 243 ms and turned them into a sticker in 721 ms, 17 ms a guide, and 25 ms a guide with placing the sticker on the page; the whole draw took about 6 s; it removed 64 old guides with the lasso. "Clear" on two panels took exactly the 15 composition guides and left the perspective guides. A composition draw of 23 lines in 2 panels took 5.9 s, and the 23 strokes were read back in 54 ms. The golden spirals looked round up to the panel edges (1.2.30), and 12 guides on a whole page looked round (1.2.38). Not looked at: a perspective curve, a fan, reopening the note, the PDF, a recognition note, a guide partly rubbed out, any undo tap. [[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]] has a `partial` ledger entry.
+
+Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.

@@ -2,24 +2,25 @@
 type: "[[feature]]"
 id: FEAT-0013
 title: "Fixes from the 1.2.0 release test: guides past a lone line, one back button, no new layer on a full page, a fan screen that closes"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-17: \"Plan the fixes for the 1.3.0 release\"", "Edwin, 2026-12-17, cockpit card 64e0638992a0 on ISS-0008: fix it after the 1.2.0 release test, \"in the next release with ISS-0007\"", "Edwin, 2026-12-17, cockpit card 99d4db789a1d: answers to open questions 1 and 2, and what else goes into 1.3.0", "Edwin, 2026-12-18, cockpit card f1395b9366f6: open question 3, the fan's Layer row only on a full page", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\"", "Edwin, 2026-12-20, cockpit card 1f3556911945: \"Keep name, rename lasso item: Stay \"Perspective Guides\"; the lasso menu item \"Draw guides\" becomes \"Perspective guides\" (recommended).\"", "Edwin, 2026-12-20, on the sentence \"No guide line fits inside the box\": \"we know in advance we should ask the person to redo the selection or change the panel layers etc. and not allow the user to draw\"", "Edwin, 2026-12-20, on the sentence \"Curved guides need one point…\": \"We know this in advance we should not allow the user to draw\""]
 goal: "The four faults Edwin found in the 1.2.0 release test are fixed for 2.0.0: guides run past a lone line inside the panel, the Layer and Panel edges pages show only ‹, the plugin never offers a new layer on a page with no room for one, and the fan screen closes by itself after a good draw. Two open issues are fixed with them: the ‹ is as big as the ✕, and a long leaning horizon line sets the tilt. The lasso menu item that opens the guides screen is called \"Perspective guides\" instead of \"Draw guides\". The guides screen finds the panel when it opens, and keeps Draw greyed out when no guide line would fit or curved guides cannot be drawn."
 requirements: []
 tasks: ["[[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]]", "[[TASK-0093-Sub-Pages-Show-Only-Back]]", "[[TASK-0094-Fan-Screen-Closes-After-A-Good-Draw]]", "[[TASK-0095-New-Layer-Only-When-The-Page-Has-Room]]", "[[TASK-0096-Run-The-Fixes-On-The-Tablet]]", "[[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]]", "[[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]]", "[[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]]"]
+tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]", "[[TST-0014-Template-Tests-On-A-Built-Template-Picture]]"]
 fixes: ["[[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]]", "[[ISS-0007-Guides-Stop-At-A-Lone-Straight-Line-Inside-The-Panel]]", "[[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]]", "[[ISS-0009-New-Layer-Offered-When-The-Page-Has-No-Room]]", "[[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]]", "[[ISS-0011-Back-Button-Smaller-Than-Close-And-System-Back]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-24
+review_verdict: approved
+review_round: 2
 related: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[FEAT-0004-Guides-Screen-Redesign]]", "[[FEAT-0002-Two-And-Three-Point]]", "[[REL-0003-v1.2.0]]", "[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0005-Redesigned-Guides-Screen-On-Device]]", "[[RISK-0008-Panel-Found-From-The-Page-May-Be-Wrong-Or-Slow]]", "[[RISK-0005-Drawing-On-A-Users-Layer]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]", "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]", "[[FEAT-0016-Panel-Found-In-About-A-Second]]", "[[FEAT-0018-Preview-Of-The-Guides-Before-Draw]]"]
 ---
 
@@ -48,9 +49,9 @@ In scope, one task each:
 2. **The Layer and Panel edges pages show ✕ next to ‹, and the ‹ is small** ([[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]], [[ISS-0011-Back-Button-Smaller-Than-Close-And-System-Back]]). On those two pages the bar shows only ‹, and the ‹ is drawn as big as the ✕. Task: [[TASK-0093-Sub-Pages-Show-Only-Back]].
 3. **The fan screen stays open after a good draw** ([[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]]). The "One-point perspective" screen closes by itself, as the guides screen does. Task: [[TASK-0094-Fan-Screen-Closes-After-A-Good-Draw]].
 4. **"+ New layer" on a page that has no room** ([[ISS-0009-New-Layer-Offered-When-The-Page-Has-No-Room]]). A new layer takes the lowest free layer id of 1, 2 and 3. When none is free, the plugin offers no new layer and says why in a plain sentence. On such a page with no "Guides" layer, the fan screen shows a "Layer" row that starts on the layer the user is drawing on, and a tap opens the Layer page (Edwin, 2026-12-17, open question 2). Task: [[TASK-0095-New-Layer-Only-When-The-Page-Has-Room]].
-5. **A long leaning horizon line with one line across it gives no tilt** ([[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]]). Its lean tilts the horizon, as a small cross's does. This reverses Edwin's "Do not change the cross rule, mark for future" of 2026-12-15; on 2026-12-18 he chose to build it in this release (open question 4). Task: [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]].
+5. **A long leaning horizon line with one line across it gives no tilt** ([[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]]). Its lean tilts the horizon, as a small cross's does, when the bars cross within 20 degrees of a right angle. This reverses Edwin's "Do not change the cross rule, mark for future" of 2026-12-15; on 2026-12-18 he chose to build it in this release (open question 4). Task: [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]].
 6. **The tablet session** for the whole 2.0.0 build: the steps these fixes change, and the tag's look on the tablet, in the same session as the checks of FEAT-0010, FEAT-0009, FEAT-0008 and FEAT-0015. Task: [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
-7. **The lasso menu item says "Perspective guides".** With Composition Guides installed, whose lasso item is "Composition", "Draw guides" no longer says which guides it draws. Edwin decided on 2026-12-20 (cockpit card 1f3556911945) that the plugin keeps its name "Perspective Guides" and only the lasso item's label changes. The button id, 400, stays. Task: [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]].
+7. **The lasso menu item says "Perspective guides".** With Composition Guides installed, whose lasso item is "Composition", "Draw guides" no longer says which guides it draws. Edwin decided on 2026-12-20 (cockpit card 1f3556911945) that the plugin keeps its name "Perspective Guides" and only the lasso item's label changes. (The plugin was named Drawing Guides later, on 2026-12-22.) The button id, 400, stays. Task: [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]].
 8. **Draw stays off when no guide line would fit, before the tap.** Today the user can tap Draw, wait two or three seconds, and then read "No guide line fits inside the box" with nothing drawn. Edwin decided on 2026-12-20 that this is known in advance, so the user should not be allowed to draw. The guides screen finds the panel and cuts the guides when it opens, and again when a row that changes the result changes. While that runs, Draw is greyed out and the line above it shows the reading steps. When no line fits, a sentence says to select the marks again or change the ticks under "Panel edges". Draw then reuses what was found, so the draw itself is shorter. The same task checks that "Lines: Curved" greys out Draw for every case the draw would refuse. This task builds the early panel finding that [[FEAT-0018-Preview-Of-The-Guides-Before-Draw]] will reuse; FEAT-0018 stays after 2.0.0. Task: [[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]].
 
 Not in scope:
@@ -61,20 +62,39 @@ Not in scope:
 - Closed on 2026-12-18, with the evidence in each note, so they need no task: [[ISS-0001-Curved-Guides-For-Four-Point-And-Fish-Eye]] (built by [[FEAT-0003-Curved-Guides]]), [[ISS-0003-A-Draw-Stops-While-The-Tablet-Sleeps]] (the keep-awake request of TASK-0070), [[ISS-0005-What-The-Pen-Events-Deliver-Is-Not-Known]] (answered by supernote-event-probe) and [[ISS-0006-Composition-Guides-Plugin-For-Later]] (built in its own repo).
 
 ## Acceptance
-- On a Sketchbook page with an X drawn on "Main Layer" in the middle, guides drawn from three marks lower down run past the X up to the Sketchbook frame ([[TST-0003-Guides-From-Marks-On-Device]] step 10).
-- A closed square of straight lines inside the panel keeps the guides out when its layer is a panel-edge source, and has guides running through it when its layer is not.
-- A straight line that touches the panel's edge still splits the panel, and a closed shape of straight lines around the marks still becomes the panel (the decision of 2026-12-11 in [[FEAT-0006-Panels-Drawn-On-The-Page]], open question 1).
-- The "Layer" and "Panel edges" pages show ‹ at the left of the bar and no ✕. The main guides screen and the fan screen still show ✕.
-- After a good "Draw fan", the progress bar fills and the "One-point perspective" screen closes by itself. A failed draw, or a draw with "Old guides: Keep", keeps the screen open with its sentence.
-- On a page whose layer ids 1, 2 and 3 are all in use, the Layer page shows "+ New layer" greyed out with a sentence saying the page has no room for another layer. No draw on such a page shows the SDK's text "insertLayer failed: … (code 107)".
-- On such a page with no "Guides" layer, the fan screen shows a "Layer" row on the current layer. "Draw fan" draws the fan there, and "Old guides: Replace" removes only the plugin's guides on that layer, never the user's lines.
-- On a page that has layer ids 1 and 3 but not 2, a new layer gets id 2.
-- The ‹ on the Layer page is about as wide and as tall as the ✕ on the main guides screen, with strokes about as thick.
-- A one-point cross whose flatter bar is longer than 250 px and leans tilts the horizon by that lean.
-- `npm test` passes, and CI is green.
+- [x] On a Sketchbook page with an X drawn on "Main Layer" in the middle, guides drawn from three marks lower down run past the X up to the Sketchbook frame ([[TST-0003-Guides-From-Marks-On-Device]] step 10). (`draw.test.tsx`, "TST-0003.10". On the tablet on 2026-12-23, 1.2.30, guides ran through a cross on a comic page panel, not a Sketchbook page.)
+- [x] A closed square of straight lines at least 4 px wide inside the panel keeps the guides out when its layer is a panel-edge source, and has guides running through it when its layer is not. (`draw.test.tsx`, the "Edwin 2026-12-17" cases. The tablet showed the first half on 2026-12-23: a closed square kept the guides out.)
+- [x] A straight line at least 4 px wide that touches the panel's edge still splits the panel, and a closed shape of such lines around the marks still becomes the panel. The width was added on 2026-12-24: thinner dark lines are ignored since [[TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders]] (the decision of 2026-12-11 in [[FEAT-0006-Panels-Drawn-On-The-Page]], open question 1). (`__tests__/pixels.test.ts`; not looked at on the tablet.)
+- [x] The "Layer" and "Panel edges" pages show ‹ at the left of the bar and no ✕. Narrowed on 2026-12-24: the second sentence, that the main screens still show ✕, was replaced by "Cancel" in [[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]. (`__tests__/device-checks/screen.test.tsx` and `__tests__/perspectiveLook.test.tsx`; not looked at on the tablet.)
+- [x] After a good "Draw fan", the progress bar fills and the "One-point perspective" screen closes by itself. A failed draw keeps the screen open with its sentence. Narrowed on 2026-12-24: a draw with "Old guides: Keep" closes too since TASK-0117. (`draw.test.tsx`, "TST-0005.30"; not looked at on the tablet.)
+- [x] On a page whose layer ids 1, 2 and 3 are all in use, the Layer page shows "+ New layer" greyed out with a sentence saying the page has no room for another layer. No draw on such a page shows the SDK's text "insertLayer failed: … (code 107)". (`screen.test.tsx`, "TST-0005.18 (step 28)", and `draw.test.tsx`, "TST-0005.28"; not looked at on the tablet.)
+- [x] On such a page with no "Guides" layer, the fan screen shows a "Layer" row on the current layer. "Draw fan" draws the fan there, and "Old guides: Replace" removes only the plugin's guides on that layer, never the user's lines. (`screen.test.tsx`, "TST-0005.29", and the fan tests of TASK-0095 in `draw.test.tsx`; not looked at on the tablet.)
+- [x] On a page that has layer ids 1 and 3 but not 2, a new layer gets id 2. (`draw.test.tsx`, "TST-0005.28 (step 28, computer part)"; not looked at on the tablet.)
+- [~] The ‹ on the Layer page is about as wide and as tall as the ✕ on the main guides screen, with strokes about as thick. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). The ✕ is gone. Computer test: the ‹ shape test in `__tests__/look.test.tsx`.
+- [x] A one-point cross whose flatter bar is longer than 250 px and leans tilts the horizon by that lean, when its two bars cross within 20 degrees of a right angle and the flatter bar leans at most 30 degrees (narrowed on 2026-12-24: outside these limits the cross gives no tilt). (`__tests__/marks.test.ts`; not looked at on the tablet.)
+- [x] `npm test` passes. Narrowed on 2026-12-24 from "and CI is green": CI runs after a push, and Edwin has not asked for one. CI was last green on 2026-12-19, for the code up to TASK-0111.
+
+## Review
+
+Round 1, 2026-12-24: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0013-r1. Combined verdict: **changes-requested**. The fixes hold: guides past an X, the back button, the full page, layer id 2 and the closing fan screen.
+
+| # | Refuted claim | Evidence | What was done |
+|---|---|---|---|
+| 1 | A closed square or a line keeps the guides out | Not when the line is thinner than 4 px (TASK-0119) | Criteria 2 and 3 name the width |
+| 2 | A long leaning bar tilts the horizon | Only when the bars cross within 20 degrees of a right angle | The criterion and scope item 5 say so |
+
+Also changed: scope item 7 says that the plugin was renamed later.
+
+Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0013-r2. Verdict: **changes-requested**. Finding 1 is fixed. Finding 2 was fixed in part: the criterion now named the 20 degrees, but not that a bar leaning more than 30 degrees gives no tilt. The author then added that limit, as the reviewer asked. No reviewer has checked that sentence. Whether this closes the review is Edwin's decision.
+
+Outcome, 2026-12-28: Edwin approved closing it on cockpit card 41f056e00346 ("Yes, close them"), without a further reviewer run. The sentence corrected after round two has been read by no reviewer. The `review_verdict` is Edwin's approval; the reviewer of round two returned `changes-requested`.
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
 ## Verification
-Not run yet. Each task names the computer tests it adds or changes. [[TASK-0096-Run-The-Fixes-On-The-Tablet]] names the tablet steps to rerun, and their results go to `docs/releases/ledgers/WORKING-supernote.json`.
+Closed on 2026-12-24 on computer tests, at Edwin's request. The tablet showed one of the fixes: guides run past a cross (ISS-0007). The rule that stays: ink that closes nothing off never stops the guides; a closed shape stops them only on a ticked layer or the template (Edwin, 2026-12-17 and 2026-12-23). The fan screen, a full page, the "Layer" page and the long leaning horizon were not looked at on the tablet.
+
+Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.
 
 ## Links
 - Plan, with the build order for all of 2.0.0: [[PLAN|plan/PLAN.md]]

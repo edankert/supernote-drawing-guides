@@ -2,23 +2,24 @@
 type: "[[feature]]"
 id: FEAT-0010
 title: "A Line width choice with every Supernote pen size, plus two thinner ones"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\"", "Edwin, 2026-12-16, in chat: \"In general I think we should introduce new pen sizes 0.05 and 0.075 instead and allow all the pen sizes to be specified for the guides line width.\"", "Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
 goal: "The guides screen and the fan screen let the user draw the guides at any Supernote pen size from 0.1 to 2.0, or at two thinner sizes, 0.05 and 0.075, and the plugin recognises its own lines by their tag instead of by the thinnest pen."
 requirements: []
 tasks: ["[[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]", "[[TASK-0079-Line-Width-Lists-Every-Pen-Size]]", "[[TASK-0080-Run-Line-Width-On-Device]]", "[[TASK-0113-Line-Width-Is-A-Drop-Down]]"]
+tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-24
+review_verdict: approved
+review_round: 2
 related: ["[[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]]", "[[TASK-0073-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0004-Guides-Screen-Redesign]]", "[[RISK-0005-Drawing-On-A-Users-Layer]]", "[[RISK-0003-New-SDK-Calls]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]"]
 ---
 
@@ -94,18 +95,35 @@ All are answered; Edwin's words are under "Decision record".
 4. **Which widths does the Line width choice offer?** Answered in chat on 2026-12-16: every pen size, with 0.05 and 0.075 added. This replaces Thin, Medium and Thick (100, 200, 300).
 
 ## Acceptance
-- The guides screen and the fan screen show a "Line width" row that reads "0.05" when the screen first opens. Tapping it opens a list of the fourteen sizes, 0.05 to 2.0, over the screen and in place, with a tick on the chosen one. No separate "Line width" page opens.
-- With 0.05 the guides look as in 1.2.0.
-- A guide drawn at a size from 0.1 to 2.0 is as wide on the page as a line drawn with the Supernote pen of that size, side by side.
-- 0.075 is visibly wider than 0.05 and thinner than 0.1.
-- With "Horizon: Thick" the horizon is one size wider than the lines, and at 2.0 the same width.
-- Drawing again with "Old guides: Replace" removes guides of any size drawn by this build, and removes untagged guides drawn by 1.2.0.
-- A lasso that holds marks and wide guides from an earlier draw reads only the marks.
-- A wide guide on a layer ticked under "Panel edges" does not split the panel.
-- A line of the user's in grey at any pen size from 0.1 up, with no tag, is read as a mark and is never removed by Replace.
+- [x] The guides screen and the fan screen show a "Line width" row that reads "0.05" when the screen first opens. Tapping it opens a list of the fourteen sizes, 0.05 to 2.0, over the screen and in place, with a tick on the chosen one. No separate "Line width" page opens. (`screen.test.tsx`, the TASK-0079 and TASK-0113 drop-down tests. On the tablet only the closed box was seen, on the Composition Guides screen.)
+- [x] With 0.05 the guides are as wide as in 1.2.0. The thick horizon is a little thinner than then, 1.5 px instead of 2 (narrowed on 2026-12-24; scope item 5 says so). (Lines: both are 100 pen units in the code; not compared on the tablet.)
+- [~] A guide drawn at a size from 0.1 to 2.0 is as wide on the page as a line drawn with the Supernote pen of that size, side by side. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing).
+- [~] 0.075 is visibly wider than 0.05 and thinner than 0.1. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Computer test: the pen-unit list in `__tests__/plan.test.ts`, which checks the numbers and not the look.
+- [x] With "Horizon: Thick" the horizon is one size wider than the lines, and at 2.0 the same width. (`__tests__/plan.test.ts`, the horizon width rule; not looked at on the tablet.)
+- [x] Drawing again with "Old guides: Replace" removes guides of any size drawn by this build, and removes untagged guides drawn by 1.2.0. (`__tests__/plan.test.ts` and `__tests__/device-checks/draw.test.tsx`; on 2026-12-20 a draw on the tablet, a build before 1.2.25, removed 57 untagged guides of an old version.)
+- [x] A lasso that holds marks and wide guides from an earlier draw reads only the marks. (TASK-0078, "a lasso that holds three marks and a tagged guide at 2304 units", in `draw.test.tsx`; not looked at on the tablet.)
+- [x] A wide guide on a layer ticked under "Panel edges" does not split the panel. (`__tests__/plan.test.ts`, tagged guides skipped as panel edges; not looked at on the tablet.)
+- [x] A line of the user's in grey at any pen size from 0.1 up, with no tag, is read as a mark and is never removed by Replace, on the guides screen and on the fan screen. One exception, which the README names: a line that the Supernote stores in the old guide pen, 100 or 200 units, counts as an old guide (narrowed on 2026-12-24). The fan screen follows since [[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]]. (`__tests__/plan.test.ts`, the old-guide pen rule at 144, 192 and 2304; not looked at on the tablet.)
+
+## Review
+
+Round 1, 2026-12-24: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0010-r1. Combined verdict: **changes-requested**. The sizes, the tag rules and the lasso hold; taking a guard away failed the tests that name it.
+
+| # | Refuted claim | Evidence | What was done |
+|---|---|---|---|
+| 1 | With 0.05 the guides look as in 1.2.0 | The thick horizon is 144 units now and was 200 | Criterion 2 reworded |
+| 2 | An untagged line of the user's is never removed by Replace | On the fan screen Replace emptied the whole "Guides" layer | Code changed in [[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]] |
+
+The README's warning about the thinnest pen stays: one line of the user's was read with a stored width of 200 (supernote-plugins-common REF-0001), which is the old thick horizon. Criterion 9 names it.
+
+Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0010-r2. Verdict: **approved**. Both findings are fixed. The reviewer put untagged grey lines of four widths on the layer, and all four stayed. With the fan taking everything on its layer again, 4 tests failed.
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
 ## Verification
-Not built yet. [[TST-0010-Line-Width-On-Device]] is the acceptance check; [[TST-0001-Geometry-Unit-Tests]] (`npm test`) covers the pure parts.
+Closed on 2026-12-24 on computer tests, at Edwin's request. [[TST-0010-Line-Width-On-Device]] was not run; its ledger entry is `excused`. No width but the default was drawn on the tablet in the logs since 1.2.30, so whether each size matches the Supernote pen of that size rests on the measured widths in ADR-0001.
+
+Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.
 
 ## Spec-ambiguity check (2026-12-16)
 - Terms: "pen size" is the number the Supernote's pen menu shows (0.1 to 2.0); the pen width the SDK takes is in units of 1/96 page pixel. ADR-0001 lists both for each size.

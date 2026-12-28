@@ -38,7 +38,7 @@ Shows that the guides screen draws fish-eye and four-point guides as smooth curv
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.30 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.42 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Page D uses the blank template, with no template lines. Page E uses a template with boxes, for example the comic template.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "A frame" is four straight lines whose ends meet at the corners. Each step that draws a frame uses a free part of page D.

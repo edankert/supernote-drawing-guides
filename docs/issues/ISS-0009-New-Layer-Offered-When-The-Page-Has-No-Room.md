@@ -2,11 +2,11 @@
 type: "[[issue]]"
 id: ISS-0009
 title: "The Layer page offers \"+ New layer\" when the page already has the most layers it can hold, and the draw then fails with a raw error"
-status: open
+status: fixed
 phase:
 owner: unassigned
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-24
 source: ["Edwin, 2026-12-17, during the release test of 1.2.0, TST-0005 step 28: \"it has 5 now (including the template) .. the error is on the screen, this needs to be highlighted as an issue and we should not allow to create more than allowed\""]
 reported_by: "user:edwin"
 question: ""
@@ -14,7 +14,7 @@ severity: medium
 component: "App.tsx (Layer page), src/supernote.ts (drawSegments)"
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[TASK-0030-Choose-Or-Name-The-Layer]]", "[[TST-0005-Redesigned-Guides-Screen-On-Device]]", "[[REL-0003-v1.2.0]]"]
-tests: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]"]
+tests: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]"]
 ---
 
 # The Layer page offers "+ New layer" when the page already has the most layers it can hold, and the draw then fails with a raw error
@@ -57,3 +57,6 @@ When the page already has three layers besides the Background Layer and Main Lay
   - Figure Guides and Layer Tools already offer no new layer on a full page. Each has a `freeLayerId` that picks the lowest free id of 1 to 3, a good model for the fix here. Each shows the SDK's raw text if `insertLayer` fails anyway: `supernote-figure-guides` ISS-0005 and `supernote-layer-tools` ISS-0002, both rated low.
   - The shared fact is in `../supernote-plugins-common/docs/reference/REF-0002-Layers.md`.
 - [ ] Whoever plans it: hide or grey out "+ New layer" when the page has layer ids 1, 2 and 3 in use, with a plain sentence why. Keep a plain-language fallback for a failed `insertLayer`. Update TST-0005 step 28 and its Expect line to the new behaviour.
+
+## Fixed (2026-12-24)
+"+ New layer" is greyed out on a full page and a new layer takes the lowest free id ([[TASK-0095-New-Layer-Only-When-The-Page-Has-Room]]), covered by "TST-0005.18 (step 28)" in `screen.test.tsx` and "TST-0005.28" in `draw.test.tsx`. The tablet did not show it: no full page was tried. Layer ids after a delete were not looked at on the tablet either.

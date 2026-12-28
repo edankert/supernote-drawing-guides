@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0092
 title: "Guides run past a straight line or an X inside the panel that closes nothing off"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-17
-updated: "2026-12-22"
+updated: 2026-12-24
 source: ["Edwin, 2026-12-17, release test of 1.2.0, TST-0003 step 10: \"I would have expected the lines to continue since there was no panel in the way.\"", "Edwin, 2026-12-17: \"Plan the fixes for the 1.3.0 release\"", "Edwin, 2026-12-17, cockpit card 99d4db789a1d: \"Stop at it ... Only for a closed shape which is in a layer which is marked as a layer which contains the panels to stop drawing at.\""]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "M"
@@ -52,7 +52,7 @@ Unchanged: dark freehand strokes are never walls, on any layer ([[FEAT-0006-Pane
 - [x] A new computer test in `__tests__/device-checks/draw.test.tsx`, named for TST-0003 step 10 (for example "TST-0003.10 (computer part): an X on Main Layer inside the template box does not stop the guides"): a template box, an X on Main Layer in the middle, three marks lower down; every vertical guide under the X reaches the box's top edge. It fails on today's code.
 - [x] A closed shape of straight lines around the marks still becomes the panel (FEAT-0006, open question 1): one test, in `pixels.test.ts` or `draw.test.tsx`.
 - [x] Edwin's rule, as computer tests in `__tests__/device-checks/draw.test.tsx` (TST-0013), each a template box with three marks low in it and a closed square of straight lines in its middle: (a) with "Panel edges: Main Layer" and the square on Main Layer, no guide enters the square; (b) with "Panel edges: Template only" and the square on Main Layer, the guides run through the square; (c) with "Panel edges: Main Layer" and the square on a second layer that is not chosen, the guides run through the square. Test (a) passes on today's code and must still pass; (b) and (c) pin what holds today.
-- [ ] The device log shows `panel: fill islands` with its time.
+- [~] The device log shows `panel: fill islands` with its time. Not looked for in the device log; left out on 2026-12-24 (Edwin asked for the minimum of testing). Computer test: the log-line test for TASK-0092 in `__tests__/device-checks/draw.test.tsx`. The effect was seen: on 2026-12-23 (1.2.30) the guides ran through a cross in a panel with no gap (screenshot over USB, not kept in the repo).
 - [x] [[TST-0003-Guides-From-Marks-On-Device]]: the computer-test row for step 10 in "Where each step is checked" names the new test. The Expect line for step 10 adds: "The guides run past the X of step 1 without a gap."
 - [x] `npm test`, `npx tsc --noEmit` and eslint pass.
 
@@ -83,3 +83,6 @@ The code was done on 2026-12-18; built into 1.2.6 for the 1.3.0 line (`npm run b
 - Readings chosen. The new box tests are in `draw.test.tsx` as the note says, with their own template picture (one box, built with `encodePng`), not the comic picture of `template.test.tsx`. "Three marks" is the step-10 trio: a nearly level line and two lines crossing it, low in the box. The vertical guides lean a little (about 37 px over 2000), so the tests find them by length and lean, not by an exact x. A vertical guide that leaves through the box's side wall is not counted as stopped short.
 - Not ticked: "The device log shows `panel: fill islands` with its time". The computer test proves the line is logged and its form; the tablet's own log (`adb logcat | rg PGTIME`) is read in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. On the tablet it must show `PGTIME panel: fill islands N ms` after `panel: flood fill`, with N near the flood fill's time or lower.
 - Tablet still owes ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]): TST-0003 step 10, where the bottom-quarter guides on page A must run past the X of step 1 without a gap; and TST-0007 steps 1 and 4, where a divider touching the box still splits it and a white cover still joins two boxes.
+
+## Handoff (2026-12-24)
+- Closed on the evidence that exists, at Edwin's request: "I want to do the minimum amount required to actually test this". Done. [[TST-0007-Drawn-Panels-On-Device]] has a ledger entry `excused`.

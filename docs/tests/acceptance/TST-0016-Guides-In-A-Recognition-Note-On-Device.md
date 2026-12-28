@@ -33,7 +33,7 @@ after: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]"]
 Shows on the tablet that Perspective Guides draws its guides in a real-time recognition note the way it does in a PDF, that the note does not turn the guides into text, whether the sticker route (one undo) works there, and what one tap on undo does afterwards.
 
 ## Setup
-A real-time recognition note with a few lines of handwriting that the note has already turned into text, and room on the page for marks. Drawing Guides 1.2.30 is installed. A USB cable for the device log is optional; the steps can be read without it.
+A real-time recognition note with a few lines of handwriting that the note has already turned into text, and room on the page for marks. Drawing Guides 1.2.42 is installed. A USB cable for the device log is optional; the steps can be read without it.
 
 ## Steps
 1. On a page of the recognition note, draw two small crosses on a horizon, lasso them and tap "Perspective guides".

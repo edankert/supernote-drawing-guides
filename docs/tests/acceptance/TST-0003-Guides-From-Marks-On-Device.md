@@ -38,7 +38,7 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
-- Drawing Guides 1.2.30 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
+- Drawing Guides 1.2.42 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
 - A standard note is open. Pages A, B and C use the blank template, with no template lines. For 2.0.0, page A is a page of a copy of Edwin's Sketchbook note instead, because step 10 failed there ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]). The frame of that template then counts as the edge of the page.
 - A PDF document with at least one blank page is on the tablet, for step 15.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
@@ -50,8 +50,8 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 1. On page A, draw a small X near the middle of the page. Lasso it and tap "Perspective guides".
 2. Tap "Draw".
 3. Open the Layers panel from the toolbar.
-4. Close the Layers panel and tap undo once.
-5. Tap redo once.
+4. Close the Layers panel and tap undo until the guides are gone.
+5. Tap redo until they are back.
 6. Open the Layers panel and hide the "Guides" layer.
 7. Show the "Guides" layer again.
 8. Delete the "Guides" layer.
@@ -71,7 +71,7 @@ Shows that straight-line marks give the right vanishing points and panels, and t
 - The screen says "Found 1 vanishing point." The rows are Old guides, Number of lines, Line colour, Horizon, Lines, Vertical lines, Floor grid, Panel edges and Layer, with the values listed under Setup.
 - A bar fills, then the screen closes. A fan runs from the X to the page edges, with vertical lines and a black horizon.
 - The panel lists a layer "Guides" above "Main Layer", and the guides are on "Guides".
-- Write down what one undo removes: one line, every guide, or something else.
+- All guides go at the same tap. Write down which tap it was.
 - What the undo removed comes back.
 - Every guide disappears, and the X stays.
 - Every guide comes back.

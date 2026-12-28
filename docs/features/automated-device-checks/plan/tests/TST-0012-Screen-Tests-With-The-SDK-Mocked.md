@@ -12,7 +12,7 @@ level: integration
 entrypoint: "__tests__/device-checks/screen.test.tsx"
 command: "npm test -- __tests__/device-checks/screen.test.tsx"
 last_verified: 2026-12-17
-covers: ["[[FEAT-0011-Automated-Device-Checks]]"]
+covers: ["[[FEAT-0011-Automated-Device-Checks]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"]
 issues: []
 tasks: ["[[TASK-0082-Screen-Tests-With-The-SDK-Mocked]]"]
 artifacts: []

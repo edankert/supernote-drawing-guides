@@ -49,22 +49,22 @@ counters:
   CHG:
     last_date: 0
   DES: 0
-  FEAT: 21
-  ISS: 12
+  FEAT: 23
+  ISS: 13
   PHASE: 0
   REQ: 0
   RISK: 11
   REL: 3
-  TASK: 132
-  TST: 22
+  TASK: 142
+  TST: 23
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
-  feature: "FEAT-0021"
-  task: TASK-0132
-  note: "Supernote's look is in all screens (FEAT-0021) and in build 1.2.30, which is in the tablet's MyStyle folder since 2026-12-23. Edwin's one tablet session runs on 1.2.30: Edwin walks docs/tests/acceptance/RELEASE-TEST.md from top to bottom. A page with guides of the version that is on the tablet now has to be made before 1.2.30 is installed; the first section says how. After the session: the ledger, the draw times, a new README picture, and what was found about the look goes to supernote-plugins-common before the other four plugins copy src/Look.tsx."
+  feature: "FEAT-0019"
+  task: TASK-0138
+  note: "A draw that makes the layer \"Guides\" puts the guides on it: Edwin saw both halves do so on the tablet on 2026-12-27 with build 1.2.42 (TASK-0138). On a page without panels, Composition Guides selects the whole page (TASK-0137), new in build 1.2.39. The help pages behind the ? under Draw are built (FEAT-0022, TASK-0135); Edwin reads them on the tablet (TASK-0136). Supernote's look is in all screens (FEAT-0021) and in build 1.2.39, which is in the tablet's MyStyle folder since 2026-12-23. Edwin's one tablet session runs on 1.2.39: Edwin walks docs/tests/acceptance/RELEASE-TEST.md from top to bottom. A page with guides of the version that is on the tablet now has to be made before 1.2.39 is installed; the first section says how. After the session: the ledger, the draw times, a new README picture, and what was found about the look goes to supernote-plugins-common before the other four plugins copy src/Look.tsx."
   issue: ""
   release: ""
 
@@ -77,7 +77,7 @@ items:
       title: "Perspective guides and composition guides are in one plugin, called Drawing Guides"
       status: doing
       owner: "user:edwin"
-      tasks: ["TASK-0120", "TASK-0121", "TASK-0122", "TASK-0123", "TASK-0124", "TASK-0129", "TASK-0130"]
+      tasks: ["TASK-0120", "TASK-0121", "TASK-0122", "TASK-0123", "TASK-0124", "TASK-0129", "TASK-0130", "TASK-0134", "TASK-0137", "TASK-0138"]
       tests: ["TST-0018", "TST-0019"]
       risks: ["RISK-0011"]
     FEAT-0001:
@@ -148,9 +148,9 @@ items:
     FEAT-0012:
       file: "docs/features/guide-line-tags/FEAT-0012-Guide-Lines-Carry-A-Tag.md"
       title: "Every guide line carries a tag that names its drawing and its part"
-      status: doing
+      status: done
       owner: "user:edwin"
-      tasks: ["TASK-0073"]
+      tasks: ["TASK-0073", "TASK-0141"]
     FEAT-0014:
       file: "docs/features/multiple-fish-eyes/FEAT-0014-Multiple-Fish-Eyes-In-One-Drawing.md"
       title: "Several fish-eyes in one drawing, as in Rembert Montaldo's \"infinite fisheye loop\" (later)"
@@ -159,8 +159,8 @@ items:
       owner: "user:edwin"
     FEAT-0017:
       file: "docs/features/more-below-bar/FEAT-0017-More-Below-Bar-Leaves-Rows-Readable.md"
-      title: "The \"▼ More below\" bar sits under the list's last visible row instead of over a row's text"
-      status: doing
+      title: "The \"▼ More below\" bar has a place of its own at the foot of a list, and covers no row at the end of it"
+      status: done
       owner: "user:edwin"
       tasks: ["TASK-0112"]
       tests: ["TST-0005"]
@@ -175,7 +175,7 @@ items:
       title: "Undo a drawing with one tap"
       status: doing
       owner: "user:edwin"
-      tasks: ["TASK-0107", "TASK-0108", "TASK-0109", "TASK-0110", "TASK-0114", "TASK-0117"]
+      tasks: ["TASK-0107", "TASK-0108", "TASK-0109", "TASK-0110", "TASK-0114", "TASK-0117", "TASK-0139"]
       tests: ["TST-0017"]
     FEAT-0016:
       file: "docs/features/panel-found-in-about-a-second/FEAT-0016-Panel-Found-In-About-A-Second.md"
@@ -187,14 +187,14 @@ items:
     FEAT-0009:
       file: "docs/features/panel-edges-from-several-layers/FEAT-0009-Panel-Edges-From-Several-Layers.md"
       title: "Panel edges from several layers, with the template as one choice that can be left out"
-      status: doing
+      status: done
       owner: "user:edwin"
-      tasks: ["TASK-0074", "TASK-0075", "TASK-0076", "TASK-0077", "TASK-0118", "TASK-0119"]
+      tasks: ["TASK-0074", "TASK-0075", "TASK-0076", "TASK-0077", "TASK-0118", "TASK-0119", "TASK-0140"]
       risks: ["RISK-0008", "RISK-0010"]
     FEAT-0010:
       file: "docs/features/line-width/FEAT-0010-Line-Width.md"
       title: "A Line width choice with every Supernote pen size, plus two thinner ones"
-      status: doing
+      status: done
       owner: "user:edwin"
       tasks: ["TASK-0078", "TASK-0079", "TASK-0080", "TASK-0113"]
       risks: ["RISK-0003", "RISK-0005"]
@@ -209,7 +209,7 @@ items:
     FEAT-0013:
       file: "docs/features/fixes-from-the-1-2-0-release-test/FEAT-0013-Fixes-From-The-1-2-0-Release-Test.md"
       title: "Fixes from the 1.2.0 release test: guides past a lone line, one back button, no new layer on a full page, a fan screen that closes"
-      status: doing
+      status: done
       owner: "user:edwin"
       tasks: ["TASK-0092", "TASK-0093", "TASK-0094", "TASK-0095", "TASK-0096", "TASK-0111", "TASK-0115", "TASK-0116"]
       tests: ["TST-0003", "TST-0005"]
@@ -217,8 +217,8 @@ items:
       risks: ["RISK-0008"]
     FEAT-0020:
       file: "docs/features/guides-as-pen-strokes/FEAT-0020-Guides-Drawn-As-Pen-Strokes.md"
-      title: "Guides are drawn as pen strokes, so a draw takes less than half the time"
-      status: doing
+      title: "Guides are drawn as pen strokes, which the Supernote writes in less than half the time"
+      status: done
       owner: "user:edwin"
       tasks: ["TASK-0125", "TASK-0126", "TASK-0127", "TASK-0128"]
       tests: ["TST-0021"]
@@ -226,19 +226,71 @@ items:
     FEAT-0021:
       file: "docs/features/supernotes-look/FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin.md"
       title: "The screens look like Supernote's own plugin, with Cancel and Draw in the title bar"
+      status: done
+      owner: "user:edwin"
+      tasks: ["TASK-0131", "TASK-0132", "TASK-0133", "TASK-0142"]
+      tests: ["TST-0022"]
+    FEAT-0022:
+      file: "docs/features/help-page/FEAT-0022-A-Help-Page-Behind-A-Question-Mark.md"
+      title: "A question mark under \"Draw\" opens a help page"
       status: doing
       owner: "user:edwin"
-      tasks: ["TASK-0131", "TASK-0132"]
-      tests: ["TST-0022"]
+      tasks: ["TASK-0135", "TASK-0136"]
+      tests: ["TST-0023"]
+    FEAT-0023:
+      file: "docs/features/composition-guides-as-a-sticker/FEAT-0023-Composition-Guides-As-A-Sticker.md"
+      title: "Composition guides that can be moved and resized like a sticker (possible, after 2.0.0)"
+      status: backlog
+      owner: "user:edwin"
   tasks:
+    TASK-0140:
+      file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked.md
+      status: done
+      parent: FEAT-0009
+    TASK-0141:
+      file: docs/features/guide-line-tags/plan/tasks/TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides.md
+      status: done
+      parent: FEAT-0012
+    TASK-0142:
+      file: docs/features/supernotes-look/plan/tasks/TASK-0142-No-Page-Opens-While-A-Draw-Runs.md
+      status: done
+      parent: FEAT-0021
+    TASK-0139:
+      file: docs/features/undo-a-drawing/plan/tasks/TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes.md
+      status: doing
+      parent: FEAT-0015
+    TASK-0138:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw.md
+      status: doing
+      parent: FEAT-0019
+    TASK-0137:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels.md
+      status: doing
+      parent: FEAT-0019
+    TASK-0135:
+      file: docs/features/help-page/plan/tasks/TASK-0135-The-Question-Mark-And-The-Two-Help-Pages.md
+      status: doing
+      parent: FEAT-0022
+    TASK-0136:
+      file: docs/features/help-page/plan/tasks/TASK-0136-The-Help-Pages-Run-On-The-Tablet.md
+      status: doing
+      parent: FEAT-0022
+    TASK-0134:
+      file: docs/features/drawing-guides/plan/tasks/TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture.md
+      status: doing
+      parent: FEAT-0019
+    TASK-0133:
+      file: docs/features/supernotes-look/plan/tasks/TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude.md
+      status: done
+      parent: FEAT-0021
     TASK-0132:
       file: docs/features/supernotes-look/plan/tasks/TASK-0132-The-New-Look-Runs-On-The-Tablet.md
-      status: doing
+      status: done
       parent: FEAT-0021
       depends: [TASK-0131]
     TASK-0131:
       file: docs/features/supernotes-look/plan/tasks/TASK-0131-The-Screens-Take-Over-Supernotes-Look.md
-      status: doing
+      status: done
       parent: FEAT-0021
       blocks: [TASK-0132]
     TASK-0130:
@@ -251,23 +303,23 @@ items:
       parent: FEAT-0019
     TASK-0128:
       file: docs/features/guides-as-pen-strokes/plan/tasks/TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet.md
-      status: doing
+      status: done
       parent: FEAT-0020
       depends: [TASK-0125, TASK-0126, TASK-0127]
     TASK-0127:
       file: docs/features/guides-as-pen-strokes/plan/tasks/TASK-0127-Curved-Guides-Get-Enough-Points.md
-      status: doing
+      status: done
       parent: FEAT-0020
       blocks: [TASK-0128]
     TASK-0126:
       file: docs/features/guides-as-pen-strokes/plan/tasks/TASK-0126-Composition-Guides-Are-Drawn-As-Pen-Strokes.md
-      status: doing
+      status: done
       parent: FEAT-0020
       depends: [TASK-0125]
       blocks: [TASK-0128]
     TASK-0125:
       file: docs/features/guides-as-pen-strokes/plan/tasks/TASK-0125-Perspective-Guides-Are-Drawn-As-Pen-Strokes.md
-      status: doing
+      status: done
       parent: FEAT-0020
       blocks: [TASK-0126, TASK-0128]
     TASK-0124:
@@ -298,11 +350,11 @@ items:
       blocks: [TASK-0096]
     TASK-0119:
       file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders.md
-      status: doing
+      status: done
       parent: FEAT-0009
     TASK-0118:
       file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0118-Thin-Template-Lines-Are-Not-Panel-Borders.md
-      status: doing
+      status: done
       parent: FEAT-0009
     TASK-0117:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File.md
@@ -312,13 +364,13 @@ items:
       blocks: [TASK-0096]
     TASK-0116:
       file: docs/features/fixes-from-the-1-2-0-release-test/plan/tasks/TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit.md
-      status: doing
+      status: done
       parent: FEAT-0013
       depends: [TASK-0113, TASK-0114]
       blocks: [TASK-0096]
     TASK-0115:
       file: docs/features/fixes-from-the-1-2-0-release-test/plan/tasks/TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides.md
-      status: doing
+      status: done
       parent: FEAT-0013
       blocks: [TASK-0096]
     TASK-0114:
@@ -327,12 +379,12 @@ items:
       parent: FEAT-0015
     TASK-0113:
       file: docs/features/line-width/plan/tasks/TASK-0113-Line-Width-Is-A-Drop-Down.md
-      status: doing
+      status: done
       parent: FEAT-0010
       depends: [TASK-0079, TASK-0112]
     TASK-0112:
       file: docs/features/more-below-bar/plan/tasks/TASK-0112-More-Below-Bar-Follows-The-Shared-Rule.md
-      status: doing
+      status: done
       parent: FEAT-0017
     TASK-0111:
       file: docs/features/fixes-from-the-1-2-0-release-test/plan/tasks/TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt.md
@@ -403,7 +455,7 @@ items:
       parent: FEAT-0016
     TASK-0096:
       file: docs/features/fixes-from-the-1-2-0-release-test/plan/tasks/TASK-0096-Run-The-Fixes-On-The-Tablet.md
-      status: backlog
+      status: done
       parent: FEAT-0013
       depends: [TASK-0092, TASK-0093, TASK-0094, TASK-0095, TASK-0073, TASK-0079, TASK-0075, TASK-0076, TASK-0112, TASK-0113]
     TASK-0095:
@@ -421,7 +473,7 @@ items:
       parent: FEAT-0013
     TASK-0092:
       file: docs/features/fixes-from-the-1-2-0-release-test/plan/tasks/TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides.md
-      status: doing
+      status: done
       parent: FEAT-0013
     TASK-0091:
       file: docs/features/guides-screen-redesign/plan/tasks/TASK-0091-Test-A-Short-Insert-Keeps-The-Screen-Open.md
@@ -470,12 +522,12 @@ items:
       parent: FEAT-0011
     TASK-0080:
       file: docs/features/line-width/plan/tasks/TASK-0080-Run-Line-Width-On-Device.md
-      status: backlog
+      status: done
       parent: FEAT-0010
       depends: [TASK-0079, TASK-0113]
     TASK-0079:
       file: docs/features/line-width/plan/tasks/TASK-0079-Line-Width-Lists-Every-Pen-Size.md
-      status: doing
+      status: done
       parent: FEAT-0010
       depends: [TASK-0073, TASK-0078, TASK-0095]
     TASK-0078:
@@ -485,12 +537,12 @@ items:
       depends: [TASK-0073]
     TASK-0077:
       file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device.md
-      status: backlog
+      status: done
       parent: FEAT-0009
       depends: [TASK-0075, TASK-0076]
     TASK-0076:
       file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0076-Panel-Edges-Page-With-Ticks.md
-      status: doing
+      status: done
       parent: FEAT-0009
       depends: [TASK-0074, TASK-0093]
     TASK-0075:
@@ -782,7 +834,7 @@ items:
     ISS-0004:
       file: "docs/issues/ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt.md"
       title: "A long leaning horizon line with one line across it gives no tilt"
-      status: open
+      status: fixed
       severity: low
       component: "src/marks.ts"
       features: ["FEAT-0007", "FEAT-0013"]
@@ -803,35 +855,35 @@ items:
     ISS-0007:
       file: "docs/issues/ISS-0007-Guides-Stop-At-A-Lone-Straight-Line-Inside-The-Panel.md"
       title: "Guides stop at a lone straight line inside the panel, though it closes nothing off"
-      status: open
+      status: fixed
       severity: medium
       component: "src/pixels.ts, src/supernote.ts, App.tsx"
       features: ["FEAT-0006", "FEAT-0013"]
     ISS-0008:
       file: "docs/issues/ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back.md"
       title: "The Layer and Panel edges pages show a ✕ next to the ‹, where only ‹ should show"
-      status: open
+      status: fixed
       severity: low
       component: "App.tsx"
       features: ["FEAT-0004", "FEAT-0013"]
     ISS-0009:
       file: "docs/issues/ISS-0009-New-Layer-Offered-When-The-Page-Has-No-Room.md"
       title: "The Layer page offers \"+ New layer\" when the page already has the most layers it can hold, and the draw then fails with a raw error"
-      status: open
+      status: fixed
       severity: medium
       component: "App.tsx, src/supernote.ts"
       features: ["FEAT-0004", "FEAT-0013"]
     ISS-0010:
       file: "docs/issues/ISS-0010-Fan-Screen-Stays-Open-After-A-Draw.md"
       title: "The \"One-point perspective\" screen stays open after a good draw, so you have to close it yourself"
-      status: open
+      status: fixed
       severity: low
       component: "App.tsx, src/plan.ts"
       features: ["FEAT-0004", "FEAT-0013"]
     ISS-0011:
       file: "docs/issues/ISS-0011-Back-Button-Smaller-Than-Close-And-System-Back.md"
       title: "The back button ‹ in the title bar is much smaller than ✕ and the Supernote's own back icon"
-      status: open
+      status: fixed
       severity: low
       component: "App.tsx"
       features: ["FEAT-0004", "FEAT-0013"]
@@ -1013,16 +1065,16 @@ items:
 
 metrics:
   counts:
-    features_total: 21
-    features_done: 9
+    features_total: 23
+    features_done: 16
     phases_total: 1
     phases_done: 0
-    tasks_total: 132
-    tasks_done: 91
+    tasks_total: 142
+    tasks_done: 113
     tests_total: 4
     tests_passing: 0
     tests_failing: 0
-    issues_open: 7
+    issues_open: 1
     issues_triage: 0
     risks_open: 10
     releases_total: 3

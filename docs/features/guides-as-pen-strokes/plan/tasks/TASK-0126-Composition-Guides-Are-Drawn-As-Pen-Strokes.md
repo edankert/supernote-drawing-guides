@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0126
 title: "Composition guides are drawn as pen strokes"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
 parent: "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"
 effort: "M"
@@ -65,3 +65,5 @@ The composition guides now reach the page as pen strokes, and Replace, Clear and
 - The read for the panels stops with its error in that case, as it already did for the user's white strokes.
 - `preview.test.ts` has no guides read from the note, so it got no pen-stroke case. The cases for the buttons and the white paint are in `panelSettings.test.ts`.
 
+## Handoff (2026-12-24)
+- Done: the code and its computer tests are finished. On the tablet, pen-stroke guides were drawn, replaced and cleared on 2026-12-23 (1.2.30); what was not looked at is in [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]], "Verification".

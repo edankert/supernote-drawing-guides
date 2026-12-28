@@ -2,18 +2,18 @@
 type: "[[issue]]"
 id: ISS-0004
 title: "A long leaning horizon line with one line across it gives no tilt"
-status: open
+status: fixed
 phase:
 owner: user:edwin
 created: 2026-12-15
-updated: 2026-12-18
+updated: 2026-12-24
 source: ["Edwin, 2026-12-15: \"Why is there a limit at all? I would have expected to be able to draw a line all the way across and its tilt would still be recognised as the horizon tilt?\"", "Edwin, 2026-12-15: \"Do not change the cross rule, mark for future.\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\"", "Edwin, 2026-12-18, cockpit card 54e942c19747: \"Build it in 1.3.0\""]
 reported_by: "user:edwin"
 severity: low
 component: "src/marks.ts"
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 related: ["[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]", "[[TASK-0055-Tilted-Horizon-From-The-Flatter-Bar-Of-A-Cross]]", "[[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]]"]
-tests: []
+tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 ---
 
 # A long leaning horizon line with one line across it gives no tilt
@@ -46,3 +46,6 @@ The 250 px limit keeps small crosses (one point each) apart from long lines, whi
 - [x] The rule suggested on 2026-12-15, agreed by Edwin on 2026-12-18 ("Build it in 1.3.0", cockpit card 54e942c19747): two lines that cross within both lengths at roughly right angles (within about 20 degrees of square) count as a "+" at any length, and the flatter one sets the tilt. It applies only when exactly two lines are left after boxes and small crosses, so a horizon with two or more lines across it still reads as two points. Small crosses keep the 250 px limit. Two lines meeting at a sharp angle, such as two road edges, still give no tilt.
 - [x] Plan a task: [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]], in 1.3.0 (Edwin, 2026-12-18).
 - [ ] Build the rule: [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]].
+
+## Fixed (2026-12-24)
+The rule is built in `src/marks.ts` ([[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]]) and covered by the leaning "+" tests in `__tests__/marks.test.ts`. The tablet did not show it: no long leaning horizon was drawn there. The one unticked box under Next Actions, "Build the rule", is done by that task.

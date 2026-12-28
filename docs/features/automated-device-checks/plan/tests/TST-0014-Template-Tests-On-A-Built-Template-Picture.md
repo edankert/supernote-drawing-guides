@@ -12,7 +12,7 @@ level: integration
 entrypoint: "__tests__/device-checks/template.test.tsx"
 command: "npm test -- __tests__/device-checks/template.test.tsx"
 last_verified: 2026-12-17
-covers: ["[[FEAT-0011-Automated-Device-Checks]]"]
+covers: ["[[FEAT-0011-Automated-Device-Checks]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"]
 issues: []
 tasks: ["[[TASK-0088-Template-Tests-On-A-Built-Template-Picture]]"]
 artifacts: []

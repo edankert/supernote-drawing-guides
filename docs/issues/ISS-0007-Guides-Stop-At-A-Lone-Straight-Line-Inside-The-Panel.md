@@ -2,11 +2,11 @@
 type: "[[issue]]"
 id: ISS-0007
 title: "Guides stop at a lone straight line inside the panel, though it closes nothing off"
-status: open
+status: fixed
 phase:
 owner: unassigned
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-24
 source: ["Edwin, 2026-12-17, during the release test of 1.2.0, step 8 (TST-0003.10): \"Can you check the current screen, it tried to satisfy TST-0003 Step 10 ...\" and \"I would have expected the lines to continue since there was no panel in the way.\"", "Edwin, 2026-12-17: \"Create an issue for this, do not fix.\""]
 reported_by: "user:edwin"
 question: ""
@@ -14,7 +14,7 @@ severity: medium
 component: "src/pixels.ts (applyPageStrokes, cutSegment), src/supernote.ts (prepareTemplateRegion), App.tsx (panel: cut guides)"
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 related: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[TASK-0040-Panel-Edges-From-The-Page]]", "[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0007-Drawn-Panels-On-Device]]", "[[REL-0003-v1.2.0]]"]
-tests: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
+tests: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]"]
 ---
 
 # Guides stop at a lone straight line inside the panel, though it closes nothing off
@@ -53,3 +53,6 @@ The vertical lines under the X's crossbar, and the fan lines that reach it, star
 - [ ] Not fixed now, by Edwin's decision ("do not fix"). Later the same day he answered an older cockpit card (422d2acaab6b) with "Fix now" and the comment "I thought we already created an issue for this?". The two answers disagree, so the agent asked again before changing any code. On card d06d2a716694 Edwin settled it: "Do not fix". ISS-0007 stays open for a later release. When it is planned, a task under [[FEAT-0006-Panels-Drawn-On-The-Page]] or a new feature takes it.
 - [x] How far the fix goes, decided by Edwin on 2026-12-17 (cockpit card 99d4db789a1d): ink that closes nothing off never stops the guides; a closed shape still does, but only on a layer chosen under "Panel edges" or in the template. So the issue's first idea, filling every hole, is not built. The fix fills only ink that encloses nothing ([[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]], "Which ink can stop the guides").
 - [ ] The step 8 result in the release test is Edwin's to record. The check's wording does not mention this case.
+
+## Fixed (2026-12-24)
+Guides run past a line that closes nothing off ([[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]]), covered by the TST-0003.10 computer tests in `__tests__/device-checks/draw.test.tsx`. The tablet showed it on 2026-12-23 11:20 (1.2.30): the guides run through a cross in a panel with no gap (screenshot over USB, not kept in the repo).

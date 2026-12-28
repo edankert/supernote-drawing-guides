@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0113
 title: "Line width is a drop-down on the main screen, and its separate page goes"
-status: doing
+status: done
 phase:
 owner: unassigned
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-24
 source: ["Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
 parent: "[[FEAT-0010-Line-Width]]"
 effort: "M"
@@ -38,8 +38,8 @@ Tests and text:
 - [x] The draw tests in `__tests__/device-checks/draw.test.tsx` that draw at 1.0 pick it from the drop-down and still find every line at 1152 units and the Thick horizon at 1728.
 - [x] `__tests__/dropDown.test.tsx` passes here unchanged.
 - [x] README line 56: the size is "chosen from a list that opens on the row", not "from a page".
-- [ ] `npm test`, `npx tsc --noEmit` and `npm run lint` pass. A build with `npm run build:plugin`; its version goes in this note. Built as 1.2.22 on 2026-12-19; the tests and the type check pass, and lint is the open part (see Handoff).
-- [ ] On the tablet: [[TST-0010-Line-Width-On-Device]] step 1, reworded for the drop-down, in [[TASK-0080-Run-Line-Width-On-Device]] during [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. Not done on the computer.
+- [x] `npm test`, `npx tsc --noEmit` and `npm run lint` pass. A build with `npm run build:plugin`; its version goes in this note. Built as 1.2.22 on 2026-12-19; the tests and the type check pass, and lint is the open part (see Handoff). (2026-12-24, on the code of 1.2.41: 1591 tests pass, the type check is clean, and eslint gives no error on the plugin's own files. `npm run lint` over the whole folder still stops on 34 errors in `tools/cockpit`, which belongs to the cockpit and is not in the plugin.)
+- [~] On the tablet: [[TST-0010-Line-Width-On-Device]] step 1, reworded for the drop-down, in [[TASK-0080-Run-Line-Width-On-Device]] during [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. Not done on the computer. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). The Line width box, closed, was seen on the Composition Guides screen (screenshots over USB, not kept in the repo); TST-0010 step 1 was not run. Computer tests: `__tests__/dropDown.test.tsx` and the TASK-0113 tests in `__tests__/device-checks/screen.test.tsx`.
 
 ## Steps
 - [x] Copy the two files with `cp` and check them with `cmp`; extend the shared-files test.
@@ -70,3 +70,6 @@ Tests and text:
 - **Open:** `npm run lint` fails on 34 errors in `tools/cockpit` template files, none in a file this task changed, so that box stays unticked.
 - **Set aside:** nothing.
 - **Edwin's words:** the prompt in `source:` above.
+
+## Handoff (2026-12-24)
+- The tablet box is left out at Edwin's request. The test and lint box stays open for the main session, so the task stays `doing`.

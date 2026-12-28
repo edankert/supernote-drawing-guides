@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0116
 title: "The guides screen finds the panel when it opens, and keeps Draw off when no guide line would fit or Curved cannot draw"
-status: doing
+status: done
 phase:
 owner: unassigned
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-20, on the sentence \"No guide line fits inside the box\": \"we know in advance we should ask the person to redo the selection or change the panel layers etc. and not allow the user to draw\"", "Edwin, 2026-12-20, on the sentence \"Curved guides need one point…\" (CURVED_NEEDS_MESSAGE): \"We know this in advance we should not allow the user to draw\"", "Edwin, 2026-12-20, on the full-page sentence (PAGE_FULL_MESSAGE, fixed by TASK-0095): \"okay\""]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "L"
@@ -93,7 +93,7 @@ Acceptance check notes, steps and expected results rewritten to match:
 - [x] One new tablet step in TST-0005 for the "No guide line fits" case, using the page set-up the computer test found. If no set-up a person can draw on the tablet gives that case, say so in TST-0005 and leave the case to the computer test.
 
 Tablet (in the session of [[TASK-0096-Run-The-Fixes-On-The-Tablet]]):
-- [ ] Edwin, on a page with a template box he has not used since the plugin started: draw an X in the box, lasso it and tap "Perspective guides". "Reading the template" shows with its bar and Draw is greyed out for about two seconds, then Draw turns on. Tap Draw: the guides fill the box, and the draw takes about two seconds less than on 1.2.24. If the new TST-0005 step for "No guide line fits" exists, run it too: the sentence shows before any tap and Draw stays greyed out.
+- [~] Edwin, on a page with a template box he has not used since the plugin started: draw an X in the box, lasso it and tap "Perspective guides". "Reading the template" shows with its bar and Draw is greyed out for about two seconds, then Draw turns on. Tap Draw: the guides fill the box, and the draw takes about two seconds less than on 1.2.24. If the new TST-0005 step for "No guide line fits" exists, run it too: the sentence shows before any tap and Draw stays greyed out. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Computer tests: the TASK-0116 tests in `__tests__/device-checks/draw.test.tsx` and `__tests__/device-checks/template.test.tsx`.
 
 ## Outcome
 Implemented on 2026-12-20; the tablet box waits for [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
@@ -150,3 +150,6 @@ These do not block the work; each has a default the implementer builds.
 ### Handoff update (2026-12-22, the plugin is now Drawing Guides)
 - **Done:** build 1.2.26, `DrawingGuides.snplg`, is in the tablet's `MyStyle` folder. It holds this task's work.
 - **Next:** Edwin installs 1.2.29, which replaced 1.2.26 to 1.2.28, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until its unticked tablet box is checked.
+
+## Handoff (2026-12-24)
+- Closed on the evidence that exists, at Edwin's request: "I want to do the minimum amount required to actually test this". Done.

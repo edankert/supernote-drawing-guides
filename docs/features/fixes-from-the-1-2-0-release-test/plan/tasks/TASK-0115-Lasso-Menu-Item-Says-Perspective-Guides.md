@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0115
 title: "The lasso menu item says \"Perspective guides\" instead of \"Draw guides\", so it is clear which plugin's guides it draws"
-status: doing
+status: done
 phase:
 owner: unassigned
 created: 2026-12-20
-updated: "2026-12-20"
+updated: 2026-12-24
 source: ["Edwin, 2026-12-20: \"do we need to change the name now we also have composition guides?\"", "Edwin, 2026-12-20, cockpit card 1f3556911945: \"Keep name, rename lasso item: Stay \"Perspective Guides\"; the lasso menu item \"Draw guides\" becomes \"Perspective guides\" (recommended).\""]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "S"
@@ -72,7 +72,7 @@ Acceptance check notes under `docs/tests/acceptance/`. In each, the `entrypoint:
 Checks:
 - [x] `rg -n "Draw guides" index.js PluginConfig.json README.md LLM_BRIEF.md docs/ARCHITECTURE.md docs/GLOSSARY.md src __tests__ test-support` finds only the uses kept on purpose above (the README heading and the two test names).
 - [x] `npm test`, `npx tsc --noEmit` and eslint on the changed files pass.
-- [ ] Built with `npm run build:plugin` and checked on the tablet in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. With marks lassoed, the "⋯" list shows "Perspective guides" with the box icon, the whole label fits, and a tap opens the guides screen. The plugin's page in Settings shows the new `desc` in full.
+- [~] Built with `npm run build:plugin` and checked on the tablet in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. With marks lassoed, the "⋯" list shows "Perspective guides" with the box icon, the whole label fits, and a tap opens the guides screen. The plugin's page in Settings shows the new `desc` in full. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). The plugin page on the tablet showed "Drawing Guides" with its description on 2026-12-23 13:23; the lasso menu label was not looked at. Computer test: `__tests__/device-checks/buttons.test.tsx`.
 
 ## Outcome
 - 2026-12-20: the lasso button registered in `index.js` is now named "Perspective guides". Its id is still `BUTTON_GUIDES` (400). Every place listed above that tells the reader to tap the menu item now says "Perspective guides": `PluginConfig.json` `desc`, `README.md` (lines 3, 12, 14 alt text, 16, 49), `LLM_BRIEF.md`, `docs/ARCHITECTURE.md`, `docs/GLOSSARY.md`, the comments in `src/supernote.ts` and `__tests__/device-checks/screen.test.tsx`, and the entrypoint lines and tap steps of the eleven acceptance notes. `src/tag.ts` now says a drawing is made "on a draw from the guides screen or "Draw fan"". In TST-0016 step 2 the screen's button is now called "Draw".
@@ -110,3 +110,6 @@ These notes record what happened before the rename, so their words stay: the run
 > → Accept:
 > 1. How should a draw handle "N of M lines were not drawn" and "The guides may be in the wrong place"? → B: recover via the file: Reword both as device failures; when no selection comes after the second send, draw through the note's file so the guides arrive and the screen closes, with undo lost for that draw (recommended).
 > 2. Should the screen close by itself whenever the guides did reach the page (Keep, the undo sentence, old guides not removed, own layer not reopened, template not readable)? → Yes, drop the sentences: Close in all five cases; the sentences are no longer shown anywhere, only written to the device log (recommended).
+
+## Handoff (2026-12-24)
+- Closed on the evidence that exists, at Edwin's request: "I want to do the minimum amount required to actually test this". Done.

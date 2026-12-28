@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0127
 title: "Curved guides get enough points to look round"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
 parent: "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"
 effort: "M"
@@ -57,3 +57,6 @@ A curve gets as many points as keep its straight pieces within 0.25 px of the tr
 
 ## Outcome
 Arcs, bent spokes and the golden spiral now have as many points as keep their straight pieces within 0.25 px of the true curve. `curveSteps` in `src/guides.ts` holds the rule, and both halves use it. Not yet seen on the tablet ([[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]]).
+
+## Handoff (2026-12-24)
+- Done: the code and its computer tests are finished. On the tablet, pen-stroke guides were drawn, replaced and cleared on 2026-12-23 (1.2.30); what was not looked at is in [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]], "Verification".

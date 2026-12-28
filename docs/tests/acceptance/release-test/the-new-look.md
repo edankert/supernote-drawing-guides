@@ -11,18 +11,21 @@ requires:
   3: [1]
   4: [1]
   5: [1]
+  9: [8]
+  10: [8]
+  12: [11]
 setup_for:
   usb: all
   page: all
   bold: [1]
   messages: [1, 6, 7]
-related: ["[[TST-0022-Supernotes-Look-On-Device]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]"]
+related: ["[[TST-0022-Supernotes-Look-On-Device]]", "[[TST-0023-Help-Pages-On-Device]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]"]
 tags: [release-test, procedure]
 ---
 
 # Procedure — The new look
 
-The steps of TST-0022. They come right after the installation, because every later section uses these screens. The other four plugins copy this look once it is approved here.
+The steps of TST-0022 and TST-0023. They come right after the installation, because every later section uses these screens. The other four plugins copy this look once it is approved here.
 
 ## Setup
 
@@ -57,6 +60,21 @@ Start: page 1 of the copied note is open, and no plugin screen is.
 7. Tap "Composition guides", pick a panel, tap "Guides", tick two guides, tap ‹, and tap "Draw".
    - `TST-0022.7`
 
+### The help pages
+
+Start: page 1 of the copied note is open, and no plugin screen is.
+
+8. Tap "Perspective", set "Number of lines" to 48, and tap the "?" under "Draw Fan".
+   - `TST-0023.1`
+9. Read the whole page, down to its end.
+   - `TST-0023.2`
+10. Tap ‹, look at "Number of lines", and tap "Cancel".
+   - `TST-0023.3`
+11. Tap "Composition guides", tap a panel, and tap the "?" under "Draw".
+   - `TST-0023.4`
+12. Read the whole page, tap ‹, and tap "Cancel".
+   - `TST-0023.5`
+
 ## Not covered here
 
-Every step of TST-0022 is covered.
+Every step of TST-0022 and TST-0023 is covered.

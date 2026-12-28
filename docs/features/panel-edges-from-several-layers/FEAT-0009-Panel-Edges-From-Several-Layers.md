@@ -2,23 +2,24 @@
 type: "[[feature]]"
 id: FEAT-0009
 title: "Panel edges from several layers, with the template as one choice that can be left out"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-16
-updated: "2026-12-19"
+updated: 2026-12-28
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 goal: "The Panel edges page lets the user tick any number of the page's layers and the template, so the panel can come from lines on several layers, or from drawn lines alone with the template left out."
 requirements: []
-tasks: ["[[TASK-0074-Panel-Edge-Choices-Become-A-Set]]", "[[TASK-0075-Panel-Read-From-The-Ticked-Layers-In-Layer-Order]]", "[[TASK-0076-Panel-Edges-Page-With-Ticks]]", "[[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]]", "[[TASK-0118-Thin-Template-Lines-Are-Not-Panel-Borders]]", "[[TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders]]"]
+tasks: ["[[TASK-0074-Panel-Edge-Choices-Become-A-Set]]", "[[TASK-0075-Panel-Read-From-The-Ticked-Layers-In-Layer-Order]]", "[[TASK-0076-Panel-Edges-Page-With-Ticks]]", "[[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]]", "[[TASK-0118-Thin-Template-Lines-Are-Not-Panel-Borders]]", "[[TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders]]", "[[TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked]]"]
+tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]", "[[TST-0014-Template-Tests-On-A-Built-Template-Picture]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-24
+review_verdict: approved
+review_round: 2
 related: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[FEAT-0004-Guides-Screen-Redesign]]", "[[TASK-0043-Stop-At-Chooses-A-Layer]]", "[[RISK-0008-Panel-Found-From-The-Page-May-Be-Wrong-Or-Slow]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]]", "[[RISK-0010-Copied-Panel-Files-May-Change-In-Their-Own-Repos]]"]
 ---
 
@@ -44,19 +45,19 @@ In scope:
 2. **The template is one of the choices.** With "Background Layer" ticked the template's ink is the first set of walls, as today. With it unticked the template is not read at all, so the draw skips the "Reading the template" step and its 26 seconds. The walls then come from the ticked layers alone, and the page edges.
 3. **Nothing ticked means "None".** The guides cover the whole page and nothing is read, as "None" does today.
 4. **Layers apply in the order they are stacked.** The walls start from the template (when ticked), then each ticked layer from the bottom of the Layers panel to the top, and within one layer each stroke in drawing order (`numInPage`). A dark straight line adds a wall; a white stroke clears the walls under it, whether they came from the template, an earlier stroke on its own layer, or a lower layer. So white on Main Layer can cut a line on the template, but not a line on a layer above Main Layer. This is the page as it looks, and with one layer ticked it gives the same panel as today.
-5. **The row shows what is ticked on one line.** For example "Background Layer, Main Layer", "Main Layer, Sketch" or "None". When the names do not fit the value column, it shows the first and a count, such as "Background Layer + 2 layers". The row's one-line description is reworded to fit the new meaning.
+5. **The row shows what is ticked on one line.** For example "Background Layer, Main Layer", "Main Layer, Sketch" or "None". When the names do not fit the value column, it shows the first and a count, such as "Background Layer + 2". The row's one-line description is reworded to fit the new meaning.
 6. **The report names the sources.** The panel sentence (`panelSentence`) says "from the template and Main Layer, Sketch", or "from Main Layer" with the template left out.
 7. **The choice is remembered while the plugin runs**, as today: the template tick, and the ticked layers by name. A name the page does not have is dropped.
 8. README ("Panel edges" bullet) and the acceptance check [[TST-0007-Drawn-Panels-On-Device]] are updated to the new page.
 
 Out of scope:
 - A hand-drawn four-line frame in the lasso still wins over every panel-edge source, as today.
-- Which lines a layer contributes does not change: dark straight lines add walls, white strokes clear them, dark freehand strokes are ignored, and the plugin's own guides and the lassoed marks never count ([[FEAT-0006-Panels-Drawn-On-The-Page]]).
+- Which lines a layer contributes does not change, with one later exception: since [[TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders]] a dark line thinner than 4 px is ignored. The rest stays: dark straight lines add walls, white strokes clear them, dark freehand strokes are ignored, and the plugin's own guides and the lassoed marks never count ([[FEAT-0006-Panels-Drawn-On-The-Page]]).
 - The fan screen, which has no "Panel edges" row.
 
 ## Assumptions
 These are the readings the request most directly supports. The implementer builds them unless Edwin says otherwise.
-- **The starting choice is today's default.** "Background Layer" and "Main Layer" are ticked when the page has a layer called Main Layer; otherwise "Background Layer" and the layer with id 0; otherwise "Background Layer" alone. This keeps every draw Edwin makes today the same.
+- **The starting choice is today's default.** "Background Layer" and "Main Layer" are ticked when the page has a layer called Main Layer; otherwise "Background Layer" and the layer with id 0; otherwise "Background Layer" alone. A layer called "Panels" (made by Comic Panels) is ticked too when the page has one. This keeps every draw Edwin makes today the same.
 - **A remembered choice whose layers are all missing** on a new page, with the template unticked, falls back to the starting choice, so the user is not silently switched to "None".
 - **The template's line is called "Background Layer"**, the name the Supernote's Layers panel uses for the bottom layer (Edwin, 2026-12-16, open question 2). The code still reads the template picture for it, as today; only the label changes. The report sentence and the README keep the word "template" for what that line contributes, for example "from the template and Main Layer".
 - **Several layers cost no extra device call.** `getElements` already returns every layer of the page in one call; the filter keeps a set of layer ids in place of one.
@@ -68,17 +69,39 @@ All three were answered by Edwin on 2026-12-16; his words are under "Decision re
 3. **Is an explicit "None" line still wanted on the page?** Options: (a) no, untick everything and the row shows "None"; (b) keep a "None" line at the bottom that unticks everything in one tap. Recommendation: (a); with two or three ticks to clear, a separate line adds little. **Answered 2026-12-16: (a), "No, untick all".**
 
 ## Acceptance
-- The "Panel edges" page lists the page's layers top first and then "Background Layer", each with a tick that a tap turns on or off, and the page stays open until ‹ is tapped.
-- With "Background Layer" and "Main Layer" ticked (the starting choice on a page with Main Layer), the panel and the guides are the same as in 1.2.0 with "Panel edges: Main Layer".
-- With "Main Layer" and a second layer ticked, a straight line on the second layer splits a panel, and the guides stop at it.
-- With "Background Layer" unticked and a box drawn from straight lines on a ticked layer, the guides fill that box, cross the template's lines, and the draw does not show "Reading the template".
-- With nothing ticked, the row says "None" and the guides cover the whole page.
-- White pen on a ticked layer clears a line on the template or on a lower ticked layer, and does not clear a line on a higher ticked layer.
-- Lines on unticked layers never stop the guides.
-- The row shows the ticked sources on one line, and the screen sentence after a draw that found no fit names them.
+- [x] The "Panel edges" page lists the page's layers top first and then "Background Layer", each with a tick that a tap turns on or off, and the page stays open until ‹ is tapped. (`__tests__/device-checks/screen.test.tsx`, "TST-0005.11 (step 45)"; not looked at on the tablet.)
+- [x] With "Background Layer" and "Main Layer" ticked (the starting choice on a page with Main Layer), the panel and the guides are the same as in 1.2.0 with "Panel edges: Main Layer", except that a dark line thinner than 4 px no longer counts (narrowed on 2026-12-24; [[TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders]] decided it). (Starting ticks in `__tests__/plan.test.ts`; on the tablet the panel was read from "template, Panels, Main Layer" on 2026-12-23, 1.2.30. The guides were not compared with 1.2.0 there.)
+- [x] With "Main Layer" and a second layer ticked, a straight line on the second layer splits a panel, and the guides stop at it. (`__tests__/device-checks/draw.test.tsx`, "TASK-0140 …: one line across the panel on a second ticked layer … stops the guides", and "TASK-0075: with Sketch ticked as well" with a closed square; not looked at on the tablet.)
+- [x] With "Background Layer" unticked and a box drawn from straight lines on a ticked layer, the guides fill that box, cross the template's lines, and the draw does not show "Reading the template". (`__tests__/device-checks/template.test.tsx`, "with "Background Layer" unticked the template's lines stop nothing …" (TASK-0140); not looked at on the tablet.)
+- [x] With nothing ticked, the row says "None" and the guides cover the whole page. (`template.test.tsx`, "TST-0005.12 (step 46)", and `screen.test.tsx`, "TST-0005.13 (step 47)"; not looked at on the tablet.)
+- [x] White pen on a ticked layer clears a line on the template or on a lower ticked layer, and does not clear a line on a higher ticked layer. (`__tests__/pixels.test.ts`, the white-on-upper and white-on-lower layer tests, and two whole draws in `draw.test.tsx` (TASK-0140); not looked at on the tablet.)
+- [x] Lines on unticked layers never stop the guides. (`__tests__/plan.test.ts`, "skips everything on a layer that is not ticked"; not looked at on the tablet.)
+- [x] The row shows the ticked sources on one line, and the screen sentence after a draw that found no fit names them once at least one ticked layer gave a line. When none did, it names only the template (narrowed on 2026-12-24). (`screen.test.tsx`, "TST-0005.11 (step 45, the row)", and the panel sentence tests in `__tests__/plan.test.ts`; not looked at on the tablet.)
+
+## Review
+
+Round 1, 2026-12-24: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0009-r1 (a diff of 7,618 lines, accepted). Combined verdict: **changes-requested**. The main behaviour holds in both reports: the ticks, the starting choice, "None", lines on ticked and unticked layers, white on a higher and on a lower layer.
+
+| # | Refuted claim | Evidence | What was done |
+|---|---|---|---|
+| 1 | The panel is the same as in 1.2.0, and which lines count does not change | A dark line under 4 px (384 units) was a border in 1.2.0 and is skipped now (TASK-0119) | Criterion 2 and "Out of scope" reworded |
+| 2 | The template test proves that an unticked template is not read | Reading it always left 527 tests green; the test's box lies on the template's own panel | New test in [[TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked]] |
+| 3 | The tests guard the order of the layers | One order for all strokes in `readPageStrokes` left 409 tests green | New test in TASK-0140 |
+| 4 | When names do not fit, the row shows the first and a count | The limit is 40 characters, wider than the row: "Background Lay…" | Code changed in TASK-0140 |
+| 5 | The sentence after a draw without a fit names the ticked sources | A ticked layer that gave no lines is left out | Criterion 8 reworded |
+
+Also fixed: a test with one splitting line instead of a closed square, and an old comment above `stopChoices` (TASK-0140); the "Panels" layer added to "Assumptions".
+
+Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0009-r2. Verdict: **changes-requested**. Findings 1 to 4 are fixed; each new test failed when its rule was broken. Finding 5 was not: the reworded criterion 8 said that a ticked layer without lines is not named, but the code names every ticked layer once one of them gave a line. The author then reworded the criterion to what the code does, one of the two ways the reviewer named. No reviewer has checked that sentence. Whether this closes the review is Edwin's decision.
+
+Outcome, 2026-12-28: Edwin approved closing it on cockpit card 41f056e00346 ("Yes, close them"), without a further reviewer run. The sentence corrected after round two has been read by no reviewer. The `review_verdict` is Edwin's approval; the reviewer of round two returned `changes-requested`.
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
 ## Verification
-Not built yet. [[TST-0009-Panel-Edges-From-Several-Layers-On-Device]] is the acceptance check; [[TST-0001-Geometry-Unit-Tests]] (`npm test`) covers the pure parts in `src/plan.ts` and `src/pixels.ts`.
+Closed on 2026-12-24 on computer tests, at Edwin's request for the minimum of testing: "I want to do the minimum amount required to actually test this". [[TST-0009-Panel-Edges-From-Several-Layers-On-Device]] was not run; its ledger entry is `excused`. The tablet showed one thing: the panel read from three sources on 2026-12-20 and 2026-12-23. Since build 1.2.41 the row shows the names up to 20 characters and otherwise the first name and a count, such as "Background Layer + 1" ([[TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked]]). Whether that text fits the row was not looked at on the tablet.
+
+Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.
 
 ## Spec-ambiguity check (2026-12-16)
 - Terms: "the template layer" has two readings in this project: the template picture the plugin decodes, and the background layer in the Layers panel. They are the same pixels; the plugin reads the picture, and the line is labelled "Background Layer" (open question 2).

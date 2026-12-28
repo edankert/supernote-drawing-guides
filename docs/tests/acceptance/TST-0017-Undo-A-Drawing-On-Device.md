@@ -30,33 +30,33 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 # Undo a drawing on a Supernote
 
 ## Purpose
-Shows on the tablet that one tap on the Supernote's own undo takes a whole drawing of guides away, that a second tap brings back the guides a Replace took away, and that the user's own strokes from before the draw can still be undone.
+Shows on the tablet that the Supernote's own undo takes a whole drawing of guides away in one step, that the next step brings back the guides a Replace took away, and that the user's own strokes from before the draw can still be undone.
 
 ## Setup
-Drawing Guides 1.2.30 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
+Drawing Guides 1.2.42 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
 
 ## Steps
 1. Lasso marks for two-point guides and tap "Perspective guides" with "Old guides: Keep". Wait for the screen to close.
-2. Tap undo once. Look at the page and at the undo button.
-3. Tap redo once.
+2. Tap undo until the new guides are gone, and count the taps. Look at the undo button.
+3. Tap redo until the guides are back.
 4. Tap "Perspective guides" again on the same marks with "Old guides: Replace". Wait for the screen to close.
-5. Tap undo once, then once more.
-6. Tap undo twice more, and look at the page after each tap.
+5. Tap undo until the new guides are gone. Then tap undo until the old ones are back.
+6. Tap undo until your own stroke goes, and look at the page after each tap.
 7. Repeat step 1 with "Lines: Curved" and one point (fish-eye).
 8. Repeat step 1 with "Line width" at 2.0.
-9. On the toolbar's "Perspective" screen, tap "Draw Fan", then tap undo once.
-10. On a layer that holds the user's own lines (a full page, where the guides go on the current layer), draw guides with "Old guides: Replace", then tap undo twice.
+9. On the toolbar's "Perspective" screen, tap "Draw Fan", then tap undo until the fan is gone.
+10. On a layer that holds the user's own lines (a full page, where the guides go on the current layer), draw guides with "Old guides: Replace", then tap undo until those guides go.
 
 ## Expect
 - Step 1: The screen closes by itself. The new guides are on the page, together with the old ones.
-- Step 2: Every new guide is gone in one tap, and the undo button is still active.
+- Step 2: All new guides go at once, at the second tap. The undo button is still active.
 - Step 3: The guides come back, all of them, and they stay on the "Guides" layer.
 - Step 4: The screen closes by itself, and the new guides replace the old ones.
-- Step 5: The first undo takes the new guides away; the second brings back the guides that Replace took away.
-- Step 6: The first tap takes the older guides away. The second takes away your own stroke from before the draws.
+- Step 5: The new guides go all at once. After that, the guides that Replace took away come back.
+- Step 6: The older guides go first, all at once. Then your own stroke from before the draws goes.
 - Step 7: The curved guides keep their curves after the draw, after undo and after redo.
 - Step 8: The wide guides keep their width after the draw and after redo.
-- Step 9: The fan goes away in one tap.
+- Step 9: The fan goes away all at once.
 - Step 10: Your own lines on that layer are never removed. The screen closes by itself.
 
 ## More about the expected lines
@@ -65,6 +65,8 @@ The release test prints one short line for each step. What the longer lines said
 - **Step 6 was corrected on 2026-12-22, before anyone ran it.** It said one tap, but the guides of step 1 are still a step of their own on the undo list, so the stroke goes with the second tap. The step shows that the history from before a draw survives the draw.
 - **Step 10.** If the plugin could not tell its guides apart from the user's lines there, the draw worked the old way and the screen closed by itself. The device log's `PGLOG after draw:` line then says that undo will not take this drawing away (TASK-0117). Nothing on the screen says so.
 - **Step 10 needs a full page with no "Guides" layer.** Only then do the guides start on the layer you are drawing on (`defaultLayerChoice` in `src/plan.ts`).
+
+- **The number of taps was corrected on 2026-12-24, before anyone ran the steps.** Opening the guides' layer and going back are undo steps of their own, and they show nothing on the page ([[TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes]]).
 
 ## Not this check
 - Undo in a PDF or in a real-time recognition note: [[TST-0016-Guides-In-A-Recognition-Note-On-Device]] step 6 records it; a PDF page is recorded in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].

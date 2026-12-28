@@ -1,10 +1,10 @@
 ---
 type: "[[plan]]"
 title: "Line width plan"
-status: draft
+status: done
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 implements: ["[[FEAT-0010-Line-Width]]"]
 related: ["[[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]]", "[[TASK-0073-Guide-Lines-Carry-A-Tag]]"]

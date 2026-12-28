@@ -1,10 +1,10 @@
 ---
 type: "[[plan]]"
 title: "Fixes from the 1.2.0 release test: plan, with the build order for all of 2.0.0"
-status: draft
+status: done
 owner: user:edwin
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-17: \"Plan the fixes for the 1.3.0 release\"", "Edwin, 2026-12-17, cockpit card 99d4db789a1d: \"Fixes + more ... And FEAT 0012 and possibly more.\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\"", "Edwin, 2026-12-18, cockpit card 54e942c19747: TASK-0111 built in 1.3.0, FEAT-0015 built, one tablet sitting only, undo cleared in a recognition note is accepted and said on screen"]
 implements: []
 related: ["[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]", "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]", "[[FEAT-0016-Panel-Found-In-About-A-Second]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[FEAT-0018-Preview-Of-The-Guides-Before-Draw]]", "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"]

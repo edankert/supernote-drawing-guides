@@ -8,9 +8,9 @@ owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-22
 source: ["Edwin, 2026-12-17: \"Create a corresponding feature in the perspective guides project and tone-fill project. Let's implement this first on the composition guides project.\"", "Edwin, 2026-12-17: \"having each stroke to be undone is definitely not what we want but having a separate button goes to far\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\"", "Edwin, 2026-12-18, cockpit card 54e942c19747: \"Build, check early ... I thought this did pass, can you check the common supernote plugin project?\" and \"One sitting only: Everything is tried at the end in TASK-0096\""]
-goal: "After a draw, one tap on the Supernote's own undo takes all the guides away, and the user's earlier strokes can still be undone."
+goal: "After a draw, the Supernote's own undo takes all the guides away in one step, and the user's earlier strokes can still be undone."
 requirements: []
-tasks: ["[[TASK-0107-Guides-Go-On-The-Page-As-One-Sticker]]", "[[TASK-0108-Replace-Takes-Old-Guides-Away-With-The-Lasso]]", "[[TASK-0109-Try-Undo-Of-A-Drawing-On-The-Tablet-Early]]", "[[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]", "[[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]]", "[[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]"]
+tasks: ["[[TASK-0107-Guides-Go-On-The-Page-As-One-Sticker]]", "[[TASK-0108-Replace-Takes-Old-Guides-Away-With-The-Lasso]]", "[[TASK-0109-Try-Undo-Of-A-Drawing-On-The-Tablet-Early]]", "[[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]", "[[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]]", "[[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]", "[[TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
@@ -45,7 +45,7 @@ The facts below are in `../supernote-plugins-common/docs/reference/REF-0004-Note
 - **Why undo is greyed out today.** In a note, `drawSegments` in `src/supernote.ts` writes with `insertElements` and then calls `reloadFile`. That leaves the undo button greyed out (TST-0006). Removing old guides with `deleteElements` goes the same way. The fan screen empties its whole layer with `clearLayerElements`; what that does to undo has not been measured.
 - **The calls that cannot be used.** `insertPageElements` in a note empties the undo list, also for the user's stroke from just before (TST-0006). `batchUpdatePageElements` switches undo off as well (TST-0007), and so does a `modifyPageElements` that answers `true` (supernote-event-probe TST-0012). `deletePageElements` empties the list (TST-0008). So none of the calls the plugin could use to draw or remove lines in place keeps undo.
 - **The route that keeps undo: one sticker.** The lines go to a sticker file in the plugin's own folder with `convertElement2Sticker`. `insertSticker` puts it on the page, `resizeLassoRect` moves it to its place, and `setLassoBoxState(2)` closes the selection. That is one undo step, and the user's earlier step stays undoable (TST-0007). The lines stay separate lines of type 700 and keep their `userData`, so they keep the tag of [[FEAT-0012-Guide-Lines-Carry-A-Tag]]. The sticker file can be deleted at once (TST-0008).
-- **A sticker lands on the open layer,** whatever layer its lines name (TST-0008). The plugin opens the guides' layer with `modifyLayers` first and goes back afterwards. What that does to the undo list has not been measured.
+- **A sticker lands on the open layer,** whatever layer its lines name (TST-0008). The plugin opens the guides' layer with `modifyLayers` first and goes back afterwards. Each opening of a layer is an undo step of its own (log of 2026-12-23, build 1.2.38: the list went from 15 to 17 around one draw). So with another layer open, the first tap on undo only takes back the return to the user's layer, and the second takes the guides away ([[TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes]]).
 - **Old guides come back with undo only when they go with the lasso:** `lassoElements`, then `deleteLassoElements`, before the new lines come in (TST-0008). A lasso takes everything in its rectangle, so the plugin reads what it holds first and deletes only when it is exactly its own old guides. Whether the lasso takes only the open layer is not known. If it takes every layer, the rectangle around a set of guides will nearly always hold the user's marks too, and Replace will nearly always fall back to the old way.
 - **Old guides need the tag.** Guides up to 1.2.0 carry no tag. They go the old way, and undo does not work for that one draw.
 - **Time.** 48 lines took about 4 seconds to make with `createElement`, plus about 0.5 seconds to place them (TST-0007). Today `insertElements` takes about 100 ms a line on the tablet, so a draw takes about as long as before.
@@ -56,15 +56,16 @@ The facts below are in `../supernote-plugins-common/docs/reference/REF-0004-Note
 1. [[TASK-0107-Guides-Go-On-The-Page-As-One-Sticker]]: both draw buttons put their guides on the page as one sticker in a standard note, with a fallback to the old way when a call fails.
 2. [[TASK-0108-Replace-Takes-Old-Guides-Away-With-The-Lasso]]: "Old guides: Replace" takes the old guides away with the lasso when the lasso holds only them, so the second undo brings them back.
 3. [[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]: when the Supernote drops the sticker twice, the draw goes through the note's file instead of stopping with "The guides may be in the wrong place", and the two rare draw errors say what the Supernote refused (Edwin, 2026-12-20, option B on cockpit card 566c0ca88434).
-4. [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]: [[TST-0017-Undo-A-Drawing-On-Device]] on the 2.0.0 build, in the one tablet session of 2.0.0. It also answers the device questions below.
+4. [[TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes]]: the help page and the README say how many taps on undo a drawing takes.
+5. [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]: [[TST-0017-Undo-A-Drawing-On-Device]] on the 2.0.0 build, in the one tablet session of 2.0.0. It also answers the device questions below.
 
 [[TASK-0109-Try-Undo-Of-A-Drawing-On-The-Tablet-Early]], a try in an early second sitting, is cancelled: Edwin chose one sitting only on 2026-12-18. Its checks moved into TASK-0110.
 
 Not in scope: a sticker in a PDF or a recognition note; an undo button of the plugin's own (Edwin, 2026-12-17: "having a separate button goes to far").
 
 ## Acceptance
-- In a standard note, one undo after "Draw guides" or "Draw fan" takes all the new guides away, and redo brings them back on the same layer.
-- With "Old guides: Replace", the second undo brings back the guides the draw replaced, when the lasso held only them.
+- In a standard note, the guides of one draw are one undo step: they go all at once, and redo brings them back on the same layer. Opening the guides' layer and going back are steps of their own, so with another layer open it takes a second tap (narrowed on 2026-12-24: the SDK has no call that joins steps).
+- With "Old guides: Replace", the next undo step brings back the guides the draw replaced, when the lasso held only them.
 - The user's own stroke from before the draw can still be undone afterwards.
 - No draw removes a line without the plugin's tag.
 - Where undo cannot work for a draw (old untagged guides, a lasso that holds other strokes, a failed sticker call), the draw still works. Since 1.2.25 the screen closes by itself when the guides reached the page, also then, and the sentence that says undo is lost goes to the device log (`PGLOG after draw:`), as Edwin decided on 2026-12-20 ([[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]).

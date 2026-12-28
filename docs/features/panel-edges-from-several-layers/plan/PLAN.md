@@ -1,10 +1,10 @@
 ---
 type: "[[plan]]"
 title: "Panel edges from several layers plan"
-status: draft
+status: done
 owner: user:edwin
 created: 2026-12-16
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
 implements: ["[[FEAT-0009-Panel-Edges-From-Several-Layers]]"]
 related: ["[[TASK-0043-Stop-At-Chooses-A-Layer]]"]

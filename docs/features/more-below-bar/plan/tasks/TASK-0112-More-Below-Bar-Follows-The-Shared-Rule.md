@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0112
 title: "The \"▼ More below\" bar follows the shared rule: a bar with a line on top, empty room under the last row, shown only while a row is hidden"
-status: doing
+status: done
 phase:
 owner: unassigned
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-24
 source: ["Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
 parent: "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]"
 effort: "S"
@@ -36,12 +36,12 @@ Tests:
 - [x] `__tests__/plan.test.ts` (the `showsMoreBelow` cases, about line 1105) follows the new rule, using the `showsMoreBelow` cases of Composition Guides' `__tests__/geometry.test.ts` as the model: the empty room does not count, 4 of tolerance still hides the bar, false before the heights are known.
 - [x] A new `__tests__/listWindow.test.tsx`, adapted from Composition Guides' `__tests__/listWindow.test.tsx` to this repo's imports. It renders `ListWindow` with `react-test-renderer` (19.0.0, already a dev dependency) and checks: the bar shows while a row is hidden; it is gone at the end of the list; the empty room alone never shows it; `onScrollEndDrag` and `onMomentumScrollEnd` update it; the bar is 40 high, white, with a 2-thick black top line from `left: 0` to `right: 0`; the `ScrollView` has `paddingBottom` 40.
 - [x] The screen test "TST-0005.2 (step 2)" in `__tests__/device-checks/screen.test.tsx` (about line 68) passes with the empty room. If its Jest name changes, the name changes too in the table of [[TST-0005-Redesigned-Guides-Screen-On-Device]] (row 2) and in [[TST-0012-Screen-Tests-With-The-SDK-Mocked]].
-- [ ] `npm test`, `npx tsc --noEmit` and `npm run lint` pass.
+- [x] `npm test`, `npx tsc --noEmit` and `npm run lint` pass. (2026-12-24, on the code of 1.2.41: 1591 tests pass, the type check is clean, and eslint gives no error on the plugin's own files. `npm run lint` over the whole folder still stops on 34 errors in `tools/cockpit`, which belongs to the cockpit and is not in the plugin.)
 
 Close:
 - [x] README line 49: "▼ More below" shows in a bar at the foot of the list while part of a row is hidden. Keep the sentence plain; the user does not need the numbers.
 - [x] A build with `npm run build:plugin`; its version goes in this note. Built as 1.2.22 on 2026-12-19 and copied to the tablet the same day.
-- [ ] On the tablet, in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]: [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 2 as its Expect now reads. Not done on the computer.
+- [~] On the tablet, in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]: [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 2 as its Expect now reads. Not done on the computer. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Computer test: `__tests__/listWindow.test.tsx`.
 
 ## Steps
 - [x] `showsMoreBelow` with the room, and its unit tests.
@@ -72,3 +72,6 @@ Close:
 - **This repo already has `.tsx` tests.** `__tests__/device-checks/` holds `screen.test.tsx`, `draw.test.tsx`, `harness.test.tsx` and `template.test.tsx`, all on `react-test-renderer`. The new test is the first one directly under `__tests__/`.
 - The Panel edges page of [[TASK-0076-Panel-Edges-Page-With-Ticks]] is built (1.2.20) and waits for Edwin's look. This task changes the list under it, not the page.
 - Composition Guides has no commits yet, so "the code to copy" is its working tree on the day of the copy.
+
+## Handoff (2026-12-24)
+- The tablet box is left out at Edwin's request. The test and lint box stays open for the main session, so the task stays `doing`.

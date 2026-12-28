@@ -2,24 +2,24 @@
 type: "[[feature]]"
 id: FEAT-0021
 title: "The screens look like Supernote's own plugin, with Cancel and Draw in the title bar"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 source: ["Edwin, 2026-12-23, cockpit card 459911c9d164: \"As Supernote does (Recommended)\" and \"All of them before we release them.\"", "Edwin, 2026-12-23, showing Supernote's Sticker plugin: \"use this to fine tune our plugin UX guidelines ... and suggest how we should update our plugins to match this more closer.\""]
 goal: "Someone who knows Supernote's own Sticker plugin finds the same title bar, sizes and lines in Drawing Guides."
 requirements: []
-tasks: ["[[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]"]
-tests: ["[[TST-0022-Supernotes-Look-On-Device]]"]
+tasks: ["[[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]", "[[TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude]]", "[[TASK-0142-No-Page-Opens-While-A-Draw-Runs]]"]
+tests: ["[[TST-0022-Supernotes-Look-On-Device]]", "[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-24
+review_verdict: approved
+review_round: 2
 related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]]", "[[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]]", "[[ISS-0011-Back-Button-Smaller-Than-Close-And-System-Back]]", "[[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]"]
 ---
 
@@ -58,13 +58,18 @@ Decided on 2026-12-23. All sizes are React Native style units.
 
 **The status band.** All messages stand in one white band directly under the title bar, and nothing is left at the bottom of a page. Edwin asked on 2026-12-23 where the status messages should go now that "Draw" has moved up; this is the answer, and Edwin judges it on the tablet. It replaces the sentence of card 459911c9d164 that kept them at the bottom.
 - Why there: the word that starts the work and the title "Drawing…" are at the top, so the progress belongs next to them. Supernote's own page also shows its progress in the title bar ("Creating...") and has no line at the bottom.
-- It is two lines high on all three screens, so the rows and the picture do not move when the text changes. Only a text that needs more than two lines makes it higher: a message is never cut off. Text 19, margins 30. No line under it on the composition screen; on the other two the first row's line follows as now.
+- It is one line high on all three screens. Only a text that needs more than one line makes it higher, and then what is under it moves down: a message is never cut off. Until build 1.2.31 it was always two lines high, so that nothing would move. Edwin, 2026-12-23, seeing it on the tablet: "do we only have one text line, why would the demarcation line then be so much lower?" Text 19, margins 30. A black line of 1 is under it, over the whole width of the screen, as under a white title bar. Edwin asked for it on 2026-12-23, after seeing build 1.2.30: "I think we need a line under the status message section." The line counts in the height, so the band is 47 high: one text line of 26, 10 above and under it, and the line. It was 43 until the "?" came into the band ([[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]), which stands at its right on the three main screens.
 - It shows one thing at a time, the first of these that applies:
   1. While the page is read or a draw runs: the step at the left and the progress squares at the right, for example "Drawing 47 guides ■■■■□□□".
   2. After a draw that left the screen open: what went wrong.
   3. Otherwise what was found or picked, such as "Found 2 vanishing points.", followed by the reason why "Draw" is grey, if it is.
 - The line with what was found leaves the scrolling list, so it is not shown twice.
-- A message about one row stays at that row: the full page at "+ New layer", the recognition note and the missing layers at "Layer", and what "Curved" needs at "Type".
+- On the composition screen the band also says something when there is nothing to report (Edwin, 2026-12-23, card 5b2c0ca70da8: "Say what Draw will do"). The first of these that fits:
+  - Some panels have chosen guides or are cleared: "Draws guides in 2 panels." and "Removes the guides from 1 panel." When both are true, both sentences stand there in this order.
+  - A panel is selected, and nothing is chosen yet: 'Tap "Guides" to choose its guides.' For several panels: 'Tap "Guides" to choose their guides.'
+  - Nothing is selected and nothing is chosen: "Tap a panel to choose its guides."
+  - A message about a problem takes the place of these sentences. None of them says anything about guides that are already on the page: the hint that went out on 2026-12-19 did, and was wrong when the page had guides.
+- A message about one row stays at that row: the full page at "+ New layer", the recognition note and, on the guides screen, the missing layers at "Layer" (the composition screen says that in the band), and what "Curved" needs at "Type".
 - A page behind a row has no band, unless it has something to say now (the panel search on "Panel Layers").
 
 **Text**
@@ -93,17 +98,33 @@ There are no `REQ-*` notes in this project. These decisions change, all by Edwin
 **Risk scan:** no new dependency, no new setting, no other path and no other run time. No risk note is needed.
 
 ## Acceptance
-- [ ] The guides, fan and composition screens have "Cancel" at the left and "Draw" or "Draw Fan" at the right of a black bar. No ✕, and nothing is at the bottom of a page.
-- [ ] Every page behind a row has a white bar with ‹ and nothing else to tap.
-- [ ] Every status message and the progress squares are in the band under the title bar, and the band keeps its height.
-- [ ] During a draw the title says so, and neither word takes a tap. After it the screen closes by itself, as before.
-- [ ] The sizes, lines and tick boxes are those of "Design".
-- [ ] Everything a person could do on these screens before can still be done.
-- [ ] Edwin finds the screens readable on the tablet, and has decided on the bold names.
+- [x] The guides, fan and composition screens have "Cancel" at the left and "Draw" or "Draw Fan" at the right of a black bar. No ✕, and nothing is at the bottom of a page. (`__tests__/perspectiveLook.test.tsx`, `__tests__/composition/screen.test.tsx`; on the tablet seen on the Composition Guides screen.)
+- [x] Every page behind a row has a white bar with ‹ and nothing else to tap. (`__tests__/look.test.tsx`, `__tests__/perspectiveLook.test.tsx`; not looked at on the tablet.)
+- [x] Every status message and the progress squares are in the band under the title bar. The band is one line high and grows only for a longer text (narrowed on 2026-12-24 from "keeps its height", after Edwin's request of 2026-12-23, "Design"). (`__tests__/look.test.tsx`; the band seen on the tablet.)
+- [x] During a draw the title says so, and neither word takes a tap. No row opens a page then ([[TASK-0142-No-Page-Opens-While-A-Draw-Runs]]). After it the screen closes by itself, as before. (`__tests__/perspectiveLook.test.tsx`, `__tests__/composition/screen.test.tsx`; not looked at on the tablet.)
+- [x] The sizes, lines and tick boxes are those of "Design". (`__tests__/look.test.tsx` for the bar, the band and the ticks; `perspectiveLook.test.tsx` and `composition/screen.test.tsx` for the dotted lines, the frame, the corners and the opacity.)
+- [x] Everything a person could do on these screens before can still be done, except closing the screen while a draw runs. "Design" takes that away on purpose (named here on 2026-12-24). (`__tests__/device-checks/screen.test.tsx` and `__tests__/composition/screen.test.tsx`.)
+- [~] Edwin finds the screens readable on the tablet, and has decided on the bold names. Not decided by Edwin. Edwin used the look from 2026-12-23 and said nothing against the bold names or the place of the band, so both stay as the default (2026-12-24); Edwin can still change them.
+
+## Review
+
+Round 1, 2026-12-24: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0021-r1 (a diff of 3,049 lines, accepted; it holds build 1.2.30, and the reviewers read the later changes in the working tree). Combined verdict: **changes-requested**. The bar with Cancel and Draw, the message band and the grey words hold.
+
+| # | Refuted claim | Evidence | What was done |
+|---|---|---|---|
+| 1 | The band is 43 high | The code has 47 since the "?" came into it | "Design" and TASK-0131 say 47 |
+| 2 | `look.test.tsx` checks the sizes and lines of "Design" | Solid lines, a thinner frame, other corners and paler words left 159 tests green | New tests in [[TASK-0142-No-Page-Opens-While-A-Draw-Runs]] |
+| 3 | During a draw the title says so | The composition "Layer" page could be opened during a draw and showed nothing of it | Code changed in TASK-0142 |
+| 4 | Everything a person could do before can still be done | Closing the screen during a draw is gone, on purpose | The criterion names it |
+
+Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0021-r2. Verdict: **approved**. The four findings are fixed. With solid lines instead of dotted ones 1 and 2 tests failed; with the composition "Layer" row open during a draw 2 failed. The frame, corners and opacity were checked by reading. One old number (43) in TASK-0131 is corrected.
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
 ## Verification
-- On the computer, 2026-12-23: 59 suites and 2281 tests pass, `npx tsc --noEmit` is clean. `__tests__/look.test.tsx` checks the sizes, the bar, the band and the ticks. `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` check what each screen shows and what takes a tap before, during and after a draw.
-- On the tablet: not yet. Build 1.2.30 is in `MyStyle`, and [[TST-0022-Supernotes-Look-On-Device]] is the second section of the release-test page.
+On the computer, `__tests__/look.test.tsx` checks the bar, the band and the ticks, and `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` check what each screen shows before, during and after a draw. On the tablet, screenshots of the Composition Guides screen on 1.2.30 to 1.2.38 (over USB, not kept in the repo) showed the black bar, the message band with its line, bold row names, "Panel layers" with its three names on one line and the closed Line width box. Edwin used the look from 2026-12-23, asked for five changes and got them. The "Perspective Guides" screen's pages and a fan draw were not looked at. [[TST-0022-Supernotes-Look-On-Device]] has a `partial` ledger entry.
+
+Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.
 
 ## Links
 - Plan: [[docs/features/supernotes-look/plan/PLAN|the plan]]

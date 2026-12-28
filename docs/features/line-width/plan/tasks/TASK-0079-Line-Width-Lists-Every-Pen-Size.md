@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0079
 title: "The Line width row lists every pen size, 0.05 to 2.0, on the guides and fan screens"
-status: doing
+status: done
 phase:
 owner: unassigned
 created: 2026-12-16
-updated: 2026-12-18
+updated: 2026-12-24
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\"", "Edwin, 2026-12-16, in chat: \"In general I think we should introduce new pen sizes 0.05 and 0.075 instead and allow all the pen sizes to be specified for the guides line width.\""]
 parent: "[[FEAT-0010-Line-Width]]"
 effort: "M"
@@ -45,7 +45,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SD
 - [x] `paintGuides` and `paintCurves` take the chosen units in place of the fixed `GUIDE_WIDTH`, and the three draw calls in `App.tsx` pass them in place of `PEN_WIDTH_MIN`. Unit tests show the width reaches every kind of line (guide, vertical, grid, horizon).
 - [x] `horizonWidth` gives the next size in the list when the Horizon row is on Thick, and the same size at 2.0; the line's own size when it is on Thin. Unit tests: 0.05 gives 0.075, 1.0 gives 1.5, 2.0 gives 2.0, and Thin gives the line size.
 - [x] `isPluginGuide`'s pen rule for untagged lines stays at 100 and 200 in a guide colour. Every other size is a guide only by its `pg1` tag. Unit tests: a tagged line at 144 is a guide; untagged lines at 144, 192 and 2304 are not; an untagged line at 100 still is.
-- [ ] On the device, every size goes in without an error and `getElements` reports the units drawn. If the SDK refuses or rounds a value (144 in particular), record what it does here and in supernote-plugins-common REF-0001, "Pen sizes and pen units".
+- [~] On the device, every size goes in without an error and `getElements` reports the units drawn. If the SDK refuses or rounds a value (144 in particular), record what it does here and in supernote-plugins-common REF-0001, "Pen sizes and pen units". Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Only the default width was drawn on the tablet in the logs and screenshots since 1.2.30. Computer tests: the width tests in `__tests__/plan.test.ts` and `__tests__/device-checks/draw.test.tsx`.
   - Not done on the Mac. The tablet must show, in TASK-0080 during TASK-0096: all fourteen sizes insert without an error, `getElements` reports 100, 144, 192 … 2304 for the sizes chosen, and above all that 144 (0.075) is stored as 144 and not rounded. What it does goes here and in supernote-plugins-common REF-0001, "Pen sizes and pen units".
 - [x] README: a "Line width" bullet listing the sizes and the start value; the paragraph "The plugin draws its guides in the thinnest pen width…" and the "Line colour" sentence say that new guides carry a hidden tag, and that a line of the user's in the thinnest pen in black or grey is still taken for an old guide. The "Horizon" bullet says Thick is one size wider than the lines, and the same at 2.0.
 - [x] [[RISK-0005-Drawing-On-A-Users-Layer]] states that Replace removes tagged lines first and untagged guide-pen lines (100 or 200) second.
@@ -78,3 +78,6 @@ Built in build 1.2.12, 2026-12-18. The guides screen and the fan screen now have
 - **Done:** built in 1.2.12 (commit d294350); every box but the tablet one is ticked. The status stays `doing` because the validator refuses `done` while [[TST-0010-Line-Width-On-Device]] is unsettled; TASK-0080 runs it inside [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
 - **Next in the 1.3.0 order:** steps 5 (TASK-0111) and 6 (TASK-0104), both settled by Edwin on cockpit card 54e942c19747. Steps 10 and 11 (FEAT-0015) need step 6. Step 12 on (FEAT-0009) follows; there is no early tablet sitting, and another session has uncommitted edits in the FEAT-0009 note.
 - **Edwin's words:** "start building 1.3.0 in the planned order".
+
+## Handoff (2026-12-24)
+- Closed on the evidence that exists, at Edwin's request: "I want to do the minimum amount required to actually test this". Done; other widths were not tried on the tablet.

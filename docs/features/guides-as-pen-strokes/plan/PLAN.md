@@ -1,10 +1,10 @@
 ---
 type: "[[plan]]"
 title: "Guides are drawn as pen strokes: plan"
-status: active
+status: done
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
 implements: ["[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"]
 related: ["[[RISK-0002-Line-Insert-Speed]]", "[[RISK-0003-New-SDK-Calls]]", "[[RISK-0005-Drawing-On-A-Users-Layer]]", "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]", "[[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]]", "[[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]"]

@@ -12,7 +12,7 @@ level: integration
 entrypoint: "__tests__/device-checks/draw.test.tsx"
 command: "npm test -- __tests__/device-checks/draw.test.tsx"
 last_verified: 2026-12-17
-covers: ["[[FEAT-0011-Automated-Device-Checks]]"]
+covers: ["[[FEAT-0011-Automated-Device-Checks]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"]
 issues: []
 tasks: ["[[TASK-0087-Draw-Tests-Against-An-In-Memory-Note]]"]
 artifacts: []

@@ -45,7 +45,7 @@ The build of [[TASK-0132-The-New-Look-Runs-On-The-Tablet]] is installed. Page 1 
 7. Tap "Composition guides", pick a panel, tap "Guides", tick two guides, tap ‹, and tap "Draw".
 
 ## Expect
-- Step 1: A black bar has "Cancel", "Perspective Guides" in bold, and "Draw". Nothing is at the bottom. All text is readable.
+- Step 1: A black bar has "Cancel", "Perspective Guides" and "Draw". A line is under the messages. Nothing is at the bottom. All text is readable.
 - Step 2: The bar is white with a black ‹. Every line has a square box, black with ✓ when ticked and empty when not.
 - Step 3: The bar is white with ‹. Only the chosen layer has a mark, the round ✓. The lines between the layers are dotted.
 - Step 4: The list opens over the page, with slightly rounded corners and dotted lines.
@@ -57,6 +57,7 @@ The build of [[TASK-0132-The-New-Look-Runs-On-The-Tablet]] is installed. Page 1 
 - **Step 1, the bold names.** Bold is a trial. Edwin says whether it stays; a "no" is not a failure of the step.
 - **Step 1, the size of the text.** The names went from 24 to 21, and the Supernote draws them 15% smaller still. A text that is hard to read fails the step; write down which one.
 - **Steps 1, 6 and 7, the messages.** They stand in one band under the title bar: what was found, the step that runs with the progress squares, or what went wrong. Edwin says whether that is the right place; a "no" is not a failure of the step.
+- **Step 7, the sentence in the band.** It says "Tap a panel to choose its guides.", then 'Tap "Guides" to choose its guides.', and after ‹ "Draws guides in 1 panel."
 - **Step 6, the two words.** "Cancel" and "Draw Fan" are grey during the draw.
 - **Step 4, the dotted lines.** A solid line in place of a dotted one is not a failure. Write it down, because the other plugins copy it.
 

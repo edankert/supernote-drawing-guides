@@ -61,7 +61,7 @@ Start: page A is open, and "Main Layer" is current.
    - `TST-0021.3`
 5. Lasso both crosses with the guides under them, and tap "Perspective guides". Read the sentence, then tap "Draw".
    - `TST-0021.4`
-6. Tap undo twice, and look after each tap.
+6. Tap undo until the new guides are gone, then until the old ones are back.
    - `TST-0021.5`
 
 ### Curved guides on page A
@@ -77,7 +77,7 @@ Start: page B is open.
 9. Lasso the cross in the panel with the old guides, tap "Perspective guides", and choose "Straight".
 10. Tap "Draw".
    - `TST-0021.7`
-11. Tap undo twice, and look after each tap.
+11. Tap undo until the new guides are gone, then until the old ones are back.
    - `TST-0021.8`
 
 ### A spiral on page C
@@ -88,7 +88,7 @@ Start: page C is open.
 13. Tap "Draw", and look along the whole spiral.
    - `TST-0021.9`
 14. Open "Composition guides" again, pick that panel, tap "Clear", and tap "Draw".
-15. Tap undo once.
+15. Tap undo until the spiral is back.
    - `TST-0021.10`
 
 ### The eraser, and a PDF

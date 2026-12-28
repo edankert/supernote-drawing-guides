@@ -2,11 +2,11 @@
 type: "[[issue]]"
 id: ISS-0011
 title: "The back button ‹ in the title bar is much smaller than ✕ and the Supernote's own back icon"
-status: open
+status: fixed
 phase:
 owner: unassigned
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-24
 source: ["Edwin, 2026-12-18: \"for this and other supernote projects, the back button icon < is not big enough, it seems to be significantly smaller than the usual back icon, can you review and raise issues in all the different supernote plugin projects?\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 reported_by: "user:edwin"
 question: ""
@@ -14,7 +14,7 @@ severity: low
 component: "App.tsx (TitleBar)"
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 related: ["[[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]]", "[[TASK-0093-Sub-Pages-Show-Only-Back]]", "[[FEAT-0004-Guides-Screen-Redesign]]"]
-tests: []
+tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 ---
 
 # The back button ‹ in the title bar is much smaller than ✕ and the Supernote's own back icon
@@ -65,3 +65,6 @@ Risk scan: no trigger applies (no new dependency, setting, path, long step or ex
 - [ ] Take the tablet screenshot of the Supernote's own back icon to set the target size.
 - [ ] Name the matching issues in the other five plugins here once they are filed.
 - [ ] Built, and in build 1.2.30 since 2026-12-23: ‹ is drawn as a shape 18 units high, on a white bar as in Supernote's own Sticker plugin ([[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]). It stays open until Edwin has seen it on the tablet, in the release test of 2.0.0.
+
+## Fixed (2026-12-24)
+‹ is drawn as a shape 18 units high ([[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]), covered by the ‹ test in `__tests__/look.test.tsx`. The ✕ it was compared with is gone. The tablet did not show it: no page with ‹ was looked at, and the Supernote's own back icon was not measured. The open items under Next Actions about that screenshot and the other plugins' issues are left.

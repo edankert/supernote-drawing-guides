@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0125
 title: "Perspective guides in a note are drawn as pen strokes"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
 parent: "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"
 effort: "L"
@@ -82,3 +82,6 @@ The reasons for each choice are in [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]], "D
 
 ## Outcome
 Perspective guides and the fan in a standard note are now pen strokes, made by `src/penStrokes.ts`; a PDF and a recognition note still get straight lines. "Old guides: Replace" reads the points of our own strokes and finds them again. On 2026-12-22 the whole suite passed (40 suites, 1433 tests, together with the other tasks' changes in the same working tree), `tsc` was clean and `eslint` was clean on the changed files. The speed gain has not been timed on the tablet.
+
+## Handoff (2026-12-24)
+- Done: the code and its computer tests are finished. On the tablet, pen-stroke guides were drawn, replaced and cleared on 2026-12-23 (1.2.30); what was not looked at is in [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]], "Verification".

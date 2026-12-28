@@ -5,7 +5,7 @@ title: "Drawing many lines may be too slow, or undo may remove only one"
 status: open
 owner: user:edwin
 created: 2026-12-09
-updated: 2026-12-22
+updated: 2026-12-24
 source: ["https://docs.supernote.com/en/api-reference/supernote-plugin/plugin-comm-api/insert-geometry.md"]
 likelihood: medium
 impact: medium
@@ -19,7 +19,7 @@ related: ["[[FEAT-0001-One-Point-Prototype]]", "[[FEAT-0002-Two-And-Three-Point]
 The SDK has no batch insert for shapes, so each guide line is its own `insertGeometry` call. A 3-point grid may need over 100 lines. If each call is slow on e-ink, drawing takes too long. If undo removes one line at a time, a mistaken fan is tedious to remove.
 
 ## Mitigation
-- Built for 2.0.0 (build 1.2.28), not yet timed on the tablet: the lines in a note are pen strokes instead of straight lines ([[TASK-0125-Perspective-Guides-Are-Drawn-As-Pen-Strokes]], [[TASK-0126-Composition-Guides-Are-Drawn-As-Pen-Strokes]]); [[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]] times it on the tablet. In a test of 100 long lines that took 3.8 s instead of 9.9 s, with the same look ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]; supernote-event-probe TST-0018, 2026-12-22).
+- Built for 2.0.0 (build 1.2.28) and timed on the tablet on 2026-12-23 (last bullet): the lines in a note are pen strokes instead of straight lines ([[TASK-0125-Perspective-Guides-Are-Drawn-As-Pen-Strokes]], [[TASK-0126-Composition-Guides-Are-Drawn-As-Pen-Strokes]]). In a test of 100 long lines that took 3.8 s instead of 9.9 s, with the same look ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]; supernote-event-probe TST-0018, 2026-12-22).
 - Measured on a Supernote Nomad on 2026-12-09 ([[TST-0002-Fan-Draws-On-Device]]): 24 lines took 7.2 s and 48 lines 17.1 s, and one undo removes one line. Both triggers below fired.
 - Put guides on a layer of their own, so they can be hidden or deleted in one step, and use `insertElements` if it is faster ([[TASK-0011-Guides-On-Own-Layer]], after the probe in [[TASK-0007-Device-Probe-Shapes-And-Layers]]).
 - Curved guides ([[FEAT-0003-Curved-Guides]]) draw each curve as one element with many points, which the probe in [[TASK-0021-Probe-Curves-From-Straight-Pieces]] showed costs the same as one straight line (about 63 ms). Cutting at template lines splits curves into more pieces, so a fish-eye grid may reach 50 to 70 elements, about 4 to 6 s.
@@ -54,6 +54,7 @@ The SDK has no batch insert for shapes, so each guide line is its own `insertGeo
 - Since [[TASK-0064-Old-Guides-Row-Replace-Or-Keep]] (build 1.1.9) the "Old guides" row can be set to Keep. Drawing the same marks twice with Keep doubles the lines on the page, so the page gets heavier and later draws are slower; each draw still adds only its own lines. Not timed.
 - Measured on the tablet, 2026-12-15 (the log of Edwin's device run, [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]): `PGTIME draw: insertElements 75 6919 ms` (92 ms an element), `60 7715 ms` (129 ms), `49 5136 ms` (105 ms) and `101 10463 ms` (104 ms). An element took 92 to 129 ms, more than the 63 ms used above. The log holds no draw that can be named as a floor-grid draw at 24 or 96 lines (it does not record the row or the number of lines), so the floor grid's own added time is still not measured. The 101-element draw, the largest, inserted in 10.5 s, and the whole draw (asked to stay awake to released) took 15 s.
 - 3-point perspective at 48 lines per point is about 144 lines, roughly 50 seconds at the measured speed. If batch insert does not help, offer fewer lines per point.
+- Measured with pen strokes on a Supernote A5 X2, 1.2.30, on 2026-12-23. At 11:11 a perspective draw made 57 guides in 243 ms and turned them into a sticker in 721 ms, 17 ms a guide against 92 to 129 ms for a straight line; the whole draw took about 6 s. At 11:18 a composition draw of 23 lines in 2 panels took 5.9 s in all, and at 11:35 the 23 strokes were read back in 54 ms. The log of the composition draw gives no time per line here. The progress bar's 0.03 s a guide is left as it is.
 
 ## Triggers
 - The report shows a total over a few seconds for 48 lines, or undo removes one line.

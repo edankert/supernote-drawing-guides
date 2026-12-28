@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0076
 title: "The Panel edges page lets several sources be ticked, and the row shows them on one line"
-status: doing
+status: done
 phase:
 owner: unassigned
 created: 2026-12-16
-updated: 2026-12-18
+updated: 2026-12-24
 source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\"", "Edwin, 2026-12-18, cockpit card d3f206582ddb: \"Wait in 1.3.0: Keep it in 1.3.0 and wait until the shared picker files are finished, then build on them\"; condition met 2026-12-18"]
 parent: "[[FEAT-0009-Panel-Edges-From-Several-Layers]]"
 effort: "S"
@@ -31,7 +31,7 @@ The "Panel edges" row and its page stay this plugin's own screens, with ticks. T
 - [x] [[TST-0007-Drawn-Panels-On-Device]] steps that say "Template only" or "None" are reworded for ticks, so the check still runs on the new build.
 - [x] `src/panels.ts` and `src/pixels.ts` are not edited; the shared-files test from TASK-0074 still passes.
 - [x] `npm test`, `npx tsc --noEmit` and `npm run lint` pass, and a build is made with `npm run build:plugin`. The new version, 1.2.20, goes in this note.
-- [ ] The build is installed with `npm run install:device` and the page is looked at on the tablet: the "Panel edges" page shows the ticks, a tap ticks and the page stays open, and a long summary shows on one line with "…" at its end. This needs the tablet; it is checked in [[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]] and the final session TASK-0096.
+- [~] The build is installed with `npm run install:device` and the page is looked at on the tablet: the "Panel edges" page shows the ticks, a tap ticks and the page stays open, and a long summary shows on one line with "…" at its end. This needs the tablet; it is checked in [[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]] and the final session TASK-0096. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Computer tests: the tick and row tests in `__tests__/device-checks/screen.test.tsx`. The device log of 2026-12-23 11:11 (1.2.30) shows the panel read from "template, Panels, Main Layer", which is the reading and not the page.
 
 ## Steps
 - [x] Change the sub-page's `onPress` to `toggleChoice`, and drop `setSubPage('main')` from it. The remembered ticks (`stopAtMemory` today) hold a `PanelSources`, and the page opens with `sourcesAfterRemember`.
@@ -62,3 +62,6 @@ Status stays `doing`: `validate-docs` refuses `done` while the acceptance test T
 - **Done:** Edwin asked to "build and install the updated plugin". `npm run build:plugin` built 1.2.21 and `npm run install:device` copied it to `MyStyle`; the md5 on the tablet matches the local file (37ad4624976119c96fcd625fc645324e). The version bump in `package.json` and `PluginConfig.json` is uncommitted.
 - **Next:** Edwin installs `PerspectiveGuides.snplg` from `MyStyle` and looks at the "Panel edges" page. The last unticked box waits on that look ([[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]], [[TASK-0096-Run-The-Fixes-On-The-Tablet]]). No code work remains in this task.
 - **Set aside:** nothing new this session.
+
+## Handoff (2026-12-24)
+- Closed on the evidence that exists, at Edwin's request: "I want to do the minimum amount required to actually test this". Done; the one box left is the look at the page on the tablet.

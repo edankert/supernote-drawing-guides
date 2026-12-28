@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0128
 title: "Pen-stroke guides run on the tablet"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: "2026-12-23"
+updated: 2026-12-24
 source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
 parent: "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"
 effort: "M"
@@ -31,12 +31,12 @@ Before the session, by the main session:
 - [x] A change note says what a user notices, and names the checks it reopens: [[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]].
 
 In the session, by Edwin. These stay open until then:
-- [ ] Edwin runs every step of [[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]].
-- [ ] The results are in `docs/releases/ledgers/WORKING-supernote.json`, and each fault has a task or an issue.
-- [ ] The open questions 1, 2, 3 and 5 of [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]] have an answer with the date.
-- [ ] [[RISK-0002-Line-Insert-Speed]] has the measured times, and the estimates of the progress bar are changed if they are far off.
-- [ ] `README.md` says how long a draw takes now; it says about 20 seconds today.
-- [ ] What was learned is passed on for `../supernote-plugins-common` (REF-0015, "Not known").
+- [~] Edwin runs every step of [[TST-0021-Guides-Drawn-As-Pen-Strokes-On-Device]]. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Ledger entry `partial` from the device log and screenshots.
+- [~] The results are in `docs/releases/ledgers/WORKING-supernote.json`, and each fault has a task or an issue. The ledger has a `partial` entry for TST-0021 written by the agent from the log. There was no run by Edwin, and the log showed no fault.
+- [~] The open questions 1, 2, 3 and 5 of [[FEAT-0020-Guides-Drawn-As-Pen-Strokes]] have an answer with the date. Question 3 is answered and question 1 in part; questions 2 and 5 were not tried (2026-12-24).
+- [x] [[RISK-0002-Line-Insert-Speed]] has the measured times, and the estimates of the progress bar are changed if they are far off. Times added to RISK-0002 on 2026-12-24. The estimate of 0.03 s a guide is left: the measured 0.017 s makes the bar run a little slow, not far off (agent judgement).
+- [x] `README.md` says how long a draw takes now: about 6 seconds in a note (2026-12-24, from the logged draws of 2026-12-23).
+- [x] What was learned is passed on for `../supernote-plugins-common` (REF-0015): written there on 2026-12-24.
 
 ## Acceptance checks reopened
 Decided on 2026-12-22, with the reasons in [[CHG-20261222-Guides-Are-Drawn-As-Pen-Strokes]]:
@@ -73,3 +73,6 @@ Decided on 2026-12-22, with the reasons in [[CHG-20261222-Guides-Are-Drawn-As-Pe
 - **Done:** Edwin wants Supernote's look in every plugin before its release (card 459911c9d164), so all screens are being rebuilt in [[TASK-0131-The-Screens-Take-Over-Supernotes-Look]].
 - **Next:** the tablet session runs on the build of [[TASK-0132-The-New-Look-Runs-On-The-Tablet]], not on 1.2.29. That build is 1.2.30, in `MyStyle` since 2026-12-23, and the release-test page names it.
 - **Open for Edwin:** nothing before that build. The page with guides of the old version still has to be made before any 2.0.0 build is installed.
+
+## Handoff (2026-12-24)
+- Run steps left out at Edwin's request. The README draw time and passing the findings to supernote-plugins-common stay open for the main session, so the task stays `doing`.

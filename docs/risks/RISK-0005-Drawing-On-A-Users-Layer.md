@@ -26,6 +26,7 @@ Until now the plugin drew only on its own "Guides" layer, so clearing old guides
 - **The name field does not work.** A React Native `TextInput` inside the plugin screen, and the device's on-screen keyboard for it, have never been tried.
 
 ## Mitigation
+- Since build 1.2.41 no draw empties a layer. "Draw Fan" with Replace removes only perspective guides from the layer "Guides", as the guides screen does ([[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]]).
 - Never clear a whole layer the user chose. Remove only lines that `isPluginGuide` accepts, inside the area being drawn, with unit tests that keep a user stroke on the same layer ([[TASK-0030-Choose-Or-Name-The-Layer]]).
 - Decide with Edwin how black guides are told apart from black marks ([[FEAT-0004-Guides-Screen-Redesign]], open question 1).
 - If `insertLayer` fails, draw nothing and keep the screen open with the reason.

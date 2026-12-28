@@ -1,10 +1,10 @@
 ---
 type: "[[plan]]"
 title: "\"More below\" bar plan"
-status: active
+status: done
 owner: user:edwin
 created: 2026-12-19
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
 implements: ["[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]"]
 related: ["[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"]
