@@ -370,37 +370,42 @@ export class Screen {
     return seen;
   }
 
-  /**
-   * Presses the lasso button the way the tablet does, then lets the plugin work one timer round at a time, noting after each
-   * round the screen's words and whether Draw can be pressed, until Draw works or `maxRounds` rounds have passed (TASK-0116).
-   * Gives the distinct screens seen in order, so a test can say "Reading the template showed with its bar while Draw was
-   * greyed out, then Draw turned on". `pressLasso` shows only the screen at its end.
-   */
-  async pressLassoWatching(maxRounds: number = 600): Promise<{texts: string[]; drawOn: boolean}[]> {
-    const seen: {texts: string[]; drawOn: boolean}[] = [];
-    const note = () => {
-      const texts = this.texts();
-      const drawOn = this.hasButton('Draw') && !this.isDisabled('Draw');
-      const last = seen[seen.length - 1];
-      if (!last || last.drawOn !== drawOn || last.texts.join('|') !== texts.join('|')) {
-        seen.push({texts, drawOn});
-      }
-    };
-    const env = globalThis as unknown as {IS_REACT_ACT_ENVIRONMENT?: boolean};
-    const before = env.IS_REACT_ACT_ENVIRONMENT;
-    env.IS_REACT_ACT_ENVIRONMENT = false;
-    try {
-      sdk.press(BUTTON_GUIDES);
-      note();
-      for (let i = 0; i < maxRounds && !seen[seen.length - 1].drawOn; i++) {
-        await new Promise<void>(resolve => setTimeout(resolve, 0));
-        note();
-      }
-    } finally {
-      env.IS_REACT_ACT_ENVIRONMENT = before;
+  /** Lets the plugin work one timer round at a time until `done` says so; fails after `maxRounds` rounds. Rounds are counted, not timed. */
+  async settleUntil(done: () => boolean, maxRounds: number = 600): Promise<void> {
+    for (let i = 0; i < maxRounds && !done(); i++) {
+      await flush(this.bundle, 1);
+    }
+    if (!done()) {
+      throw new Error('Not reached after ' + maxRounds + ' rounds. The screen shows: ' + JSON.stringify(this.texts()));
     }
     await this.settle();
-    return seen;
+  }
+
+  /**
+   * Presses the lasso button on a page whose template has not been read, and stops the read twice with the stand-in's
+   * `hold`: before the template picture is written, and when it has been read. Gives the screen's words and whether Draw
+   * can be pressed at each stop, then lets the read end and waits until Draw works (TASK-0157). Nothing here depends on the
+   * machine's speed, which a screen sampled between timers does: under Node 20 React may not redraw during the read.
+   */
+  async pressLassoHoldingTemplate(): Promise<{texts: string[]; drawOn: boolean}[]> {
+    const drawOn = () => this.hasButton('Draw') && !this.isDisabled('Draw');
+    const stops: {texts: string[]; drawOn: boolean}[] = [];
+    const calls = {picture: sdk.callsTo('generateNoteTemplatePng').length, deleted: sdk.callsTo('deleteFile').length};
+    const writePicture = sdk.hold('PluginFileAPI', 'generateNoteTemplatePng');
+    const deletePicture = sdk.hold('FileUtils', 'deleteFile');
+    try {
+      await this.pressLasso();
+      await this.settleUntil(() => sdk.callsTo('generateNoteTemplatePng').length > calls.picture);
+      stops.push({texts: this.texts(), drawOn: drawOn()});
+      writePicture();
+      await this.settleUntil(() => sdk.callsTo('deleteFile').length > calls.deleted);
+      stops.push({texts: this.texts(), drawOn: drawOn()});
+    } finally {
+      writePicture();
+      deletePicture();
+    }
+    await this.settleUntil(drawOn);
+    return stops;
   }
 
   /** Waits until the screen has stopped changing: every pending device call has answered and its update is drawn. */

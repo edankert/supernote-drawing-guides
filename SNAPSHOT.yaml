@@ -55,7 +55,7 @@ counters:
   REQ: 0
   RISK: 11
   REL: 4
-  TASK: 156
+  TASK: 158
   TST: 23
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
@@ -63,8 +63,8 @@ counters:
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
   feature: ""
-  task: "TASK-0130"
-  note: "Build 1.2.52 is on the tablet. Everything for 2.0.0 is built, checked by Edwin on the tablet and reviewed: TASK-0151 to TASK-0156, FEAT-0015, FEAT-0019 and FEAT-0021 are done. Edwin said on 2026-12-28: Yes, publish 2.0.0 (REL-0004). The rename on GitHub (TASK-0130), the 2.0.0 build, the push, the tag and the release are being done, in that order. ISS-0015 waits until after 2.0.0."
+  task: "TASK-0157"
+  note: "Build 1.2.52 is on the tablet. Everything for 2.0.0 is built, checked by Edwin on the tablet and reviewed: TASK-0151 to TASK-0156, FEAT-0015, FEAT-0019 and FEAT-0021 are done. Edwin said on 2026-12-28: Yes, publish 2.0.0 (REL-0004). The rename on GitHub (TASK-0130), the 2.0.0 build, the push, the tag and the release are being done, in that order. The rename, the build and the push are done; GitHub fails three tests, which TASK-0157 fixes before the tag. ISS-0015 waits until after 2.0.0."
   issue: ""
   release: "REL-0004"
 
@@ -351,6 +351,15 @@ items:
       status: doing
       phase: PHASE-999
       origin: FEAT-0019
+    TASK-0158:
+      title: "The InkHub listing gets a new set of pictures that shows both kinds of guides"
+      file: "docs/features/drawing-guides/plan/tasks/TASK-0158-New-Pictures-For-The-InkHub-Listing.md"
+      status: doing
+      origin: FEAT-0019
+    TASK-0157:
+      title: "Three tests of the message \"Reading the template\" fail on GitHub's machine"
+      file: "docs/features/automated-device-checks/plan/tasks/TASK-0157-The-Template-Message-Tests-Do-Not-Depend-On-Speed.md"
+      status: doing
     TASK-0129:
       file: docs/features/drawing-guides/plan/tasks/TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own.md
       status: done
@@ -1130,7 +1139,7 @@ metrics:
     features_done: 20
     phases_total: 1
     phases_done: 0
-    tasks_total: 156
+    tasks_total: 158
     tasks_done: 145
     tests_total: 4
     tests_passing: 0

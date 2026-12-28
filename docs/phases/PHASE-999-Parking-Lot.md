@@ -10,7 +10,7 @@ updated: 2026-12-18
 goal: "Hold work that is wanted later but has no release yet."
 features: ["[[FEAT-0014]]"]
 requirements: []
-tasks: ["[[TASK-0042-Probe-Saving-The-Page-As-A-Template]]", "[[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]"]
+tasks: ["[[TASK-0042-Probe-Saving-The-Page-As-A-Template]]", "[[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]", "[[TASK-0158-New-Pictures-For-The-InkHub-Listing]]"]
 issues: []
 related: []
 tags: []

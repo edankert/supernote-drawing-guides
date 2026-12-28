@@ -33,7 +33,12 @@ beforeEach(() => {
   sdk.setTemplatePicture(picture);
   forgetModules();
 });
-afterEach(unmountAll);
+// A test that fails can leave a device call held; answering it lets the read end, so jest can exit.
+let releaseHeld = () => {};
+afterEach(() => {
+  releaseHeld();
+  unmountAll();
+});
 
 function noteWithX(): unknown[] {
   const marks = xMark(X_AT.x, X_AT.y);
@@ -53,16 +58,24 @@ async function open(marks: unknown[], memory: 'fresh' | 'carry' = 'fresh'): Prom
 }
 
 /**
- * Opens the screen on the marks and watches it until Draw works (TASK-0116: the page is read when the screen opens). Gives the
- * screen and what it showed on the way, each with whether Draw could be pressed.
+ * Opens the screen on the marks, whose template has not been read, and stops the read twice (TASK-0116: the page is read
+ * when the screen opens). Gives the screen and what it showed at each stop, each with whether Draw could be pressed.
  */
-async function openWatching(marks: unknown[], memory: 'fresh' | 'carry' = 'fresh'): Promise<{screen: Screen; seen: {texts: string[]; drawOn: boolean}[]}> {
+async function openHolding(marks: unknown[], memory: 'fresh' | 'carry' = 'fresh'): Promise<{screen: Screen; seen: {texts: string[]; drawOn: boolean}[]}> {
   unmountAll();
   sdk.setLasso(marks);
   const screen = await mountScreen({memory});
-  const seen = await screen.pressLassoWatching();
+  const seen = await screen.pressLassoHoldingTemplate();
   return {screen, seen};
 }
+
+/**
+ * From here on a template picture asked for is never written. A read that the test says must not happen then stays on the
+ * screen with its message, however fast the machine is (TASK-0157).
+ */
+const holdTemplatePicture = () => {
+  releaseHeld = sdk.hold('PluginFileAPI', 'generateNoteTemplatePng');
+};
 
 const generateCalls = () => sdk.callsTo('generateNoteTemplatePng').length;
 const readingShown = (screens: string[][]) => screens.some(t => t.includes(READING));
@@ -103,36 +116,31 @@ describe('a recognition note on a page with a template (TASK-0146)', () => {
 describe('template boxes', () => {
   it('TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar when the screen opens, Draw is greyed out until it ends, and every inserted point lies in the box holding the X', async () => {
     const marks = noteWithX();
-    const {screen, seen: opening} = await openWatching(marks);
+    const {screen, seen: reads} = await openHolding(marks);
     expect(screen.rows()).toContain('Panel edges');
 
     // TASK-0116: the template is read when the screen opens, with Draw greyed out, and Draw turns on when the read ends.
-    const reads = opening.filter(s => s.texts.includes(READING));
-    expect(reads.length).toBeGreaterThanOrEqual(1);
-    expect(reads.every(s => !s.drawOn)).toBe(true);
-    expect(opening[opening.length - 1].drawOn).toBe(true);
+    expect(reads).toHaveLength(2);
+    for (const read of reads) {
+      expect(read.texts).toContain(READING);
+      expect(read.drawOn).toBe(false);
+    }
+    expect(screen.isDisabled('Draw')).toBe(false);
+    expect(screen.hasPart(READING)).toBe(false);
     expect(generateCalls()).toBe(1);
-    const bars = reads.map(s => s.texts.find(x => /^[■□]+$/.test(x)));
-    // How many frames with the bar the loop samples depends on the machine's speed: a fast one can read the whole picture between two samples, so one frame is enough.
-    expect(bars.length).toBeGreaterThanOrEqual(1);
+    const bars = reads.map(read => read.texts.find(x => /^[■□]+$/.test(x)));
     for (const bar of bars) {
       expect(bar).toHaveLength(PROGRESS_BLOCKS);
     }
-    // The bar fills as the picture is unpacked and read: it starts nearly empty and ends fuller.
-    const filled = (bar: string | undefined) => (bar ?? '').split('■').length - 1;
-    // How empty the first sampled bar is, and whether a second one is sampled at all, depends on how fast the machine is (a slow CI runner sampled one bar),
-    // so the test asks only that the bar never goes back and, when it was sampled more than once, that it ends no emptier than it began.
-    const counts = bars.map(filled);
-    for (let i = 1; i < counts.length; i++) {
-      expect(counts[i]).toBeGreaterThanOrEqual(counts[i - 1]);
-    }
-    if (counts.length > 1) {
-      expect(counts[counts.length - 1]).toBeGreaterThanOrEqual(counts[0]);
-    }
+    // The bar never goes back: when the picture has been read it is no emptier than when it was asked for.
+    const [atStart, atEnd] = bars.map(bar => (bar ?? '').split('■').length - 1);
+    expect(atEnd).toBeGreaterThanOrEqual(atStart);
 
     // The draw reads nothing again: no "Reading the template", no second picture.
+    holdTemplatePicture();
     const seen = await screen.pressWatching('Draw');
     expect(readingShown(seen)).toBe(false);
+    await screen.waitForDrawEnd();
     expect(generateCalls()).toBe(1);
     expect(sdk.callsTo('getNotePageTemplate')).toHaveLength(1);
     const path = sdk.callsTo('generateNoteTemplatePng')[0].args[2] as string;
@@ -165,14 +173,15 @@ describe('template boxes', () => {
     const firstGuides = noteGuides().length;
     expect(firstGuides).toBeGreaterThan(5);
 
-    const {screen: second, seen: opening} = await openWatching(marks, 'carry');
-    expect(opening.some(s => s.texts.includes(READING))).toBe(false);
-    expect(opening[opening.length - 1].drawOn).toBe(true);
+    holdTemplatePicture();
+    const second = await open(marks, 'carry');
+    expect(second.hasPart(READING)).toBe(false);
+    expect(second.isDisabled('Draw')).toBe(false);
     const seen = await second.pressWatching('Draw');
+    expect(readingShown(seen)).toBe(false);
     await second.waitForDrawEnd();
     expect(generateCalls()).toBe(1);
     expect(sdk.callsTo('getNotePageTemplate').length).toBe(2);
-    expect(readingShown(seen)).toBe(false);
     const inserted = lastInserted();
     expect(inserted.length).toBeGreaterThan(5);
     for (const g of inserted) {
@@ -187,12 +196,13 @@ describe('template boxes', () => {
     await first.waitForDrawEnd();
     expect(generateCalls()).toBe(1);
 
-    const {screen: again, seen: opening} = await openWatching(marks, 'fresh');
+    const {screen: again, seen: opening} = await openHolding(marks, 'fresh');
     expect(generateCalls()).toBe(2);
-    expect(opening.some(s => s.texts.includes(READING))).toBe(true);
+    expect(opening.map(s => s.texts.includes(READING))).toEqual([true, true]);
+    holdTemplatePicture();
     const seen = await again.pressWatching('Draw');
-    await again.waitForDrawEnd();
     expect(readingShown(seen)).toBe(false);
+    await again.waitForDrawEnd();
     expect(generateCalls()).toBe(2);
   });
 
@@ -208,9 +218,10 @@ describe('template boxes', () => {
     await screen.press('Back');
     expect(screen.rowValue('Panel edges')).toBe('None');
 
+    holdTemplatePicture();
     const seen = await screen.pressWatching('Draw');
-    await screen.waitForDrawEnd();
     expect(readingShown(seen)).toBe(false);
+    await screen.waitForDrawEnd();
     expect(generateCalls()).toBe(1);
     expect(sdk.callsTo('getNotePageTemplate')).toHaveLength(templateCalls);
 
@@ -238,9 +249,10 @@ describe('template boxes', () => {
     await screen.press('Back');
     expect(screen.rowValue('Panel edges')).toBe('Main Layer');
 
+    holdTemplatePicture();
     const seen = await screen.pressWatching('Draw');
-    await screen.waitForDrawEnd();
     expect(readingShown(seen)).toBe(false);
+    await screen.waitForDrawEnd();
     expect(generateCalls()).toBe(1);
     const inserted = lastInserted();
     expect(inserted.length).toBeGreaterThan(5);

@@ -591,15 +591,14 @@ describe('TASK-0116: the guides screen finds the panel when it opens, and keeps 
     sdk.setNote({layers: [MAIN, BACKGROUND], template: {name: 'style_comic4', md5: 'comic-4-panel'}});
     sdk.setLasso(xMark(960, 980));
     const screen = await mountScreen();
-    const seen = await screen.pressLassoWatching();
+    const reads = await screen.pressLassoHoldingTemplate();
 
-    const reads = seen.filter(s => s.texts.includes('Reading the template'));
-    expect(reads.length).toBeGreaterThanOrEqual(1);
+    expect(reads).toHaveLength(2);
     for (const s of reads) {
+      expect(s.texts).toContain('Reading the template');
       expect(s.drawOn).toBe(false);
       expect(s.texts.find(isBar)).toHaveLength(PROGRESS_BLOCKS);
     }
-    expect(seen[seen.length - 1].drawOn).toBe(true);
     expect(screen.isDisabled('Draw')).toBe(false);
     expect(screen.hasPart('Reading the template')).toBe(false);
     expect(screen.texts().some(isBar)).toBe(false);
