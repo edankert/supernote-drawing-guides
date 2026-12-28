@@ -10,11 +10,11 @@ import {BUTTON_GUIDES, type Press} from './buttons';
 import {DropDown, DropDownHost, type DropDownChoice} from './DropDown';
 import {ListWindow} from './ListWindow';
 import {BLACK, FRAME, LINE, MARGIN, OFF_OPACITY, SENTENCE_SIZE, StatusBand, TEXT_SIZE, Tick, TickBox, TitleBar, WHITE} from './Look';
-import {fanWithHorizon, paintCurves, paintGuides, type CurvedLines, type GuideLines, type TwoPointsChoice} from './guides';
+import {paintCurves, paintGuides, type CurvedLines, type GuideLines, type TwoPointsChoice} from './guides';
 import {readMarks, type MarksResult} from './marks';
 import {HelpPage} from './HelpPage';
 import {PERSPECTIVE_HELP, PERSPECTIVE_HELP_TITLE} from './helpTopics';
-import {fanTowardHorizon, pageRect} from './perspective';
+import {pageRect} from './perspective';
 import {
   HORIZON_CHOICES,
   LINE_WIDTH_DEFAULT,
@@ -50,6 +50,7 @@ import {
   targetRects,
   FINDING_PANEL_STEP,
   planGuides,
+  type GuidesPlan,
   panelWithoutRead,
   readProblems,
   type PanelFound,
@@ -115,10 +116,22 @@ let twoPointsMemory: TwoPointsChoice = 'directions';
 let horizonMemory: HorizonChoice = 'thick';
 /** The last "Line width" choice, in pen units, kept the same way; 0.05 until the user chooses another. */
 let lineWidthMemory = LINE_WIDTH_DEFAULT;
+/** The last "Number of lines", kept the same way; 24 until the user changes it (TASK-0153). */
+let countMemory = LINE_COUNT_DEFAULT;
+/** The last "Line colour", kept the same way; dark grey until the user chooses another (TASK-0153). */
+let shadeMemory = DEFAULT_SHADE;
 /** The "Line width" drop-down's choices: every pen size, its pen units as the value and its size as the label. */
 const LINE_WIDTH_CHOICES: DropDownChoice<number>[] = PEN_SIZES.map(s => ({value: s.units, label: s.label}));
 /** The last "Old guides" choice (Replace or Keep), kept the same way; Replace until the user chooses Keep (TASK-0064). */
 let oldGuidesMemory: OldGuidesChoice = OLD_GUIDES_DEFAULT;
+
+/** The guides of a plan as they go on the page: each line or curve with its colour, width and tag part. Both screens draw these. */
+function paintPlan(plan: GuidesPlan, lineColour: number, horizon: HorizonChoice, lineWidth: number): {shape: Drawable; penColor: number; penWidth: number; part: string}[] {
+  const look = [lineColour, horizonColour(lineColour), horizonWidth(horizon, lineWidth), lineWidth] as const;
+  return plan.curved
+    ? paintCurves(plan.lines as CurvedLines, ...look).map(c => ({shape: c.points, penColor: c.penColor, penWidth: c.penWidth, part: c.part}))
+    : paintGuides(plan.lines as GuideLines, ...look).map(g => ({shape: g.segment, penColor: g.penColor, penWidth: g.penWidth, part: g.part}));
+}
 
 /**
  * One full-width row, as on the Supernote's Settings pages: on the left the name with its description under it, on the
@@ -178,8 +191,16 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const [subPage, setSubPage] = useState<'main' | 'layer' | 'edges' | 'help'>('main');
   const [mode, setMode] = useState<'draw' | 'guides'>('draw');
   const [page, setPage] = useState<PageInfo | null>(null);
-  const [count, setCount] = useState(LINE_COUNT_DEFAULT);
-  const [shade, setShade] = useState(DEFAULT_SHADE);
+  const [count, setCountState] = useState(countMemory);
+  const setCount = (v: number) => {
+    countMemory = v;
+    setCountState(v);
+  };
+  const [shade, setShadeState] = useState(shadeMemory);
+  const setShade = (v: typeof DEFAULT_SHADE) => {
+    shadeMemory = v;
+    setShadeState(v);
+  };
   const [layers, setLayers] = useState<Layer[] | null>(null);
   /** True for a real-time recognition note (getLayers answered 804): no layers, drawn on like a PDF (TASK-0104). */
   const [recognition, setRecognition] = useState(false);
@@ -386,13 +407,11 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     setBusy(true);
     setMessage('Drawing…');
     try {
+      // The fan is what the lasso screen draws for one level cross at this point with no panel on the page: the same
+      // `planGuides` and the same painting, with no tilt and no page read (TASK-0152).
       const vp = {x: page.size.width * VP_FRACTION.x, y: page.size.height * VP_FRACTION.y};
-      const lines = fanWithHorizon(
-        {left: 0, top: 0, right: page.size.width, bottom: page.size.height},
-        vp,
-        fanTowardHorizon(pageRect(page.size), vp, count),
-      );
-      const painted = paintGuides(lines, shade.penColor, horizonColour(shade.penColor), horizonWidth(horizon, lineWidth), lineWidth);
+      const fan = planGuides({points: [vp], panels: [], circle: null, fromBox: false}, page.size, {lines: linesChoice, count, verticals, floorGrid: grid, spokes, bend, twoPoints}, null);
+      const painted = paintPlan(fan, shade.penColor, horizon, lineWidth);
       // The tablet is held awake from before the first device call (TASK-0070); the fan's length is known, so is its time.
       // On a full page with no "Guides" layer the fan goes on the layer picked, and Replace removes only the plugin's own
       // guides on it over the whole page, never the whole layer (TASK-0095, RISK-0005).
@@ -400,9 +419,9 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       const straightLines = !isNoteFile(page.filePath) || recognition;
       const drawn = await whileAwake(holdMs(fanDrawSeconds(painted.length, straightLines)), () =>
         drawSegments(
-          painted.map(p => p.segment),
+          painted.map(p => p.shape),
           page,
-          onPicked ? [pageRect(page.size)] : null,
+          onPicked ? fan.removeIn : null,
           {penColor: shade.penColor, penWidth: lineWidth},
           painted.map(p => p.penColor),
           {widths: painted.map(p => p.penWidth), parts: painted.map(p => p.part), oldGuides, ...(onPicked ? {layer: {kind: 'existing' as const, layerId: layerPick as number}} : {})},
@@ -415,7 +434,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     } finally {
       setBusy(false);
     }
-  }, [page, count, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw, closeAfterDraw, recognition]);
+  }, [page, linesChoice, count, verticals, grid, spokes, bend, twoPoints, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw, closeAfterDraw, recognition]);
 
   /** The layer the guides screen draws on, as chosen in the layer row. */
   const layerChoice: LayerChoice = useMemo(
@@ -579,10 +598,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       // The tablet is held awake from before the first device call (TASK-0070). The panel was found when the screen opened, so
       // the draw starts with its first drawing step.
       await whileAwake(holdMs(null), async () => {
-        const look = [shade.penColor, horizonColour(shade.penColor), horizonWidth(horizon, lineWidth), lineWidth] as const;
-        const painted: {shape: Drawable; penColor: number; penWidth: number; part: string}[] = plan.curved
-          ? paintCurves(plan.lines as CurvedLines, ...look).map(c => ({shape: c.points, penColor: c.penColor, penWidth: c.penWidth, part: c.part}))
-          : paintGuides(plan.lines as GuideLines, ...look).map(g => ({shape: g.segment, penColor: g.penColor, penWidth: g.penWidth, part: g.part}));
+        const painted = paintPlan(plan, shade.penColor, horizon, lineWidth);
         const drawn = await drawSegments(
           painted.map(p => p.shape),
           page,
@@ -628,7 +644,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     </SettingRow>
   );
 
-  // The line count, colour and horizon rows, shared by the fan and the guides screens.
+  // The rows from the line count to "Floor grid" are shared by the fan and the guides screens.
   const countRow = described(
     'count',
     'Number of lines',
@@ -650,6 +666,29 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       </Pressable>
     </View>,
   );
+  const linesRow = described(
+    'lines',
+    'Lines',
+    <View style={styles.choiceGroup}>
+      {LINES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === linesChoice, () => setLinesChoice(c.value)))}
+    </View>,
+  );
+  const spokesRow = described(
+    'spokes',
+    'Spokes',
+    <View style={styles.choiceGroup}>
+      {SPOKES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === spokes, () => setSpokes(c.value)))}
+    </View>,
+  );
+  const bendRow = described(
+    'bend',
+    'Bend',
+    <View style={styles.choiceGroup}>
+      {BEND_CHOICES.map(c => choiceButton(c.value, c.label, c.value === bend, () => setBend(c.value)))}
+    </View>,
+  );
+  const verticalsRow = described('verticals', 'Vertical lines', <Toggle on={verticals} onPress={() => setVerticals(!verticals)} />, () => setVerticals(!verticals));
+  const gridRow = described('grid', 'Floor grid', <Toggle on={grid} onPress={() => setGrid(!grid)} />, () => setGrid(!grid));
   const colourRow = described(
     'colour',
     'Line colour',
@@ -690,7 +729,11 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const settingsShown = !!input && !noLayers;
   /** The fan screen's rows once the page is read: "Old guides" only in a note with layers. */
   const fanLayerRow = isNote && !noLayers && fanPicksLayer(layers);
-  const fanShown = page ? fanRows({isNote, noLayers, layerRow: fanLayerRow}) : [];
+  // The fan's state is the guides screen's for one point in the middle of the page (TASK-0152).
+  const fanState = page
+    ? guidesScreenState([{x: page.size.width * VP_FRACTION.x, y: page.size.height * VP_FRACTION.y}], pageRect(page.size), linesChoice, twoPoints, spokes, {bend, floorGrid: grid})
+    : null;
+  const fanShown = fanState ? fanRows(fanState, {isNote, noLayers, layerRow: fanLayerRow}) : [];
   const layerValue = layerPick === 'new' ? (newName.trim() === '' ? 'New layer' : newName.trim()) : (layerTarget?.name ?? '');
   const onLayerPage = subPage === 'layer' && (mode === 'guides' || fanLayerRow);
   const onEdgesPage = mode === 'guides' && subPage === 'edges';
@@ -819,34 +862,11 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
               {settingsShown && widthRow}
               {settingsShown && horizonRow}
 
-              {settingsShown &&
-                described(
-                  'lines',
-                  'Lines',
-                  <View style={styles.choiceGroup}>
-                    {LINES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === linesChoice, () => setLinesChoice(c.value)))}
-                  </View>,
-                )}
+              {settingsShown && linesRow}
 
-              {input &&
-                showRow('spokes') &&
-                described(
-                  'spokes',
-                  'Spokes',
-                  <View style={styles.choiceGroup}>
-                    {SPOKES_CHOICES.map(c => choiceButton(c.value, c.label, c.value === spokes, () => setSpokes(c.value)))}
-                  </View>,
-                )}
+              {input && showRow('spokes') && spokesRow}
 
-              {input &&
-                showRow('bend') &&
-                described(
-                  'bend',
-                  'Bend',
-                  <View style={styles.choiceGroup}>
-                    {BEND_CHOICES.map(c => choiceButton(c.value, c.label, c.value === bend, () => setBend(c.value)))}
-                  </View>,
-                )}
+              {input && showRow('bend') && bendRow}
 
               {input &&
                 showRow('type') &&
@@ -860,13 +880,9 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
 
               {screen?.message && <Text style={styles.found}>{screen.message}</Text>}
 
-              {input &&
-                showRow('verticals') &&
-                described('verticals', 'Vertical lines', <Toggle on={verticals} onPress={() => setVerticals(!verticals)} />, () => setVerticals(!verticals))}
+              {input && showRow('verticals') && verticalsRow}
 
-              {input &&
-                showRow('grid') &&
-                described('grid', 'Floor grid', <Toggle on={grid} onPress={() => setGrid(!grid)} />, () => setGrid(!grid))}
+              {input && showRow('grid') && gridRow}
 
               {input &&
                 showRow('stopAt') &&
@@ -907,6 +923,11 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
               {!noLayers && colourRow}
               {!noLayers && widthRow}
               {!noLayers && horizonRow}
+              {fanShown.includes('lines') && linesRow}
+              {fanShown.includes('spokes') && spokesRow}
+              {fanShown.includes('bend') && bendRow}
+              {fanShown.includes('verticals') && verticalsRow}
+              {fanShown.includes('grid') && gridRow}
               {fanLayerRow &&
                 described(
                   'layer',

@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import {boxCurveAngles, boxGuides, fitView, arcThrough, arcsPerFamily, clipCurve, curvedGuides, fanWithHorizon, fishEyeAcross, fishEyeGuides, fourPointAcross, fourPointGuides, guideLines, guideSet, paintCurves, paintGuides, BEND_MAX_TURN, BOX_CURVES_PER_DIRECTION, type CurvedLines, type FishEyeAcross} from '../src/guides';
+import {boxCurveAngles, boxGuides, fitView, arcThrough, arcsPerFamily, clipCurve, curvedGuides, fishEyeAcross, fishEyeGuides, fourPointAcross, fourPointGuides, guideLines, guideSet, paintCurves, paintGuides, BEND_MAX_TURN, BOX_CURVES_PER_DIRECTION, type CurvedLines, type FishEyeAcross} from '../src/guides';
 import {HORIZON_WIDTH_THICK, isPluginGuide} from '../src/marks';
 import {fanDirections, fanOverRect, fanTowardHorizon} from '../src/perspective';
 import {ACROSS_MIN_GAP_PX, acrossStep, floorGrid} from '../src/grid';
@@ -312,13 +312,12 @@ describe('guideSet with four or more points', () => {
       expect(set[0]).toEqual(lines.horizons[0]);
       noDuplicates(set);
     });
-    it('the toolbar fan gets a level horizon through its point', () => {
+    it('one point with no vertical lines and no grid: the rays of fanTowardHorizon and a level horizon, the fan of build 1.2.46', () => {
       const vp = {x: 700, y: 900};
-      const rays = fanTowardHorizon(page, vp, 12);
-      const lines = fanWithHorizon(page, vp, rays);
+      const lines = guideLines([vp], page, 12, {verticals: false});
       expect(lines.horizons).toEqual([{a: {x: 0, y: 900}, b: {x: 1404, y: 900}}]);
       // The fan has no ray along the horizon (TASK-0059), so every ray stays and the horizon is added.
-      expect(lines.others).toEqual(rays);
+      expect(lines.others).toEqual(fanTowardHorizon(page, vp, 12));
     });
     it('paints horizons in the horizon colour and everything else in the chosen shade', () => {
       const lines = guideLines([{x: -2000, y: 900}, {x: 3400, y: 900}], page, 6);
@@ -1841,10 +1840,6 @@ describe('the part of every guide line (TASK-0073)', () => {
     const tilted = guideLines([{x: 700, y: 900}], area, 12, {tilt: 0.2, floorGrid: true});
     expect(kinds(tilted)).toEqual(['grid', 'guide', 'vertical']);
     expect(tilted.parts).toHaveLength(tilted.others.length);
-  });
-  it('the toolbar fan: one horizon, every ray a guide', () => {
-    const fan = fanWithHorizon(area, {x: 700, y: 900}, [{a: {x: 700, y: 900}, b: {x: 0, y: 0}}]);
-    expect(paintGuides(fan, 201, 157).map(p => p.part)).toEqual(['horizon', 'guide']);
   });
   it('curved guides: fish-eye gives guide, vertical and grid; four-point and box give their kinds; one part per curve', () => {
     const fish = curvedGuides([{x: 700, y: 900}], area, 12, {floorGrid: true})!;

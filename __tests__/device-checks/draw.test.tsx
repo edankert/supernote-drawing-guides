@@ -9,7 +9,9 @@
  * points of each inserted element, and which elements were deleted. Geometry is compared with a tolerance in page pixels
  * (test-support/draw.ts), because the plugin rounds every point to a whole pixel.
  */
-import {INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, progressBar} from '../../src/plan';
+import {INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, progressBar, BEND_CHOICES} from '../../src/plan';
+import {fanTowardHorizon} from '../../src/perspective';
+import {PEN_COLOR} from '../../src/supernote';
 import {BACKGROUND, MAIN, installFileFetch, lineElement, sdk, type NoteElement, type Pt} from '../../test-support/sdk';
 import {encodePng} from '../../test-support/template';
 import {
@@ -1134,7 +1136,8 @@ describe('part 3: the guides screen, the fan screen and the layers', () => {
     const vp = at(960, 1024);
     const sorted = sortGuides(remaining, [vp], 2);
     expect(sorted.rest).toEqual([]);
-    expect(sorted.verticals).toEqual([]);
+    // "Vertical lines" starts On (TASK-0152), so the fan has as many vertical lines as "Number of lines".
+    expect(sorted.verticals).toHaveLength(24);
     expect(sorted.fans[0].length).toBeGreaterThanOrEqual(24);
     expect(sorted.thick).toHaveLength(1);
     expect(isHorizontal(sorted.thick[0])).toBe(true);
@@ -1542,7 +1545,292 @@ describe('every guide line carries the pg1 tag (TASK-0073)', () => {
     expect(new Set(tags.map(t => t[2]))).toEqual(new Set(['horizon', 'guide', 'vertical', 'grid']));
   });
 
-  it('Draw fan: every line has pg1 and one id, one horizon and the rest guide lines', async () => {
+  describe('TASK-0151: "Floor grid" on the fan screen', () => {
+    /** Draws a fan on an open note, after `choose`, and returns what went into the sticker. */
+    async function drawFan(choose: (screen: Screen) => Promise<void> = async () => {}, memory: 'fresh' | 'carry' = 'fresh'): Promise<Guide[]> {
+      unmountAll();
+      const screen = await mountScreen({memory});
+      await screen.pressFan();
+      await choose(screen);
+      await screen.press('Draw Fan');
+      await screen.waitForDrawEnd();
+      return lastInserted();
+    }
+    const turnOn = (s: Screen): Promise<void> => s.press('OFF', 'Floor grid');
+    const key = (g: Guide): string => JSON.stringify([g.points, g.width]);
+    const parts = (): string[] => tagsIn(guideElements(GUIDES_ID)).map(t => t[2]);
+    /** The lines of `on` that `off` does not have. */
+    const added = (off: Guide[], on: Guide[]): Guide[] => on.filter(g => !off.map(key).includes(key(g)));
+    beforeEach(() => {
+      sdk.setLasso([]);
+      sdk.setNote({layers: [MAIN, BACKGROUND]});
+    });
+
+    it('starts Off, sits under "Vertical lines", and the last choice is remembered', async () => {
+      const screen = await mountScreen();
+      await screen.pressFan();
+      expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid']);
+      await turnOn(screen);
+      unmountAll();
+      const again = await mountScreen({memory: 'carry'});
+      await again.pressFan();
+      await again.press('ON', 'Floor grid');
+    });
+
+    it('On keeps every line of Off and adds lines across below the horizon, on the page, tagged "grid"', async () => {
+      const off = await drawFan();
+      expect(parts()).not.toContain('grid');
+      sdk.reset();
+      sdk.setLasso([]);
+      sdk.setNote({layers: [MAIN, BACKGROUND]});
+      const on = await drawFan(turnOn);
+
+      expect(on.map(key)).toEqual(expect.arrayContaining(off.map(key)));
+      const across = added(off, on);
+      expect(across.length).toBe(on.length - off.length);
+      expect(across.length).toBeGreaterThan(0);
+      const horizonY = off.find(g => g.width === THICK_HORIZON_WIDTH)!.points[0].y;
+      for (const g of across) {
+        expect(g.points.every(q => !offPage(q) && q.y > horizonY)).toBe(true);
+        expect(fromHorizontal(g.points[0], g.points[g.points.length - 1])).toBeLessThan(0.1);
+      }
+      expect(parts().filter(part => part === 'grid')).toHaveLength(across.length);
+      expect(parts().filter(part => part === 'horizon')).toHaveLength(1);
+      expect(parts()).toHaveLength(on.length);
+      // One sticker, so one undo takes the whole drawing away.
+      expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+    });
+
+    it('a later "Draw Fan" with "Old guides: Replace" takes the lines across away with the rest', async () => {
+      await drawFan(turnOn);
+      expect(parts()).toContain('grid');
+      const second = await drawFan(async s => {
+        await s.press('ON', 'Floor grid');
+      }, 'carry');
+      expect(parts()).not.toContain('grid');
+      expect(guideElements(GUIDES_ID)).toHaveLength(second.length);
+    });
+
+    it.each([
+      ['a PDF', () => sdk.setNote({filePath: '/sdcard/DOCUMENT/Sketches.pdf', layers: []})],
+      ['a recognition note', () => sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note')],
+    ] as const)('shows the row and draws the lines across in %s', async (_name, setUp) => {
+      setUp();
+      const off = await drawFan(async s => expect(s.rows()).toContain('Floor grid'));
+      sdk.reset();
+      sdk.setLasso([]);
+      sdk.setNote({layers: [MAIN, BACKGROUND]});
+      setUp();
+      const on = await drawFan(turnOn);
+      expect(on.length).toBeGreaterThan(off.length);
+      expect(on.map(key)).toEqual(expect.arrayContaining(off.map(key)));
+      process.stdout.write(`TASK-0151 fan lines, ${_name}: off ${off.length}, on ${on.length}\n`);
+    });
+  });
+
+  describe('TASK-0152: the fan screen draws what the lasso screen draws for one level cross at its point', () => {
+    /** The fan's point on the 1920 x 2560 page: the middle, 40 % of the way down. */
+    const vp = at(960, 1024);
+    const cross = xMark(vp.x, vp.y);
+    type Choose = (s: Screen) => Promise<void>;
+    const curved: Choose = s => s.press('Curved');
+    const bent: Choose = async s => {
+      await curved(s);
+      await s.press('Bent', 'Spokes');
+    };
+    const bentFlat: Choose = async s => {
+      await bent(s);
+      await s.press(BEND_CHOICES[1].label, 'Bend');
+    };
+    const noVerticals: Choose = s => s.press('ON', 'Vertical lines');
+    const floor: Choose = s => s.press('OFF', 'Floor grid');
+    const both = (a: Choose, b: Choose): Choose => async s => {
+      await a(s);
+      await b(s);
+    };
+    const nothing: Choose = async () => {};
+
+    function clean(): void {
+      unmountAll();
+      forgetModules();
+      sdk.reset();
+      sdk.setNote({layers: [MAIN, BACKGROUND]});
+    }
+    /** What the guides layer holds: each line's points, colour and width, and its tag part. */
+    const drawnLines = () =>
+      guideElements(GUIDES_ID).map(e => {
+        const {points, width, colour} = toGuide(e as NoteElement);
+        return {points, width, colour, part: String(e.userData).split('|')[2]};
+      });
+    /** Draws a fan on an open note after `choose`. */
+    async function fan(choose: Choose = nothing, memory: 'fresh' | 'carry' = 'fresh'): Promise<Screen> {
+      unmountAll();
+      sdk.setLasso([]);
+      const screen = await mountScreen({memory});
+      await screen.pressFan();
+      await choose(screen);
+      await screen.press('Draw Fan');
+      await screen.waitForDrawEnd();
+      return screen;
+    }
+
+    it.each([
+      ['straight', nothing],
+      ['straight, no vertical lines', noVerticals],
+      ['straight, floor grid', floor],
+      ['straight, floor grid, no vertical lines', both(noVerticals, floor)],
+      ['curved', curved],
+      ['curved, floor grid', both(curved, floor)],
+      ['bent spokes, to vertical', bent],
+      ['bent spokes, to vertical, floor grid', both(bent, floor)],
+      ['bent spokes, to horizon', bentFlat],
+      ['bent spokes, to horizon, floor grid', both(bentFlat, floor)],
+      [
+        'curved, other width and horizon',
+        async (s: Screen) => {
+          await curved(s);
+          await s.pickFrom('Line width', '0.3');
+          await s.press('Thin', 'Horizon');
+        },
+      ],
+    ] as [string, Choose][])('%s: the same lines, colours, widths and parts, with the choices made on the fan screen', async (_name, choose) => {
+      clean();
+      await fan(choose);
+      const fromFan = drawnLines();
+      expect(fromFan.length).toBeGreaterThan(20);
+
+      // The same memory, so the lasso screen starts on what was chosen on the fan screen.
+      sdk.reset();
+      noteWith(cross);
+      await drawFrom(cross, nothing, 'carry');
+      expect(drawnLines()).toEqual(fromFan);
+    });
+
+    const moreAndLighter: Choose = async s => {
+      await s.press('More lines');
+      await s.press('Light grey');
+    };
+
+    it('the first opening has 24 lines and dark grey, on both screens (TASK-0153)', async () => {
+      clean();
+      sdk.setLasso([]);
+      const fanScreen = await mountScreen();
+      await fanScreen.pressFan();
+      expect(fanScreen.lineCount()).toBe(24);
+      expect(fanScreen.isColourChosen('Dark grey')).toBe(true);
+      noteWith(cross);
+      const lasso = await open(cross);
+      expect(lasso.lineCount()).toBe(24);
+      expect(lasso.isColourChosen('Dark grey')).toBe(true);
+    });
+
+    it('a count and colour chosen on the fan screen are there on both screens, and the next draw uses them (TASK-0153)', async () => {
+      clean();
+      await fan(both(curved, moreAndLighter));
+      const fromFan = drawnLines();
+      expect(fromFan.some(l => l.colour === PEN_COLOR.lightGray)).toBe(true);
+
+      sdk.reset();
+      noteWith(cross);
+      const lasso = await open(cross, 'carry');
+      expect(lasso.lineCount()).toBe(28);
+      expect(lasso.isColourChosen('Light grey')).toBe(true);
+      await draw(lasso);
+      expect(drawnLines()).toEqual(fromFan);
+
+      sdk.reset();
+      sdk.setNote({layers: [MAIN, BACKGROUND]});
+      const again = await fan(nothing, 'carry');
+      expect(again.lineCount()).toBe(28);
+      expect(drawnLines()).toEqual(fromFan);
+    });
+
+    it('a count and colour chosen on the lasso screen are there on the fan screen, and in the lines it draws (TASK-0153)', async () => {
+      clean();
+      noteWith(cross);
+      await drawFrom(cross, moreAndLighter);
+      const fromLasso = drawnLines();
+
+      sdk.reset();
+      sdk.setNote({layers: [MAIN, BACKGROUND]});
+      const screen = await fan(nothing, 'carry');
+      expect(screen.lineCount()).toBe(28);
+      expect(screen.isColourChosen('Light grey')).toBe(true);
+      expect(drawnLines()).toEqual(fromLasso);
+    });
+
+    it('a choice made on the lasso screen is there on the fan screen', async () => {
+      clean();
+      noteWith(cross);
+      const lasso = await open(cross);
+      await noVerticals(lasso);
+      await floor(lasso);
+      await bent(lasso);
+      unmountAll();
+      sdk.setLasso([]);
+      const screen = await mountScreen({memory: 'carry'});
+      await screen.pressFan();
+      expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Spokes', 'Bend', 'Floor grid']);
+      expect(screen.isChosen('Curved')).toBe(true);
+      expect(screen.isChosen('Bent', 'Spokes')).toBe(true);
+      await screen.press('ON', 'Floor grid');
+      await screen.press('Straight', 'Lines');
+      await screen.press('OFF', 'Vertical lines');
+    });
+
+    it('straight with no vertical lines and no floor grid is the fan of build 1.2.46', async () => {
+      clean();
+      await fan(noVerticals);
+      const page = {left: 0, top: 0, right: PAGE.width, bottom: PAGE.height};
+      const old = [
+        {points: [at(0, vp.y), at(PAGE.width, vp.y)], part: 'horizon'},
+        ...fanTowardHorizon(page, vp, 24).map(s => ({points: [s.a, s.b], part: 'guide'})),
+      ];
+      const rounded = (lines: {points: Pt[]; part: string}[]) => lines.map(l => ({part: l.part, points: l.points.map(q => [Math.round(q.x), Math.round(q.y)])}));
+      expect(rounded(drawnLines())).toEqual(rounded(old));
+    });
+
+    it.each([
+      ['a note', () => {}],
+      ['a PDF', () => sdk.setNote({filePath: '/sdcard/DOCUMENT/Sketches.pdf', layers: []})],
+      ['a recognition note', () => sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note')],
+    ] as [string, () => void][])('a curved fan goes into %s in one call, as curves', async (_name, setUp) => {
+      clean();
+      setUp();
+      await fan(curved);
+      const inserted = lastInserted();
+      expect(inserted.length).toBeGreaterThan(20);
+      expect(inserted.some(g => g.points.length > 2)).toBe(true);
+      const calls = sdk.callsTo('insertSticker').length + sdk.callsTo('insertPageElements').length;
+      expect(calls).toBe(1);
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    });
+
+    it('"Old guides: Replace" takes an earlier fan away, straight or curved', async () => {
+      clean();
+      await fan();
+      const straight = drawnLines();
+      await fan(curved, 'carry');
+      expect(drawnLines().some(l => l.points.length > 2)).toBe(true);
+      await fan(s => s.press('Straight', 'Lines'), 'carry');
+      expect(drawnLines()).toEqual(straight);
+    });
+
+    it('on a full page a curved fan goes on the layer picked, and Replace takes only the earlier guides off it', async () => {
+      clean();
+      sdk.setNote({layers: [{name: 'Sketch', layerId: 3, isVisible: true, isCurrentLayer: true}, {name: 'Ink', layerId: 2, isVisible: true}, {name: 'Pencil', layerId: 1, isVisible: true}, MAIN, BACKGROUND]});
+      const mine = sdk.addElement(lineElement(3, [at(300, 300), at(900, 900)], {penColor: 0, penWidth: 300}));
+      await fan(curved);
+      const first = noteGuides(3).map(g => g.numInPage as number);
+      await fan(nothing, 'carry');
+      expect(sdk.callsTo('clearLayerElements')).toHaveLength(0);
+      expect(noteNumbers()).toContain(mine.numInPage);
+      expect(noteGuides(3)).toHaveLength(lastInserted().length);
+      expect(first.some(n => noteNumbers().includes(n))).toBe(false);
+    });
+  });
+
+  it('Draw fan: every line has pg1 and one id, one horizon, 24 vertical lines and the rest guide lines', async () => {
     sdk.setLasso([]);
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     const screen = await mountScreen();
@@ -1554,7 +1842,8 @@ describe('every guide line carries the pg1 tag (TASK-0073)', () => {
     expect(tags.every(t => t[0] === 'pg1')).toBe(true);
     expect(new Set(tags.map(t => t[1])).size).toBe(1);
     expect(tags.filter(t => t[2] === 'horizon')).toHaveLength(1);
-    expect(tags.filter(t => t[2] === 'guide')).toHaveLength(tags.length - 1);
+    expect(tags.filter(t => t[2] === 'vertical')).toHaveLength(24);
+    expect(tags.filter(t => t[2] === 'guide')).toHaveLength(tags.length - 1 - 24);
   });
 
   it('two draws have two ids; a second draw with Replace removes the tagged lines of the first and leaves an fg1 line and the log says how many were tagged', async () => {

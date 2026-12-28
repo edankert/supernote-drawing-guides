@@ -155,6 +155,7 @@ describe('the words of the help', () => {
       GUIDE_CHOICES.find(g => g.value === 'spiral')!.label,
       OLD_GUIDES_CHOICES[0].label,
       GUIDES_LAYER_NAME,
+      LINES_CHOICES[0].label,
       LINES_CHOICES[1].label,
       TWO_POINTS_CHOICES[1].label,
       selectionText(1, true),
@@ -162,6 +163,10 @@ describe('the words of the help', () => {
     ];
     const written: [string, string][] = [
       ['Draw Fan', 'src/PerspectiveScreen.tsx'],
+      ['Floor grid', 'src/PerspectiveScreen.tsx'],
+      ['Vertical lines', 'src/PerspectiveScreen.tsx'],
+      ['Spokes', 'src/PerspectiveScreen.tsx'],
+      ['Bend', 'src/PerspectiveScreen.tsx'],
       ['Panel edges', 'src/PerspectiveScreen.tsx'],
       ['Lines', 'src/PerspectiveScreen.tsx'],
       ['Type', 'src/PerspectiveScreen.tsx'],

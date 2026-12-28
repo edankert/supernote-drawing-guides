@@ -241,15 +241,6 @@ function splitHorizons(horizons: Segment[], others: Segment[], partOf: Map<Segme
 }
 
 /**
- * The toolbar fan's rays plus a level horizon through its point, in the same split as `guideLines`. A ray along the
- * horizon is dropped.
- */
-export function fanWithHorizon(rect: Rect, p: Point, rays: Segment[]): GuideLines {
-  const line = levelLine(rect, p);
-  return splitHorizons(line ? [line] : [], rays);
-}
-
-/**
  * Every guide line for the vanishing points, inside `rect`, split into horizons and other lines. `count` is per point:
  * the vertical lines use `count`. Every point gets a fan over the rectangle. A level point's fan has more lines than
  * `count`, closer together near the horizon (`fanTowardHorizon`, crowding toward the line through two level points, else

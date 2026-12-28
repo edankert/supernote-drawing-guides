@@ -111,7 +111,7 @@ describe('part 1: straight guides', () => {
     expect(screen.lineCount()).toBe(4);
   });
 
-  it('TST-0005.5 (step 5): after closing, the lasso button opens the screen on 24 lines and dark grey, on the same screen and on a fresh mount', async () => {
+  it('TST-0005.5 (step 5): the first opening has 24 lines and dark grey, and after closing the lasso button opens the screen with the last choice (TASK-0153)', async () => {
     setUp(xMark(960, 1000));
     const same = await openGuides();
     await same.press('Cancel');
@@ -131,9 +131,9 @@ describe('part 1: straight guides', () => {
     unmountAll();
 
     const rebuilt = await openGuides('carry');
-    expect(rebuilt.lineCount()).toBe(24);
-    expect(rebuilt.isColourChosen('Dark grey')).toBe(true);
-    expect(rebuilt.isColourChosen('Light grey')).toBe(false);
+    expect(rebuilt.lineCount()).toBe(4);
+    expect(rebuilt.isColourChosen('Light grey')).toBe(true);
+    expect(rebuilt.isColourChosen('Dark grey')).toBe(false);
   });
 
   it('TST-0003.14 (step 18): two parallel lines give the sentence about parallel lines and a greyed-out Draw', async () => {
@@ -355,7 +355,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     sdk.setNote({layers: [MAIN, BACKGROUND]});
     const screen = await mountScreen();
     await screen.pressFan();
-    expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon']);
+    expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid']);
     expect(screen.isDropDown('Line width')).toBe(true);
     expect(screen.rowValue('Line width')).toBe('0.05');
 
@@ -419,7 +419,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     const screen = await mountScreen();
     await screen.pressFan();
 
-    expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Layer']);
+    expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid', 'Layer']);
     expect(screen.rowValue('Layer')).toBe('Sketch');
     await screen.press('Layer');
     expect(screen.texts()[0]).toBe('Layer');
@@ -439,13 +439,13 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     sdk.setNote({layers: edgesNote});
     const room = await mountScreen();
     await room.pressFan();
-    expect(room.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon']);
+    expect(room.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid']);
     unmountAll();
 
     sdk.setNote({layers: [{name: 'Guides', layerId: 3, isVisible: true}, ...fullPage.slice(1)]});
     const withGuides = await mountScreen();
     await withGuides.pressFan();
-    expect(withGuides.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon']);
+    expect(withGuides.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid']);
   });
 
   it('TST-0005.22 (step 56): "+ New layer" shows a name field with "Guides 2" and the tick on "+ New layer"', async () => {
@@ -500,14 +500,14 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(again.rowValue('Layer')).toBe('Guides');
   });
 
-  it('TST-0005.29 (step 63): the toolbar button opens "One-point perspective" with the page size, four rows and "Draw fan"', async () => {
+  it('TST-0005.29 (step 63): the toolbar button opens "One-point perspective" with the page size, eight rows and "Draw fan"', async () => {
     sdk.setNote({layers: [guides, MAIN, BACKGROUND], size: {width: 1920, height: 2560}, page: 0});
     const screen = await mountScreen();
     await screen.pressFan();
 
     expect(screen.texts()[0]).toBe('One-Point Perspective');
     expect(screen.has('Page 1: 1920 × 2560 px')).toBe(true);
-    expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon']);
+    expect(screen.rows()).toEqual(['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid']);
     expect(screen.hasButton('Draw Fan')).toBe(true);
     expect(screen.hasButton('Cancel')).toBe(true);
     expect(screen.hasButton('Back')).toBe(false);
@@ -537,7 +537,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     await fanScreen.pressFan();
     expect(fanScreen.hasPart('clears undo')).toBe(false);
     expect(fanScreen.has(RECOGNITION_NOTE_MESSAGE)).toBe(true);
-    expect(fanScreen.rows()).toEqual(['Number of lines', 'Line colour', 'Line width', 'Horizon']);
+    expect(fanScreen.rows()).toEqual(['Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Vertical lines', 'Floor grid']);
     expect(fanScreen.isDisabled('Draw Fan')).toBe(false);
   });
 

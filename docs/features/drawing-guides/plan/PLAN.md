@@ -24,6 +24,9 @@ Three build tasks put both kinds of guides in one plugin, and one tablet task le
 7. [[TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture]], [[TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels]] and [[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]: three things Edwin found or asked for while using the merged plugin.
 8. [[TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral]] (2026-12-28): what the independent review found.
 9. [[TASK-0149-Every-Draw-Ends-With-The-Screen-Closing]] and [[TASK-0150-The-Buttons-Have-The-Same-Names-In-The-Toolbar-And-The-Lasso-Menu]] (2026-12-28): the last two changes, in build 1.2.46.
+10. [[TASK-0151-The-Fan-Screen-Has-A-Floor-Grid-Row]] (2026-12-28): the floor grid on the fan screen, before 2.0.0.
+11. [[TASK-0152-The-Fan-Screen-Has-The-Rows-One-Cross-Gives]] (2026-12-28): the other rows of one cross on the fan screen, in the same build.
+12. [[TASK-0153-Number-Of-Lines-And-Line-Colour-Are-Remembered]] (2026-12-28): the last two rows that both screens did not remember.
 
 [[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]], the rename on GitHub, is deferred to the start of the 2.0.0 release. Edwin chose that moment ([[ADR-0003-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]).
 

@@ -88,7 +88,7 @@ Shows that the guides screen looks like a Supernote settings page and that every
 - "▼ More below" shows in a white bar with a black line above it, over no row's text. At the list's end it is gone.
 - The number goes up in steps of 4 and stops at 96. The "+" button is greyed out at 96.
 - The number goes down in steps of 4 and stops at 4. The "−" button is greyed out at 4.
-- "Number of lines" shows 24 again, and the dark grey square is marked again.
+- "Number of lines" still shows your last number, and your last colour is still marked.
 - The screen closes by itself. The guides and the horizon are black. The "Line colour" text was the same with black chosen as with dark grey.
 - The screen closes by itself. Light grey guides replace the earlier ones, and the horizon is dark grey and thicker than them.
 - The horizon is dark grey and as thin as the guides.
@@ -112,9 +112,9 @@ Shows that the guides screen looks like a Supernote settings page and that every
 - No second "Sketch" layer appears. The guides go on the existing "Sketch" layer.
 - The "Layer" row shows "Guides" again.
 - The row starts on your current layer. "+ New layer" is greyed out, a sentence says why, and the guides land on the layer you chose.
-- The fan screen has the same black bar, titled "One-Point Perspective". It shows the page number and size, then the rows "Old guides", "Number of lines", "Line colour" and "Horizon" in the same style, with the same stepper and colour squares. "Draw Fan" is at the right of the bar.
+- The fan screen has the same black bar, titled "One-Point Perspective". It shows the page number and size, then the rows "Old guides", "Number of lines", "Line colour", "Line width", "Horizon", "Lines", "Vertical lines" and "Floor grid" in the same style, with the same stepper and colour squares. "Draw Fan" is at the right of the bar.
 - The bar fills, then the screen closes by itself.
-- One fan runs from a point a little above the middle of the page, with a horizon. The earlier guides on "Guides" are gone.
+- One fan runs from a point a little above the middle of the page, with a horizon and vertical lines. The earlier guides on "Guides" are gone.
 - The recognition note no longer refuses (TASK-0104). The screen shows the PDF rows and an enabled Draw button, and the check for what the tablet does there is [[TST-0016-Guides-In-A-Recognition-Note-On-Device]].
 - Your own words on whether the guides screen looks right, written as the result's comment.
 - The last row is "Layer", on your current layer. The fan goes there, your own lines stay, and only the plugin's earlier guides go.
@@ -141,7 +141,7 @@ Of 34 steps, 23 are computer only, 7 are both, and 4 are tablet only.
 | 2 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.2 (step 2): "▼ More below" shows until the list is scrolled to its end" | None |
 | 3 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.3 (step 3): "+" raises the count by 4 and stops at 96 with "+" greyed out" | None |
 | 4 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.4 (step 4): "−" lowers the count by 4 and stops at 4 with "−" greyed out" | None |
-| 5 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.5 (step 5): after closing, the lasso button opens the screen on 24 lines and dark grey, on the same screen and on a fresh mount" | None |
+| 5 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.5 (step 5): the first opening has 24 lines and dark grey, and after closing the lasso button opens the screen with the last choice (TASK-0153)" | None |
 | 6 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.6 (step 41): Black closes the screen and every inserted element has colour 0" | None |
 | 7 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.7 (step 42, computer part): Light grey makes guides of colour 201 and a thicker horizon of colour 157, and deletes the black guides" | Line 7 |
 | 8 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.8 (step 43): Horizon Thin with light grey gives a horizon as thin as the guides, in colour 157" | None |
@@ -165,7 +165,7 @@ Of 34 steps, 23 are computer only, 7 are both, and 4 are tablet only.
 | 26 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.26 (step 60): a typed name that is Sketch makes no second layer, and the elements go to Sketch's layer number" | None |
 | 27 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.27 (step 61): opened again, the "Layer" row shows "Guides" again" | None |
 | 28 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.18 (step 28): on a full page the Layer page greys out "+ New layer", says why, and tapping it changes nothing"; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.18 (step 28): on a page with room "+ New layer" can be pressed and there is no sentence"; [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.28 (step 62, computer part): when insertLayer fails, nothing is drawn and the screen shows the error sentence" (changed: a plain sentence, no SDK text); [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.28 (step 28, computer part): on a page with ids 1 and 3, a new layer takes id 2 and the guides carry layer number 2" | Line 16 |
-| 29 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 63): the toolbar button opens "One-point perspective" with the page size, four rows and "Draw fan"" | None |
+| 29 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.29 (step 63): the toolbar button opens "One-point perspective" with the page size, eight rows and "Draw fan"" | None |
 | 30 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.30 (step 64): Draw fan closes the screen by itself after a good draw, and the note holds the fan" | None |
 | 31 | [[TST-0013-Draws-Against-An-In-Memory-Note]]: "TST-0005.31 (step 65, computer part): the fan screen takes the old guides off the "Guides" layer with the lasso, and the note keeps only the fan, which meets near (960, 1024)" | Line 18 |
 | 32 | [[TST-0012-Screen-Tests-With-The-SDK-Mocked]]: "TST-0005.32 (step 66, TASK-0104): a note whose getLayers fails with code 804 shows the recognition-note sentence, the PDF rows, and an enabled Draw" | None |

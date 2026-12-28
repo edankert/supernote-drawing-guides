@@ -1,5 +1,5 @@
 import {floodFill, type CellGrid} from '../src/pixels';
-import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, drawFailure, afterDrawLog, INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, FAN_ROWS, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, edgesValueText, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
+import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, drawFailure, afterDrawLog, INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, edgesValueText, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
 import {MORE_BELOW_HEIGHT, showsMoreBelow} from '../src/geometry';
 
 /** The tolerance `showsMoreBelow` has when none is given. */
@@ -603,7 +603,7 @@ describe('row descriptions', () => {
         }
       }
     }
-    for (const key of [...FAN_ROWS, ...fanRows({isNote: true})]) {
+    for (const key of fanRows(guidesScreenState([{x: 500, y: 400}], rect, 'curved', 'directions', 'bent'), {isNote: true, layerRow: true})) {
       expect(ROW_DESCRIPTIONS[key].length).toBeGreaterThan(20);
     }
     expect(guidesRows(guidesScreenState([{x: 500, y: 400}], rect, 'curved'), {hasPanels: false, isNote: true})).toContain('spokes');
@@ -1057,17 +1057,23 @@ describe('the "Old guides" row', () => {
     expect(guidesRows(s, {hasPanels: false, isNote: false})).not.toContain('oldGuides');
     expect(guidesRows(s, {hasPanels: false, isNote: true, noLayers: true})).not.toContain('oldGuides');
   });
+  /** The fan screen's rows for one point in the middle of a page. */
+  const fan = (opts: Parameters<typeof fanRows>[1], lines: 'straight' | 'curved' = 'straight', spokes: 'straight' | 'bent' = 'straight') =>
+    fanRows(guidesScreenState([{x: 960, y: 1024}], {left: 0, top: 0, right: 1920, bottom: 2560}, lines, 'directions', spokes), opts);
   it('is the first row of the fan screen in a note, and hidden for a PDF and a note without layers (TASK-0065)', () => {
-    expect(fanRows({isNote: true})).toEqual(['oldGuides', 'count', 'colour', 'width', 'horizon']);
-    expect(fanRows({isNote: false})).toEqual(['count', 'colour', 'width', 'horizon']);
-    expect(fanRows({isNote: true, noLayers: true})).toEqual([]);
-    expect(FAN_ROWS).toEqual(['count', 'colour', 'width', 'horizon']);
+    expect(fan({isNote: true})).toEqual(['oldGuides', 'count', 'colour', 'width', 'horizon', 'lines', 'verticals', 'grid']);
+    expect(fan({isNote: false})).toEqual(['count', 'colour', 'width', 'horizon', 'lines', 'verticals', 'grid']);
+    expect(fan({isNote: true, noLayers: true})).toEqual([]);
+  });
+  it('gives the fan screen "Spokes" and "Bend" as the lasso screen has them for one level cross (TASK-0152)', () => {
+    expect(fan({isNote: false}, 'curved')).toEqual(['count', 'colour', 'width', 'horizon', 'lines', 'spokes', 'grid']);
+    expect(fan({isNote: false}, 'curved', 'bent')).toEqual(['count', 'colour', 'width', 'horizon', 'lines', 'spokes', 'bend', 'grid']);
   });
   it('is followed by the Layer row only when its flag is set, in a note (TASK-0095)', () => {
-    expect(fanRows({isNote: true, layerRow: true})).toEqual(['oldGuides', 'count', 'colour', 'width', 'horizon', 'layer']);
-    expect(fanRows({isNote: true, layerRow: false})).toEqual(['oldGuides', 'count', 'colour', 'width', 'horizon']);
-    expect(fanRows({isNote: false, layerRow: true})).toEqual(['count', 'colour', 'width', 'horizon']);
-    expect(fanRows({isNote: true, noLayers: true, layerRow: true})).toEqual([]);
+    expect(fan({isNote: true, layerRow: true})).toEqual(['oldGuides', 'count', 'colour', 'width', 'horizon', 'lines', 'verticals', 'grid', 'layer']);
+    expect(fan({isNote: true, layerRow: false})).toEqual(['oldGuides', 'count', 'colour', 'width', 'horizon', 'lines', 'verticals', 'grid']);
+    expect(fan({isNote: false, layerRow: true})).toEqual(['count', 'colour', 'width', 'horizon', 'lines', 'verticals', 'grid']);
+    expect(fan({isNote: true, noLayers: true, layerRow: true})).toEqual([]);
   });
   it('offers Replace and Keep, and starts on Replace', () => {
     expect(OLD_GUIDES_CHOICES.map(c => c.label)).toEqual(['Replace', 'Keep']);

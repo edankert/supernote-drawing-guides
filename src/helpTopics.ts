@@ -139,7 +139,7 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
   },
   {
     name: 'A quick fan without marks',
-    steps: [`Tap "${PERSPECTIVE_BUTTON_NAME}" in the toolbar.`, 'Tap "Draw Fan". The guides meet near the middle of the page.'],
+    steps: [`Tap "${PERSPECTIVE_BUTTON_NAME}" in the toolbar.`, 'Choose "Lines". "Curved" bends the guides as a fish-eye lens does.', '"Spokes" shows for "Curved", and "Bend" for bent spokes.', '"Vertical lines" (for "Straight") and "Floor grid" add lines.', 'Tap "Draw Fan". The guides meet near the middle of the page.'],
   },
   {
     name: 'Keep the guides inside a panel',

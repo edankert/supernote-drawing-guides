@@ -788,20 +788,15 @@ export function guidesRows(screen: GuidesScreenState, opts: {hasPanels: boolean;
   return rows;
 }
 
-/** The rows of the fan screen in every file. */
-export const FAN_ROWS: RowKey[] = ['count', 'colour', 'width', 'horizon'];
-
 /**
- * The rows the fan screen shows: "Old guides" first in a note (TASK-0065), then `FAN_ROWS`, then "Layer" when `layerRow` is set
- * (a full page with no "Guides" layer, `fanPicksLayer`). A PDF has no layers, so nothing is removed
- * there and the row is hidden; a note without layers shows no rows at all, as the guides screen does.
+ * The rows the fan screen shows: those `guidesRows` gives the guides screen for one point in the middle of the page
+ * (`screen`, TASK-0152), without "Panel edges" (the fan covers the page) and with "Layer" only when `layerRow` is set (a
+ * full page with no "Guides" layer, `fanPicksLayer`). "Old guides" is first in a note (TASK-0065). A PDF has no layers, so
+ * nothing is removed there and the row is hidden; a note without layers shows no rows at all, as the guides screen does.
  */
-export function fanRows(opts: {isNote: boolean; noLayers?: boolean; layerRow?: boolean}): RowKey[] {
-  if (opts.noLayers) {
-    return [];
-  }
-  const rows: RowKey[] = opts.isNote ? ['oldGuides', ...FAN_ROWS] : [...FAN_ROWS];
-  if (opts.layerRow && opts.isNote) {
+export function fanRows(screen: GuidesScreenState, opts: {isNote: boolean; noLayers?: boolean; layerRow?: boolean}): RowKey[] {
+  const rows = guidesRows(screen, {hasPanels: true, isNote: opts.isNote, noLayers: opts.noLayers}).filter(k => k !== 'layer');
+  if (opts.layerRow && opts.isNote && !opts.noLayers) {
     rows.push('layer');
   }
   return rows;
