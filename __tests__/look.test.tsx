@@ -120,15 +120,21 @@ describe('the ticks', () => {
 describe('the status band', () => {
   const band = () => tree.root.findAll(n => n.type === View && n.props.testID === 'status-band')[0];
 
-  it('is at least two lines high with the margin of 30 and its text 19', () => {
+  it('is at least one line high with the margin of 30 and its text 19', () => {
     show(<StatusBand text="Found 1 vanishing point." />);
-    expect(flat(band())).toMatchObject({minHeight: 68, paddingHorizontal: 30, backgroundColor: '#ffffff'});
+    expect(flat(band())).toMatchObject({minHeight: 47, paddingHorizontal: 30, backgroundColor: '#ffffff'});
     expect(flat(band()).height).toBeUndefined();
     expect(flat(textNode('Found 1 vanishing point.'))).toMatchObject({fontSize: 19, lineHeight: 26, color: '#000000'});
   });
 
+  it('has a black line of 1 under it, over the whole width', () => {
+    show(<StatusBand text="Found 1 vanishing point." />);
+    expect(flat(band())).toMatchObject({borderBottomWidth: 1, borderBottomColor: '#000000'});
+    expect([flat(band()).width, flat(band()).marginHorizontal, flat(band()).margin]).toEqual([undefined, undefined, undefined]);
+  });
+
   it('has no line limit for a long message, so it grows and cuts nothing off', () => {
-    const long = 'A message of more than two lines. '.repeat(10);
+    const long = 'A message of more than one line. '.repeat(10);
     show(<StatusBand text={long} />);
     expect(textNode(long).props.numberOfLines).toBeUndefined();
     expect([flat(band()).height, flat(band()).maxHeight]).toEqual([undefined, undefined]);
@@ -136,7 +142,7 @@ describe('the status band', () => {
 
   it('with squares keeps its least height, the step on one line at the left and the squares at the right', () => {
     show(<StatusBand text="Drawing 24 guides" squares="■□" />);
-    expect(flat(band()).minHeight).toBe(68);
+    expect(flat(band())).toMatchObject({minHeight: 47, borderBottomWidth: 1, borderBottomColor: '#000000'});
     expect(textsIn(band())).toEqual(['Drawing 24 guides', '■□']);
     expect(textNode('Drawing 24 guides').props.numberOfLines).toBe(1);
     expect(flat(textNode('Drawing 24 guides')).flex).toBe(1);

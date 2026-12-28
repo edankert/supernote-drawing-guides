@@ -9,7 +9,7 @@ import {CELL, PEN_UNITS_PER_PX, emptyGrid, inkMapRows, parsePng, templateWalls, 
 import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
 import {findPanel, stackRanks, wallsFromEntries, type PanelSources, type WallEntry} from './panels';
 import type {Point, Rect, Segment, Size} from './perspective';
-import {isCompositionTag, newDrawingId, readTag, writeTag} from './tag';
+import {newDrawingId, readTag, writeTag} from './tag';
 import {makeStroke, readGuidePoints} from './penStrokes';
 
 /** Pen colours the SDK accepts. */
@@ -86,7 +86,7 @@ export type DrawReport = {
   note: string;
   /** Set by the caller when the guides were cut at a template box: how long each step of reading the template took. */
   template?: TemplateTimings;
-  /** True when the draw went through the note's file, so one undo will not take it away (TASK-0107). Unset for a PDF. */
+  /** True when the draw went through the note's file, so the Supernote's undo will not take it away (TASK-0107). Unset for a PDF. */
   undoLost?: boolean;
 };
 
@@ -410,15 +410,17 @@ async function makeElements(
 /**
  * Draws every segment on the chosen layer of the current page (`extra.layer`; default: the layer called "Guides") in one
  * `insertElements` batch (measured 2026-12-09: 48 lines in 4.2 s against 17.1 s one by one). A new layer is made with
- * `insertLayer` under the typed name; if that fails, nothing is drawn and the error is thrown. On a layer the page has,
+ * `insertLayer` under the typed name, and the draw waits LAYER_LOAD_MS while the note loads it (TASK-0138); if that call
+ * fails, nothing is drawn and the error is thrown. On a layer the page has,
  * old guides are removed first so they never pile up, unless `extra.oldGuides` is 'keep' (TASK-0064): then nothing is
  * removed and the new guides are added to the old ones. `oldGuidesAction` in plan.ts makes this decision. `panels` is
  * the area drawn: only the plugin's own guides (`isPluginGuide`) lying inside it are removed, so the user's strokes on
- * the layer stay. `panels` null is the fan screen's draw on its own "Guides" layer: the whole layer is cleared.
+ * the layer stay. `panels` null is the fan screen's draw on its own "Guides" layer: the plugin's own guides anywhere on
+ * that layer are removed, and nothing else on it (TASK-0141).
  *
- * The open note is saved before any file call. Removing old guides or clearing the layer goes through the note's file,
- * so the note is reloaded after it (this empties the undo list). The guides themselves go on the page as one sticker
- * (TASK-0107), which is one step of the Supernote's undo and needs no reload; when the device refuses a step of that
+ * The open note is saved before any file call. Old guides the lasso can't take go through the note's file,
+ * and then the note is reloaded (this empties the undo list). The guides themselves go on the page as one sticker
+ * (TASK-0107), which is one undo step, plus one for each layer the draw opened, and needs no reload; when the device refuses a step of that
  * route, or drops the sticker twice (TASK-0117), they go through `insertElements` and `reloadFile` and the report says undo will not take them away. A file
  * that is not a .note (a PDF) has no layers: its lines go on the current layer through `insertPageElements`.
  * In a standard note every guide is a pen stroke; in a PDF and a recognition note it is a `straightLine` element
@@ -566,65 +568,31 @@ export async function drawSegments(
     console.log('PGLOG removed ' + nums.length + ' old guides, ' + taggedAmong(listed, nums) + ' with the pg1 tag');
     return true;
   };
-  const action = oldGuidesAction(exists, panels !== null, extra.oldGuides);
+  const action = oldGuidesAction(exists, extra.oldGuides);
   if (action === 'keep') {
     // Nothing is removed. The guides in the panel are counted only from a list already read for the panel.
     kept = true;
     const count = panels && extra.listed ? guideElementsToRemove(extra.listed, layerId, panels, undefined, extra.region).length : null;
     note = keptSentence(count, panels !== null);
-  } else if (action === 'clear-layer') {
-    say('remove', 'Removing the old guides', undefined, CLEAR_LAYER_SECONDS);
-    // The fan screen's layer holds the plugin's guides; they go with the lasso when every element on it is one of them.
-    // Composition guides may share the layer (TASK-0121): then only the perspective guides go, and the layer is never cleared.
-    const listed = await listElements(page);
-    const onLayer = (listed ?? []).filter(el => el?.layerNum === layerId && typeof el.numInPage === 'number').map(el => el.numInPage as number);
-    if (!listed) {
-      // What the layer holds is not known, so nothing on it is removed.
-      note = 'Could not remove the old guides.';
-    } else if (listed.some(el => el?.layerNum === layerId && isCompositionTag(el.userData))) {
-      note = 'Could not remove the old guides.';
-      try {
-        const nums = guideElementsToRemove(listed, layerId, [WHOLE_LAYER]);
-        if (nums.length === 0) {
-          note = 'No old guides on this layer.';
-        } else if (await takeOff(listed, nums)) {
-          note = 'Removed the old guides.';
-        }
-      } catch {
-        // keep the sentence above
-      }
-    } else if (onLayer.length === 0) {
-      note = 'No old guides on this layer.';
-    } else if (await lassoOff(listed, onLayer)) {
-      removed = onLayer.length;
-      lassoed = true;
-      note = 'Removed the old guides.';
-    } else {
-      const cleared = (await PluginFileAPI.clearLayerElements(page.filePath, page.page, layerId)) as ApiResponse<boolean>;
-      if (!cleared?.success) {
-        throw new Error('clearLayerElements failed: ' + describeError(cleared));
-      }
-      changedFile = true;
-      oldWay = true;
+  } else if (action === 'remove') {
+    // Only the plugin's own perspective guides go: inside the panel, or anywhere on the fan's own layer. Everything else
+    // on the layer stays (TASK-0141). getElements and deleteElements had not run on the device when this was written; a
+    // failure must not stop the draw.
+    const where = panels ? ' in this panel' : '';
+    note = 'Could not remove the old guides' + where + '.';
+    if (!panels) {
+      say('remove', 'Removing the old guides', undefined, CLEAR_LAYER_SECONDS);
     }
-  } else if (action === 'remove-in-panel' && panels) {
-    // getElements and deleteElements had not run on the device when this was written; a failure must not stop the draw.
-    note = 'Could not remove the old guides in this panel.';
     try {
-      // The list read to find the panel is reused: nothing on the page changed since, and each read costs about 6 s on a busy page.
-      const listed = extra.listed
-        ? ({success: true, result: extra.listed} as ApiResponse<LayerElement[]>)
-        : ((await timed('draw: getElements (old guides)', () => PluginFileAPI.getElements(page.page, page.filePath))) as ApiResponse<LayerElement[]>);
-      if (listed?.success && Array.isArray(listed.result)) {
-        // A list reused from the panel read has its points already.
-        if (!extra.listed) {
-          await readOwnStrokes(listed.result);
-        }
-        const nums = guideElementsToRemove(listed.result, layerId, panels, undefined, extra.region);
+      // The list read to find the panel is reused: nothing on the page changed since, and each read costs about 6 s on a
+      // busy page. It has its points already.
+      const listed = extra.listed ?? (await listElements(page));
+      if (listed) {
+        const nums = guideElementsToRemove(listed, layerId, panels ?? [WHOLE_LAYER], undefined, extra.region);
         if (nums.length === 0) {
-          note = 'No old guides in this panel.';
-        } else if (await takeOff(listed.result, nums)) {
-          note = 'Removed the old guides in this panel.';
+          note = panels ? 'No old guides in this panel.' : 'No old guides on this layer.';
+        } else if (await takeOff(listed, nums)) {
+          note = 'Removed the old guides' + where + '.';
         }
       }
     } catch {
@@ -642,6 +610,10 @@ export async function drawSegments(
       console.log('PGERR insertLayer failed: ' + describeError(made));
       throw new Error(`Could not make the layer "${target.name}". Nothing was drawn.`);
     }
+    // The note loads the page now and writes the list of layers back, so no layer is changed until that is done (TASK-0138).
+    console.log('PGLOG layer: made ' + layerId + ', waiting ' + LAYER_LOAD_MS + ' ms for the note to load');
+    say('save', 'Saving the note', undefined, LAYER_LOAD_SECONDS);
+    await wait(LAYER_LOAD_MS);
     layerMade = true;
   }
   if (changedFile) {
@@ -655,7 +627,7 @@ export async function drawSegments(
   const {elements, stickerPath} = await prepare();
   const label = elements.length === 1 ? 'Drawing 1 guide' : 'Drawing ' + elements.length + ' guides';
 
-  // The route of TASK-0107: the guides go on the page as one sticker, which is one step of the Supernote's undo.
+  // The route of TASK-0107: the guides go on the page as one sticker: one undo step, plus one for each layer the draw opened.
   let undo: StickerOutcome = 'refused';
   let leftOnLayer = false;
   if (stickerPath !== null) {
@@ -771,9 +743,28 @@ function openLayer(page: {filePath: string; page: number}, layers: Layer[], laye
   return accepted('modifyLayers, open ' + layerId, () => PluginFileAPI.modifyLayers(page.filePath, page.page, list));
 }
 
+/** True when the page lists the layer as the open one. False, after saying so in the log, when it does not or no list comes. */
+async function isOpenLayer(page: {filePath: string; page: number}, layerId: number): Promise<boolean> {
+  try {
+    const res = (await timed('draw: getLayers, open check', () => PluginFileAPI.getLayers(page.filePath, page.page))) as ApiResponse<Layer[]>;
+    if (res?.success && Array.isArray(res.result)) {
+      if (res.result.some(l => l.layerId === layerId && l.isCurrentLayer)) {
+        return true;
+      }
+      console.log('PGERR layer: ' + layerId + ' is not the open layer after the wait');
+    } else {
+      console.log('PGERR getLayers failed: ' + describeError(res));
+    }
+  } catch (e) {
+    console.log('PGERR getLayers failed: ' + messageOf(e));
+  }
+  return false;
+}
+
 /**
- * Opens a layer before the plugin works on the page, and then waits LAYER_LOAD_MS, so the note has loaded again before the
- * next sticker or lasso (TASK-0114). Use it for every change of layer that is followed by a step on the page. Going back to
+ * Opens a layer before the plugin works on the page, then waits LAYER_LOAD_MS, so the note has loaded again before the
+ * next sticker or lasso (TASK-0114), and reads the layers to see that it is open (TASK-0138). Gives false, with no wait,
+ * when the device refused the layer, and after the wait when it is not the open one or the layers cannot be read. Use it for every change of layer that is followed by a step on the page. Going back to
  * the user's own layer at the end of a draw uses `openLayer`, with no wait, because no step on the page follows.
  */
 async function openLayerForPage(page: {filePath: string; page: number}, layers: Layer[], layerId: number): Promise<boolean> {
@@ -782,7 +773,7 @@ async function openLayerForPage(page: {filePath: string; page: number}, layers: 
   }
   console.log('PGLOG layer: opened ' + layerId + ', waiting ' + LAYER_LOAD_MS + ' ms for the note to load');
   await wait(LAYER_LOAD_MS);
-  return true;
+  return isOpenLayer(page, layerId);
 }
 
 /** Writes the elements to the plugin's sticker file. Null, after saying why in the device log, when the device does not write it. */
@@ -831,7 +822,7 @@ async function placedBox(): Promise<Rect | null> {
 }
 
 /**
- * What became of a sticker. 'works': placed, one undo step. 'refused': the Supernote took nothing, or the plugin removed what
+ * What became of a sticker. 'works': placed, as one undo step, plus one for each layer the draw opened. 'refused': the Supernote took nothing, or the plugin removed what
  * it took. 'dropped': no selection came after the first send, and the second send brought none or was refused, so the
  * Supernote placed nothing (TASK-0117). 'lost': the guides are on the page, in the middle of it, and the Supernote refused
  * both to move them and to take them away.
@@ -843,7 +834,7 @@ const STICKER_DROPPED_REASON = 'no selection came for the sticker after two send
 
 /**
  * Puts the guides of the sticker file on the open layer, in their place: insert, wait for the selection, move its box,
- * close it. The close is the one undo step. When no selection comes, the Supernote did not place the sticker, so it is sent
+ * close it. The close is one undo step, plus one for each layer the draw opened. When no selection comes, the Supernote did not place the sticker, so it is sent
  * once more (TASK-0114); when none comes then either, or the second send is refused, the answer is 'dropped' and the caller
  * goes the old way (TASK-0117).
  */

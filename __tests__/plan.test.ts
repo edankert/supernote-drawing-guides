@@ -1,5 +1,9 @@
 import {floodFill, type CellGrid} from '../src/pixels';
-import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, closesAfterDraw, drawFailure, afterDrawLog, INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, FAN_ROWS, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, showsMoreBelow, MORE_BELOW_HEIGHT, MORE_BELOW_TOLERANCE, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
+import {BEND_CHOICES, BEND_DEFAULT, SPOKES_CHOICES, CURVED_NEEDS_MESSAGE, NOT_A_BOX_MESSAGE, GUIDES_LAYER_NAME, cutCurves, cutGuides, cutGuideLines, cutCurvedLines, guidesInput, guidesScreenState, lineKey, isMarkLine, markCentre, chooseGuidesLayer, describeMarks, elementsInsideRects, isNoteFile, targetRects, BACKGROUND_LAYER_ID, LINE_COLOURS, LINE_COUNT_DEFAULT, LINE_COUNT_MAX, LINE_COUNT_MIN, NO_LAYERS_MESSAGE, PDF_LAYER_MESSAGE, RECOGNITION_NOTE_MESSAGE, RECOGNITION_UNDO_WARNING, READING_TEMPLATE_MESSAGE, elementOnLayer, hiddenPanelLayers, TWO_POINTS_CHOICES, closesAfterDraw, drawFailure, afterDrawLog, INSERT_REFUSED_MESSAGE, LEFT_ON_LAYER_MESSAGE, MISPLACED_MESSAGE, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, defaultLayerChoice, freeLayerId, canMakeLayer, fanPicksLayer, PAGE_FULL_MESSAGE, freshLayerName, guideElementsToRemove, lassoMarks, taggedAmong, horizonColour, horizonWidth, PEN_SIZES, LINE_WIDTH_DEFAULT, penSizeLabel, layersVerdict, pickableLayers, resolveLayerChoice, panelSentence, pageStrokeKind, stepLineCount, FAN_ROWS, ROW_DESCRIPTIONS, ROW_DESCRIPTION_MAX, edgesValueText, guidesRows, layersTopFirst, type GuidesScreenState, type RowKey, OLD_GUIDES_CHOICES, OLD_GUIDES_DEFAULT, afterDrawMessage, fanRows, keptSentence, oldGuidesAction} from '../src/plan';
+import {MORE_BELOW_HEIGHT, showsMoreBelow} from '../src/geometry';
+
+/** The tolerance `showsMoreBelow` has when none is given. */
+const MORE_BELOW_TOLERANCE = 4;
 import {NO_FIT_FRAME_MESSAGE, NO_FIT_PANEL_MESSAGE, READ_STAGES, FINDING_PANEL_STEP, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, curvedRefusal, noGuideFitsMessage, panelWithoutRead, planGuides, readProblems, type GuidesChoices, type PanelFound, type GuidesInput} from '../src/plan';
 import {curvedGuides} from '../src/guides';
 import {choiceKey, choiceLabel, isTicked, panelChoices, sourcesAfterRemember, sourcesSummary, startingSources, toggleChoice, type PanelSources} from '../src/panels';
@@ -1096,23 +1100,31 @@ describe('the "Old guides" row', () => {
 });
 
 describe('oldGuidesAction: what a draw in a note does with old guides', () => {
-  it('Replace does what build 1.1.8 did: clear the layer on the fan screen, remove in the panel on the guides screen', () => {
-    expect(oldGuidesAction(true, false, 'replace')).toBe('clear-layer');
-    expect(oldGuidesAction(true, true, 'replace')).toBe('remove-in-panel');
-    // Without a choice (every caller before TASK-0064) it is Replace.
-    expect(oldGuidesAction(true, false)).toBe('clear-layer');
-    expect(oldGuidesAction(true, true)).toBe('remove-in-panel');
+  it('Replace removes guides and never empties a layer (TASK-0141), and it is what a call without a choice does', () => {
+    expect(oldGuidesAction(true, 'replace')).toBe('remove');
+    expect(oldGuidesAction(true)).toBe('remove');
   });
-  it('Keep removes nothing and clears nothing, on both screens', () => {
-    expect(oldGuidesAction(true, false, 'keep')).toBe('keep');
-    expect(oldGuidesAction(true, true, 'keep')).toBe('keep');
+  it('Keep removes nothing', () => {
+    expect(oldGuidesAction(true, 'keep')).toBe('keep');
   });
   it('makes a new layer whatever the choice', () => {
     for (const choice of ['replace', 'keep'] as const) {
-      for (const inPanel of [true, false]) {
-        expect(oldGuidesAction(false, inPanel, choice)).toBe('make-layer');
-      }
+      expect(oldGuidesAction(false, choice)).toBe('make-layer');
     }
+  });
+});
+
+describe('the value of the "Panel edges" row (TASK-0140)', () => {
+  const main = {name: 'Main Layer', layerId: 0};
+  const panels = {name: 'Panels', layerId: 2};
+  it('names everything ticked while it fits the row', () => {
+    expect(edgesValueText({template: false, layers: []})).toBe('None');
+    expect(edgesValueText({template: true, layers: []})).toBe('Background Layer');
+    expect(edgesValueText({template: false, layers: [panels, main]})).toBe('Panels, Main Layer');
+  });
+  it('gives the first name and how many more are ticked when the names do not fit', () => {
+    expect(edgesValueText({template: true, layers: [main]})).toBe('Background Layer + 1');
+    expect(edgesValueText({template: true, layers: [panels, main]})).toBe('Background Layer + 2');
   });
 });
 

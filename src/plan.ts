@@ -18,7 +18,7 @@ import {
 } from './guides';
 import {isCompositionTag, isOtherPluginTag, readTag, type GuidePart, type Tag} from './tag';
 import {elementPoints} from './elementPoints';
-import {WHITE_PEN, tagMarkOf, wallKind, type PanelSources} from './panels';
+import {NO_SOURCES_LABEL, TEMPLATE_LABEL, WHITE_PEN, tagMarkOf, wallKind, type PanelSources} from './panels';
 import {pageRect, type Point, type Rect, type Segment, type Size} from './perspective';
 
 /** The layer the plugin draws on. */
@@ -251,7 +251,7 @@ export function afterDrawLog(report: {requested: number; failed: number; note: s
   return said.length > 0 ? 'PGLOG after draw: ' + said.join(' ') : null;
 }
 
-/** The sentence after a draw in a note that had to go through the note's file: one undo will not take it away (TASK-0107). */
+/** The sentence after a draw in a note that had to go through the note's file: the Supernote's undo will not take it away (TASK-0107). */
 export const UNDO_LOST_MESSAGE = "The Supernote's undo will not take this drawing away. Close this screen to see the lines.";
 /** The error when the sticker's guides are on the page but the Supernote refused to move them into place, and to take them away again (TASK-0117). */
 export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Close this screen and tap undo to take them away.';
@@ -818,32 +818,20 @@ export function fanRows(opts: {isNote: boolean; noLayers?: boolean; layerRow?: b
   return rows;
 }
 
-/** How many pixels short of the end of a list still count as the end, so a list scrolled to its last row hides the bar. */
-export const MORE_BELOW_TOLERANCE = 4;
+/** The longest list of names the "Panel edges" row shows: its value column takes about this many characters (TASK-0140). */
+export const EDGES_VALUE_MAX = 20;
 
 /**
- * The height of the "▼ More below" bar at the foot of a list (TASK-0112), and of the empty room the list keeps under its
- * last row, so at the end of the list no row lies in the bar's place.
+ * The value on the "Panel edges" row: the ticked names, or, when they are too long for the row, the first name and how many
+ * more are ticked, such as "Background Layer + 1" (TASK-0140). The shared `sourcesSummary` cuts off later, for a wider row.
  */
-export const MORE_BELOW_HEIGHT = 40;
-
-/**
- * Whether the "▼ More below" bar shows under a list (TASK-0065, TASK-0112): true while part of a row lies below the list's
- * window (`windowHeight`) by more than `tolerance`; `scrollY` is how far it is scrolled. `contentHeight` is the whole list
- * with the empty room under its last row (`room`), which does not count as a row. False when the rows fit, and false before
- * the heights are known (zero).
- */
-export function showsMoreBelow(
-  contentHeight: number,
-  windowHeight: number,
-  scrollY: number,
-  room: number = MORE_BELOW_HEIGHT,
-  tolerance: number = MORE_BELOW_TOLERANCE,
-): boolean {
-  if (contentHeight <= 0 || windowHeight <= 0) {
-    return false;
+export function edgesValueText(sources: PanelSources): string {
+  const names = [...(sources.template ? [TEMPLATE_LABEL] : []), ...sources.layers.map(l => l.name)];
+  if (names.length === 0) {
+    return NO_SOURCES_LABEL;
   }
-  return contentHeight - room - (Math.max(0, scrollY) + windowHeight) > tolerance;
+  const full = names.join(', ');
+  return names.length === 1 || full.length <= EDGES_VALUE_MAX ? full : names[0] + ' + ' + (names.length - 1);
 }
 
 /** The "Old guides" choice: remove the plugin's old guides before drawing (as before TASK-0064), or keep them. */
@@ -857,19 +845,19 @@ export const OLD_GUIDES_DEFAULT: OldGuidesChoice = 'replace';
 
 /**
  * What a draw in a note does with old guides before it draws (TASK-0064). 'make-layer': the layer is new, so it is made
- * and there is nothing to remove. 'keep': nothing is removed and the layer is not cleared. 'remove-in-panel': the guides
- * screen deletes the plugin's own guides inside the panel (`guideElementsToRemove`). 'clear-layer': the fan screen
- * (`inPanel` false) clears its whole layer, or, when composition guides are on it, only the perspective guides (TASK-0121). A fan on a layer the user picked (TASK-0095) counts as in a panel, the whole page.
+ * and there is nothing to remove. 'keep': nothing is removed. 'remove': the plugin's own perspective guides are deleted
+ * (`guideElementsToRemove`), those inside the panel, or all of the layer's for the fan's own "Guides" layer. A layer is
+ * never emptied, so everything else on it stays (TASK-0141).
  */
-export type OldGuidesAction = 'make-layer' | 'keep' | 'remove-in-panel' | 'clear-layer';
-export function oldGuidesAction(layerExists: boolean, inPanel: boolean, choice: OldGuidesChoice = OLD_GUIDES_DEFAULT): OldGuidesAction {
+export type OldGuidesAction = 'make-layer' | 'keep' | 'remove';
+export function oldGuidesAction(layerExists: boolean, choice: OldGuidesChoice = OLD_GUIDES_DEFAULT): OldGuidesAction {
   if (!layerExists) {
     return 'make-layer';
   }
   if (choice === 'keep') {
     return 'keep';
   }
-  return inPanel ? 'remove-in-panel' : 'clear-layer';
+  return 'remove';
 }
 
 /**
@@ -1173,6 +1161,7 @@ export const STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE = 0.083;
 /**
  * How long a draw waits after it opens another layer, before its next step on the page, in seconds (TASK-0114). The note app
  * loads the note again after the change, which took 0.5 to 0.7 s on the tablet, and drops a sticker sent before it is done.
+ * A draw that makes a layer waits this long after that too, because the load then writes the old open layer back (TASK-0138).
  */
 export const LAYER_LOAD_SECONDS = 1;
 /**

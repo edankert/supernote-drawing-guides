@@ -1,6 +1,6 @@
 /**
  * The look the plugins share with Supernote's own Sticker plugin (FEAT-0021): the sizes and colours, the title bar, the round
- * ✓, the square tick box and the status band under the title bar. It imports only `react` and `react-native`, so any plugin can copy it unchanged; the rules are in
+ * ✓, the square tick box and the status band under the title bar, with its "?". It imports only `react` and `react-native`, so any plugin can copy it unchanged; the rules are in
  * supernote-plugins-common, docs/reference/REF-0008-Screens-Shared-By-The-Plugins.md. All sizes are React Native style units.
  * @format
  */
@@ -34,9 +34,21 @@ export const WORD_SIZE = 18.6;
 export const BAR_HEIGHT = 72;
 /** The room under the last row of a page that does not scroll. */
 export const BOTTOM_ROOM = 28;
-/** The height of one line of the status band, and the least height of the band: two lines, so nothing below it moves for a text that fits. */
+/**
+ * The height of one line of the status band, and the least height of the band: one line, its padding of 20 and the line
+ * under the band, so nothing below it moves for a text that fits on one line. The area above the line is 46 high, the
+ * least the "?" takes taps over. React Native counts a border in `minHeight`:
+ * without the line here the empty band would be 1 lower than the band with a line of text.
+ */
 export const BAND_LINE = 26;
-export const BAND_HEIGHT = 2 * BAND_LINE + 16;
+/** The padding above and below the band's text. */
+const BAND_PAD = 10;
+export const BAND_HEIGHT = BAND_LINE + 2 * BAND_PAD + LINE;
+/** The round "?" of the band, with the sizes of the one in Supernote's Settings. */
+const HELP_SIZE = 28;
+const HELP_BORDER = 2.5;
+/** How far left of the "?" its area that takes taps reaches. */
+const HELP_REACH = 30;
 /** The progress squares keep the size they had (FEAT-0021, "Not changed"). */
 const SQUARES_SIZE = 22;
 /** The width and height of the round ✓. */
@@ -93,15 +105,29 @@ export function TitleBar({title, onBack, leave, action}: {title: string; onBack?
 }
 
 /**
- * The band directly under the title bar, where every message stands. It is two lines high and grows only for a longer
+ * The band directly under the title bar, where every message stands. It is one line high and grows only for a longer
  * message, so none is cut off. With `squares`, the progress bar as text, `text` is the running step: one line at the
- * left, and the squares at the right.
+ * left, and the squares at the right. With `onHelp`, and no squares, a round "?" stands at the right end, level with the
+ * first line, and takes taps over the whole height of the band.
  */
-export function StatusBand({text, squares}: {text: string; squares?: string}): React.JSX.Element {
+export function StatusBand({text, squares, onHelp}: {text: string; squares?: string; onHelp?: () => void}): React.JSX.Element {
+  const help = squares === undefined ? onHelp : undefined;
   return (
-    <View testID="status-band" style={styles.band}>
+    <View testID="status-band" style={[styles.band, help && styles.bandWithHelp]}>
       {squares === undefined ? (
-        <Text style={styles.bandText}>{text}</Text>
+        <>
+          <Text style={[styles.bandText, help && styles.bandStep]}>{text}</Text>
+          {help ? (
+            <Pressable accessibilityLabel="Help" style={styles.help} onPress={help}>
+              <View style={styles.helpRing}>
+                {/* A drawn mark, not text: it keeps its size whatever the tablet's font size is. */}
+                <Text testID="help-mark" style={styles.helpMark} allowFontScaling={false}>
+                  ?
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
+        </>
       ) : (
         <View style={styles.bandRow}>
           <Text style={[styles.bandText, styles.bandStep]} numberOfLines={1}>
@@ -148,7 +174,12 @@ const styles = StyleSheet.create({
   // The tip of ‹ stands at the margin.
   back: {height: BAR_HEIGHT, paddingLeft: MARGIN + BACK_OVERHANG, paddingRight: MARGIN, justifyContent: 'center'},
   backIcon: {width: BACK_SIZE, height: BACK_SIZE, borderLeftWidth: BACK_SIDE, borderBottomWidth: BACK_SIDE, borderColor: BLACK, transform: [{rotate: '45deg'}]},
-  band: {minHeight: BAND_HEIGHT, paddingHorizontal: MARGIN, paddingVertical: 8, backgroundColor: WHITE},
+  band: {minHeight: BAND_HEIGHT, paddingHorizontal: MARGIN, paddingVertical: BAND_PAD, backgroundColor: WHITE, borderBottomWidth: LINE, borderBottomColor: BLACK},
+  bandWithHelp: {flexDirection: 'row', alignItems: 'stretch'},
+  // The area reaches over the band's padding to its edges: a touch outside the band would not arrive on Android.
+  help: {marginTop: -BAND_PAD, marginBottom: -BAND_PAD, marginRight: -MARGIN, paddingLeft: HELP_REACH, paddingRight: MARGIN, paddingTop: BAND_PAD + (BAND_LINE - HELP_SIZE) / 2},
+  helpRing: {width: HELP_SIZE, height: HELP_SIZE, borderRadius: HELP_SIZE / 2, borderWidth: HELP_BORDER, borderColor: BLACK, alignItems: 'center', justifyContent: 'center'},
+  helpMark: {fontSize: 22, lineHeight: 23, fontWeight: '700', color: BLACK, includeFontPadding: false},
   bandRow: {flexDirection: 'row', alignItems: 'center'},
   bandText: {fontSize: SENTENCE_SIZE, lineHeight: BAND_LINE, color: BLACK},
   bandStep: {flex: 1},

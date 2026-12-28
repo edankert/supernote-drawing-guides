@@ -6,10 +6,11 @@
  */
 
 import React from 'react';
-import {Image, StyleSheet, View} from 'react-native';
+import {Image, PixelRatio, StyleSheet, View} from 'react-native';
 import type {Rect, Size} from '../geometry';
 import {LINE, MARGIN} from '../Look';
-import {segmentBox, type PreviewSegment} from './plan';
+import {joinRects} from '../PanelPicker';
+import {clipPaint, segmentBox, type PaintClip, type PreviewSegment} from './plan';
 
 /** How far the preview stays from the sides of the screen, as the rows do, and the most height one panel takes. */
 export const PREVIEW_SIDE = MARGIN;
@@ -28,7 +29,7 @@ export type PreviewPanel = {
   outlines: Rect[];
   shape?: Rect[];
   /** White paint over guides already drawn that Draw will take away (a cleared panel), under the guide lines. */
-  paint?: {segments: PreviewSegment[]; thickness: number};
+  paint?: {segments: PreviewSegment[]; thickness: number; rects: Rect[]};
 };
 
 export type PreviewProps = {
@@ -61,6 +62,19 @@ export function GuideLinesView({segments, thickness, colour, testID = 'preview-l
   );
 }
 
+/** White paint inside its clips: each clip is a view that cuts its pieces off at one of the cleared panel's rectangles. */
+export function PaintClipsView({clips, thickness, testID}: {clips: PaintClip[]; thickness: number; testID: string}): React.JSX.Element {
+  return (
+    <>
+      {clips.map((c, k) => (
+        <View key={k} testID={testID + '-clip'} style={[styles.at, styles.clip, {left: c.left, top: c.top, width: c.width, height: c.height}]}>
+          <GuideLinesView segments={c.segments} thickness={thickness} colour="#ffffff" testID={testID} />
+        </View>
+      ))}
+    </>
+  );
+}
+
 /** The picked panels one under the other, each as wide as the screen allows. */
 export function Preview({page, pictureUri, panels, colour}: PreviewProps): React.JSX.Element {
   return (
@@ -74,6 +88,10 @@ export function Preview({page, pictureUri, panels, colour}: PreviewProps): React
           width: (r.right - r.left) * p.scale,
           height: (r.bottom - r.top) * p.scale,
         });
+        const onFrame = (r: Rect) => {
+          const at = place(r);
+          return {left: at.left, top: at.top, right: at.left + at.width, bottom: at.top + at.height};
+        };
         return (
           <View key={i} testID="preview-panel" style={[styles.panel, {width, height}, (!pictureUri || p.shape) && styles.outline, p.shape && styles.plain]}>
             {p.shape ? (
@@ -87,7 +105,7 @@ export function Preview({page, pictureUri, panels, colour}: PreviewProps): React
             ) : (
               p.outlines.map((r, k) => <View key={'o' + k} testID="preview-outline" style={[styles.at, styles.ink, place(r)]} />)
             )}
-            {p.paint ? <GuideLinesView segments={p.paint.segments} thickness={p.paint.thickness} colour="#ffffff" testID="preview-paint" /> : null}
+            {p.paint ? <PaintClipsView clips={clipPaint(p.paint.segments, p.paint.thickness, joinRects(p.paint.rects.map(onFrame), 1 / PixelRatio.get()))} thickness={p.paint.thickness} testID="preview-paint" /> : null}
             <GuideLinesView segments={p.segments} thickness={p.thickness} colour={colour} />
           </View>
         );
@@ -101,6 +119,7 @@ const styles = StyleSheet.create({
   panel: {overflow: 'hidden', backgroundColor: '#ffffff'},
   outline: {borderWidth: LINE, borderColor: '#000000'},
   at: {position: 'absolute'},
+  clip: {overflow: 'hidden'},
   ink: {backgroundColor: '#000000'},
   // A plain panel: grey around the panel's shape, which is white.
   plain: {backgroundColor: '#c8c8c8'},

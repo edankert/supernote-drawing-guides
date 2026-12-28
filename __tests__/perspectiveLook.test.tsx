@@ -19,12 +19,15 @@ jest.mock('sn-plugin-lib', () => ({
 const mockDevice = {
   closes: 0,
   draws: 0,
+  pageReads: 0,
   lasso: [] as unknown[],
   progress: null as ((...a: unknown[]) => void) | null,
   /** The reads and draws held until a test lets them go, by name. */
   held: new Set<string>(),
   gates: {} as Record<string, () => void>,
   drawError: null as Error | null,
+  /** Layers of the note besides Main Layer and the background. */
+  extraLayers: [] as {layerId: number; name: string}[],
 };
 const mockHold = async <T,>(name: string, result: T): Promise<T> => {
   if (mockDevice.held.has(name)) {
@@ -40,10 +43,14 @@ jest.mock('../src/supernote', () => ({
   },
   timedNow: (_l: string, run: () => unknown) => run(),
   whileAwake: (_ms: number, run: () => unknown) => run(),
-  readCurrentPage: () => mockHold('page', {filePath: '/a.note', page: 0, size: {width: 1920, height: 2560}}),
+  readCurrentPage: () => {
+    mockDevice.pageReads++;
+    return mockHold('page', {filePath: '/a.note', page: 0, size: {width: 1920, height: 2560}});
+  },
   readLayers: async () => ({
     layers: [
       {layerId: 0, name: 'Main Layer'},
+      ...mockDevice.extraLayers,
       {layerId: -1, name: 'Background Layer'},
     ],
     recognition: false,
@@ -93,7 +100,8 @@ const step = async (label: string) => {
 const words = (n: TestRenderer.ReactTestInstance) => n.findAllByType(Text).map(t => [t.props.children].flat().join(''));
 const onScreen = (text: string) => words(tree.root).filter(t => t === text).length;
 const byTestId = (id: string) => tree.root.findAll(n => n.type === View && n.props.testID === id);
-const band = () => words(byTestId('status-band')[0]);
+/** The band's words, without the "?" of the help, which is a mark and not a message. */
+const band = () => byTestId('status-band')[0].findAllByType(Text).filter(t => t.props.testID !== 'help-mark').map(t => [t.props.children].flat().join(''));
 const bandHeight = () => StyleSheet.flatten(byTestId('status-band')[0].props.style).minHeight;
 const title = () => words(tree.root)[0];
 const pressables = () => tree.root.findAllByType(Pressable);
@@ -110,7 +118,7 @@ const PARALLEL = 'Two of the lines you selected run parallel';
 
 beforeEach(() => {
   jest.spyOn(console, 'log').mockImplementation(() => {});
-  Object.assign(mockDevice, {closes: 0, draws: 0, lasso: xMark(960, 1000), drawError: null, gates: {}});
+  Object.assign(mockDevice, {closes: 0, draws: 0, pageReads: 0, lasso: xMark(960, 1000), drawError: null, gates: {}, extraLayers: []});
 });
 afterEach(() => {
   act(() => tree.unmount());
@@ -122,19 +130,19 @@ describe('the status band of the guides screen', () => {
     await open(BUTTON_GUIDES, ['page', 'panel']);
     expect(band()).toEqual(['Reading the selection…']);
     expect(onScreen('Reading the selection…')).toBe(1);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
 
     await release('page');
     expect(band()[0]).toBe('Finding the panel');
     expect(band()[1]).toMatch(bar);
     expect(onScreen('Finding the panel')).toBe(1);
     expect(onScreen('Found 1 vanishing point.')).toBe(0);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
 
     await release('panel');
     expect(band()).toEqual(['Found 1 vanishing point.']);
     expect(onScreen('Found 1 vanishing point.')).toBe(1);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
 
     mockDevice.held.add('draw');
     mockDevice.drawError = new Error('The Supernote refused the guides, so nothing was drawn.');
@@ -143,12 +151,12 @@ describe('the status band of the guides screen', () => {
     expect(band()[0]).toBe('Drawing 24 guides');
     expect(band()[1]).toMatch(bar);
     expect(onScreen('Drawing 24 guides')).toBe(1);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
 
     await release('draw');
     expect(band()).toEqual(['The Supernote refused the guides, so nothing was drawn.']);
     expect(onScreen('The Supernote refused the guides, so nothing was drawn.')).toBe(1);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
   });
 
   it('holds the reason why "Draw" is grey', async () => {
@@ -158,7 +166,7 @@ describe('the status band of the guides screen', () => {
     expect(band()[0]).toContain(PARALLEL);
     expect(words(tree.root).filter(t => t.includes(PARALLEL))).toHaveLength(1);
     expect(off('Draw')).toBe(true);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
   });
 });
 
@@ -168,12 +176,12 @@ describe('the status band of the fan screen', () => {
     expect(band()).toEqual(['Reading the current page…']);
     expect(onScreen('Reading the current page…')).toBe(1);
     expect(off('Draw Fan')).toBe(true);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
 
     await release('page');
     expect(band()).toEqual(['Page 1: 1920 × 2560 px']);
     expect(onScreen('Page 1: 1920 × 2560 px')).toBe(1);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
 
     mockDevice.held.add('draw');
     mockDevice.drawError = new Error('The Supernote refused the guides, so nothing was drawn.');
@@ -181,12 +189,12 @@ describe('the status band of the fan screen', () => {
     await step('Drawing 24 guides');
     expect(band()[0]).toBe('Drawing 24 guides');
     expect(band()[1]).toMatch(bar);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
 
     await release('draw');
     expect(band()).toEqual(['The Supernote refused the guides, so nothing was drawn.']);
     expect(onScreen('The Supernote refused the guides, so nothing was drawn.')).toBe(1);
-    expect(bandHeight()).toBe(68);
+    expect(bandHeight()).toBe(47);
   });
 });
 
@@ -248,5 +256,137 @@ describe('the pages behind the rows of the guides screen', () => {
     expect(look('Main Layer')).toEqual([['✓'], '#000000']);
     await press('Main Layer');
     expect(look('Main Layer')).toEqual([[], '#ffffff']);
+  });
+});
+
+describe('the rows with ›', () => {
+  /** For each ›: the style of the row that holds it with its value, the value's and its own. */
+  const arrows = () =>
+    tree.root
+      .findAllByType(Text)
+      .filter(t => t.props.children === '›')
+      .map(arrow => {
+        let row = arrow.parent!;
+        while (row.type !== View) {
+          row = row.parent!;
+        }
+        const [value] = row.findAllByType(Text);
+        return [row.props.style, value.props.style, arrow.props.style].map(s => StyleSheet.flatten(s));
+      });
+
+  it.each([
+    ['guides', BUTTON_GUIDES, 2],
+    ['fan', BUTTON_DRAW, 1],
+  ])('on the %s screen share one layout, without wrap, where the value gives way to a long name and › stays', async (_name, id, count) => {
+    // The fan screen has its "Layer" row only when the page has no room for a new layer.
+    mockDevice.extraLayers = [1, 2, 3].map(layerId => ({layerId, name: 'Layer ' + layerId}));
+    await open(id);
+    const found = arrows();
+    expect(found).toHaveLength(count);
+    for (const [row, value, arrow] of found) {
+      expect(row).toEqual({flexDirection: 'row', alignItems: 'center', gap: 14, maxWidth: '100%'});
+      expect(value.flexShrink).toBe(1);
+      expect(arrow.flexShrink).toBeUndefined();
+      expect(arrow).toEqual(found[0][2]);
+    }
+  });
+});
+
+describe('the "?" on the guides and fan screens (TASK-0135)', () => {
+  const helpPage = () => byTestId('help-page');
+  /** Every word of the screen and every style, which shows what is chosen. */
+  const look = () => JSON.stringify([words(tree.root), tree.root.findAllByType(View).map(v => StyleSheet.flatten(v.props.style))]);
+
+  it.each([
+    ['guides', BUTTON_GUIDES, 'Perspective Guides'],
+    ['fan', BUTTON_DRAW, 'One-Point Perspective'],
+  ])('the %s screen opens "Perspective Help", and ‹ goes back with every choice kept', async (_name, id, screen) => {
+    await open(id);
+    await press('Light grey');
+    const before = look();
+    const reads = mockDevice.pageReads;
+    await press('Help');
+    expect(title()).toBe('Perspective Help');
+    expect(helpPage()).toHaveLength(1);
+    expect([byTestId('status-band'), byLabel('Draw'), byLabel('Help')]).toEqual([[], undefined, undefined]);
+    await press('Back');
+    expect(title()).toBe(screen);
+    expect(look()).toBe(before);
+    expect([mockDevice.pageReads, mockDevice.draws, mockDevice.closes]).toEqual([reads, 0, 0]);
+  });
+
+  it('opened while the selection is read, the read goes on once and ‹ shows what it found', async () => {
+    await open(BUTTON_GUIDES, ['page']);
+    await press('Help');
+    await release('page');
+    expect(title()).toBe('Perspective Help');
+    await press('Back');
+    expect(band()).toEqual(['Found 1 vanishing point.']);
+    expect(mockDevice.pageReads).toBe(1);
+  });
+
+  it('is gone while the progress squares show, in the panel search and in a draw, and on "Layer"', async () => {
+    await open(BUTTON_GUIDES, ['panel', 'draw']);
+    expect(band()[1]).toMatch(bar);
+    expect(byLabel('Help')).toBeUndefined();
+    await release('panel');
+    expect(byLabel('Help')).toBeDefined();
+    await press('Draw');
+    expect(byLabel('Help')).toBeUndefined();
+    await step('Drawing 24 guides');
+    expect(byLabel('Help')).toBeUndefined();
+    await release('draw');
+  });
+});
+
+describe('no page opens while a draw runs (TASK-0142)', () => {
+  it.each([
+    ['guides', BUTTON_GUIDES, 'Draw', ['Panel edges', 'Layer']],
+    ['fan', BUTTON_DRAW, 'Draw Fan', ['Layer']],
+  ])('on the %s screen the rows with › and "?" open nothing, so "Drawing…" and the band stay', async (_name, id, draw, rows) => {
+    // The fan screen has its "Layer" row only when the page has no room for a new layer.
+    mockDevice.extraLayers = [1, 2, 3].map(layerId => ({layerId, name: 'Layer ' + layerId}));
+    await open(id);
+    mockDevice.held.add('draw');
+    await press(draw);
+    for (const row of rows) {
+      await press(row);
+      expect([row, title()]).toEqual([row, 'Drawing…']);
+      expect(byLabel('Back')).toBeUndefined();
+      expect(byTestId('status-band')).toHaveLength(1);
+    }
+    expect(byLabel('Help')).toBeUndefined();
+    await release('draw');
+  });
+});
+
+describe('the sizes of the look on the guides screen (TASK-0142)', () => {
+  const style = (node: TestRenderer.ReactTestInstance) => StyleSheet.flatten(node.props.style);
+  const rowOf = (name: string) => pressables().find(p => words(p)[0] === name)!;
+
+  it('has a colour frame of 4, and a button that can\'t be used at 0.4', async () => {
+    mockDevice.extraLayers = [1, 2, 3].map(layerId => ({layerId, name: 'Layer ' + layerId}));
+    await open(BUTTON_GUIDES);
+    expect(style(byLabel('Black')!).borderWidth).toBe(4);
+    await press('Layer');
+    expect(rowOf('+ New layer').props.disabled).toBe(true);
+    expect(style(rowOf('+ New layer')).opacity).toBe(0.4);
+  });
+
+  it.each(['Panel edges', 'Layer'])('has dotted lines between the rows of the page behind "%s"', async row => {
+    await open(BUTTON_GUIDES);
+    await press(row);
+    expect(style(rowOf('Main Layer')).borderStyle).toBe('dotted');
+  });
+
+  it('opens the "Line width" list with corners of 5 and dotted lines between its rows', async () => {
+    await open(BUTTON_GUIDES);
+    // The box waits for the screen to say where it is, which the test renderer never does, so the tap is awaited to its end.
+    await act(async () => {
+      await byLabel('Line width')!.props.onPress();
+    });
+    const list = tree.root.findAll(n => n.props.testID === 'dropDown-list' && typeof n.type !== 'string')[0];
+    expect(style(list).borderRadius).toBe(5);
+    expect(style(list.findAllByType(Pressable)[0]).borderStyle).toBe('dotted');
   });
 });

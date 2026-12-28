@@ -379,6 +379,8 @@ const SETTLE_MS = 1500;
  * How long the plugin waits after it opened another layer, before it works on the page. After a change of layer the
  * note app loads the note again. On 2026-12-19 that took about 0.6 s, and a sticker sent 70 ms after the change was
  * accepted but never placed: the log said "getStickerToLayer isLoadNoteDateFinish false". 1 s covers the 0.6 s seen.
+ * The note app also loads the page after insertLayer, and at the end of that load writes back the list of layers it read
+ * at its start, so a modifyLayers sent meanwhile is lost (TASK-0138). The plugin waits this long after it made a layer too.
  */
 export const LAYER_LOAD_MS = 1000;
 /** How many times a draw sends its sticker when no selection box comes for it. */
@@ -417,10 +419,29 @@ function openLayer(page: PageInfo, layers: Layer[], layerId: number): Promise<bo
   return accepted('modifyLayers, open ' + layerId, () => PluginFileAPI.modifyLayers(page.filePath, page.page, list));
 }
 
+/** True when the page lists the layer as the open one. False, after saying so in the log, when it does not or no list comes. */
+async function isOpenLayer(page: PageInfo, layerId: number): Promise<boolean> {
+  try {
+    const res = (await timed('draw: getLayers, open check', () => PluginFileAPI.getLayers(page.filePath, page.page))) as ApiResponse<Layer[]>;
+    if (res?.success && Array.isArray(res.result)) {
+      if (res.result.some(l => l.layerId === layerId && l.isCurrentLayer)) {
+        return true;
+      }
+      logLine('layer: ' + layerId + ' is not the open layer after the wait');
+    } else {
+      logFailure('getLayers', res);
+    }
+  } catch (e) {
+    logLine('getLayers failed: ' + messageOf(e));
+  }
+  return false;
+}
+
 /**
- * Opens a layer before the plugin works on the page, and then waits LAYER_LOAD_MS, so the note has loaded again before
- * the next lasso or sticker. Use it for every change of layer that is followed by a step on the page. Going back to the
- * user's own layer at the end needs no wait. Gives false, with no wait, when the device refused the layer.
+ * Opens a layer before the plugin works on the page, then waits LAYER_LOAD_MS, so the note has loaded again before
+ * the next lasso or sticker, and reads the layers to see that it is open (TASK-0138). Use it for every change of layer that is followed by a step on the page. Going back to the
+ * user's own layer at the end needs no wait. Gives false, with no wait, when the device refused the layer, and after the
+ * wait when the layer is not the open one or the layers cannot be read.
  */
 async function openLayerForPage(page: PageInfo, layers: Layer[], layerId: number): Promise<boolean> {
   if (!(await openLayer(page, layers, layerId))) {
@@ -428,7 +449,7 @@ async function openLayerForPage(page: PageInfo, layers: Layer[], layerId: number
   }
   logLine('layer: opened ' + layerId + ', waiting ' + LAYER_LOAD_MS + ' ms for the note to load');
   await wait(LAYER_LOAD_MS);
-  return true;
+  return isOpenLayer(page, layerId);
 }
 
 /** Takes the selection away. The device answers with an error when there is none. */
@@ -731,11 +752,11 @@ async function reloadNote(): Promise<boolean> {
 
 /**
  * Draws the lines on the chosen layer of the current page and, with "Replace", removes the older guides of this plugin.
- * One tap on the Supernote's undo takes the drawing away. For that, the lines go on the page as one sticker, and the old
+ * The Supernote's undo takes the drawing away: one undo step, plus one for each layer the draw opened. For that, the lines go on the page as one sticker, and the old
  * guides go with a lasso; inserting or deleting in the note's file, or reloading the note, would empty the undo list.
  *
  * The order is: save the note, write the lines to the sticker file, make the layer when it is new (the free id was chosen
- * by `resolveLayerChoice`), open that layer because a sticker lands on the open one (and wait while the note loads again), take the old guides away, put the
+ * by `resolveLayerChoice`) and wait while the note loads it, open that layer because a sticker lands on the open one (wait while the note loads again, and see that it is open), take the old guides away, put the
  * sticker in its place, and open the user's own layer again. When the device refuses a step or drops the sticker,
  * `drawThroughFile` draws the lines instead and the report says that undo does not work. A layer is never cleared, and lines are never recognised by
  * pen width or colour.
@@ -779,7 +800,8 @@ export async function drawGuideLines(
   const removes = removeFrom.length > 0;
   const home = pickableLayers(layers).find(l => l.isCurrentLayer)?.layerId ?? null;
 
-  say('save', 'Preparing the lines', undefined, Math.max(1, lines.length * MAKE_SECONDS_PER_LINE));
+  // A new layer adds the wait after it is made.
+  say('save', 'Preparing the lines', undefined, Math.max(1, lines.length * MAKE_SECONDS_PER_LINE) + (target.exists ? 0 : LAYER_LOAD_MS / 1000));
   const drawingId = newDrawingId();
   const sticker = await writeSticker(lines, to, opts.style, drawingId);
   const listed = removes ? await listElements(page) : [];
@@ -790,6 +812,9 @@ export async function drawGuideLines(
     if (!made) {
       throw new Error(LAYER_NOT_MADE_MESSAGE);
     }
+    // The note loads the page now and writes the list of layers back, so no layer is changed until that is done (TASK-0138).
+    logLine('layer: made ' + layerId + ', waiting ' + LAYER_LOAD_MS + ' ms for the note to load');
+    await wait(LAYER_LOAD_MS);
     layers = [{layerId, name: target.name, isCurrentLayer: false, isVisible: true}, ...layers];
   }
 

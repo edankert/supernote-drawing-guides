@@ -15,6 +15,7 @@ import {
   type SpiralShape,
 } from '../../src/composition/guides';
 import type {Point, Rect} from '../../src/geometry';
+import {emptyGrid} from '../../src/pixels';
 import {
   CLEAR_ALL_BUTTON_LABEL,
   CLEAR_BUTTON_LABEL,
@@ -34,6 +35,7 @@ import {
   WHITE_PEN,
   copyPanelSettings,
   defaultPanelSettings,
+  drawSentence,
   drawState,
   fitChoices,
   guidePanelOf,
@@ -66,9 +68,14 @@ import {
   paintThickness,
   previewThickness,
   PAINT_EXTRA,
+  clipPaint,
   ownGuides,
   panelsOfGuides,
   stepShare,
+  selectAt,
+  PAGE_POINT,
+  isPagePoint,
+  oldGuideGroups,
   type ClearReport,
   type LayerElement,
   fitInUse,
@@ -524,7 +531,7 @@ describe('selecting panels on the main page (TASK-0024)', () => {
     expect(next.last).toEqual(grid);
   });
   it("the selection text is 'No panel selected', '1 panel selected', '3 panels selected'", () => {
-    expect([0, 1, 3].map(selectionText)).toEqual(['No panel selected', '1 panel selected', '3 panels selected']);
+    expect([0, 1, 3].map(n => selectionText(n))).toEqual(['No panel selected', '1 panel selected', '3 panels selected']);
   });
   it('Guides is off with nothing selected', () => {
     expect(selectionButtons(newPanelBook(), before).guides).toBe(false);
@@ -710,6 +717,30 @@ describe('selecting panels on the main page (TASK-0024)', () => {
     });
   });
 
+  it('the whole page and a panel are not selected together, and a waiting tap only selects', () => {
+    const key = (q: Point) => (isPagePoint(q) ? 'page' : q.x < 1000 ? 'a' : 'b');
+    const one = {x: 500, y: 500};
+    const two = {x: 1500, y: 500};
+    const picked = [one, two].reduce((b, q) => selectAt(b, q, key), newPanelBook());
+    expect(picked.selected).toEqual([one, two]);
+    const page = selectAt(picked, PAGE_POINT, key);
+    expect(page.selected).toEqual([PAGE_POINT]);
+    expect(selectAt(page, one, key).selected).toEqual([one]);
+    expect(selectAt(page, PAGE_POINT, key, true)).toBe(page);
+    expect(selectAt(page, PAGE_POINT, key).selected).toEqual([]);
+    expect(selectAt(page, one, () => null)).toBe(page);
+  });
+
+  it("a whole page's target takes a box's guides into its own group, so one lasso holds them all", () => {
+    const guide = (num: number, x: number): LayerElement => ({layerNum: 3, numInPage: num, userData: 'cg1|aaaaaa|thirds', geometry: {points: [{x, y: 300}, {x, y: 600}]}});
+    const box = {rect: {left: 200, top: 200, right: 800, bottom: 800}, region: null};
+    const page = {rect: {left: 0, top: 0, right: 1920, bottom: 2560}, region: null};
+    const region = emptyGrid({width: 1920, height: 2560});
+    region.cells.fill(1);
+    const groups = oldGuideGroups([guide(1, 400), guide(2, 1200)], 3, [{...box, region}, page], null);
+    expect(groups.map(g => g.nums)).toEqual([[1, 2]]);
+  });
+
   it('a Draw with only cleared panels writes its outcome to the log, as the page closes after it', () => {
     const ok: ClearReport = {removed: 4, failed: false, undo: 'works', reloaded: true, leftOnLayer: false, layerName: 'Guides'};
     expect(clearOutcomeLine(ok)).toBe('CGTIME draw: outcome: drew 0 lines, removed 4 old guides, undo works, reloaded yes, left on the guides layer no');
@@ -723,6 +754,18 @@ describe('selecting panels on the main page (TASK-0024)', () => {
     expect(guidePageTitle(1)).toBe('Guides For This Panel');
     expect(guidePageTitle(1)).toBe(GUIDE_PAGE_TITLE);
     expect(guidePageTitle(3)).toBe('Guides For 3 Panels');
+    expect(guidePageTitle(1, true)).toBe('Guides For The Whole Page');
+    expect([selectionText(1, true), selectionText(0, true)]).toEqual(['Whole page selected', 'Nothing selected']);
+    expect([drawSentence(0, 0, 0, {drawn: true}), drawSentence(0, 0, 0, {cleared: true})]).toEqual(['Draws guides on the whole page.', 'Removes the guides from the whole page.']);
+    expect([drawSentence(1, 0, 0, {drawn: true}), drawSentence(2, 1, 0, {drawn: true})]).toEqual([
+      'Draws guides on the whole page and in 1 panel.',
+      'Draws guides on the whole page and in 2 panels. Removes the guides from 1 panel.',
+    ]);
+    expect([drawSentence(0, 0, 0, {tap: 'page'}), drawSentence(0, 0, 0, {tap: 'either'}), drawSentence(0, 0, 1, {tap: 'page'})]).toEqual([
+      'Tap the page to choose its guides.',
+      'Tap the page or a panel to choose its guides.',
+      'Tap "Guides" to choose its guides.',
+    ]);
   });
   it('starting settings: the same settings when all selected panels share them; else the selected panel set up last with a guide; else a copy of the panel set up last anywhere, or the default', () => {
     // Nothing set up: the default.
@@ -816,5 +859,39 @@ describe('selecting panels on the main page (TASK-0024)', () => {
     for (const text of texts) {
       expect(text.length).toBeLessThanOrEqual(ROW_DESCRIPTION_MAX);
     }
+  });
+});
+
+describe('what the status band says when there is nothing to report (drawSentence)', () => {
+  it.each([
+    [0, 0, 0, 'Tap a panel to choose its guides.'],
+    [0, 0, 1, 'Tap "Guides" to choose its guides.'],
+    [0, 0, 3, 'Tap "Guides" to choose their guides.'],
+    [1, 0, 0, 'Draws guides in 1 panel.'],
+    [2, 0, 1, 'Draws guides in 2 panels.'],
+    [0, 1, 0, 'Removes the guides from 1 panel.'],
+    [0, 2, 2, 'Removes the guides from 2 panels.'],
+    [2, 1, 0, 'Draws guides in 2 panels. Removes the guides from 1 panel.'],
+  ])('%i drawn, %i cleared, %i selected: %s', (drawn, cleared, selected, sentence) => {
+    expect(drawSentence(drawn, cleared, selected)).toBe(sentence);
+  });
+});
+
+describe('the white paint cut off at a cleared panel (clipPaint)', () => {
+  const piece = (ax: number, ay: number, bx: number, by: number) => ({line: 0, a: {x: ax, y: ay}, b: {x: bx, y: by}});
+
+  it('counts each piece from its clip\'s top left, and gives no clip to a rectangle no piece reaches', () => {
+    const rects = [{left: 100, top: 100, right: 200, bottom: 200}, {left: 500, top: 100, right: 600, bottom: 200}];
+    expect(clipPaint([piece(50, 150, 250, 150)], 4, rects)).toEqual([{left: 100, top: 100, width: 100, height: 100, segments: [piece(-50, 50, 150, 50)]}]);
+  });
+
+  it('keeps the views few for a slanted panel of hundreds of rectangles: each holds only the pieces that reach it', () => {
+    // 400 strips of 1 unit, each 2 to the right of the one above, and one short piece near the top and one upright line.
+    const strips = Array.from({length: 400}, (_, i) => ({left: 2 * i, top: i, right: 2 * i + 300, bottom: i + 1}));
+    const clips = clipPaint([piece(10, 10, 60, 10), piece(250, 0, 250, 400)], 3, strips);
+    const views = clips.length + clips.reduce((n, c) => n + c.segments.length, 0);
+    // The short piece reaches the strips within 3 of it, the upright line the 127 strips it can cross.
+    expect(clips).toHaveLength(127);
+    expect(views).toBeLessThan(300);
   });
 });

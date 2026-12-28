@@ -5,7 +5,7 @@
 import React from 'react';
 import {ScrollView, StyleSheet, Text} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
-import {MORE_BELOW_HEIGHT} from '../src/plan';
+import {MORE_BELOW_HEIGHT} from '../src/geometry';
 import {ListWindow} from '../src/ListWindow';
 
 const MORE = '▼ More below';

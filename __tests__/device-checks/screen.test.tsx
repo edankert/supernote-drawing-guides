@@ -151,7 +151,8 @@ describe('part 1: straight guides', () => {
 
     const found = screen.sentence('A box:');
     expect(found).toMatch(/^A box: 2 vanishing points, (both |one )?(on|off) the page\. Could not read the template, so the guides cover the page\. fetch failed$/);
-    expect(screen.texts().filter(t => t.includes('?'))).toEqual([]);
+    // The one "?" alone is the mark that opens the help.
+    expect(screen.texts().filter(t => t.includes('?') && t !== '?')).toEqual([]);
     expect(screen.isDisabled('Draw')).toBe(false);
   });
 });
@@ -265,18 +266,16 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(screen.texts()[0]).toBe('Panel Edges');
   });
 
-  it('TST-0005.11 (step 45, the row): a 40-character summary shows in the "Panel edges" row as one piece of text kept to one line', async () => {
-    // The shared cut-off is 40 characters (SUMMARY_MAX). "Background Layer, " is 18 of them, so a 22-character layer name fills it.
+  it('TST-0005.11 (step 45, the row): names that do not fit the row show as the first name and a count, kept to one line (TASK-0140)', async () => {
     const long = 'L'.repeat(22);
     setUp(xMark(960, 1000), [{name: long, layerId: 5, isVisible: true}, MAIN, BACKGROUND]);
     const screen = await openGuides();
+    // "Background Layer" and "Main Layer" are ticked at the start.
+    expect(screen.rowValue('Panel edges')).toBe('Background Layer + 1');
     await screen.press('Panel edges');
-    await screen.press('Main Layer');
     await screen.press(long);
     await screen.press('Back');
-    expect(screen.rowValue('Panel edges')).toBe('Background Layer, ' + long);
-    expect(screen.rowValue('Panel edges')).toHaveLength(40);
-    // 40 characters are wider than the 260-unit control column, so the row cuts the text itself (numberOfLines 1).
+    expect(screen.rowValue('Panel edges')).toBe('Background Layer + 2');
     expect(screen.rowValueIsOneLine('Panel edges')).toBe(true);
   });
 
@@ -296,7 +295,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     unmountAll();
     // A restarted plugin goes back to the starting ticks: the template and the Main Layer.
     const restarted = await openGuides('fresh');
-    expect(restarted.rowValue('Panel edges')).toBe('Background Layer, Main Layer');
+    expect(restarted.rowValue('Panel edges')).toBe('Background Layer + 1');
   });
 
   it('TST-0005.14 (step 48): ticking "Main Layer" and "Background Layer" again shows both on the row', async () => {

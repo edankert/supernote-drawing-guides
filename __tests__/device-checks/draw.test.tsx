@@ -1303,6 +1303,67 @@ describe('a panel from the template that holds ink which closes nothing off', ()
     }
   });
 
+  /** White lines along the four sides of the rectangle, wide enough to clear a dark line under them. */
+  const paintWhite = (r: RectPx, layerId: number): void => {
+    for (const [a, b] of [
+      [at(r.left, r.top), at(r.right, r.top)],
+      [at(r.right, r.top), at(r.right, r.bottom)],
+      [at(r.right, r.bottom), at(r.left, r.bottom)],
+      [at(r.left, r.bottom), at(r.left, r.top)],
+    ]) {
+      sdk.addElement(lineElement(layerId, [a, b], {penColor: 254, penWidth: 9000}));
+    }
+  };
+  const inSquare = rect(SQUARE.left + 20, SQUARE.top + 20, SQUARE.right - 20, SQUARE.bottom - 20);
+  const tickSketch = async (screen: Screen) => {
+    await screen.press('Panel edges');
+    await screen.press('Sketch');
+    await screen.press('Back');
+  };
+
+  it('TASK-0140: white on a higher ticked layer clears a line on a lower one, though the white was drawn first', async () => {
+    boxNote([SKETCH, MAIN, BACKGROUND]);
+    paintWhite(SQUARE, SKETCH.layerId);
+    putMarksInNote(frame(SQUARE.left, SQUARE.top, SQUARE.right, SQUARE.bottom));
+    await drawFrom(lowMarks, tickSketch);
+    expect(lastInserted().filter(g => entersRect(g, inSquare)).length).toBeGreaterThan(0);
+  });
+
+  it('TASK-0140: white on a lower ticked layer does not clear a line on a higher one, though the white was drawn last', async () => {
+    boxNote([SKETCH, MAIN, BACKGROUND]);
+    putMarksInNote(frame(SQUARE.left, SQUARE.top, SQUARE.right, SQUARE.bottom), SKETCH.layerId);
+    paintWhite(SQUARE, MAIN.layerId);
+    await drawFrom(lowMarks, tickSketch);
+    expect(lastInserted().length).toBeGreaterThan(5);
+    expect(lastInserted().filter(g => entersRect(g, inSquare))).toEqual([]);
+  });
+
+  it('TASK-0140: with "Background Layer" unticked the template\'s lines stop nothing: the guides fill a drawn box that lies across them', async () => {
+    boxNote();
+    const drawn = rect(150, 1500, 1770, 2450);
+    putMarksInNote(frame(drawn.left, drawn.top, drawn.right, drawn.bottom));
+    await drawFrom(lowMarks, async screen => {
+      await screen.press('Panel edges');
+      await screen.press('Background Layer');
+      await screen.press('Back');
+    });
+    const inserted = lastInserted();
+    expect(inserted.length).toBeGreaterThan(5);
+    expect(inserted.every(g => isInside(g, drawn, 12))).toBe(true);
+    for (const outside of [rect(drawn.left + 20, drawn.top, BOX.left - 20, drawn.bottom), rect(drawn.left, BOX.bottom + 20, drawn.right, drawn.bottom - 20)]) {
+      expect(inserted.filter(g => entersRect(g, outside)).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('TASK-0140: one line across the panel on a second ticked layer, closing no square, stops the guides', async () => {
+    boxNote([SKETCH, MAIN, BACKGROUND]);
+    putMarksInNote([line(BOX.left - 50, 1100, BOX.right + 50, 1100)], SKETCH.layerId);
+    await drawFrom(lowMarks, tickSketch);
+    const inserted = lastInserted();
+    expect(inserted.length).toBeGreaterThan(5);
+    expect(inserted.every(g => g.points.every(p => p.y >= 1100 - 12))).toBe(true);
+  });
+
   it('TASK-0075: the device log names the ticked sources and the strokes read on each layer', async () => {
     boxNote();
     putMarksInNote(frame(SQUARE.left, SQUARE.top, SQUARE.right, SQUARE.bottom));
@@ -1627,26 +1688,38 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
       expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(old));
     });
 
-    it('with a stroke of the user\'s on the layer: the layer is cleared the old way, with the sentence', async () => {
-      const {from, said} = await fanTwice(() => {
-        userStroke(GUIDES_ID);
+    /** A line in the guide pen on the fan's layer, with this userData. */
+    const inGuidePen = (userData?: string): number => {
+      const el = sdk.addElement(lineElement(GUIDES_ID, [at(500, 1500), at(700, 1600)], {penColor: 157, penWidth: 100}));
+      (el as {userData?: string}).userData = userData;
+      return el.numInPage as number;
+    };
+
+    it.each([
+      ['a stroke of the user\'s', () => userStroke(GUIDES_ID).numInPage as number],
+      ['a Figure Guides line', () => inGuidePen('fg1|k3x9a2|ball')],
+      ['a composition guide', () => inGuidePen('cg1|k3x9a2|spiral')],
+    ])('with %s on the layer: only the perspective guides go, and it stays (TASK-0141)', async (_what, add) => {
+      let kept = -1;
+      const {old, from} = await fanTwice(() => {
+        kept = add();
       });
       const list = names(from);
-      expect(sdk.lassoDeletions).toHaveLength(0);
-      expect(list).toContain('clearLayerElements');
-      expect(list).toContain('reloadFile');
-      expect(list).toContain('closePluginView');
-      expect(said).toContain(sentence);
+      expect(list).not.toContain('clearLayerElements');
+      expect(noteNumbers()).toContain(kept);
+      expect(sdk.note.elements.filter(e => old.includes(e.numInPage as number) && String(e.userData).startsWith('pg1|'))).toEqual([]);
     });
 
-    it('with an untagged guide on the layer: no lasso, the layer is cleared the old way, with the sentence', async () => {
-      const {from, said} = await fanTwice(() => {
-        const first = sdk.note.elements.find(e => e.layerNum === GUIDES_ID && String(e.userData).endsWith('|guide')) as {userData?: string};
-        delete first.userData;
+    it('with an untagged line in the old guide pen on the layer: it goes with the other guides, and the layer is not emptied', async () => {
+      let mine = -1;
+      let older = -1;
+      const {old, from, said} = await fanTwice(() => {
+        mine = userStroke(GUIDES_ID).numInPage as number;
+        older = inGuidePen();
       });
-      const list = names(from);
-      expect(list).not.toContain('lassoElements');
-      expect(list).toContain('clearLayerElements');
+      expect(names(from)).not.toContain('clearLayerElements');
+      expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers([...old, older]));
+      expect(noteNumbers()).toContain(mine);
       expect(said).toContain(sentence);
     });
   });
@@ -1703,7 +1776,7 @@ describe('TASK-0114 (TST-0013): after it opens the guides layer a draw waits for
 
     const list = names();
     const opened = list.indexOf('modifyLayers');
-    const loadWait = sdk.waits.find(w => w.ms === 1000);
+    const loadWait = sdk.waits.find(w => w.ms === 1000 && list[w.at - 1] === 'modifyLayers');
     // The wait comes right after the layer is opened, and before the sticker.
     expect(loadWait?.at).toBe(opened + 1);
     expect(list.indexOf('insertSticker')).toBeGreaterThanOrEqual(loadWait!.at);
@@ -1786,6 +1859,62 @@ describe('TASK-0114 (TST-0013): after it opens the guides layer a draw waits for
     expect(sdk.droppedStickers).toBe(0);
     expect(sdk.lassoDeletions).toHaveLength(1);
     expect(noteGuides(GUIDES_ID).length).toBe(old);
+  });
+});
+
+describe('TASK-0138: a draw puts its guides on the layer "Guides" that it has just made', () => {
+  const names = (): string[] => sdk.calls.map(c => c.name);
+  /** The call each wait of 1 s came after. */
+  const afterWaits = () => sdk.waits.filter(w => w.ms === 1000).map(w => names()[w.at - 1]);
+
+  it('the stand-in loses a modifyLayers sent while the load after insertLayer runs, and getLayers says so', async () => {
+    sdk.setNote({layers: [MAIN, BACKGROUND]});
+    await sdk.PluginFileAPI.insertLayer(sdk.note.filePath, 0, {...guidesLayer, isCurrentLayer: false});
+    const openLayerId = () => sdk.note.layers.find(l => l.isCurrentLayer)?.layerId;
+    const list = [{...guidesLayer, isCurrentLayer: true}, {...MAIN, isCurrentLayer: false}];
+    await sdk.PluginFileAPI.modifyLayers(sdk.note.filePath, 0, list);
+    expect(openLayerId()).toBe(0);
+    sdk.passTime(700);
+    await sdk.PluginFileAPI.modifyLayers(sdk.note.filePath, 0, list);
+    expect(openLayerId()).toBe(GUIDES_ID);
+  });
+
+  it('the guides are on "Guides", not on the Main Layer', async () => {
+    noteWith(xOnly);
+    const log = await logOf(async () => {
+      await drawFrom(xOnly);
+    });
+
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
+    expect(noteGuides(0)).toEqual([]);
+    expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+    expect(sdk.callsTo('insertElements')).toHaveLength(0);
+    expect(log).toContain('PGLOG layer: made 1, waiting 1000 ms for the note to load');
+    // One wait after the layer is made, one after it is opened and seen to be open. (The third wait of 1 s is for the undo list.)
+    expect(afterWaits()).toEqual(['insertLayer', 'modifyLayers', 'setLassoBoxState']);
+  });
+
+  it('when the layer does not open, no sticker and no lasso is sent, the guides go on "Guides" through the file, and the undo warning is logged', async () => {
+    noteWith(xOnly);
+    sdk.setLayerMadeLoadMs(60_000);
+    const log = await logOf(async () => {
+      await drawFrom(xOnly);
+    });
+
+    expect(sdk.callsTo('insertSticker')).toHaveLength(0);
+    expect(sdk.callsTo('lassoElements')).toHaveLength(0);
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(24);
+    expect(noteGuides(0)).toEqual([]);
+    expect(sdk.note.layers.find(l => l.isCurrentLayer)?.layerId).toBe(0);
+    expect(log).toContain('PGERR layer: 1 is not the open layer after the wait');
+    expect(afterDrawLine(log)).toContain(UNDO_LOST_MESSAGE);
+  });
+
+  it('a draw on a layer that exists waits once, after it opens the layer', async () => {
+    noteWith(xOnly, [guidesLayer, {...MAIN, isCurrentLayer: true}, BACKGROUND]);
+    await drawFrom(xOnly);
+    // The second wait of 1 s is the one for the undo list, as before.
+    expect(afterWaits()).toEqual(['modifyLayers', 'setLassoBoxState']);
   });
 });
 

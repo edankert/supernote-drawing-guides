@@ -1,0 +1,138 @@
+/**
+ * The words and pictures of the two help pages (FEAT-0022, TASK-0135).
+ * @format
+ */
+import {readFileSync} from 'fs';
+import {join} from 'path';
+import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW} from '../src/composition/plan';
+import type {HelpTopic} from '../src/HelpPage';
+import {COMPOSITION_HELP, PERSPECTIVE_HELP, type MarkedLine} from '../src/helpTopics';
+import {readMarks, type MarkShape, type MarksResult} from '../src/marks';
+import {wallKind} from '../src/panels';
+import {GUIDES_LAYER_NAME, OLD_GUIDES_CHOICES, PEN_SIZES} from '../src/plan';
+
+/** A picture's marks as the lasso would give them, on a page where the picture is five times as large. */
+const PAGE_SCALE = 5;
+function read(topic: HelpTopic, figure: number): Extract<MarksResult, {kind: 'ok'}> {
+  const shapes: MarkShape[] = (topic.figures![figure].picture.lines as MarkedLine[])
+    .filter(l => l.mark)
+    .map(l => ({type: 'straightLine', penWidth: 400, penColor: 0, points: [l.a, l.b].map(q => ({x: q.x * PAGE_SCALE, y: q.y * PAGE_SCALE}))}));
+  const result = readMarks(shapes);
+  if (result.kind !== 'ok') {
+    throw new Error(result.message);
+  }
+  return result;
+}
+const named = (topics: HelpTopic[], name: string) => topics.find(t => t.name === name)!;
+
+describe('the marks in the pictures are read as the text says', () => {
+  const marks = named(PERSPECTIVE_HELP, 'Marks you can use');
+
+  it('one cross is one vanishing point, at the cross, with a level horizon', () => {
+    for (const r of [read(marks, 0), read(named(PERSPECTIVE_HELP, 'Draw guides from a cross'), 0)]) {
+      expect([r.points.length, r.panels, r.tilt, r.leftOut]).toEqual([1, [], undefined, 0]);
+    }
+    expect(read(marks, 0).points[0]).toEqual({x: 110 * PAGE_SCALE, y: 80 * PAGE_SCALE});
+  });
+
+  it('two crosses are two vanishing points', () => {
+    expect([read(marks, 1).points.length, read(marks, 1).leftOut]).toEqual([2, 0]);
+  });
+
+  it('the box gives the two points its sides run to, and no frame', () => {
+    const r = read(marks, 2);
+    expect([r.points.length, r.panels.length, r.leftOut]).toEqual([2, 0, 0]);
+    expect(r.points.map(q => Math.round(q.y / PAGE_SCALE))).toEqual([30, 30]);
+  });
+
+  it('the frame is a frame around one point, and its guides stay inside it', () => {
+    const r = read(marks, 3);
+    expect([r.points.length, r.panels.length]).toEqual([1, 1]);
+    const [frame] = r.panels;
+    const guides = marks.figures![3].picture.lines.filter(l => l.tone === 'guide');
+    expect(guides.length).toBeGreaterThan(8);
+    for (const q of guides.flatMap(l => [l.a, l.b])) {
+      expect(q.x * PAGE_SCALE).toBeGreaterThanOrEqual(frame.left - 0.01);
+      expect(q.x * PAGE_SCALE).toBeLessThanOrEqual(frame.right + 0.01);
+      expect(q.y * PAGE_SCALE).toBeGreaterThanOrEqual(frame.top - 0.01);
+      expect(q.y * PAGE_SCALE).toBeLessThanOrEqual(frame.bottom + 0.01);
+    }
+  });
+});
+
+describe('the pen sizes the help names', () => {
+  const line = (units: number) => ({layerNum: 1, thickness: units, geometry: {penColor: 0, points: [{x: 0, y: 0}, {x: 500, y: 0}]}});
+  const kind = (label: string) => wallKind(line(PEN_SIZES.find(s => s.label === label)!.units), new Set([1]), null);
+
+  it('0.1 and 0.2 are never a border, and 0.3 is one', () => {
+    expect(['0.1', '0.2', '0.3'].map(kind)).toEqual(['skip', 'skip', 'line']);
+    const steps = [...PERSPECTIVE_HELP, ...COMPOSITION_HELP].flatMap(t => t.steps ?? []);
+    expect(steps.filter(s => s.includes('pen size 0.1 or 0.2'))).toHaveLength(2);
+  });
+});
+
+describe('removing guides in a note (TASK-0139)', () => {
+  it('says to undo until the guides are gone, and then to look which layer is open', () => {
+    expect(named(PERSPECTIVE_HELP, 'Change or remove guides').steps!.slice(1, 3)).toEqual([
+      "To remove them in a note, tap the Supernote's undo until they are gone.",
+      `Then look in the Layers panel which layer is open: it can be "${GUIDES_LAYER_NAME}".`,
+    ]);
+  });
+});
+
+describe('the words of the help', () => {
+  const topics = [...PERSPECTIVE_HELP, ...COMPOSITION_HELP];
+  const steps = topics.flatMap(t => t.steps ?? []);
+  const sentences = [...steps, ...topics.flatMap(t => [t.name, ...(t.figures ?? []).flatMap(f => (f.text ? [f.text] : []))])];
+
+  it('every step has at most 20 words, and a topic at most five steps', () => {
+    expect(steps.filter(s => s.split(/\s+/).length > 20)).toEqual([]);
+    expect(Math.max(...topics.map(t => (t.steps ?? []).length))).toBeLessThanOrEqual(5);
+  });
+
+  it('every word in quotes is a word of the screens', () => {
+    const source = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8');
+    // The words the code holds as constants, and those it writes out, each found where it is written.
+    const constants = [
+      DRAW_BUTTON_LABEL,
+      GUIDES_BUTTON_LABEL,
+      CLEAR_BUTTON_LABEL,
+      PANEL_LAYERS_ROW,
+      GUIDE_ROW_NAMES.fit,
+      FIT_CHOICES.find(c => c.value === 'onCross')!.label,
+      GUIDE_CHOICES.find(g => g.value === 'spiral')!.label,
+      OLD_GUIDES_CHOICES[0].label,
+      GUIDES_LAYER_NAME,
+    ];
+    const written: [string, string][] = [
+      ['Perspective', 'index.js'],
+      ['Perspective guides', 'index.js'],
+      ['Draw Fan', 'src/PerspectiveScreen.tsx'],
+      ['Panel edges', 'src/PerspectiveScreen.tsx'],
+    ];
+    for (const [word, path] of written) {
+      expect(source(path)).toContain(`'${word}'`);
+    }
+    // "⋯" is the Supernote's own mark for the rest of the lasso menu.
+    const known = [...constants, ...written.map(w => w[0]), '⋯'];
+    const quoted = sentences.flatMap(s => [...s.matchAll(/"([^"]+)"/g)].map(m => m[1]));
+    expect(quoted.length).toBeGreaterThan(10);
+    expect(quoted.filter(q => !known.includes(q))).toEqual([]);
+  });
+
+  it('says nothing of a shape tool', () => {
+    expect(sentences.filter(s => /shape tool/i.test(s))).toEqual([]);
+  });
+
+  it('the pictures are worked out once and stay a modest number of views on a page', () => {
+    const views = (page: HelpTopic[]) =>
+      page.flatMap(t => t.figures ?? []).reduce((n, f) => n + f.picture.lines.length + (f.picture.lines.filter(l => l.tone === 'lasso').length) * 6, 0);
+    expect(views(PERSPECTIVE_HELP)).toBeLessThan(400);
+    expect(views(COMPOSITION_HELP)).toBeLessThan(400);
+    for (const f of topics.flatMap(t => t.figures ?? [])) {
+      for (const q of f.picture.lines.flatMap(l => [l.a, l.b])) {
+        expect([q.x >= -1 && q.x <= f.picture.width + 1, q.y >= -1 && q.y <= f.picture.height + 1]).toEqual([true, true]);
+      }
+    }
+  });
+});

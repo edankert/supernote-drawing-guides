@@ -38,6 +38,14 @@ const mockNote = {
   next: 100,
   /** How many of the next stickers the device answers with success and places nothing, as when the note is still loading. */
   dropStickers: 0,
+  /** The plugin's waits add up on this clock. The load after insertLayer takes `madeLoadMs` and ends at `madeLoadedAt` (TASK-0138). */
+  clock: 0,
+  madeLoadMs: 700,
+  madeLoadedAt: 0,
+  /** Every modifyLayers answers success and changes nothing. */
+  loseModify: false,
+  /** getLayers gives no list once a layer was opened. */
+  noListAfterOpen: false,
 };
 const mockOpen = () => mockNote.layers.find(l => l.isCurrentLayer)!.layerId;
 const mockPoints = (e: El): Pt[] => (e.geometry ?? e.stroke!).points;
@@ -168,18 +176,22 @@ jest.mock('sn-plugin-lib', () => ({
       }),
   },
   PluginFileAPI: {
-    getLayers: async () => mockAnswer('getLayers', () => [...mockNote.layers, {layerId: -1, name: 'Background Layer', isCurrentLayer: false, isVisible: true}]),
+    getLayers: async () => mockNote.noListAfterOpen && mockNote.calls.includes('modifyLayers') ? {success: false, error: {code: 1, message: 'no list'}} : mockAnswer('getLayers', () => [...mockNote.layers, {layerId: -1, name: 'Background Layer', isCurrentLayer: false, isVisible: true}]),
     modifyLayers: async (_f: string, _p: number, layers: typeof mockNote.layers) =>
       mockAnswer('modifyLayers', () => {
         if (layers.some(l => l.layerId < 0)) {
           return false;
         }
-        mockNote.layers = layers;
+        // Lost: the load after insertLayer read the old list and writes it back over this one (TASK-0138).
+        if (!mockNote.loseModify && mockNote.clock >= mockNote.madeLoadedAt) {
+          mockNote.layers = layers;
+        }
         return true;
       }),
     insertLayer: async (_f: string, _p: number, layer: (typeof mockNote.layers)[0]) =>
       mockAnswer('insertLayer', () => {
         mockNote.layers = [layer, ...mockNote.layers];
+        mockNote.madeLoadedAt = mockNote.clock + mockNote.madeLoadMs;
         return true;
       }),
     getElements: async () =>
@@ -232,7 +244,8 @@ const undoOnce = () => {
 describe('a draw on the Supernote', () => {
   beforeEach(() => {
     jest.spyOn(console, 'log').mockImplementation(() => {});
-    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void) => {
+    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+      mockNote.clock += ms ?? 0;
       Promise.resolve().then(fn);
       return 0;
     }) as never);
@@ -251,6 +264,11 @@ describe('a draw on the Supernote', () => {
       refuse: [],
       next: 100,
       dropStickers: 0,
+      clock: 0,
+      madeLoadMs: 700,
+      madeLoadedAt: 0,
+      loseModify: false,
+      noListAfterOpen: false,
     });
   });
   afterEach(() => jest.restoreAllMocks());
@@ -467,11 +485,73 @@ describe('a draw on the Supernote', () => {
     expect(mockOpen()).toBe(0);
   });
 
+  describe('on the layer that the same draw makes (TASK-0138)', () => {
+    const guidesAreOnGuides = () => expect([tagged().length, tagged().every(e => e.layerNum === 1), mockOpen()]).toEqual([4, true, 0]);
+    /** A page that has the layer "Guides" with four guides of an earlier draw, and Main Layer open. */
+    const withOldGuides = async () => {
+      await draw(guide(LEFT), [LEFT]);
+      mockNote.calls = [];
+    };
+
+    it('puts the guides on "Guides", not on the Main Layer among the user\'s ink', async () => {
+      const report = await draw(guide(LEFT), [LEFT]);
+      expect(report).toMatchObject({undo: 'works', layerCreated: true});
+      guidesAreOnGuides();
+      expect(mockNote.page.filter(e => e.layerNum === 0)).toHaveLength(1);
+      expect((console.log as jest.Mock).mock.calls.map(l => String(l[0]))).toContain('CGTIME layer: made 1, waiting 1000 ms for the note to load');
+    });
+
+    it.each([
+      ['the layer stays shut', () => (mockNote.madeLoadMs = 60_000)],
+      ['the layers cannot be listed afterwards', () => (mockNote.noListAfterOpen = true)],
+    ])('when %s, no sticker and no lasso is sent, and the guides go on "Guides" through the file', async (_what, arrange) => {
+      arrange();
+      const report = await draw(guide(LEFT), [LEFT]);
+      expect(report).toMatchObject({inserted: 4, undo: 'refused'});
+      expect(mockNote.calls.filter(c => ['insertSticker', 'lassoElements'].includes(c))).toEqual([]);
+      expect([tagged().length, tagged().every(e => e.layerNum === 1)]).toEqual([4, true]);
+    });
+
+    it('with Replace on a layer that does not open, takes the old guides out through the file, with no lasso', async () => {
+      await withOldGuides();
+      mockNote.loseModify = true;
+      const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+      expect(report).toMatchObject({inserted: 4, removed: 4, undo: 'refused'});
+      expect(mockNote.calls.filter(c => ['insertSticker', 'lassoElements'].includes(c))).toEqual([]);
+      guidesAreOnGuides();
+    });
+
+    it('Clear on a layer that does not open takes the guides out through the file, with no lasso', async () => {
+      await withOldGuides();
+      mockNote.loseModify = true;
+      const report = await removeGuides(PAGE, {layerId: 1, targets: [{rect: LEFT, region: null}]});
+      expect(report).toMatchObject({removed: 4, failed: false, undo: 'refused'});
+      expect(mockNote.calls).not.toContain('lassoElements');
+      expect(tagged()).toHaveLength(0);
+    });
+
+    it('waits once more only when it made the layer', async () => {
+      const waited = () => mockNote.calls.filter(c => c === 'wait ' + LAYER_LOAD_MS).length;
+      jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+        mockNote.calls.push('wait ' + ms);
+        mockNote.clock += ms ?? 0;
+        Promise.resolve().then(fn);
+        return 0;
+      }) as never);
+      await draw(guide(LEFT), [LEFT]);
+      expect(waited()).toBe(2);
+      mockNote.calls = [];
+      await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+      expect(waited()).toBe(1);
+    });
+  });
+
   describe('when the layer changes, as on 2026-12-19 when the first draw lost its lines', () => {
     /** Every wait of the draw, in milliseconds, written into the list of device calls as "wait N". */
     const recordWaits = () =>
       jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
         mockNote.calls.push('wait ' + ms);
+        mockNote.clock += ms ?? 0;
         Promise.resolve().then(fn);
         return 0;
       }) as never);
@@ -620,6 +700,7 @@ describe('Clear takes guides already drawn off the note (TASK-0028)', () => {
     jest.spyOn(console, 'log').mockImplementation(() => {});
     jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
       mockNote.calls.push('wait ' + ms);
+      mockNote.clock += ms ?? 0;
       Promise.resolve().then(fn);
       return 0;
     }) as never);
@@ -638,6 +719,11 @@ describe('Clear takes guides already drawn off the note (TASK-0028)', () => {
       refuse: [],
       next: 100,
       dropStickers: 0,
+      clock: 0,
+      madeLoadMs: 700,
+      madeLoadedAt: 0,
+      loseModify: false,
+      noListAfterOpen: false,
     });
     // Guides in two panels on the new layer "Guides" (1); the user is back on Main Layer.
     await draw([...guide(LEFT), ...guide(RIGHT)], [LEFT, RIGHT]);
@@ -797,7 +883,8 @@ describe('Clear takes guides already drawn off the note (TASK-0028)', () => {
 describe('perspective guides on the same layer are left alone (TASK-0121, already right)', () => {
   beforeEach(() => {
     jest.spyOn(console, 'log').mockImplementation(() => {});
-    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void) => {
+    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+      mockNote.clock += ms ?? 0;
       Promise.resolve().then(fn);
       return 0;
     }) as never);
@@ -863,7 +950,8 @@ describe('perspective guides on the same layer are left alone (TASK-0121, alread
 describe('composition guides are pen strokes (FEAT-0020, TASK-0126)', () => {
   beforeEach(() => {
     jest.spyOn(console, 'log').mockImplementation(() => {});
-    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void) => {
+    jest.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+      mockNote.clock += ms ?? 0;
       Promise.resolve().then(fn);
       return 0;
     }) as never);

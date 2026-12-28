@@ -24,6 +24,9 @@
  *   on the open layer, whatever layer they name, as one pending selection in the middle of the page, 8 px wider on every side.
  *   `getLassoRect` answers that box, `resizeLassoRect` moves it, `setLassoBoxState(2)` closes it. `modifyLayers` makes one layer the open one.
  *   A note with no open layer in its setup opens its first layer that is not the background.
+ * - Loading after a new layer (TASK-0138): `insertLayer` starts a load that has read the list of layers and writes it back at
+ *   its end, `layerMadeLoadMs` later (700 ms by default). A `modifyLayers` sent before that answers success and is lost: the
+ *   old layer stays open, and `getLayers` says so. `loseLayerChanges` loses every `modifyLayers`, on any layer.
  * - Loading after a change of layer (TASK-0114): when `modifyLayers` changes the open layer, the note loads again for
  *   `layerLoadMs` (700 ms by default, the longest seen on the tablet). An `insertSticker` sent before that is dropped as the
  *   tablet drops it: it answers success, places nothing and leaves no selection. The stand-in's clock moves only when the
@@ -75,6 +78,8 @@ export const BACKGROUND: NoteLayer = {name: 'Background Layer', layerId: -1, isV
 export const MAIN: NoteLayer = {name: 'Main Layer', layerId: 0, isVisible: true};
 /** How long the note loads again after a change of layer, unless a test sets another time: the longest seen on the tablet (TASK-0114). */
 export const DEFAULT_LAYER_LOAD_MS = 700;
+/** How long the load that `insertLayer` starts takes before it writes its list of layers back (TASK-0138). */
+export const DEFAULT_LAYER_MADE_LOAD_MS = 700;
 
 /** True when the line from a to b has a part inside the rectangle. */
 function touches(a: Pt, b: Pt, r: {left: number; top: number; right: number; bottom: number}): boolean {
@@ -154,6 +159,10 @@ export function createSdk() {
   /** How long the note loads again after `modifyLayers` changes the open layer; the clock time at which it is loaded; the stickers dropped meanwhile. */
   let layerLoadMs = DEFAULT_LAYER_LOAD_MS;
   let loadedAt = 0;
+  /** The load after `insertLayer`: how long it takes, when it ends, and whether every change of layer is lost (TASK-0138). */
+  let layerMadeLoadMs = DEFAULT_LAYER_MADE_LOAD_MS;
+  let madeLoadedAt = 0;
+  let loseChanges = false;
   let dropped = 0;
   /** How many more stickers are dropped whatever the clock says (`dropStickers`). */
   let dropNext = 0;
@@ -283,6 +292,14 @@ export function createSdk() {
     setLayerLoadMs(ms: number): void {
       layerLoadMs = ms;
     },
+    /** How long the load after `insertLayer` takes (TASK-0138); a `modifyLayers` sent meanwhile is lost. */
+    setLayerMadeLoadMs(ms: number): void {
+      layerMadeLoadMs = ms;
+    },
+    /** Every `modifyLayers` answers success and changes nothing. */
+    loseLayerChanges(value: boolean = true): void {
+      loseChanges = value;
+    },
     /** What the plugin's `wait` calls under jest: the clock moves on by `ms`. */
     passTime(ms: number): void {
       waits.push({at: calls.length, ms});
@@ -339,6 +356,9 @@ export function createSdk() {
       waits = [];
       layerLoadMs = DEFAULT_LAYER_LOAD_MS;
       loadedAt = 0;
+      layerMadeLoadMs = DEFAULT_LAYER_MADE_LOAD_MS;
+      madeLoadedAt = 0;
+      loseChanges = false;
       dropped = 0;
       dropNext = 0;
     },
@@ -492,6 +512,11 @@ export function createSdk() {
         call('PluginFileAPI', 'modifyLayers', args, () => {
           const list = args[2] as NoteLayer[];
           const openBefore = note.layers.find(l => l.isCurrentLayer)?.layerId;
+          // Lost: the load after insertLayer writes its own list over this one. The note app still loads for this call.
+          if (loseChanges || clock < madeLoadedAt) {
+            loadedAt = clock + layerLoadMs;
+            return ok(true);
+          }
           for (const l of note.layers) {
             const given = list.find(g => g.layerId === l.layerId);
             if (given) {
@@ -509,6 +534,7 @@ export function createSdk() {
         call('PluginFileAPI', 'insertLayer', args, () => {
           const layer = args[2] as NoteLayer;
           note.layers.unshift({name: layer.name, layerId: layer.layerId, isVisible: layer.isVisible ?? true, isCurrentLayer: layer.isCurrentLayer ?? false});
+          madeLoadedAt = clock + layerMadeLoadMs;
           return ok(true);
         }),
       insertElements: (...args: unknown[]) =>

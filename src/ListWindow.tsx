@@ -1,12 +1,13 @@
 /**
  * The scrolling list of every page of the plugin, with its "▼ More below" bar (TASK-0065, TASK-0112). The shape is copied
  * from `ListWindow` in supernote-composition-guides' src/PanelPicker.tsx; the rule is REF-0009 in supernote-plugins-common,
- * "The rule: on a smaller screen a page may scroll".
+ * "The rule: on a smaller screen a page may scroll". It imports only `react`, `react-native` and files the plugins share
+ * (`Look.tsx` and `geometry.ts`), so `HelpPage.tsx` and it can be copied together.
  */
 import React, {useRef, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {BLACK, LINE, MARGIN, WHITE} from './Look';
-import {MORE_BELOW_HEIGHT, showsMoreBelow} from './plan';
+import {MORE_BELOW_HEIGHT, showsMoreBelow} from './geometry';
 
 /**
  * A scrolling list that fills the space it is given. While part of a row lies below its lower edge, the bar

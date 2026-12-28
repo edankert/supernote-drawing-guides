@@ -11,7 +11,7 @@
  */
 
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
+import {PixelRatio, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import {BUTTON_COMPOSITION, type Press} from '../buttons';
 import {pageRect, type Point, type Rect, type Size} from '../geometry';
 import type {GuideLine} from './guides';
@@ -28,6 +28,11 @@ import {
   LINE_WIDTH_CHOICES,
   MAIN_PAGE_ROWS,
   NOTHING_TICKED_MESSAGE,
+  NO_PANELS_MESSAGE,
+  OPEN_PAGE_MESSAGE,
+  PAGE_POINT,
+  isPagePoint,
+  selectAt,
   NO_FREE_LAYER_MESSAGE,
   NO_LINES_MESSAGE,
   NO_PANEL_MESSAGE,
@@ -57,6 +62,7 @@ import {
   drawnGuidePoints,
   drawnNotCleared,
   drawState,
+  drawSentence,
   freeLayerId,
   freshLayerName,
   guidePanelOf,
@@ -75,6 +81,7 @@ import {
   ownGuides,
   outsideMessage,
   paintThickness,
+  clipPaint,
   panelsGuideLines,
   previewLines,
   previewThickness,
@@ -90,7 +97,6 @@ import {
   settingsForSelection,
   setupsByPanel,
   stepShare,
-  toggleSelection,
   type DrawStage,
   type GuidePanel,
   type GuideTarget,
@@ -107,6 +113,7 @@ import {
 import {
   BACKGROUND_LAYER_ID,
   findPanel,
+  type PanelFind,
   panelChoices,
   panelIsKnown,
   sourcesAfterRemember,
@@ -124,11 +131,14 @@ import {
   type ReadElement,
 } from '../panels';
 import {BLACK, FRAME, LINE, MARGIN, OFF_OPACITY, SENTENCE_SIZE, TEXT_SIZE, WHITE} from '../Look';
-import {PanelPicker, SettingRow, TitleBar, Tick, ListWindow, type PickerRow} from '../PanelPicker';
+import {PanelPicker, SettingRow, TitleBar, Tick, ListWindow, joinRects, type PickerRow} from '../PanelPicker';
 import {DropDown, DropDownHost} from '../DropDown';
-import {GuideLinesView} from './Preview';
+import {scanPanels} from './wholePage';
+import {HelpPage} from '../HelpPage';
+import {COMPOSITION_HELP, COMPOSITION_HELP_TITLE} from '../helpTopics';
+import {GuideLinesView, PaintClipsView} from './Preview';
 import {GuidePage} from './GuidePage';
-import {regionRectangles, type CellGrid} from '../pixels';
+import {cellOf, floodFill, nearestEmptyCell, regionRectangles, type CellGrid} from '../pixels';
 import {
   closeScreen,
   drawGuideLines,
@@ -162,8 +172,18 @@ const HIDDEN = {layerIds: [] as number[], names: [GUIDES_LAYER_NAME]};
 
 const EMPTY_SOURCES: PanelSources = {template: false, layers: []};
 
-/** What a point's panel is known by when nothing is ticked under Panel layers: the whole page is then one panel. */
+/** What a point's panel is known by when the whole page is one panel: nothing ticked, or no panel found. */
 const WHOLE_PAGE_KEY = 'page';
+
+/**
+ * What the walls built for the ticks now make of the page. 'whole': no panel, or nothing ticked, so the whole page is the
+ * only panel. 'open': the empty area around the panels covers more than half of it, so it stands for the whole page. 'closed':
+ * a tap between the panels selects nothing.
+ */
+type PageKind = 'whole' | 'open' | 'closed';
+
+/** The walls built for the ticks now, with their crosses, and on an open page the cells of the area around the panels. */
+type Built = {walls: CellGrid; crosses: Cross[]; kind: PageKind; openArea: CellGrid | null};
 
 /** Everything the main page reads and writes, as a ref: the async reads check `run` before they change anything. */
 type Session = {
@@ -175,7 +195,15 @@ type Session = {
   template: CellGrid | null;
   templateState: 'none' | 'reading' | 'done' | 'failed';
   sources: PanelSources;
-  walls: {walls: CellGrid; crosses: Cross[]} | null;
+  walls: Built | null;
+  /** What the last build of this opening made of the page, or null before the first one. */
+  kind: PageKind | null;
+  /** True while the whole page can be picked and a build of this stretch knew it, with nothing left unread. */
+  knownPickable: boolean;
+  /** What the panels had when the page turned out to have none; put back when panels come again. */
+  aside: Pick<PanelBook, 'setups' | 'cleared'>;
+  /** True when the lines on the page could not be read. */
+  strokesFailed: boolean;
   /** What went wrong while reading; it stays on the screen. */
   note: string;
   /** Taps that came before the walls were built, and the lasso's centre: answered once the walls are there. */
@@ -198,6 +226,10 @@ function newSession(run: number): Session {
     templateState: 'none',
     sources: EMPTY_SOURCES,
     walls: null,
+    kind: null,
+    knownPickable: false,
+    aside: {setups: [], cleared: []},
+    strokesFailed: false,
     note: '',
     pending: [],
     startedRun: -1,
@@ -209,26 +241,45 @@ function newSession(run: number): Session {
 /** A session whose screen opened again or went away: nothing it still has running may change the screen or close the plugin. */
 const RETIRED_RUN = -1;
 
-/** True when anything is ticked under Panel layers. With nothing ticked the whole page is one panel. */
+/** True when anything is ticked under Panel layers. */
 function anyTicked(sources: PanelSources): boolean {
   return sources.template || sources.layers.length > 0;
 }
 
-/** What the panel at a point is known by: its cells, the whole page when nothing is ticked, or null for no panel. */
-function panelKeyAt(walls: CellGrid, sources: PanelSources, p: Point): CellGrid | typeof WHOLE_PAGE_KEY | null {
-  if (!anyTicked(sources)) {
+/** True when a point of an open page lies in the area around the panels. The build found it, so this needs no search. */
+function inOpenArea(built: Built, p: Point): boolean {
+  const start = built.openArea && !panelIsKnown(built.walls, p) ? cellOf(built.walls, p) : null;
+  const empty = start && nearestEmptyCell(built.walls, start);
+  return !!empty && built.openArea?.cells[empty.row * built.walls.cols + empty.col] === 1;
+}
+
+/** What lies at a point of the page: the whole page, a panel, or neither, with why. */
+function spotAt(built: Built, p: Point): {kind: 'page'} | PanelFind {
+  if (built.kind === 'whole' || inOpenArea(built, p)) {
+    return {kind: 'page'};
+  }
+  const found = findPanel(built.walls, p);
+  return built.kind === 'open' && found.kind === 'none' && found.reason === 'whole-page' ? {kind: 'page'} : found;
+}
+
+/**
+ * What the panel at a point of the book is known by: its cells, the whole page, or null for no panel. A panel's point
+ * never stands for the whole page on an open page, also when its panel is gone.
+ */
+function panelKeyAt(built: Built, p: Point): CellGrid | typeof WHOLE_PAGE_KEY | null {
+  if (built.kind === 'whole' || (isPagePoint(p) && built.kind === 'open')) {
     return WHOLE_PAGE_KEY;
   }
-  const found = findPanel(walls, p);
+  const found = findPanel(built.walls, p);
   return found.kind === 'panel' ? found.region : null;
 }
 
-/** The panel at a point, with its cells and bounds: the whole page when nothing is ticked, or null for no panel. */
-function panelAt(walls: CellGrid, sources: PanelSources, page: Size, p: Point): PickedPanel | null {
-  if (!anyTicked(sources)) {
+/** The panel at a point of the book, with its cells and bounds, the whole page, or null for no panel. */
+function panelAt(built: Built, page: Size, p: Point): PickedPanel | null {
+  if (panelKeyAt(built, p) === WHOLE_PAGE_KEY) {
     return {point: p, region: null, bounds: pageRect(page), rects: [pageRect(page)]};
   }
-  const found = findPanel(walls, p);
+  const found = findPanel(built.walls, p);
   return found.kind === 'panel' ? {point: p, region: found.region, bounds: found.bounds, rects: found.rects} : null;
 }
 
@@ -238,7 +289,7 @@ function targetOf(panel: PickedPanel): GuideTarget {
 }
 
 /** A panel that has guides on the main page: where it is, its settings, and its lines as the draw puts them down. */
-type PanelGuides = {panel: PickedPanel; settings: PanelSettings; guidePanel: GuidePanel; lines: GuideLine[]};
+type PanelGuides = {key: unknown; panel: PickedPanel; settings: PanelSettings; guidePanel: GuidePanel; lines: GuideLine[]};
 
 /**
  * The guide page that is open: the selected panels, earliest selected first, whether at least one of them has a cross,
@@ -252,14 +303,31 @@ function PictureLines({scale, page, lines, penUnits, colour}: {scale: number; pa
   return <GuideLinesView segments={segments} thickness={previewThickness(penUnits, scale)} colour={colour} testID="picture-line" />;
 }
 
-/** White paint over the drawn guides of the cleared panels, a little wider than each line, under the new guides' lines. */
-function PaintOver({scale, page, lines, penUnits}: {scale: number; page: Size; lines: GuideLine[]; penUnits: number}): React.JSX.Element {
-  const segments = useMemo(() => previewLines(lines, pageRect(page), scale), [lines, page, scale]);
-  return <GuideLinesView segments={segments} thickness={paintThickness(penUnits, scale)} colour="#ffffff" testID="paint-line" />;
+/** The drawn guides of one cleared panel to paint over, and the panel's own rectangles, which cut the paint off. */
+type PanelPaint = {lines: GuideLine[]; penUnits: number; rects: Rect[]};
+
+/** White paint over the drawn guides of the cleared panels, a little wider than each line, each panel's inside itself only. */
+function PaintOver({scale, page, paints}: {scale: number; page: Size; paints: PanelPaint[]}): React.JSX.Element {
+  const clipped = useMemo(
+    () =>
+      paints.map(p => {
+        const thickness = paintThickness(p.penUnits, scale);
+        const rects = p.rects.map(r => ({left: r.left * scale, top: r.top * scale, right: r.right * scale, bottom: r.bottom * scale}));
+        return {thickness, clips: clipPaint(previewLines(p.lines, pageRect(page), scale), thickness, joinRects(rects, 1 / PixelRatio.get()))};
+      }),
+    [paints, page, scale],
+  );
+  return (
+    <>
+      {clipped.map((c, i) => (
+        <PaintClipsView key={i} clips={c.clips} thickness={c.thickness} testID="paint-line" />
+      ))}
+    </>
+  );
 }
 
 function CompositionScreen({press}: {press: Press}): React.JSX.Element {
-  const [subPage, setSubPage] = useState<'main' | 'layer'>('main');
+  const [subPage, setSubPage] = useState<'main' | 'layer' | 'help'>('main');
   const session = useRef<Session>(newSession(0));
   const pictureTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [page, setPage] = useState<PageInfo | null>(null);
@@ -267,7 +335,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
   const [lasso, setLasso] = useState<Rect | null>(null);
   const [pictureUri, setPictureUri] = useState<string | null>(null);
   const [sources, setSources] = useState<PanelSources>(EMPTY_SOURCES);
-  const [walls, setWalls] = useState<{walls: CellGrid; crosses: Cross[]} | null>(null);
+  const [walls, setWalls] = useState<Built | null>(null);
   const [book, setBook] = useState<PanelBook>(session.current.book);
   const [editing, setEditing] = useState<GuideEdit | null>(null);
   const [loading, setLoading] = useState(false);
@@ -341,23 +409,23 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
       return {panels: [], outside: 0};
     }
     const t0 = Date.now();
-    const grouped = setupsByPanel(setups, p => panelKeyAt(walls.walls, sources, p));
+    const grouped = setupsByPanel(setups, p => panelKeyAt(walls, p));
     const panels = grouped.panels
       .filter(g => hasGuides(g.setup.settings))
       .flatMap(g => {
-        const panel = panelAt(walls.walls, sources, page.size, g.setup.point);
+        const panel = panelAt(walls, page.size, g.setup.point);
         if (!panel) {
           return [];
         }
         const guidePanel = guidePanelOf(panel, g.setup.settings, walls.crosses, lasso);
-        return [{panel, settings: g.setup.settings, guidePanel, lines: panelsGuideLines([guidePanel])}];
+        return [{key: g.key, panel, settings: g.setup.settings, guidePanel, lines: panelsGuideLines([guidePanel])}];
       });
     if (panels.length > 0) {
       console.log(LOG_PREFIX + ' main page lines: ' + panels.length + ' panels, ' + panels.flatMap(p => p.lines).length + ' lines, ' + (Date.now() - t0) + ' ms');
     }
-    return {panels, outside: grouped.outside.filter(o => hasGuides(o.settings)).length};
+    return {panels, outside: grouped.outside.filter(o => !isPagePoint(o.point) && hasGuides(o.settings)).length};
     // A tap that selects a panel changes the book but not its setups, so the lines are not worked out again.
-  }, [walls, sources, setups, page, lasso]);
+  }, [walls, setups, page, lasso]);
   const allLines = useMemo(() => guided.panels.flatMap(p => p.lines), [guided]);
 
   /** The layer the guides go on, as chosen in the layer row. */
@@ -374,30 +442,37 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
    * already cleared does not count.
    */
   const selection = useMemo(() => {
-    const panelOf = walls ? (q: Point) => panelKeyAt(walls.walls, sources, q) : () => null;
-    const at = (q: Point) => (walls && page ? panelAt(walls.walls, sources, page.size, q) : null);
+    const panelOf = walls ? (q: Point) => panelKeyAt(walls, q) : () => null;
+    const at = (q: Point) => (walls && page ? panelAt(walls, page.size, q) : null);
     const picked = book.selected.map(at).filter((p): p is PickedPanel => p !== null);
     const drawn = drawnNotCleared(noteGuides, drawnLayerId, book, panelOf, q => {
       const p = at(q);
       return p ? targetOf(p) : null;
     });
     return {shades: picked.flatMap(p => p.rects), buttons: selectionButtons(book, panelOf, drawn)};
-  }, [walls, sources, page, book, noteGuides, drawnLayerId]);
+  }, [walls, page, book, noteGuides, drawnLayerId]);
 
   /**
    * The cleared panels as they lie now, whose drawn guides Draw takes away, and the white paint that hides those guides on
-   * the picture until then (TASK-0029).
+   * the picture until then (TASK-0029). It reads only the cleared marks of the book, so a tap that selects a panel does not
+   * work the paint out again.
    */
+  const marked = book.cleared;
   const cleared = useMemo(() => {
     if (!walls || !page) {
-      return {targets: [] as GuideTarget[], paint: {lines: [] as GuideLine[], penUnits: width.units}};
+      return {keys: [] as unknown[], targets: [] as GuideTarget[], paints: [] as PanelPaint[]};
     }
-    const targets = clearedPanels(book, q => panelKeyAt(walls.walls, sources, q)).flatMap(q => {
-      const p = panelAt(walls.walls, sources, page.size, q);
-      return p ? [targetOf(p)] : [];
+    const panelOf = (q: Point) => panelKeyAt(walls, q);
+    const points = clearedPanels({cleared: marked}, panelOf);
+    const panels = points.flatMap(q => {
+      const p = panelAt(walls, page.size, q);
+      return p ? [p] : [];
     });
-    return {targets, paint: guidesToPaint(noteGuides, drawnLayerId, targets, width.units)};
-  }, [walls, sources, page, book, noteGuides, drawnLayerId, width]);
+    const paints = panels
+      .map(p => ({...guidesToPaint(noteGuides, drawnLayerId, [targetOf(p)], width.units), rects: p.rects}))
+      .filter(p => p.lines.length > 0);
+    return {keys: points.map(panelOf), targets: panels.map(targetOf), paints};
+  }, [walls, page, marked, noteGuides, drawnLayerId, width]);
 
   // ---- The main page: open, read, build the walls, tap, tick -------------------------------------------------------------
 
@@ -414,21 +489,65 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     const guidesLayerId = (s.layers ?? []).find(l => l.name === GUIDES_LAYER_NAME)?.layerId ?? null;
     const ticked = new Set(s.sources.layers.map(l => l.layerId));
     const allIds = new Set((s.layers ?? []).filter(l => l.layerId !== BACKGROUND_LAYER_ID).map(l => l.layerId));
-    const built = wallsAndCrosses(s.sources.template ? s.template : null, s.page.size, s.elements, ticked, guidesLayerId, ranks, allIds);
+    const found = wallsAndCrosses(s.sources.template ? s.template : null, s.page.size, s.elements, ticked, guidesLayerId, ranks, allIds);
+    let kind: PageKind = 'whole';
+    let openArea: CellGrid | null = null;
+    if (anyTicked(s.sources)) {
+      const t0 = Date.now();
+      const scan = scanPanels(found.walls);
+      kind = scan.panels === 0 ? 'whole' : scan.openShare > 0.5 ? 'open' : 'closed';
+      openArea = kind === 'open' && scan.open ? floodFill(found.walls, scan.open) : null;
+      console.log(LOG_PREFIX + ' panel search: ' + scan.panels + ' panels, open area ' + Math.round(scan.openShare * 100) + ' % of the page, ' + (Date.now() - t0) + ' ms');
+    }
+    const built: Built = {...found, kind, openArea};
+    const before = s.kind;
     s.walls = built;
+    s.kind = kind;
     setWalls(built);
+    const pend = s.pending;
+    s.pending = [];
+    // What was set for panels and for a page with no panels stay apart. Such a page starts with no guides set up and no
+    // Clear marks: a Clear of one panel must not remove every guide on the page. When panels come again, each gets back
+    // what it had. A selected whole page stays selected where the whole page can still be picked.
+    const pageWas = s.book.selected.some(isPagePoint);
+    const pageStays = pageWas && (kind === 'whole' || openArea !== null);
+    let from = s.book;
+    if (before !== null && before !== 'whole' && kind === 'whole') {
+      s.aside = {setups: s.book.setups, cleared: s.book.cleared};
+      from = {...s.book, setups: [], cleared: [], selected: pageStays ? [PAGE_POINT] : []};
+    } else if (before === 'whole' && kind !== 'whole') {
+      from = {...s.book, ...s.aside, selected: pageStays ? [PAGE_POINT] : []};
+    }
+    // With lines or a ticked template unread, the page may well have panels: then nothing is selected by itself. With
+    // nothing ticked the whole page is the panel whatever was read.
+    const unread = anyTicked(s.sources) && (s.strokesFailed || (s.sources.template && s.templateState === 'failed'));
+    const pickable = kind === 'whole' || openArea !== null;
+    const turnedOut = pickable && !unread && !s.knownPickable;
+    s.knownPickable = pickable && (s.knownPickable || !unread);
     // With new Panel layers a selected point may lie in no panel, or two may lie in one panel.
-    const kept = selectionInPanels(s.book, q => panelKeyAt(built.walls, s.sources, q));
+    const panelOf = (q: Point) => panelKeyAt(built, q);
+    let kept = selectionInPanels(from, panelOf);
+    // Taps and a lasso box that waited for the page only select: a second one must not take the selection away again.
+    let missed = '';
+    for (const p of pend) {
+      const spot = spotAt(built, p);
+      if (spot.kind === 'none') {
+        missed = spot.reason === 'whole-page' ? WHOLE_PAGE_MESSAGE : NO_PANEL_MESSAGE;
+      } else {
+        kept = selectAt(kept, spot.kind === 'page' ? PAGE_POINT : p, panelOf, true);
+      }
+    }
+    // The whole page is selected by itself when the page turns out to let it, unless a waiting tap picked a panel.
+    if (turnedOut && kept.selected.length === 0) {
+      kept = {...kept, selected: [PAGE_POINT]};
+    }
     if (kept !== s.book) {
       s.book = kept;
       setBook(kept);
     }
-    tell(anyTicked(s.sources) ? '' : NOTHING_TICKED_MESSAGE);
-    const pend = s.pending;
-    s.pending = [];
-    for (const p of pend) {
-      tapAt(p);
-    }
+    const selected = pickable && !unread && kept.selected.some(q => panelOf(q) === WHOLE_PAGE_KEY);
+    const sentence = kind === 'open' ? OPEN_PAGE_MESSAGE : anyTicked(s.sources) ? NO_PANELS_MESSAGE : NOTHING_TICKED_MESSAGE;
+    tell(missed !== '' ? missed : selected ? sentence : '');
   };
 
   /**
@@ -446,7 +565,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
       return;
     }
     const s = session.current;
-    if (!s.walls || panelIsKnown(s.walls.walls, p) || !anyTicked(s.sources)) {
+    if (!s.walls || s.walls.kind === 'whole' || panelIsKnown(s.walls.walls, p) || inOpenArea(s.walls, p)) {
       tapAt(p);
       return;
     }
@@ -473,8 +592,8 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
 
   /**
    * One tap, or the lasso's centre: selects the panel under it, or takes it out of the selection when it is selected (see
-   * `toggleSelection`). No page opens. With nothing ticked under Panel layers the panel is the whole page. A tap in no
-   * panel says why and changes no selection.
+   * `selectAt`). No page opens. When the whole page is the one panel, every tap is in it. A tap in no panel says
+   * why and changes no selection; on an open page a tap around the panels takes the whole page.
    */
   const tapAt = (p: Point) => {
     const s = session.current;
@@ -484,13 +603,13 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     }
     const w = s.walls;
     const t0 = Date.now();
-    const found = anyTicked(s.sources) ? findPanel(w.walls, p) : null;
-    console.log(LOG_PREFIX + ' tap at ' + Math.round(p.x) + ',' + Math.round(p.y) + ': ' + (found ? found.kind : WHOLE_PAGE_KEY) + ', ' + (Date.now() - t0) + ' ms');
-    if (found && found.kind === 'none') {
+    const found = spotAt(w, p);
+    console.log(LOG_PREFIX + ' tap at ' + Math.round(p.x) + ',' + Math.round(p.y) + ': ' + found.kind + ', ' + (Date.now() - t0) + ' ms');
+    if (found.kind === 'none') {
       tell(found.reason === 'whole-page' ? WHOLE_PAGE_MESSAGE : NO_PANEL_MESSAGE);
       return;
     }
-    const next = toggleSelection(s.book, p, q => panelKeyAt(w.walls, s.sources, q));
+    const next = selectAt(s.book, found.kind === 'page' ? PAGE_POINT : p, q => panelKeyAt(w, q));
     s.book = next;
     setBook(next);
     tell('');
@@ -507,12 +626,12 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     if (!w || !pg || drawing.current || s.book.selected.length === 0) {
       return;
     }
-    const panels = s.book.selected.map(p => panelAt(w.walls, s.sources, pg.size, p)).filter((p): p is PickedPanel => p !== null);
+    const panels = s.book.selected.map(p => panelAt(w, pg.size, p)).filter((p): p is PickedPanel => p !== null);
     if (panels.length === 0) {
       return;
     }
     const hasCross = selectionHasCross(panels, w.crosses, s.lasso);
-    const settings = settingsForSelection(s.book, q => panelKeyAt(w.walls, s.sources, q), hasCross);
+    const settings = settingsForSelection(s.book, q => panelKeyAt(w, q), hasCross);
     tell('');
     setEditing({panels, hasCross, settings});
   };
@@ -529,17 +648,21 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     if (drawing.current) {
       return;
     }
-    const panelOf = w ? (q: Point) => panelKeyAt(w.walls, s.sources, q) : () => null;
+    const panelOf = w ? (q: Point) => panelKeyAt(w, q) : () => null;
     let next: PanelBook;
     if (s.book.selected.length === 0) {
-      next = clearAll(s.book, panelOf, w ? drawnGuidePoints(s.guides, drawnLayerId, panelOf) : []);
+      // Where the whole page can be picked, the guides on the layer are all its own: clearing it takes a box's too.
+      const drawnAt = !w ? [] : w.kind === 'closed' ? drawnGuidePoints(s.guides, drawnLayerId, panelOf) : drawnGuides(s.guides, drawnLayerId, []).onLayer ? [PAGE_POINT] : [];
+      next = clearAll(s.book, panelOf, drawnAt);
     } else {
       const holdsDrawn = (q: Point) => {
-        const panel = w && pg ? panelAt(w.walls, s.sources, pg.size, q) : null;
+        const panel = w && pg ? panelAt(w, pg.size, q) : null;
         return panel !== null && drawnGuides(s.guides, drawnLayerId, [targetOf(panel)]).inSelected;
       };
       next = clearSelected(s.book, panelOf, holdsDrawn);
     }
+    // What the band said of the selection no longer holds: it says what Draw will do now.
+    tell('');
     s.book = next;
     setBook(next);
   };
@@ -550,7 +673,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     const e = editing;
     if (e && s.walls) {
       const w = s.walls;
-      const next = leaveGuidePageForSelection(s.book, e.settings, q => panelKeyAt(w.walls, s.sources, q));
+      const next = leaveGuidePageForSelection(s.book, e.settings, q => panelKeyAt(w, q));
       s.book = next;
       lastMemory = next.last;
       setBook(next);
@@ -609,6 +732,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
       }
       console.log(LOG_PREFIX + ' panel: strokes failed: ' + (e instanceof Error ? e.message : String(e)));
       s.elements = [];
+      s.strokesFailed = true;
       s.note = STROKES_UNREADABLE_MESSAGE;
     }
     if (s.sources.template) {
@@ -853,11 +977,11 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
       return null;
     }
     const p = editing.panels[0];
-    if (!isCleared(book, p.point, q => panelKeyAt(w.walls, sources, q))) {
+    if (!isCleared(book, p.point, q => panelKeyAt(w, q))) {
       return null;
     }
     return guidesToPaint(noteGuides, drawnLayerId, [targetOf(p)], width.units);
-  }, [editing, walls, book, sources, noteGuides, drawnLayerId, width]);
+  }, [editing, walls, book, noteGuides, drawnLayerId, width]);
 
   if (editing && page) {
     const e = editing;
@@ -881,6 +1005,10 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
         />
       </View>
     );
+  }
+
+  if (subPage === 'help') {
+    return <HelpPage title={COMPOSITION_HELP_TITLE} topics={COMPOSITION_HELP} onBack={() => setSubPage('main')} />;
   }
 
   if (subPage === 'layer') {
@@ -919,7 +1047,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
   const layerValue = layerPick === 'new' ? (newName.trim() === '' ? 'New layer' : newName.trim()) : (layerTarget?.name ?? '');
   const rowControls: Record<MainPageRowKey, React.ReactNode> = {
     layer: (
-      <View style={styles.controls}>
+      <View style={styles.valueRow}>
         <Text style={styles.value}>{layerValue}</Text>
         <Text style={styles.chevron}>›</Text>
       </View>
@@ -945,15 +1073,17 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     ),
   };
   const rowsBelow = MAIN_PAGE_ROWS.map(r => (
-    <SettingRow key={r.key} name={r.name} description={r.description} onPress={r.key === 'layer' ? () => setSubPage('layer') : undefined}>
+    <SettingRow key={r.key} name={r.name} description={r.description} onPress={r.key === 'layer' ? () => (busy ? undefined : setSubPage('layer')) : undefined}>
       {rowControls[r.key]}
     </SettingRow>
   ));
 
   const second = selection.buttons.second;
+  // The row speaks of the whole page when that is what is selected, or when nothing is and the page can be picked.
+  const pageWords = !!walls && (book.selected.length === 0 ? walls.kind !== 'closed' : walls.kind === 'whole' || book.selected.some(isPagePoint));
   const selectionRow = (
     <View testID="selection-row" style={styles.selectionRow}>
-      <Text style={styles.selectionText}>{selectionText(book.selected.length)}</Text>
+      <Text style={styles.selectionText}>{selectionText(book.selected.length, pageWords)}</Text>
       <View style={styles.selectionButtons}>
         <RowButton label={GUIDES_BUTTON_LABEL} on={selection.buttons.guides && !busy} onPress={openGuides} />
         <RowButton label={second.label} on={second.on && !busy} onPress={clearGuides} />
@@ -971,6 +1101,16 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
   ]
     .filter(t => t !== '')
     .join(' ');
+  // A cleared panel that got new guides is in both lists; it counts as drawn alone.
+  const onlyCleared = cleared.keys.filter(key => !guided.panels.some(g => g.key === key));
+  const pageDrawn = guided.panels.some(g => g.key === WHOLE_PAGE_KEY);
+  const pageCleared = onlyCleared.includes(WHOLE_PAGE_KEY);
+  // With nothing to report, the band says what Draw will do, or what to tap first.
+  const bandLine = pageLine !== '' || !ready || busy ? pageLine : drawSentence(guided.panels.length - (pageDrawn ? 1 : 0), onlyCleared.length - (pageCleared ? 1 : 0), book.selected.length, {
+    drawn: pageDrawn,
+    cleared: pageCleared,
+    tap: walls?.kind === 'whole' ? 'page' : walls?.openArea ? 'either' : undefined,
+  });
   const clearBar = () => (step ? progressBar(stepShare(step.fraction, (Date.now() - step.since) / 1000, step.expected ?? 1)) : '');
   // The running step and its bar stand apart in the status band; before the first step there is no bar.
   const stepLine = busy ? (step ? step.label : clearing ? REMOVING_GUIDES_LABEL : DRAWING_MESSAGE) : loading ? (step ? step.label : message) : '';
@@ -984,7 +1124,8 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
           pictureUri={pictureUri}
           shades={selection.shades}
           outlines={outlines}
-          message={pageLine}
+          message={bandLine}
+          onHelp={() => setSubPage('help')}
           busy={loading || busy}
           progress={stepLine}
           squares={stepSquares}
@@ -1005,15 +1146,9 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
           onClose={() => closeScreen()}
           onNext={drawAll}
           nextEnabled={canDraw}
+          renderUnderShades={page && cleared.paints.length > 0 ? scale => <PaintOver scale={scale} page={page.size} paints={cleared.paints} /> : undefined}
           renderOverPicture={
-            page && (allLines.length > 0 || cleared.paint.lines.length > 0)
-              ? scale => (
-                  <>
-                    <PaintOver scale={scale} page={page.size} lines={cleared.paint.lines} penUnits={cleared.paint.penUnits} />
-                    <PictureLines scale={scale} page={page.size} lines={allLines} penUnits={width.units} colour={shade.swatch} />
-                  </>
-                )
-              : undefined
+            page && allLines.length > 0 ? scale => <PictureLines scale={scale} page={page.size} lines={allLines} penUnits={width.units} colour={shade.swatch} /> : undefined
           }
           below={rowsBelow}
           underPicture={selectionRow}
@@ -1042,8 +1177,9 @@ const styles = StyleSheet.create({
   container: {flex: 1, backgroundColor: WHITE},
   found: {fontSize: SENTENCE_SIZE, color: BLACK, marginHorizontal: MARGIN, marginTop: 16},
   choiceGroup: {flexDirection: 'row', alignSelf: 'stretch', gap: 10},
-  controls: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexShrink: 1, flexWrap: 'wrap', gap: 10},
-  value: {fontSize: TEXT_SIZE, color: BLACK},
+  // A row that opens a page: its value and ›. A long value wraps or is cut beside ›, which keeps its place.
+  valueRow: {flexDirection: 'row', alignItems: 'center', gap: 14, maxWidth: '100%'},
+  value: {fontSize: TEXT_SIZE, color: BLACK, flexShrink: 1},
   // › is a mark that says the row opens a page, not text.
   chevron: {fontSize: 40, color: BLACK, marginTop: -6},
   // Close together and at the right of the row.

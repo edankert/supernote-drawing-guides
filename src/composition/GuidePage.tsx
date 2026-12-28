@@ -142,9 +142,9 @@ export function GuidePage(props: GuidePageProps): React.JSX.Element {
   const paintOver = useMemo(
     () =>
       !plain && paint && paint.lines.length > 0
-        ? {segments: previewLines(paint.lines, preview.frame, preview.scale), thickness: paintThickness(paint.penUnits, preview.scale)}
+        ? {segments: previewLines(paint.lines, preview.frame, preview.scale), thickness: paintThickness(paint.penUnits, preview.scale), rects: panel.rects}
         : undefined,
-    [plain, paint, preview],
+    [plain, paint, preview, panel],
   );
 
   const control = (guide: GuideId, row: GuideRow) => {
@@ -162,7 +162,7 @@ export function GuidePage(props: GuidePageProps): React.JSX.Element {
 
   return (
     <DropDownHost>
-      <TitleBar title={guidePageTitle(count)} onBack={onBack} />
+      <TitleBar title={guidePageTitle(count, panel.region === null)} onBack={onBack} />
       <View testID="guide-preview" onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         <Preview
           page={page}

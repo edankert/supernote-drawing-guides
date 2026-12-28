@@ -8,8 +8,8 @@
  * @format
  */
 
-import React, {useRef, useState} from 'react';
-import {Image, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
+import React, {useMemo, useRef, useState} from 'react';
+import {Image, PixelRatio, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {BLACK, BOTTOM_ROOM, LINE, MARGIN, SENTENCE_SIZE, StatusBand, TEXT_SIZE, TickBox, TitleBar, WHITE} from './Look';
 import {MORE_BELOW_HEIGHT, fitSize, showsMoreBelow, viewToPage, type Point, type Rect, type Size} from './geometry';
 
@@ -112,6 +112,8 @@ export type PickerProps = {
   outlines: Rect[];
   /** The sentence in the status band, when no work runs. */
   message: string;
+  /** Optional: with it the status band of the main page has a "?" that calls it, except while `working` is set. */
+  onHelp?: () => void;
   /** True while the page is read; the picture stays and taps are queued by the caller. */
   busy: boolean;
   /** The running step, shown in the status band while `busy`. */
@@ -132,17 +134,50 @@ export type PickerProps = {
   onClose: () => void;
   onNext: () => void;
   nextEnabled: boolean;
+  /** Optional: drawn over the picture and under the shades of the picked panels, as `renderOverPicture` is over them. */
+  renderUnderShades?: (scale: number) => React.ReactNode;
   /** Optional: drawn over the picture, given how many screen units one page pixel takes. Taps go through it. */
   renderOverPicture?: (scale: number) => React.ReactNode;
   /** Optional: rows under the "Panel layers" row. */
   below?: React.ReactNode;
   /** Optional: a row directly under the picture, above the "Panel layers" row. */
   underPicture?: React.ReactNode;
-  /** Optional: the title while the work runs, such as "Drawing…". While it is set both words are grey and take no tap. */
+  /** Optional: the title while the work runs, such as "Drawing…". While it is set both words are grey and take no tap, and the "Panel layers" row opens nothing. */
   working?: string;
 };
 
-/** The picture of the page with the picked panels shaded, a row to open the layer ticks, under a line of status. */
+/**
+ * A panel is shaded and painted by rectangles that lie one above the other, and rounding to screen pixels can leave a gap of
+ * one pixel between two of them. So a rectangle with another one starting at its lower edge, sharing a column with it, is
+ * made one screen pixel longer. `rects` are in screen units and `pixel` is one screen pixel in them. They come back in the
+ * same order.
+ */
+export function joinRects(rects: Rect[], pixel: number): Rect[] {
+  // The rectangles by the screen pixel they start at, so hundreds of them are not each compared with all the others.
+  const starts = new Map<number, Rect[]>();
+  for (const r of rects) {
+    const row = Math.round(r.top / pixel);
+    const found = starts.get(row);
+    if (found) {
+      found.push(r);
+    } else {
+      starts.set(row, [r]);
+    }
+  }
+  return rects.map(r => {
+    const row = Math.round(r.bottom / pixel);
+    // The rows next to it too: two equal edges worked out in two ways may round apart.
+    const joined = [row - 1, row, row + 1].some(k =>
+      (starts.get(k) ?? []).some(s => Math.abs(s.top - r.bottom) < pixel / 2 && s.left < r.right && s.right > r.left),
+    );
+    return joined ? {...r, bottom: r.bottom + pixel} : r;
+  });
+}
+
+/**
+ * The status band, then the picture of the page with the picked panels shaded, then a row to open the layer ticks. While
+ * `working` is set the row opens nothing, so the title and the band stay in view.
+ */
 export function PanelPicker(props: PickerProps): React.JSX.Element {
   const [layersOpen, setLayersOpen] = useState(false);
   const [box, setBox] = useState<Size | null>(null);
@@ -151,14 +186,21 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
   const scale = page && shown && page.width > 0 ? shown.width / page.width : 1;
   const place = (r: Rect) => ({left: r.left * scale, top: r.top * scale, width: (r.right - r.left) * scale, height: (r.bottom - r.top) * scale});
 
-  const band = props.busy ? <StatusBand text={props.progress} squares={props.squares} /> : <StatusBand text={props.searching ? texts.searching : props.message} />;
+  const grey = useMemo(
+    () => joinRects(shades.map(r => ({left: r.left * scale, top: r.top * scale, right: r.right * scale, bottom: r.bottom * scale})), 1 / PixelRatio.get()),
+    [shades, scale],
+  );
+
+  /** With `onHelp` the band of the main page has its "?"; a page behind a row and a running draw have none. */
+  const band = (onHelp?: () => void) =>
+    props.busy ? <StatusBand text={props.progress} squares={props.squares} onHelp={onHelp} /> : <StatusBand text={props.searching ? texts.searching : props.message} onHelp={onHelp} />;
 
   if (layersOpen) {
     return (
       <>
         <TitleBar title={texts.layersTitle} onBack={() => setLayersOpen(false)} />
         {/* A page behind a row has the band only while there is something going on. */}
-        {props.busy || props.searching ? band : null}
+        {props.busy || props.searching ? band() : null}
         <ListWindow>
           {props.rows.map(r => (
             <SettingRow key={r.key} name={r.label} onPress={() => props.onToggleRow(r.key)}>
@@ -177,7 +219,7 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
         leave={{label: 'Cancel', on: !props.working, onPress: props.onClose}}
         action={{label: texts.next, on: props.nextEnabled && !props.working, onPress: props.onNext}}
       />
-      {band}
+      {band(props.working ? undefined : props.onHelp)}
       <View style={styles.pictureArea} onLayout={e => setBox({width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height})}>
         {page && shown ? (
           <Pressable
@@ -199,9 +241,20 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
               <View pointerEvents="none" style={[styles.outline, {width: shown.width, height: shown.height}]} />
             )}
             {pictureUri ? null : props.outlines.map((r, i) => <View key={'o' + i} pointerEvents="none" style={[styles.ink, place(r)]} />)}
-            {shades.map((r, i) => (
-              <View key={i} pointerEvents="none" style={[styles.shade, place(r)]} />
-            ))}
+            {props.renderUnderShades ? (
+              <View pointerEvents="none" style={[styles.over, {width: shown.width, height: shown.height}]}>
+                {props.renderUnderShades(scale)}
+              </View>
+            ) : null}
+            {grey.length > 0 ? (
+              // Black rectangles made grey as one picture, so where two overlap is no darker. Android only does that when
+              // the view is composited off screen; without it each rectangle gets the opacity by itself.
+              <View testID="shades" pointerEvents="none" needsOffscreenAlphaCompositing style={[styles.over, styles.grey, {width: shown.width, height: shown.height}]}>
+                {grey.map((r, i) => (
+                  <View key={i} testID="shade" style={[styles.shade, {left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top}]} />
+                ))}
+              </View>
+            ) : null}
             {props.renderOverPicture ? (
               <View pointerEvents="none" style={[styles.over, {width: shown.width, height: shown.height}]}>
                 {props.renderOverPicture(scale)}
@@ -212,7 +265,7 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
       </View>
       {props.underPicture}
       <View style={styles.rows}>
-        <SettingRow name={texts.layersRow} description={texts.layersDescription} onPress={() => setLayersOpen(true)}>
+        <SettingRow name={texts.layersRow} description={texts.layersDescription} onPress={() => (props.working ? undefined : setLayersOpen(true))}>
           <View style={styles.valueRow}>
             <Text style={styles.value}>{props.layersValue}</Text>
             <Text style={styles.chevron}>›</Text>
@@ -252,14 +305,16 @@ const styles = StyleSheet.create({
   settingName: {fontSize: TEXT_SIZE, color: BLACK},
   settingNameBold: {fontWeight: '600'},
   settingDescription: {fontSize: SENTENCE_SIZE, lineHeight: 26, color: BLACK, marginTop: 6},
-  value: {fontSize: TEXT_SIZE, color: BLACK},
-  valueRow: {flexDirection: 'row', alignItems: 'center', gap: 14},
+  value: {fontSize: TEXT_SIZE, color: BLACK, flexShrink: 1},
+  // A row that opens a page: its value and ›. A long value wraps or is cut beside ›, which keeps its place.
+  valueRow: {flexDirection: 'row', alignItems: 'center', gap: 14, maxWidth: '100%'},
   // › is a mark that says the row opens a page, not text.
   chevron: {fontSize: 40, color: BLACK, marginTop: -6},
   pictureArea: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: WHITE, marginHorizontal: MARGIN, marginTop: 12},
   outline: {borderWidth: LINE, borderColor: BLACK, backgroundColor: WHITE},
   // No border: a slanted panel is shaded by hundreds of thin rectangles, and their borders would fill it with black.
-  shade: {position: 'absolute', backgroundColor: 'rgba(0, 0, 0, 0.3)'},
+  grey: {opacity: 0.3},
+  shade: {position: 'absolute', backgroundColor: BLACK},
   ink: {position: 'absolute', backgroundColor: BLACK},
   over: {position: 'absolute', left: 0, top: 0, overflow: 'hidden'},
   // The rows are the lowest thing on the page, so they keep room under the last one.

@@ -12,6 +12,8 @@ import {ListWindow} from './ListWindow';
 import {BLACK, FRAME, LINE, MARGIN, OFF_OPACITY, SENTENCE_SIZE, StatusBand, TEXT_SIZE, Tick, TickBox, TitleBar, WHITE} from './Look';
 import {fanWithHorizon, paintCurves, paintGuides, type CurvedLines, type GuideLines, type TwoPointsChoice} from './guides';
 import {readMarks, type MarksResult} from './marks';
+import {HelpPage} from './HelpPage';
+import {PERSPECTIVE_HELP, PERSPECTIVE_HELP_TITLE} from './helpTopics';
 import {fanTowardHorizon, pageRect} from './perspective';
 import {
   HORIZON_CHOICES,
@@ -28,6 +30,7 @@ import {
   type BendChoice,
   TWO_POINTS_CHOICES,
   describeMarks,
+  edgesValueText,
   guidesInput,
   guidesScreenState,
   closesAfterDraw,
@@ -88,7 +91,7 @@ import {
   type Drawable,
   type PageInfo,
 } from './supernote';
-import {choiceKey, choiceLabel, isTicked, panelChoices, sourcesAfterRemember, sourcesSummary, startingSources, toggleChoice, type PanelSources} from './panels';
+import {choiceKey, choiceLabel, isTicked, panelChoices, sourcesAfterRemember, startingSources, toggleChoice, type PanelSources} from './panels';
 import type {MarkShape} from './marks';
 
 /** Dark grey is the colour the screen opens with, since the first device run (light grey was too faint). */
@@ -174,7 +177,7 @@ function Toggle({on, onPress}: {on: boolean; onPress: () => void}): React.JSX.El
 
 /** `press` is null until a button is pressed: the screen then waits as the fan screen, reading nothing. */
 function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
-  const [subPage, setSubPage] = useState<'main' | 'layer' | 'edges'>('main');
+  const [subPage, setSubPage] = useState<'main' | 'layer' | 'edges' | 'help'>('main');
   const [mode, setMode] = useState<'draw' | 'guides'>('draw');
   const [page, setPage] = useState<PageInfo | null>(null);
   const [count, setCount] = useState(LINE_COUNT_DEFAULT);
@@ -428,7 +431,10 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const isNote = page ? isNoteFile(page.filePath) && !recognition : true;
   const layerTarget = layers ? resolveLayerChoice(layers, layerChoice) : null;
   const layerVerdict = layersVerdict(layers, isNote, recognition);
-  /** "Panel edges": each layer except the one the guides go on (top first), "Template only" and "None". */
+  /**
+   * The ticks of "Panel edges": each shown layer except the one the guides go on (top first), then "Background Layer", the
+   * page's template. Any number of them can be ticked, none included.
+   */
   const stopChoices = useMemo(
     () => panelChoices(layers ?? [], hiddenPanelLayers(layerTarget?.exists ? layerTarget.layerId : null)),
     [layers, layerTarget?.exists, layerTarget?.layerId],
@@ -695,7 +701,13 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const layerValue = layerPick === 'new' ? (newName.trim() === '' ? 'New layer' : newName.trim()) : (layerTarget?.name ?? '');
   const onLayerPage = subPage === 'layer' && (mode === 'guides' || fanLayerRow);
   const onEdgesPage = mode === 'guides' && subPage === 'edges';
-  const edgesValue = sourcesSummary(stopAt);
+  const edgesValue = edgesValueText(stopAt);
+  /** Opens the page behind a row. While a draw runs no page opens, so its title and band stay in view (TASK-0142). */
+  const openPage = (next: 'layer' | 'edges') => {
+    if (!busy) {
+      setSubPage(next);
+    }
+  };
 
   /** How full the draw's one bar is: never less than it has been during this draw. */
   const drawBar = () => {
@@ -736,16 +748,23 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       : page
         ? `Page ${page.page + 1}: ${page.size.width} × ${page.size.height} px`
         : 'Reading the current page…';
+  /** The "?" of the band: on the main page only, and not while a draw runs. */
+  const openHelp = !onSubPage && !busy ? () => setSubPage('help') : undefined;
   /**
    * The band under the title bar: while the page is read for the panel or a draw runs, the step and the one bar; otherwise
    * what went wrong, or else what was found (TASK-0116, TASK-0131).
    */
   const statusBand =
     phase !== null ? (
-      <StatusBand text={step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP} squares={drawBar()} />
+      <StatusBand text={step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP} squares={drawBar()} onHelp={openHelp} />
     ) : (
-      <StatusBand text={message !== '' ? message : foundText} />
+      <StatusBand text={message !== '' ? message : foundText} onHelp={openHelp} />
     );
+
+  // Nothing of the screen changes for it, so a page read that runs goes on and ‹ comes back to every choice.
+  if (subPage === 'help') {
+    return <HelpPage title={PERSPECTIVE_HELP_TITLE} topics={PERSPECTIVE_HELP} onBack={() => setSubPage('main')} />;
+  }
 
   return (
     <View style={styles.container}>
@@ -861,13 +880,14 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
                 described(
                   'stopAt',
                   'Panel edges',
-                  <View style={styles.controls}>
-                    <Text style={[styles.value, styles.valueOneLine]} numberOfLines={1}>
+                  <View style={styles.valueRow}>
+                    {/* Cut in the middle, if a long layer name is ever too wide, so the count at the end stays. */}
+                    <Text style={styles.value} numberOfLines={1} ellipsizeMode="middle">
                       {edgesValue}
                     </Text>
                     <Text style={styles.chevron}>›</Text>
                   </View>,
-                  () => setSubPage('edges'),
+                  () => openPage('edges'),
                 )}
 
               {input &&
@@ -876,11 +896,11 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
                 described(
                   'layer',
                   'Layer',
-                  <View style={styles.controls}>
+                  <View style={styles.valueRow}>
                     <Text style={styles.value}>{layerValue}</Text>
                     <Text style={styles.chevron}>›</Text>
                   </View>,
-                  () => setSubPage('layer'),
+                  () => openPage('layer'),
                 )}
               {layerVerdict.message && (input || (page && (isNote || recognition))) && <Text style={styles.found}>{layerVerdict.message}</Text>}
 
@@ -898,11 +918,11 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
                 described(
                   'layer',
                   'Layer',
-                  <View style={styles.controls}>
+                  <View style={styles.valueRow}>
                     <Text style={styles.value}>{layerValue}</Text>
                     <Text style={styles.chevron}>›</Text>
                   </View>,
-                  () => setSubPage('layer'),
+                  () => openPage('layer'),
                 )}
               {(noLayers || recognition) && <Text style={styles.found}>{layerVerdict.message}</Text>}
             </ListWindow>
@@ -929,9 +949,9 @@ const styles = StyleSheet.create({
   settingNameBold: {fontWeight: '600'},
   settingDescription: {fontSize: SENTENCE_SIZE, lineHeight: 26, color: BLACK, marginTop: 6},
   controls: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexShrink: 1, flexWrap: 'wrap', gap: 10},
-  value: {fontSize: TEXT_SIZE, color: BLACK},
-  /** The "Panel edges" summary stays on one line in the control column; a long one ends in "…" (TASK-0076). */
-  valueOneLine: {flexShrink: 1},
+  value: {fontSize: TEXT_SIZE, color: BLACK, flexShrink: 1},
+  // A row that opens a page: its value and ›. A long value wraps or is cut beside ›, which keeps its place.
+  valueRow: {flexDirection: 'row', alignItems: 'center', gap: 14, maxWidth: '100%'},
   // › is a mark that says the row opens a page, not text.
   chevron: {fontSize: 40, color: BLACK, marginTop: -6},
   stepButton: {width: 60, height: 52, borderWidth: LINE, borderColor: BLACK, alignItems: 'center', justifyContent: 'center'},

@@ -414,11 +414,14 @@ export function oldGuideGroups(
     if (el.layerNum !== layerId || typeof el.numInPage !== 'number' || !Array.isArray(pts) || pts.length < 2) {
       continue;
     }
-    const at = targets.findIndex(t => {
+    const holds = (t: GuideTarget) => {
       const r = t.rect;
       const inBox = pts.every(p => p.x >= r.left - tolerance && p.x <= r.right + tolerance && p.y >= r.top - tolerance && p.y <= r.bottom + tolerance);
       return inBox && (!t.region || pts.every(p => pointInRegion(t.region as CellGrid, p)));
-    });
+    };
+    // A target of the whole page goes first: its lasso holds the guides of every panel on the page too.
+    const whole = targets.findIndex(t => !t.region && holds(t));
+    const at = whole >= 0 ? whole : targets.findIndex(holds);
     if (at >= 0) {
       const group = groups[at] ?? {nums: [], ids: [], points: []};
       group.nums.push(el.numInPage);
@@ -844,7 +847,11 @@ export function lassoCentre(box: {left?: unknown; top?: unknown; right?: unknown
 /** Words for the picker and the panel. */
 export const NO_PANEL_MESSAGE = 'No panel was found there. Tap inside a panel.';
 export const WHOLE_PAGE_MESSAGE = 'That area reaches all four edges of the page, so it is not a panel.';
-export const NOTHING_TICKED_MESSAGE = 'Nothing is ticked, so the whole page is one panel.';
+export const NOTHING_TICKED_MESSAGE = 'Nothing is ticked, so the whole page is selected.';
+/** The band when the whole page of an open page with panels on it is selected (TASK-0137). */
+export const OPEN_PAGE_MESSAGE = 'The whole page is selected. Tap a panel to select only that.';
+/** The band when the walls hold no panel, so the whole page is selected (TASK-0137). */
+export const NO_PANELS_MESSAGE = 'No panels found, so the whole page is selected.';
 export const PICTURE_FAILED_MESSAGE = 'The picture of the page could not be shown, so the panel lines are drawn on white.';
 export const TEMPLATE_UNREADABLE_MESSAGE = 'The template could not be read, so the panels come from the lines on the page alone.';
 export const TEMPLATE_SIZE_MESSAGE = 'The template picture is not the size of the page, so the panels come from the lines on the page alone.';
@@ -1165,19 +1172,48 @@ export function leaveGuidePage<K>(book: PanelBook, point: Point, settings: Panel
 
 // ---- The selection on the main page ---------------------------------------------------------------------------------
 
+/**
+ * The point by which the book knows the whole page as a panel (TASK-0137). It is off the page, so it never comes to lie
+ * in a panel when the Panel layers change.
+ */
+export const PAGE_POINT: Point = {x: -1, y: -1};
+export const isPagePoint = (p: Point): boolean => p.x < 0;
+
+/**
+ * Selects the panel at `point`, or takes it out when it is selected and `onlySelect` is false. The whole page and panels
+ * are not selected together: selecting one takes the other out.
+ */
+export function selectAt<K>(book: PanelBook, point: Point, panelOf: (p: Point) => K | null, onlySelect = false): PanelBook {
+  const key = panelOf(point);
+  if (key === null) {
+    return book;
+  }
+  if (book.selected.some(p => panelOf(p) === key)) {
+    return onlySelect ? book : toggleSelection(book, point, panelOf);
+  }
+  const others = isPagePoint(point) ? [] : book.selected.filter(p => !isPagePoint(p));
+  return {...book, selected: [...others, point]};
+}
+
 /** The texts of the row under the picture, and the sentence under the preview of several panels. */
 export const GUIDES_BUTTON_LABEL = 'Guides';
 export const CLEAR_BUTTON_LABEL = 'Clear';
 export const CLEAR_ALL_BUTTON_LABEL = 'Clear All';
 export const SEVERAL_PANELS_SENTENCE = 'Each panel gets these guides in its own shape.';
 
-/** What the row under the picture says: "No panel selected", "1 panel selected", "3 panels selected". */
-export function selectionText(count: number): string {
+/** What the row under the picture says: "1 panel selected", "3 panels selected"; on a page selected whole, "Whole page selected". */
+export function selectionText(count: number, wholePage = false): string {
+  if (wholePage) {
+    return count === 0 ? 'Nothing selected' : 'Whole page selected';
+  }
   return count === 0 ? 'No panel selected' : count === 1 ? '1 panel selected' : `${count} panels selected`;
 }
 
 /** The title of the guide page: "Guides For This Panel" for one panel, "Guides For 3 Panels" for several. */
-export function guidePageTitle(count: number): string {
+export function guidePageTitle(count: number, wholePage = false): string {
+  if (wholePage) {
+    return 'Guides For The Whole Page';
+  }
   return count > 1 ? `Guides For ${count} Panels` : GUIDE_PAGE_TITLE;
 }
 
@@ -1288,7 +1324,7 @@ export function isCleared<K>(book: PanelBook, point: Point, panelOf: (p: Point) 
  * The cleared panels as they lie now, a point in each: a point that lies in no panel now, as after a change of Panel
  * layers, is left out, and of two points in one panel only the first counts. Draw takes these panels' drawn guides away.
  */
-export function clearedPanels<K>(book: PanelBook, panelOf: (p: Point) => K | null): Point[] {
+export function clearedPanels<K>(book: Pick<PanelBook, 'cleared'>, panelOf: (p: Point) => K | null): Point[] {
   return markCleared([], book.cleared, panelOf);
 }
 
@@ -1387,12 +1423,13 @@ export function drawnNotCleared<K>(
   });
   return {
     inSelected: drawnGuides(guides, layerId, open).inSelected,
-    onLayer: drawnGuidePoints(guides, layerId, panelOf).some(p => !isCleared(book, p, panelOf)),
+    // A cleared whole page takes every guide on the layer with it.
+    onLayer: !isCleared(book, PAGE_POINT, panelOf) && drawnGuidePoints(guides, layerId, panelOf).some(p => !isCleared(book, p, panelOf)),
   };
 }
 
 /** How much wider, in screen units, the white paint over a cleared guide is than the line, so no edge of it shows. */
-export const PAINT_EXTRA = 4;
+export const PAINT_EXTRA = 2;
 
 /**
  * The drawn guides the main page paints over in white because their panel is cleared (`targets`), chosen as Draw will
@@ -1416,6 +1453,32 @@ export function guidesToPaint(guides: LayerElement[], layerId: number | null, ta
 /** How thick the white paint over a cleared guide is on the picture: the line's own thickness and `PAINT_EXTRA`. */
 export function paintThickness(penUnits: number, scale: number): number {
   return previewThickness(penUnits, scale) + PAINT_EXTRA;
+}
+
+/** The part of the white paint that shows in one of a cleared panel's rectangles: the rectangle, and the pieces touching it. */
+export type PaintClip = {left: number; top: number; width: number; height: number; segments: PreviewSegment[]};
+
+/**
+ * The paint of one cleared panel, cut off at the panel's own rectangles (TASK-0134), so none of it covers the panel's border
+ * or the next panel. `segments` and `rects` are in the same screen units; a clip's segments are counted from its own top
+ * left. A clip holds only the pieces that can reach it, and a rectangle no piece reaches gets no clip, so a slanted panel of
+ * hundreds of thin rectangles stays quick.
+ */
+export function clipPaint(segments: PreviewSegment[], thickness: number, rects: Rect[]): PaintClip[] {
+  // The box around each piece's view: the view reaches past the piece's ends and sides by less than its thickness.
+  const boxes = segments.map(s => ({
+    s,
+    left: Math.min(s.a.x, s.b.x) - thickness,
+    right: Math.max(s.a.x, s.b.x) + thickness,
+    top: Math.min(s.a.y, s.b.y) - thickness,
+    bottom: Math.max(s.a.y, s.b.y) + thickness,
+  }));
+  return rects.flatMap(r => {
+    const inside = boxes
+      .filter(b => b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom)
+      .map(({s}) => ({line: s.line, a: {x: s.a.x - r.left, y: s.a.y - r.top}, b: {x: s.b.x - r.left, y: s.b.y - r.top}}));
+    return inside.length > 0 ? [{left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top, segments: inside}] : [];
+  });
 }
 
 /** The words and the progress bar's step while Clear takes guides off the note, and while a draw removes old guides. */
@@ -1499,11 +1562,43 @@ export function leaveGuidePageForSelection<K>(book: PanelBook, settings: PanelSe
 
 /**
  * Whether Draw is on: at least one panel has a guide ticked, or `cleared` panels wait for their drawn guides to go
- * (TASK-0029). When it is off, Draw is grey and no sentence says why: a hint read wrong when the picture already showed
- * guides on the page (Edwin, 2026-12-19).
+ * (TASK-0029). Since 2026-12-23 the status band says what to tap while Draw is off (see `drawSentence`). That sentence
+ * claims nothing about guides already on the page: the hint that did went out on 2026-12-19, because it was wrong when
+ * the page had guides (Edwin).
  */
 export function drawState(panels: PanelSettings[], cleared: number = 0): {canDraw: boolean} {
   return {canDraw: cleared > 0 || panels.some(hasGuides)};
+}
+
+/** What Draw does to the whole page, and what a tap picks: a panel, the page, or either. */
+export type PageWords = {drawn?: boolean; cleared?: boolean; tap?: 'page' | 'either'};
+
+/** "1 panel", "2 panels". */
+const panelCount = (n: number) => `${n} ${n === 1 ? 'panel' : 'panels'}`;
+
+/**
+ * What the status band says when there is nothing to report (FEAT-0021, "The status band"): what Draw will do, or what to
+ * tap first. `drawn` panels get guides; `cleared` panels only lose their drawn guides, so a cleared panel that got new
+ * guides counts as drawn alone; `selected` panels are picked on the main page. The whole page is not counted among the
+ * panels of `drawn` and `cleared`: `page` says what happens to it, and what a tap can pick.
+ */
+export function drawSentence(drawn: number, cleared: number, selected: number, page: PageWords = {}): string {
+  const draws = page.drawn
+    ? `Draws guides on the whole page${drawn > 0 ? ` and in ${panelCount(drawn)}` : ''}.`
+    : drawn > 0 ? `Draws guides in ${panelCount(drawn)}.` : '';
+  const removes = page.cleared
+    ? `Removes the guides from the whole page${cleared > 0 ? ` and from ${panelCount(cleared)}` : ''}.`
+    : cleared > 0 ? `Removes the guides from ${panelCount(cleared)}.` : '';
+  if (draws !== '' || removes !== '') {
+    return [draws, removes].filter(t => t !== '').join(' ');
+  }
+  if (selected > 0) {
+    return selected === 1 ? 'Tap "Guides" to choose its guides.' : 'Tap "Guides" to choose their guides.';
+  }
+  if (page.tap === 'page') {
+    return 'Tap the page to choose its guides.';
+  }
+  return page.tap === 'either' ? 'Tap the page or a panel to choose its guides.' : 'Tap a panel to choose its guides.';
 }
 
 // ---- The guide page's rows ------------------------------------------------------------------------------------------
