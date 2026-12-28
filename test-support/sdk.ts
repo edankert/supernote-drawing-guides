@@ -155,6 +155,8 @@ export function createSdk() {
   let lassoDeletions: {at: number; nums: number[]}[] = [];
   /** Whether `lassoElements` takes elements of every layer (true) or only of the open layer (false, the default). Not known on the tablet yet. */
   let lassoEveryLayer = false;
+  /** The element numbers the next `lassoElements` selects instead of those in its rectangle; null, the default, uses the rectangle. */
+  let lassoTakes: number[] | null = null;
   /** The stand-in's clock in ms, which moves only when the plugin waits; each wait with how many calls had been made then (TASK-0114). */
   let clock = 0;
   let waits: {at: number; ms: number}[] = [];
@@ -243,6 +245,10 @@ export function createSdk() {
     /** Sets what getLassoElements returns (the lasso's elements, with their tags); null, the default, makes the call fail. */
     setLassoElements(elements: unknown[] | null): void {
       lassoElements = elements;
+    },
+    /** Makes the next `lassoElements` select exactly the elements with these numbers, whatever its rectangle. */
+    setLassoTakes(nums: number[]): void {
+      lassoTakes = nums;
     },
     /** Makes `lassoElements` take elements of every layer, not only the open one. */
     setLassoEveryLayer(value: boolean): void {
@@ -349,6 +355,7 @@ export function createSdk() {
       selected = [];
       lassoDeletions = [];
       lassoEveryLayer = false;
+      lassoTakes = null;
       calls = [];
       failures = new Map();
       listeners = [];
@@ -414,6 +421,8 @@ export function createSdk() {
               return pts.length > 0 && pts.every(p => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
             })
             .map(e => e.numInPage as number);
+          selected = lassoTakes ?? selected;
+          lassoTakes = null;
           return ok(true);
         }),
       getLassoElements: (...args: unknown[]) =>

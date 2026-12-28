@@ -488,10 +488,11 @@ export async function drawSegments(
     const made = await timed('draw: makeElements ' + segments.length, () => makeElements(segments, {kind: 'straight-line'}, page.page, style, tags, colours, extra.widths));
     const stickerPath = await writeSticker(made);
     let placed: StickerOutcome = 'refused';
+    let closed = false;
     if (stickerPath !== null) {
       try {
         say('draw', made.length === 1 ? 'Drawing 1 guide' : 'Drawing ' + made.length + ' guides', undefined, PLACE_SECONDS);
-        placed = await placeSticker(stickerPath, boundsOf(segments.flatMap(pointsOf)));
+        ({outcome: placed, closed} = await placeSticker(stickerPath, boundsOf(segments.flatMap(pointsOf))));
       } finally {
         await removeStickerFile(stickerPath);
       }
@@ -500,7 +501,7 @@ export async function drawSegments(
       }
     }
     if (placed === 'works') {
-      console.log('PGLOG draw: recognition note, sticker placed; undo works');
+      console.log('PGLOG draw: recognition note, sticker placed; ' + (closed ? 'undo works' : 'the selection did not close'));
       layerName = 'current layer';
       return report(true, null, -1, false, 0, 'Recognition note: guides go on the page with your writing; undo removes them.');
     }
@@ -634,6 +635,7 @@ export async function drawSegments(
 
   // The route of TASK-0107: the guides go on the page as one sticker: one undo step, plus one for each layer the draw opened.
   let undo: StickerOutcome = 'refused';
+  let closed = false;
   let leftOnLayer = false;
   let stickerFile: string | null = null;
   let sheet: {elements: Record<string, unknown>[]; stickerPath: string | null};
@@ -655,7 +657,7 @@ export async function drawSegments(
         open = await openLayerForPage(page, layers, layerId);
       }
       if (open) {
-        undo = await placeSticker(stickerFile, boundsOf(segments.flatMap(pointsOf)));
+        ({outcome: undo, closed} = await placeSticker(stickerFile, boundsOf(segments.flatMap(pointsOf))));
       }
     }
   } finally {
@@ -681,7 +683,7 @@ export async function drawSegments(
     note += ' ' + LEFT_ON_LAYER_MESSAGE;
   }
   if (undo === 'works') {
-    console.log('PGLOG draw: undo works, guides left on the guides layer ' + leftOnLayer + ', old guides gone ' + (lassoed ? 'with the lasso' : oldWay ? 'through the file' : 'not at all'));
+    console.log('PGLOG draw: ' + (closed ? 'undo works' : 'guides placed, the selection did not close') + ', guides left on the guides layer ' + leftOnLayer + ', old guides gone ' + (lassoed ? 'with the lasso' : oldWay ? 'through the file' : 'not at all'));
     return {...report(true, null, layerId, !exists, removed, oldWay ? note + ' ' + UNDO_LOST_MESSAGE : note), undoLost: oldWay};
   }
 
@@ -862,6 +864,9 @@ async function placedBox(): Promise<Rect | null> {
  */
 type StickerOutcome = 'works' | 'refused' | 'dropped' | 'lost';
 
+/** How a sticker went, and false in `closed` when the guides are placed but the Supernote refused to close the selection: undo gets its step only when it closes. */
+type Placed = {outcome: StickerOutcome; closed: boolean};
+
 /** The reason the device log gives when a draw goes the old way after a dropped sticker (TASK-0117). */
 const STICKER_DROPPED_REASON = 'no selection came for the sticker after two sends';
 
@@ -871,7 +876,7 @@ const STICKER_DROPPED_REASON = 'no selection came for the sticker after two send
  * once more (TASK-0114); when none comes then either, or the second send is refused, the answer is 'dropped' and the caller
  * goes the old way (TASK-0117).
  */
-async function placeSticker(stickerPath: string, bounds: Rect): Promise<StickerOutcome> {
+async function placeSticker(stickerPath: string, bounds: Rect): Promise<Placed> {
   let box: Rect | null = null;
   for (let attempt = 1; attempt <= STICKER_TRIES && !box; attempt++) {
     if (attempt > 1) {
@@ -879,24 +884,24 @@ async function placeSticker(stickerPath: string, bounds: Rect): Promise<StickerO
     }
     if (!(await accepted(attempt === 1 ? 'insertSticker' : 'insertSticker, again', () => PluginCommAPI.insertSticker(stickerPath)))) {
       // A refusal of the second sticker comes after a first one that brought no selection, so nothing was placed (TASK-0117).
-      return attempt === 1 ? 'refused' : 'dropped';
+      return {outcome: attempt === 1 ? 'refused' : 'dropped', closed: false};
     }
     box = await placedBox();
   }
   if (!box) {
-    return 'dropped';
+    return {outcome: 'dropped', closed: false};
   }
   const rect = boxFor(bounds, box);
   if (!sameBox(rect, box) && !(await accepted('resizeLassoRect ' + JSON.stringify(rect), () => PluginCommAPI.resizeLassoRect(rect)))) {
     if (await accepted('deleteLassoElements, the new guides', () => PluginCommAPI.deleteLassoElements())) {
-      return 'refused';
+      return {outcome: 'refused', closed: false};
     }
     await accepted('setLassoBoxState', () => PluginCommAPI.setLassoBoxState(LASSO_GONE));
-    return 'lost';
+    return {outcome: 'lost', closed: false};
   }
-  await accepted('setLassoBoxState', () => PluginCommAPI.setLassoBoxState(LASSO_GONE));
+  const closed = await accepted('setLassoBoxState', () => PluginCommAPI.setLassoBoxState(LASSO_GONE));
   await wait(SETTLE_MS);
-  return 'works';
+  return {outcome: 'works', closed};
 }
 
 /**

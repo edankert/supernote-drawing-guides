@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0138
 title: "Guides land on the layer that the same draw made, not on Main Layer"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-23
-updated: "2026-12-28"
+updated: 2026-12-28
 source: ["Edwin, 2026-12-23, build 1.2.38 on the tablet: \"The guides were added to the main layer, not the guides layer!\""]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
@@ -70,11 +70,11 @@ The evidence is supernote-event-probe TST-0020 and supernote-plugins-common REF-
 
 **2026-12-27, the perspective half works on the tablet (1.2.42, versionCode 118, A5 X2).** A draw of 57 guides made the layer "Guides", and all of them landed on it (`setLassoDate: noteLayer LAYER1`). `getLayers` showed the layer open at the first look, and Main Layer was the open one afterwards. The first undo tap changed only the open layer, and redo changed it back; the second undo tap was not tried here. Edwin, 2026-12-27: "drawing guides is okay, tone fill works, figure guides works as well."
 
-**2026-12-27, the composition half works on the tablet too (1.2.42).** Edwin: "Done the composition guides as well." A draw of 12 lines made the layer "Guides" and all of them landed on it (`setLassoDate: noteLayer LAYER1`), in 4.0 s, with Main Layer the open one afterwards. The first undo tap changed only the open layer, the second took the lines, and redo brought them back. The empty layer stayed. The task stays `doing` until [[TST-0018-Drawing-Guides-On-Device]] is walked whole.
+**2026-12-27, the composition half works on the tablet too (1.2.42).** Edwin: "Done the composition guides as well." A draw of 12 lines made the layer "Guides" and all of them landed on it (`setLassoDate: noteLayer LAYER1`), in 4.0 s, with Main Layer the open one afterwards. The first undo tap changed only the open layer, the second took the lines, and redo brought them back. The empty layer stayed. (Until 2026-12-28 the task waited for all of [[TST-0018-Drawing-Guides-On-Device]]; its result is now `partial` in the ledger.)
 
 **2026-12-27, later the same day.** On a layer the page already has, a failed `getLayers` after `modifyLayers` used to leave the user on "Guides", in both halves and in Clear. Now every way out after a sent `modifyLayers` opens the user's layer again, the "left on the guides layer" sentence shows only when the layers do not list the user's layer as open, and `npm test` passes 1626 of 1626 with `npx tsc --noEmit` clean.
 
-**2026-12-27, second change (not yet seen on the tablet, no build made).** Both halves now make the layer "Guides" as the open one, wait 1 s and check it before they place the sticker. If it is not open, they open it once the old way, and if that fails they draw through the note's file. The user's own layer is opened again after a refused sticker or an error too. The stand-ins now behave like the note app: `isCurrentLayer: true` opens the layer, and a `modifyLayers` within 135 ms of `insertLayer` is lost. With the new tests on the code from before the change, 12 of 193 tests in the two draw files failed. After it, `npm test` passes 1620 of 1620, `npx tsc --noEmit` is clean, and eslint on `src`, `__tests__` and `test-support` has 0 errors and 4 `no-bitwise` warnings that were there before. The paragraphs below describe the first change.
+**2026-12-27, second change (written before the build 1.2.42 above).** Both halves now make the layer "Guides" as the open one, wait 1 s and check it before they place the sticker. If it is not open, they open it once the old way, and if that fails they draw through the note's file. The user's own layer is opened again after a refused sticker or an error too. The stand-ins now behave like the note app: `isCurrentLayer: true` opens the layer, and a `modifyLayers` within 135 ms of `insertLayer` is lost. With the new tests on the code from before the change, 12 of 193 tests in the two draw files failed. After it, `npm test` passes 1620 of 1620, `npx tsc --noEmit` is clean, and eslint on `src`, `__tests__` and `test-support` has 0 errors and 4 `no-bitwise` warnings that were there before. The paragraphs below describe the first change.
 
 A draw that makes the layer "Guides" now waits 1 second before it opens that layer, so the guides land on it. Both halves then read the layers to see that it is open. Not yet seen on the tablet.
 

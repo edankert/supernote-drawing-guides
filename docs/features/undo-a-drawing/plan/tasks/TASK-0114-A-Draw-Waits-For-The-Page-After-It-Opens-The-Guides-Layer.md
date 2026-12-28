@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0114
 title: "A draw waits for the page to load after it opens the guides' layer, so the guides are not dropped"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-20
-updated: "2026-12-20"
+updated: 2026-12-28
 source: ["Edwin, 2026-12-20: \"the perspective guides no longer draw on the supernote\""]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
@@ -44,7 +44,7 @@ The waits are skipped under jest, as the other waits are (`wait` in `src/superno
 - [x] The stand-in SDK (`test-support/sdk.ts`) can drop a sticker the way the tablet does: `insertSticker` answers success, and no selection follows.
 - [x] `__tests__/plan.test.ts` covers the new step lengths.
 - [x] `npm test`, `npx tsc --noEmit` and eslint on the changed files pass.
-- [ ] Built with `npm run build:plugin` and copied to the tablet; a draw from another layer than "Guides" puts the guides on the page (Edwin, on the tablet).
+- [x] Built with `npm run build:plugin` and copied to the tablet; a draw from another layer than "Guides" puts the guides on the page (Edwin, on the tablet). Evidence: on 2026-12-27, build 1.2.42, a draw of each half from Main Layer put all its guides on "Guides" ([[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]], "Outcome"). The fan screen was not tried.
 
 ## Acceptance checks reopened
 - [[TST-0017-Undo-A-Drawing-On-Device]]: the draw from another layer than the guides' layer, on the main screen and on the fan screen.

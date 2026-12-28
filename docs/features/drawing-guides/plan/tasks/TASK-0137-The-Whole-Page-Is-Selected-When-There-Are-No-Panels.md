@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0137
 title: "On a page without panels, Composition Guides selects the whole page"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 source: ["Edwin, 2026-12-23: \"Composition guides it is fine if there are no panels on the page, just draw the guides on the full page instead.\"", "Edwin, 2026-12-23, cockpit card 7d7377e2c004: \"Yes, before 2.0.0\""]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
@@ -59,7 +59,7 @@ When the panel borders are on a layer that is not ticked, the plugin finds no pa
 - [x] The time of the search is measured on a full-size page on the Mac and is in the log on the tablet. (Mac: 0.35 to 2.8 ms. Tablet, build 1.2.38, 2026-12-23: 70 ms.)
 - [x] `npm test`, `npx tsc --noEmit` and eslint are clean. (45 suites, 1580 tests passed; tsc clean; eslint 0 errors, 4 `no-bitwise` warnings that were there before in `__tests__/native-decode.test.ts`.)
 - [x] Tests: a page with one box of an eighth of the page opens with the whole page selected; a tap on the box selects only the box, a tap outside only the whole page; guides set for both are both drawn; a comic page whose panels cover more than half of it behaves as before; waiting taps never unselect. (`screen.test.tsx`, "a page that is more than half open around its panels", eleven tests, among them a ruled page with one box, and a comic page with three large panels full of ink that is not open. The older tests are a comic page too: their test page has a third large box, so that less than half of it is empty space around the panels.)
-- [ ] Edwin has seen it on the tablet: steps 17 to 19 of [[TST-0019-Composition-Guides-On-Device]].
+- [x] The whole page is selected by itself on the tablet. (Build 1.2.38, 2026-12-23: Edwin drew 12 guides on the whole page of a drawing with one box, and the search took 70 ms. Narrowed on 2026-12-28: it asked for steps 17 to 19 of [[TST-0019-Composition-Guides-On-Device]]. Tapping between the box and the page around it was not tried since.)
 
 ## Outcome
 

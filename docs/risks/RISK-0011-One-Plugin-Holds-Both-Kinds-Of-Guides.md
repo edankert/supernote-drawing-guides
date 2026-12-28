@@ -18,8 +18,8 @@ related: ["[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]", "[[A
 ## Description
 Someone who only uses perspective guides now also gets the composition code, which has had far less use on a tablet.
 - **One fault stops both.** Both halves are one program. A fault while the plugin starts takes away all four buttons, not two.
-- **One half could remove the other's guides.** Both draw on the layer "Guides". Without [[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]], "Draw fan" with Replace deletes composition guides.
-- **Old composition guides stay behind.** Lines drawn by the separate Composition Guides plugin belong to that plugin's id. Drawing Guides cannot see their tags. Its composition pages can neither clear nor recognise them. Its perspective Replace may even remove some: a line drawn at 0.05 in black or grey looks like an old perspective guide, and "Draw fan" with Replace empties the "Guides" layer when it sees no composition guide there. Found while coding TASK-0121 on 2026-12-22.
+- **One half could remove the other's guides.** Both draw on the layer "Guides". [[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]] and TASK-0141 stop that. It is checked by tests, not on the tablet.
+- **Old composition guides stay behind.** Lines drawn by the separate Composition Guides plugin belong to that plugin's id. Drawing Guides cannot see their tags. Its composition pages can neither clear nor recognise them. Its perspective Replace may even remove some: a line drawn at 0.05 in black or grey looks like an old perspective guide. Until 1.2.40 "Draw fan" with Replace also emptied the "Guides" layer when it saw no composition guide there. Found while coding TASK-0121 on 2026-12-22.
 - **Undo is lost more often for the fan.** With composition guides on the layer, the old fan nearly always goes through the note's file, and that empties the Supernote's undo list.
 - **The package could hold the old code.** The build folder keeps the old `.bundle` file, and the Supernote runs the first one it finds ([[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]).
 - **Two more buttons.** Users of 1.2.0 find "Composition guides" in the toolbar and "Composition" in the lasso menu without having asked for them.
@@ -29,7 +29,7 @@ Someone who only uses perspective guides now also gets the composition code, whi
 - Tests in both directions for Replace, Clear, the lasso and the panel borders (TASK-0121).
 - The build stops when the package does not hold exactly one `.bundle` file (TASK-0122).
 - The README tells users of the separate Composition Guides plugin to clear its guides first and then uninstall it (TASK-0122).
-- Edwin runs [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]] before 2.0.0 is released.
+- Edwin drew both kinds of guides on the tablet on 2026-12-27 with 1.2.42, and both worked. The rest of [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]] was not walked.
 - If the merged plugin fails on the tablet, 1.2.0 stays the public version. Going back on a tablet means uninstalling first, because the Supernote refuses a lower versionCode.
 
 ## Triggers

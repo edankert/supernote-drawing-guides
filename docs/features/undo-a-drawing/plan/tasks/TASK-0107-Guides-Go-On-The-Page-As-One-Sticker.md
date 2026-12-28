@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0107
 title: "A draw in a note puts its guides on the page as one sticker, so one undo takes them all away"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "L"

@@ -35,6 +35,8 @@ const mockNote = {
   /** The calls on the lists of pen strokes, such as "size" and "setRange points". */
   listCalls: [] as string[],
   refuse: [] as string[],
+  /** The element numbers the next `lassoElements` selects instead of those in its rectangle; null uses the rectangle. */
+  lassoTakes: null as number[] | null,
   next: 100,
   /** How many of the next stickers the device answers with success and places nothing, as when the note is still loading. */
   dropStickers: 0,
@@ -165,7 +167,9 @@ jest.mock('sn-plugin-lib', () => ({
     lassoElements: async (r: Box) =>
       mockAnswer('lassoElements', () => {
         const inside = (e: El) => mockPoints(e).every(p => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom);
-        mockNote.held = mockNote.page.filter(e => e.layerNum === mockOpen() && inside(e));
+        const takes = mockNote.lassoTakes;
+        mockNote.held = mockNote.page.filter(e => (takes ? takes.includes(e.numInPage) : e.layerNum === mockOpen() && inside(e)));
+        mockNote.lassoTakes = null;
         mockNote.box = r;
         return true;
       }),
@@ -294,6 +298,16 @@ describe('a draw on the Supernote', () => {
     expect(drawOutcomeLine(report)).toBe('CGTIME draw: outcome: drew 4 of 4 lines on Guides (a new layer), old guides none, removed 0, undo works, reloaded yes, left on the guides layer no, ' + report.totalMs + ' ms');
   });
 
+  it('when the Supernote refuses to close the selection: the lines stay, and the log does not say that undo works (TASK-0144)', async () => {
+    mockNote.refuse = ['setLassoBoxState'];
+    const report = await draw(guide(LEFT), [LEFT]);
+    expect(report).toMatchObject({inserted: 4, failed: 0, undo: 'works', leftOnLayer: false});
+    expect(tagged()).toHaveLength(4);
+    const log = (console.log as jest.Mock).mock.calls.map(c => String(c[0]));
+    expect(log.filter(l => l.includes('undo works'))).toEqual([]);
+    expect(log).toContain('CGTIME draw: guides placed, the selection did not close, removed 0, left on the guides layer false');
+  });
+
   it('writes only main-layer marks to the sticker, and the lines still end on the guides layer', async () => {
     const report = await draw(guide(LEFT), [LEFT]);
     expect(report).toMatchObject({inserted: 4, undo: 'works'});
@@ -400,6 +414,19 @@ describe('a draw on the Supernote', () => {
     expect(tagged()).toHaveLength(4);
     expect(mockOpen()).toBe(0);
     expect(drawOutcomeLine(report)).toContain('removed 4, undo strokes,');
+  });
+
+  it('with the right number in the lasso, one old guide missed and one stroke of the user caught: the stroke stays (TASK-0147)', async () => {
+    await draw(guide(LEFT), [LEFT]);
+    const mine = stroke(50, 1);
+    mockNote.page = [...mockNote.page, mine];
+    mockNote.lassoTakes = [...tagged().slice(1).map(e => e.numInPage), mine.numInPage];
+    const report = await draw(guide(LEFT, 'golden'), [LEFT], {layerId: 1});
+    expect(mockNote.calls).toContain('getLassoElements');
+    expect(mockNote.calls).not.toContain('deleteLassoElements');
+    expect(mockNote.page).toContainEqual(mine);
+    expect(report).toMatchObject({undo: 'refused', removed: 4, inserted: 4});
+    expect(tagged()).toHaveLength(4);
   });
 
   it('Keep lassoes nothing', async () => {

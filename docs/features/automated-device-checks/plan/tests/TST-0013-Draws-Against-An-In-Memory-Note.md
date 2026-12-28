@@ -1,18 +1,18 @@
 ---
 type: "[[test]]"
 id: TST-0013
-title: "Draws against an in-memory note: 32 tablet steps run on the computer"
+title: "Draws against an in-memory note: tablet steps run on the computer"
 status: active
 owner: user:edwin
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-28
 source: ["Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
 scope: feature
 level: integration
 entrypoint: "__tests__/device-checks/draw.test.tsx"
 command: "npm test -- __tests__/device-checks/draw.test.tsx"
-last_verified: 2026-12-17
-covers: ["[[FEAT-0011-Automated-Device-Checks]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"]
+last_verified: 2026-12-28
+covers: ["[[FEAT-0011-Automated-Device-Checks]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]", "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"]
 issues: []
 tasks: ["[[TASK-0087-Draw-Tests-Against-An-In-Memory-Note]]"]
 artifacts: []
@@ -25,10 +25,10 @@ review_round: ""
 related: ["[[TST-0011-Device-Checks-Run-By-Command]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0004-Curved-Guides-On-Device]]", "[[TST-0005-Redesigned-Guides-Screen-On-Device]]"]
 ---
 
-# Draws against an in-memory note: 32 tablet steps run on the computer
+# Draws against an in-memory note: tablet steps run on the computer
 
 ## Purpose
-Runs 32 steps of the tablet run sheet (`docs/tests/acceptance/RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0.md`) on the computer, where the result is what a draw does to the note: which layer the guides go on, their pen colours and widths, where their points lie, and which old elements are deleted or cleared. Each test renders `App.tsx`, presses Draw, and reads the in-memory note and the call log of the Supernote SDK stand-in (`test-support/sdk.ts`). The geometry is judged by `test-support/draw.ts`, in page pixels with a tolerance. Eight tests end "computer part": they check what the plugin asks the SDK to do, and Edwin still looks once at what the tablet shows (steps 6, 7, 14, 19, 23, 42, 62 and 65).
+Began as 32 steps of the tablet run sheet (`docs/tests/acceptance/RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0.md`) run on the computer; later tasks added their own draws to the same file. The steps are those where the result is what a draw does to the note: which layer the guides go on, their pen colours and widths, where their points lie, and which old elements are deleted or cleared. Each test renders `App.tsx`, presses Draw, and reads the in-memory note and the call log of the Supernote SDK stand-in (`test-support/sdk.ts`). The geometry is judged by `test-support/draw.ts`, in page pixels with a tolerance. Eight tests end "computer part": they check what the plugin asks the SDK to do, and Edwin still looks once at what the tablet shows (steps 6, 7, 14, 19, 23, 42, 62 and 65).
 
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-0013` reproduces an executable test's run locally without writing anything.
 
@@ -36,7 +36,7 @@ Runs 32 steps of the tablet run sheet (`docs/tests/acceptance/RUN-SHEET-2026-12-
 - Run `npm test -- __tests__/device-checks/draw.test.tsx`. It takes about 45 seconds, because a draw that closes the screen waits 760 ms for the screen's own 700 ms pause.
 
 ## Expected results
-- All 32 tests pass: steps 6, 7, 13, 14, 15, 16, 17, 19, 21, 22, 23, 25, 27, 30, 31, 32, 35, 37, 38, 39, 41, 42, 43, 49, 50, 51, 54, 59, 60, 62, 64 and 65 of the run sheet.
+- All tests pass. Those of the run sheet are steps 6, 7, 13, 14, 15, 16, 17, 19, 21, 22, 23, 25, 27, 30, 31, 32, 35, 37, 38, 39, 41, 42, 43, 49, 50, 51, 54, 59, 60, 62, 64 and 65 of the run sheet.
 - Step 35 passes with the outcome "curves": for three Xs at (300, 1450), (1600, 1400) and (950, 1250) the plugin draws curves through all three, and does not show the square-box sentence.
 - The plugin's source (`App.tsx`, `index.js`, `src/`) is unchanged.
 

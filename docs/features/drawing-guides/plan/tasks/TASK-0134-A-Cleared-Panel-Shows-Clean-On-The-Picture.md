@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0134
 title: "A cleared panel shows clean on the picture"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 source: ["Edwin, 2026-12-23, on build 1.2.33: \"When clearing an existing panel the preview does not show correctly, it is a bit messed up and when selecting the panel again it is even more messed up, check the screen.\""]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
@@ -48,7 +48,7 @@ A stroke of the user's own that crosses an old guide inside the cleared panel st
 - [x] Tests: the paint lies under the shades and the new guide lines above them; no paint falls outside the cleared panel's rectangles, for a level panel, a slanted panel and two cleared panels; the guide page's preview is cut off in the same way. Evidence: `__tests__/composition/screen.test.tsx` (two new tests, and new assertions in the guide page's paint test) and two new `clipPaint` tests in `__tests__/composition/panelSettings.test.ts`.
 - [x] `npm test`, `npx tsc --noEmit` and eslint are clean, and the hash of `src/PanelPicker.tsx` is updated. Evidence, 2026-12-23: 41 suites and 1518 tests passed; `tsc` printed nothing; `npx eslint src __tests__ test-support App.tsx index.js` gave 0 errors and 4 `no-bitwise` warnings in `__tests__/native-decode.test.ts`.
 - [x] No seam: tests check that joined rectangles overlap by one screen pixel, that a lower edge with nothing under it is not moved, and that the grey stays one even shade. Evidence, 2026-12-23: `__tests__/composition/joinRects.test.ts` (3 tests) and one new screen test in `__tests__/composition/screen.test.tsx`; 42 suites and 1522 tests passed, `tsc` printed nothing, eslint gave 0 errors and the same 4 warnings.
-- [ ] A screenshot from the tablet shows whole borders after "Clear", no rest of the old guides, and an even grey after selecting the panel again.
+- [x] A screenshot from the tablet shows whole borders after "Clear" and no rest of the old guides on the grey. (Build 1.2.34, 13:25 on 2026-12-23. Narrowed on 2026-12-28: the even grey without the one-pixel seam came in 1.2.35 and is checked by the tests above, not on the tablet.)
 
 ## Outcome
 

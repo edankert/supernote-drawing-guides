@@ -574,9 +574,10 @@ async function placedBox(): Promise<Rect | null> {
  * Puts the lines of the sticker file on the open layer, in their place. This is one step for the Supernote's undo.
  * When no selection box comes for the sticker, the sticker was not placed, so it is sent once more. 'dropped' means that
  * none came then either, or that the second send was refused (TASK-0124). 'lost' means that lines are on the page which
- * the plugin could neither move into place nor take away.
+ * the plugin could neither move into place nor take away. `closed` is false when the lines are placed but the Supernote
+ * refused to close the selection: undo gets its step only when it closes.
  */
-async function placeSticker(stickerPath: string, bounds: Rect): Promise<'works' | 'refused' | 'dropped' | 'lost'> {
+async function placeSticker(stickerPath: string, bounds: Rect): Promise<{outcome: 'works' | 'refused' | 'dropped' | 'lost'; closed: boolean}> {
   let box: Rect | null = null;
   for (let attempt = 1; attempt <= STICKER_TRIES && !box; attempt++) {
     if (attempt > 1) {
@@ -584,28 +585,28 @@ async function placeSticker(stickerPath: string, bounds: Rect): Promise<'works' 
     }
     if (!(await accepted(attempt === 1 ? 'insertSticker' : 'insertSticker, again', () => PluginCommAPI.insertSticker(stickerPath)))) {
       // A refusal of the second sticker comes after a first one that brought no selection, so nothing was placed.
-      return attempt === 1 ? 'refused' : 'dropped';
+      return {outcome: attempt === 1 ? 'refused' : 'dropped', closed: false};
     }
     box = await placedBox();
   }
   if (!box) {
-    return 'dropped';
+    return {outcome: 'dropped', closed: false};
   }
   const rect = boxFor(bounds, box);
   if (!sameBox(rect, box)) {
     if (!(await accepted('resizeLassoRect ' + JSON.stringify(rect), () => PluginCommAPI.resizeLassoRect(rect)))) {
       if (await accepted('deleteLassoElements, the new lines', () => PluginCommAPI.deleteLassoElements())) {
-        return 'refused';
+        return {outcome: 'refused', closed: false};
       }
       await closeLasso();
-      return 'lost';
+      return {outcome: 'lost', closed: false};
     }
     // For the log only: shows whether the device keeps a box that reaches past the page.
     await readLassoBox().catch(() => null);
   }
-  await closeLasso();
+  const closed = await closeLasso();
   await wait(SETTLE_MS);
-  return 'works';
+  return {outcome: 'works', closed};
 }
 
 /**
@@ -832,6 +833,7 @@ export async function drawGuideLines(
 
   let removed = 0;
   let undo: DrawUndo | 'lost' = 'refused';
+  let closed = false;
   // True while the guides' layer is the open one, or may be: a new layer is, from insertLayer on.
   let switched = !target.exists;
   let left = false;
@@ -875,7 +877,7 @@ export async function drawGuideLines(
       if (undo === 'works') {
         // A new layer has had its wait already.
         say('draw', drawingLabel(lines.length), undefined, target.exists ? PLACE_SECONDS : PLACE_SECONDS - LAYER_LOAD_MS / 1000);
-        undo = await placeSticker(sticker, boundsOf(lines.flatMap(l => l.points)));
+        ({outcome: undo, closed} = await placeSticker(sticker, boundsOf(lines.flatMap(l => l.points))));
       }
     }
 
@@ -923,7 +925,7 @@ export async function drawGuideLines(
     // With Keep, the cleared panels' guides that could not go are reported as old guides not removed.
     old = 'failed';
   }
-  logLine('draw: undo ' + undo + ', removed ' + removed + ', left on the guides layer ' + leftOnLayer);
+  logLine('draw: ' + (undo === 'works' && !closed ? 'guides placed, the selection did not close' : 'undo ' + undo) + ', removed ' + removed + ', left on the guides layer ' + leftOnLayer);
   return {
     requested: lines.length,
     inserted: inserted ? lines.length : 0,

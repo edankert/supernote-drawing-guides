@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0110
 title: "Run undo of a drawing on the Supernote, in the 2.0.0 tablet session"
-status: backlog
+status: cancelled
 phase:
 owner: user:edwin
 created: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
@@ -40,3 +40,15 @@ This is the first time the sticker route runs inside Perspective Guides on the t
 
 ## Notes
 - The release test section "Guides on the tablet" gets TST-0017 before the session, as TASK-0096 says for its own checks.
+
+## Why it is cancelled (2026-12-28)
+Edwin asked for "the minimum amount required to actually test this" (2026-12-24), so nobody walks every step of the check. What was seen is in the ledger as `partial`. The questions above stand like this:
+
+| Question | Answer |
+|---|---|
+| 1. Do the guides go with undo from another layer? | Yes, at the second tap. The first tap changes only the open layer (composition guides, 1.2.42, 2026-12-27). Opening the user's layer again adds a step and does not empty the list. |
+| 2. Can the user's earlier stroke still be undone? | Yes in supernote-event-probe TST-0007, with the same calls. Not tried after a draw of this plugin. |
+| 3. Does a curve keep its shape in a sticker? | Not seen for perspective curves. |
+| 4. Do the widths hold? | Not seen for other widths than the default. |
+| 5. Does the lasso take only the open layer? | Yes (supernote-tone-fill TASK-0099, 2026-12-24). The plugin reads what the lasso holds and deletes only when that is exactly its own old guides. |
+| 6. Undo in a PDF | Not tried. |

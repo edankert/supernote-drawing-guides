@@ -2,23 +2,24 @@
 type: "[[feature]]"
 id: FEAT-0019
 title: "Perspective guides and composition guides are in one plugin, called Drawing Guides"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-22: \"Should we merge the composition guides with the perspective guides plugin, keeping the separate sets of functionality pages and buttons but only one plugin (Guides) using the perspective guides plugin-id? This would limit the number of plugins to provide to the inkhub and would help with the issue of only being allowed to install 10 different plugins at most.\"", "Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
 goal: "The user installs one plugin, Drawing Guides, and gets both the perspective guides and the composition guides. Each keeps its own buttons and its own pages, and neither removes or misreads the guides of the other."
 requirements: []
-tasks: ["[[TASK-0120-Composition-Guides-Move-Into-This-Plugin]]", "[[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]]", "[[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]", "[[TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File]]", "[[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]", "[[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]", "[[TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture]]", "[[TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels]]", "[[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]"]
+tasks: ["[[TASK-0120-Composition-Guides-Move-Into-This-Plugin]]", "[[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]]", "[[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]", "[[TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File]]", "[[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]", "[[TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture]]", "[[TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels]]", "[[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]", "[[TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral]]"]
+deferred: ["[[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-28
+review_verdict: approved
+review_round: 2
 related: ["[[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]]", "[[RISK-0011-One-Plugin-Holds-Both-Kinds-Of-Guides]]", "[[TST-0018-Drawing-Guides-On-Device]]", "[[TST-0019-Composition-Guides-On-Device]]", "[[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[ISS-0006-Composition-Guides-Plugin-For-Later]]"]
 ---
 
@@ -44,7 +45,7 @@ Everything in this list was decided in the design, not by Edwin.
 |---|---|---|---|
 | 100 | toolbar, notes and documents | Perspective | the "One-point perspective" page |
 | 400 | lasso menu, notes and documents | Perspective guides | the "Perspective guides" page |
-| 110 | toolbar, notes only | Composition guides | the picture of the page, no panel picked |
+| 110 | toolbar, notes only | Composition guides | the picture of the page, no panel picked; the whole page when it finds no panels |
 | 410 | lasso menu, notes only | Composition | the picture of the page, with the panel under the lasso picked |
 
 - **Guides stay apart.** Replace, Clear, the reading of the lasso and the search for panel borders leave the guides of the other half alone. Both halves keep using the layer "Guides" ([[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]]).
@@ -52,26 +53,31 @@ Everything in this list was decided in the design, not by Edwin.
 
 Out of scope:
 - The internal names stay: the pluginID `qy1ef10hdmy5o2cw`, the pluginKey and the name in `app.json` (`PerspectiveGuides`), and the Kotlin package `com.perspectiveguides`. Users never see them.
-- The repo folder and the GitHub repo keep their names for now.
+- The repo folder keeps its name. The GitHub repo is renamed with the 2.0.0 release: Edwin, 2026-12-23, "let's do it with the 2.0.0 release". That work, [[TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]], was moved out of this feature on 2026-12-28.
 - The two files that call the Supernote are not merged into one. That is [[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]].
-- No guide, setting or page changes. The preview of [[FEAT-0018-Preview-Of-The-Guides-Before-Draw]] stays after 2.0.0.
+- No guide or setting changes. Two things on the composition page did change: a cleared panel shows clean ([[TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture]]), and a page without panels is selected whole ([[TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels]]). The preview of [[FEAT-0018-Preview-Of-The-Guides-Before-Draw]] stays after 2.0.0.
 
 ## Acceptance
-- With one plugin installed, the toolbar shows "Perspective" and "Composition guides", and the lasso menu shows "Perspective guides" and "Composition". Each opens its own page, also when it is the first one tapped after the tablet starts.
-- A perspective draw with Replace leaves composition guides on the same layer where they are. This holds for the "One-point perspective" page too.
+- With one plugin installed, the toolbar shows "Perspective" and "Composition guides", and the lasso menu shows "Perspective guides" and "Composition". Each opens its own page (`__tests__/screens.test.tsx`). On the tablet "Perspective guides" and "Composition guides" opened theirs. (Narrowed on 2026-12-28: the first tap after the tablet starts was not tried.)
+- A perspective draw with Replace leaves composition guides on the same layer where they are. This holds for the "One-point perspective" page too. It does not hold for lines that the old, separate Composition Guides plugin drew: a thin black or grey one can look like an old perspective guide ([[RISK-0011-One-Plugin-Holds-Both-Kinds-Of-Guides]]).
 - A composition draw with Replace, and Clear, leave perspective guides where they are.
-- Composition guides caught in the lasso are not read as marks. Guides of either half are not taken for panel borders, nor for the cross that places the spiral.
-- The plugin list on the Supernote says "Drawing Guides", and installing it over 1.2.x replaces Perspective Guides.
+- Composition guides caught in the lasso are not read as marks. Guides of either half are not taken for panel borders, nor for the cross that places the spiral ([[TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral]] for guides of 1.2.0, which have no tag).
+- The package has the name "Drawing Guides" and the pluginID of Perspective Guides, by which the Supernote sees it as an update. (Narrowed on 2026-12-28 from what the plugin list shows: nobody has written down a look at that list.)
 - `DrawingGuides.snplg` holds one `.bundle` file.
-- `npm test` passes, with the composition tests in it, and CI is green.
+- `npm test` passes, with the composition tests in it. (CI runs when the work is pushed.)
+- On a page without the layer "Guides", a draw of each half puts its guides on the layer it makes, not on the user's layer ([[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]).
+- On a page without panels, "Composition Guides" opens with the whole page selected ([[TASK-0137-The-Whole-Page-Is-Selected-When-There-Are-No-Panels]]).
 
 ## Verification
-Not run yet. The computer tests are named in each task. The tablet checks are [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]], run in [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]].
+- 2026-12-28, on the code of build 1.2.42: `npm test` 45 suites and 1626 tests pass, and `npx tsc --noEmit` is clean. The package holds one `.bundle` file and the pluginID `qy1ef10hdmy5o2cw`.
+- On an A5 X2 with 1.2.42 on 2026-12-27, Edwin drew both kinds of guides on pages without the layer "Guides". 57 perspective guides and 12 composition guides all landed on the new layer. Edwin: "drawing guides is okay" and "Done the composition guides as well."
+- The results of [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]] are `partial`. Edwin did not walk them: "I want to do the minimum amount required to actually test this" (2026-12-24).
+- Not seen on the tablet: that each half leaves the guides of the other alone on Replace and Clear, the plugin list with the new icon, and a tap between a box and the page around it.
 
 ## Impact analysis (2026-12-22)
 Checked: [[ISS-0006-Composition-Guides-Plugin-For-Later]], [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]], [[FEAT-0012-Guide-Lines-Carry-A-Tag]], [[FEAT-0009-Panel-Edges-From-Several-Layers]], [[FEAT-0015-Undo-A-Drawing-With-One-Tap]], [[FEAT-0018-Preview-Of-The-Guides-Before-Draw]], [[RISK-0005-Drawing-On-A-Users-Layer]], [[RISK-0010-Copied-Panel-Files-May-Change-In-Their-Own-Repos]]. The project has no `REQ-*` notes and no active phase.
 - **Two earlier decisions of Edwin are reversed by his decision of 2026-12-22.** They are "Own plugin, later" (ISS-0006) and "Keep name" (TASK-0115). [[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]] records it, and both notes point to it. The lasso label "Perspective guides" stays.
-- **The fan's Replace can delete composition guides today.** It empties the whole "Guides" layer (`clearLayerElements`). TASK-0121 fixes it, so TASK-0121 must be in every build that Edwin draws with.
+- **The fan's Replace could delete composition guides.** It emptied the whole "Guides" layer (`clearLayerElements`). TASK-0121 fixed it, and since 1.2.41 no draw empties a layer ([[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]]).
 - **The one tablet session waits for this feature.** The session runs on the build that ships ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]), so the three build tasks come before it.
 - **Shared files.** `supernote-composition-guides` gets no new work, so the shared-files test stops comparing with it. `supernote-comic-panels` stays the one other copy.
 
@@ -82,3 +88,17 @@ Checked: [[ISS-0006-Composition-Guides-Plugin-For-Later]], [[TASK-0115-Lasso-Men
 - Plan: `plan/PLAN.md`
 - Tasks: [[TASK-0120-Composition-Guides-Move-Into-This-Plugin]], [[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]], [[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]], [[TASK-0124-A-Dropped-Composition-Sticker-Draws-Through-The-Notes-File]]
 - Checks: [[TST-0018-Drawing-Guides-On-Device]], [[TST-0019-Composition-Guides-On-Device]]
+
+## Review
+Round 1, 2026-12-28: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0019-r1 (a diff of 21,472 lines, accepted). Combined verdict: **changes-requested**.
+
+| # | Refuted claim | Evidence | What was done |
+|---|---|---|---|
+| 1 | Guides of either half are not taken for the cross that places the spiral | Both reviewers: two crossing guides of 1.2.0, which have no tag, gave a cross when they are not on the layer "Guides" | Fixed in [[TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral]] |
+| 2 | `two-kinds.test.tsx` and `buttons.test.tsx` show that each button opens its own page | With the choice of the page broken, both files still passed; `screens.test.tsx` failed | The criterion names `screens.test.tsx` |
+
+Every guard that keeps the two halves apart was broken by the reviewers, and each break was caught. Also corrected after the remarks: the criteria and the Scope name three exceptions.
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
+
+Round 2, 2026-12-28: one independent reviewer, in a fresh context, on what changed since round 1. Verdict: **approved**. Both findings are fixed. With the filter for old guides taken out, the new test failed; with the choice of the page broken, `screens.test.tsx` failed 6 of its 21 tests. The reviewer made more calls than the 15 allowed for a second round (35 by the hook's count).

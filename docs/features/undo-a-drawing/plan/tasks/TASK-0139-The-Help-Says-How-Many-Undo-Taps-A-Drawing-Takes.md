@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0139
 title: "The help page and the README say that a drawing can take more than one tap on undo"
-status: doing
+status: done
 phase:
 owner: agent:claude
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-28
 source: ["Found on 2026-12-24 in the tablet's log of 2026-12-23 while closing the open features (Edwin, 2026-12-24: \"Work out what needs to be done to make all the open features as done?\")"]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
@@ -36,5 +36,4 @@ The README promises that one tap on the Supernote's undo takes a whole drawing a
 - [x] The fact is in `../supernote-plugins-common` for the other plugins (REF-0004, "Undo").
 
 ## Notes
-- The number of taps for a draw by this plugin itself has not been seen on the tablet; Edwin's next draw shows it ([[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]]).
-- All boxes are ticked. The task stays `doing` until [[TST-0017-Undo-A-Drawing-On-Device]] has a result, which needs one draw and some undo taps by Edwin.
+- Seen on 2026-12-27 with build 1.2.42, after a draw of composition guides from Main Layer: the first tap changed only the open layer, the second took all 12 guides, and redo brought them back. That is what the help page and the README say.

@@ -33,7 +33,8 @@ import {
   type TriangleFlip,
 } from './guides';
 import {MIN_PIECE_PX, PEN_UNITS_PER_PX, pointInRegion, polylineLength, regionBounds, type CellGrid} from '../pixels';
-import {crossesIn, WHITE_PEN, type Cross, type PanelElement} from '../panels';
+import {crossesIn, tagMarkOf, WHITE_PEN, type Cross, type PanelElement, type ReadElement} from '../panels';
+import {isPluginGuide, type MarkShape} from '../marks';
 
 /** The pen colour the device gives white strokes; the walls read it from the panels module. */
 export {WHITE_PEN};
@@ -2030,4 +2031,13 @@ export const AWAKE_RELEASED_LINE = `${LOG_PREFIX} awake: released`;
 /** The device log line when giving the hold back threw. */
 export function awakeReleaseFailedLine(message: string): string {
   return `${LOG_PREFIX} awake: release failed: ${message}`;
+}
+
+/**
+ * The elements without the plugin's guides from before the tag: a straight line with no tag in the guide pen (`isPluginGuide`).
+ * Two of them that cross look like a cross the user drew, so they are left out before the crosses are looked for (TASK-0143).
+ * They are too thin to be a wall, so the walls lose nothing. Tagged guides are skipped by `wallsAndCrosses` itself.
+ */
+export function withoutOldGuides(elements: ReadElement[]): ReadElement[] {
+  return elements.filter(r => !(r.straight && tagMarkOf(r.el.userData) === null && isPluginGuide({type: '', ...r.el.geometry} as MarkShape)));
 }

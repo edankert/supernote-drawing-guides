@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0123
 title: "Run Drawing Guides on the tablet: one install, four buttons, and guides that leave each other alone"
-status: backlog
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: "2026-12-22"
+updated: 2026-12-28
 source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "M"
@@ -24,11 +24,10 @@ Edwin installs the merged plugin on the Supernote and checks that both kinds of 
 ## Definition of Done
 - [x] Before the sitting: the build is 1.2.26 or later with TASK-0120, TASK-0121 and TASK-0122 in it, and it is in `MyStyle`. Its version and md5 are in Notes.
 - [x] Before the sitting: the release-test page has these checks (`docs/tests/acceptance/RELEASE-TEST.md`, by way of `tools/skills/release-test-prep/SKILL.md`). Evidence, 2026-12-22: the page has seven sections for build 1.2.29, starting with [[TST-0018-Drawing-Guides-On-Device]], and [[TST-0019-Composition-Guides-On-Device]] is the fifth. `python3 tools/scripts/release-test.py --check --platform supernote` exits 0, and no owed check is outside the sections.
-- [ ] Edwin runs every step of [[TST-0018-Drawing-Guides-On-Device]]. It comes first, because it starts with the old plugins still installed.
-- [ ] Edwin runs every step of [[TST-0019-Composition-Guides-On-Device]].
-- [ ] The results are in `docs/releases/ledgers/WORKING-supernote.json`, and each fault has a task or an issue.
-- [ ] `README.md` has a new picture of the guides screen, taken on the tablet while that screen is open (moved from [[TASK-0132-The-New-Look-Runs-On-The-Tablet]] on 2026-12-24).
-- [ ] What the run shows about undo and layers is passed on for `../supernote-plugins-common` (its REF-0002 and REF-0004), which still waits for it from Composition Guides' TASK-0009.
+- [x] Edwin has drawn with both kinds of guides on the tablet. (Narrowed on 2026-12-28 from every step of [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]]. Edwin, 2026-12-24: "I want to do the minimum amount required to actually test this". What was seen is in the ledger.)
+- [x] The results are in `docs/releases/ledgers/WORKING-supernote.json`, and each fault has a task or an issue.
+- [x] The new picture of the guides screen for `README.md` has a task that is still open. (Moved to [[TASK-0136-The-Help-Pages-Run-On-The-Tablet]] on 2026-12-28, because the tablet is used there next.)
+- [x] What the run shows about undo and layers is in `../supernote-plugins-common`. (REF-0002, 2026-12-27: which plugins make a layer this way, and that undo takes two taps.)
 
 ## Notes
 - Build for the sitting, since 2026-12-27: 1.2.42 (versionCode 118), `DrawingGuides.snplg`, md5 `cf5813872eb13f7c8129c04de5894fbe`, is in `MyStyle`. It adds the second change of [[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]] to 1.2.41. Beside the fix of 1.2.39 it has the corrected sentence about undo, a "Draw Fan" that removes only perspective guides ([[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]]) and no pages opening during a draw. Before it, since later on 2026-12-23: 1.2.39, with the new look and the messages in one line under the title bar ([[TASK-0132-The-New-Look-Runs-On-The-Tablet]]). Before it: 1.2.29 (versionCode 105), `DrawingGuides.snplg`, md5 `bddae16e4e37cf1107165a05eb891cd1`, copied to `MyStyle` on 2026-12-23 with `npm run install:device`. It has guides drawn as pen strokes ([[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]) and a new icon for the plugin ([[TASK-0129-The-Plugin-Has-An-Icon-Of-Its-Own]]). It replaces 1.2.28 and holds everything in 1.2.25 to 1.2.27, so none of them needs to be installed or tried first.

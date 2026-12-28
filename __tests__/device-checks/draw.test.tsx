@@ -510,6 +510,38 @@ describe('part 1: straight guides', () => {
     expect(sortGuides(inserted, [X_CENTRE], 2).rest).toEqual([]);
   });
 
+  const layerAndFileCalls = ['insertPageElements', 'insertElements', 'insertLayer', 'modifyLayers', 'deleteElements', 'clearLayerElements', 'reloadFile'];
+
+  it('TASK-0146 (TST-0013): "Draw Fan" in a recognition note places the guides as one sticker, makes no layer call and closes the screen', async () => {
+    sdk.setNote({layers: [MAIN, BACKGROUND]});
+    sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note');
+    const screen = await mountScreen();
+    await screen.pressFan();
+    expect(screen.has(RECOGNITION_NOTE_MESSAGE)).toBe(true);
+    await screen.press('Draw Fan');
+    await screen.waitForDrawEnd();
+
+    expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+    for (const name of layerAndFileCalls) {
+      expect(sdk.callsTo(name)).toHaveLength(0);
+    }
+    expect(lastInserted().length).toBeGreaterThan(8);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+  });
+
+  it('TASK-0146 (TST-0013): with a frame in the lasso in a recognition note, every guide stays inside the frame', async () => {
+    sdk.setNote({layers: [MAIN, BACKGROUND]});
+    putMarksInNote(frame1Marks);
+    sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note');
+    const screen = await open(frame1Marks);
+    await draw(screen);
+
+    const guides = lastInserted();
+    expect(guides.length).toBeGreaterThan(8);
+    expect(guides.filter(g => !isInside(g, frame1))).toEqual([]);
+    expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+  });
+
   it('TST-0003.17 (step 21): a box face gives fans from both box points, one of them off the page, and vertical lines', async () => {
     const marks = boxFace();
     const points = boxFacePoints();
@@ -1612,6 +1644,32 @@ describe('TASK-0108 (TST-0013): Replace takes the old guides away with the lasso
     expect(list).toContain('reloadFile');
     expect(sdk.callsTo('closePluginView')).toHaveLength(2);
     expect(said).toContain(sentence);
+  });
+
+  it('with the right number in the lasso, one old guide missed and one stroke of the user caught: nothing is deleted with the lasso, and the stroke stays (TASK-0144)', async () => {
+    let mine = 0;
+    const {old, from, said} = await drawTwice(() => {
+      mine = userStroke(GUIDES_ID).numInPage as number;
+      const guides = noteGuides(GUIDES_ID).map(g => g.numInPage as number);
+      sdk.setLassoTakes([...guides.slice(1), mine]);
+    });
+    expect(names(from)).toContain('getLassoElements');
+    expect(sdk.lassoDeletions).toHaveLength(0);
+    expect(noteNumbers()).toContain(mine);
+    expect(sortedNumbers(lastDeleted() as number[])).toEqual(sortedNumbers(old));
+    expect(said).toContain(sentence);
+  });
+
+  it('when the Supernote refuses to close the selection: the guides stay, the screen closes, and the log does not say that undo works (TASK-0144)', async () => {
+    noteWith(xOnly);
+    const screen = await open(xOnly);
+    sdk.fail('PluginCommAPI', 'setLassoBoxState', 904, 'refused');
+    const log = await logOf(() => draw(screen));
+    expect(noteGuides(GUIDES_ID).length).toBe(lastInserted().length);
+    expect(noteGuides(GUIDES_ID).length).toBeGreaterThan(0);
+    expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+    expect(log.filter(l => l.includes('undo works'))).toEqual([]);
+    expect(log.some(l => l.startsWith('PGLOG draw: guides placed, the selection did not close, '))).toBe(true);
   });
 
   it('with a stroke on another layer that the lasso also takes: the same, and the stroke stays', async () => {

@@ -109,6 +109,7 @@ import {
   type PanelBook,
   type PanelSettings,
   LOG_PREFIX,
+  withoutOldGuides,
 } from './plan';
 import {
   BACKGROUND_LAYER_ID,
@@ -489,7 +490,7 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     const guidesLayerId = (s.layers ?? []).find(l => l.name === GUIDES_LAYER_NAME)?.layerId ?? null;
     const ticked = new Set(s.sources.layers.map(l => l.layerId));
     const allIds = new Set((s.layers ?? []).filter(l => l.layerId !== BACKGROUND_LAYER_ID).map(l => l.layerId));
-    const found = wallsAndCrosses(s.sources.template ? s.template : null, s.page.size, s.elements, ticked, guidesLayerId, ranks, allIds);
+    const found = wallsAndCrosses(s.sources.template ? s.template : null, s.page.size, withoutOldGuides(s.elements), ticked, guidesLayerId, ranks, allIds);
     let kind: PageKind = 'whole';
     let openArea: CellGrid | null = null;
     if (anyTicked(s.sources)) {

@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0124
 title: "When the Supernote drops the sticker of a composition draw, the guides still reach the page"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-22, cockpit card 79a469906790: \"Accept — option 1: Yes, fix it first (Recommended): The composition guides then go through the note's file, as you chose for the perspective guides on 20 December. Undo is lost for that one draw. You get a new build, 1.2.27, and test that one instead of 1.2.26.\""]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"

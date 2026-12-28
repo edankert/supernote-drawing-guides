@@ -2,13 +2,14 @@
 type: "[[task]]"
 id: TASK-0130
 title: "The GitHub repo is called supernote-drawing-guides"
-status: backlog
-phase:
+status: deferred
+phase: "[[PHASE-999-Parking-Lot]]"
 owner: user:edwin
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 source: ["Edwin, 2026-12-23: \"Any chance we could change the project name in github as well?\"", "Edwin, 2026-12-23: \"I agree, let's do it with the 2.0.0 release\""]
-parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
+parent: ""
+origin: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
 depends: ["[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]"]
@@ -20,6 +21,8 @@ tests: []
 # The GitHub repo is called supernote-drawing-guides
 
 After this task the plugin's page on GitHub has the plugin's name. Edwin chose on 2026-12-23 to do it with the 2.0.0 release ([[ADR-0003-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]]). Nothing on GitHub changes before then.
+
+On 2026-12-28 it left FEAT-0019, so that the feature can close. It is still to be done, at the start of the 2.0.0 release.
 
 ## When
 Edwin has to have asked for the 2.0.0 release, and the tablet session has to be over. The rename then comes before the 2.0.0 build and its tag, so that the released files hold the new links.

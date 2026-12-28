@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0117
 title: "A sticker the Supernote drops is drawn through the note's file, and the two rare draw errors say what the Supernote refused"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-20
-updated: "2026-12-22"
+updated: 2026-12-28
 source: ["Edwin, 2026-12-20, on cockpit card 566c0ca88434: \"N of M lines and The guides being in the wrong place. I think are crazy errors that we should not even consider. Review and suggest options.\"", "Edwin, 2026-12-20, in the terminal while cockpit card 566c0ca88434 was open: \"I will also go with option b\""]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
