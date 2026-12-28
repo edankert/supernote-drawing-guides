@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0158
 title: "The InkHub listing gets a new set of pictures that shows both kinds of guides"
-status: doing
+status: done
 phase: "[[PHASE-999-Parking-Lot]]"
 owner: unassigned
 created: 2026-12-28
-updated: 2026-12-28
+updated: "2026-12-28"
 source: ["Edwin, 2026-12-28: \"2.0.0 is installed on the tablet, continue with the release and I think we need a new set of inkhub images to present the new functionality.\""]
 parent: ""
 origin: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
@@ -38,7 +38,13 @@ One picture says one thing, with a short title in it, and all have the same size
 - [x] The texts say no "I", no "you", and no "shape tool"; straight lines are just "straight lines". (read through on 2026-12-28)
 - [x] The pictures show nothing private. (everything in them is drawn for the listing; no screenshot is used)
 - [x] They are on the tablet in a folder of their own, so that Edwin can pick them in InkHub's form. (`Document/DrawingGuides-InkHub`, checked by md5)
-- [ ] Edwin has seen them.
+- [x] Edwin has seen them. (2026-12-28, cockpit card 874a21855c92: "Yes, commit and push them (Recommended)")
 
 ## Notes
 - The upload to InkHub is Edwin's step ([[REL-0004-v2.0.0]]). The release on GitHub does not wait for the pictures.
+
+## Decision record
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-28 (user:edwin)
+> Are the six new InkHub pictures good? They are on the tablet in Document/DrawingGuides-InkHub, and on the Mac in docs/images/inkhub.
+> → Accept — option 1: Yes, commit and push them (Recommended): I commit the six pictures on main and push them, so they are in the public repo. You upload them to InkHub yourself, with 2.0.0.

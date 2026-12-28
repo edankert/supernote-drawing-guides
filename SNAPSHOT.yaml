@@ -63,8 +63,8 @@ counters:
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
   feature: ""
-  task: "TASK-0158"
-  note: "Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures (TASK-0158) are in docs/images/inkhub and on the tablet, not committed yet; they wait for Edwin to look at them. Edwin uploads 2.0.0 and the pictures to InkHub. After 2.0.0: ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
+  task: ""
+  note: "Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin uploads 2.0.0 and the pictures to InkHub. After 2.0.0: ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
   issue: ""
   release: ""
 
@@ -349,7 +349,7 @@ items:
     TASK-0158:
       title: "The InkHub listing gets a new set of pictures that shows both kinds of guides"
       file: "docs/features/drawing-guides/plan/tasks/TASK-0158-New-Pictures-For-The-InkHub-Listing.md"
-      status: doing
+      status: done
       origin: FEAT-0019
     TASK-0157:
       title: "Three tests of the message \"Reading the template\" fail on GitHub's machine"
@@ -1135,7 +1135,7 @@ metrics:
     phases_total: 1
     phases_done: 0
     tasks_total: 159
-    tasks_done: 147
+    tasks_done: 148
     tests_total: 4
     tests_passing: 0
     tests_failing: 0
