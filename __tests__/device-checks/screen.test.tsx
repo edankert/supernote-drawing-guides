@@ -525,7 +525,7 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(screen.isDisabled('Draw')).toBe(false);
   });
 
-  it('TASK-0104: the guides screen and the fan screen of a recognition note keep the undo sentence back until a draw went the old way', async () => {
+  it('TASK-0104: the guides screen and the fan screen of a recognition note show no undo sentence before a draw', async () => {
     setUp(xMark(960, 1000));
     sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note');
     const guidesScreen = await openGuides();
@@ -541,24 +541,31 @@ describe('part 3: the guides screen, the fan screen and the recognition note', (
     expect(fanScreen.isDisabled('Draw Fan')).toBe(false);
   });
 
-  it('TASK-0104: a standard note and a PDF do not show the undo warning, on either screen', async () => {
-    setUp(xMark(960, 1000));
-    const standard = await openGuides();
-    expect(standard.hasPart('clears undo')).toBe(false);
-    unmountAll();
-    const standardFan = await mountScreen();
-    await standardFan.pressFan();
-    expect(standardFan.hasPart('clears undo')).toBe(false);
-    unmountAll();
-
-    sdk.setNote({filePath: '/sdcard/DOCUMENT/Sketches.pdf', layers: []});
+  it.each([
+    ['a standard note', 'the guides screen', '/sdcard/Note/a.note'],
+    ['a standard note', 'the fan screen', '/sdcard/Note/a.note'],
+    ['a PDF', 'the guides screen', '/sdcard/DOCUMENT/Sketches.pdf'],
+    ['a PDF', 'the fan screen', '/sdcard/DOCUMENT/Sketches.pdf'],
+  ])('TASK-0104: %s does not show or log the undo warning on %s, before or after a draw', async (kind, which, filePath) => {
+    sdk.setNote(kind === 'a PDF' ? {filePath, layers: []} : {filePath, layers: [MAIN, BACKGROUND]});
     sdk.setLasso(xMark(960, 1000));
-    const pdf = await openGuides();
-    expect(pdf.hasPart('clears undo')).toBe(false);
-    unmountAll();
-    const pdfFan = await mountScreen();
-    await pdfFan.pressFan();
-    expect(pdfFan.hasPart('clears undo')).toBe(false);
+    const fan = which === 'the fan screen';
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const screen = fan ? await mountScreen() : await openGuides();
+      if (fan) {
+        await screen.pressFan();
+      }
+      expect(screen.hasPart('clears undo')).toBe(false);
+      await screen.press(fan ? 'Draw Fan' : 'Draw');
+      await screen.waitForDrawEnd();
+      expect(screen.hasPart('clears undo')).toBe(false);
+      // The screen closes after a draw, so what it has to say goes to the device log (TASK-0117).
+      expect(sdk.callsTo('closePluginView')).toHaveLength(1);
+      expect(log.mock.calls.map(c => String(c[0])).filter(l => l.includes('clears undo'))).toEqual([]);
+    } finally {
+      log.mockRestore();
+    }
   });
 });
 

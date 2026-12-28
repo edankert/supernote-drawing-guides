@@ -2,11 +2,11 @@
 type: "[[task]]"
 id: TASK-0104
 title: "A real-time recognition note draws guides the way a PDF does, instead of refusing"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-28
 source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\"", "Edwin, 2026-12-18, cockpit card 54e942c19747: \"Accept, say so: ... Ship it, tell the user on screen that undo is cleared, and move to the sticker route later.\""]
 parent: "[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]"
 effort: "M"

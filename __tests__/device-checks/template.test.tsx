@@ -82,6 +82,24 @@ describe('the template picture the tests build', () => {
   });
 });
 
+describe('a recognition note on a page with a template (TASK-0146)', () => {
+  // The page has a template with panels and the plugin does not read it (ISS-0014). This test changes when that is fixed.
+  it('reads no template, and the guides cover the page', async () => {
+    const marks = noteWithX();
+    sdk.fail('PluginFileAPI', 'getLayers', 804, 'real-time recognition note');
+    const screen = await open(marks);
+    await screen.press('Draw');
+    await screen.waitForDrawEnd();
+
+    expect(generateCalls()).toBe(0);
+    expect(sdk.callsTo('getNotePageTemplate')).toHaveLength(0);
+    const guides = lastInserted();
+    expect(guides.length).toBeGreaterThan(8);
+    expect(guides.some(g => spansPage(g, COMIC_PAGE))).toBe(true);
+    expect(guides.every(g => isInside(g, PANEL))).toBe(false);
+  });
+});
+
 describe('template boxes', () => {
   it('TST-0004.13, TST-0005.9 (step 36, computer part): "Reading the template" shows with its bar when the screen opens, Draw is greyed out until it ends, and every inserted point lies in the box holding the X', async () => {
     const marks = noteWithX();

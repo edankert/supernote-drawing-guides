@@ -439,7 +439,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     () => panelChoices(layers ?? [], hiddenPanelLayers(layerTarget?.exists ? layerTarget.layerId : null)),
     [layers, layerTarget?.exists, layerTarget?.layerId],
   );
-  // A recognition note has no template to read: the guides cover the page, as in a PDF.
+  // A recognition note can have a template, but the plugin does not read it (ISS-0014): the guides cover the page, as in a PDF.
   const stopAt = useMemo<PanelSources>(
     () => (recognition ? {template: false, layers: []} : sourcesAfterRemember(stopChoices, stopAtPick, startingSources(stopChoices))),
     [recognition, stopChoices, stopAtPick],
