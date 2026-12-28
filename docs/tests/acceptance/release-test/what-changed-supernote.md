@@ -4,7 +4,7 @@ title: "What changed on supernote since v1.2.0"
 status: active
 owner: user:edwin
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-28
 tag: "v1.2.0"
 ---
 
@@ -50,3 +50,6 @@ The release test prints each line under its screen, in the section that tests th
 - [[SUR-0003-Composition-Guides-Screen]]: "Draw" is grey when no guide line fits, and the screen says so. ([[CHG-20261228-Every-Draw-Closes-The-Screen]])
 - [[SUR-0003-Composition-Guides-Screen]]: Guides that version 1.2.0 drew are never the cross of "On the cross". ([[CHG-20261228-The-Help-Covers-Fish-Eye-And-4-Point-Guides]])
 - [[SUR-0003-Composition-Guides-Screen]]: This screen is new here. It shows a picture of the page, where you pick panels and the guides for each. ([[CHG-20261222-Composition-Guides-Join-The-Plugin-Now-Called-Drawing-Guides]])
+- [[SUR-0001-Guides-Screen]]: A warning in bold says when undo will not bring the old guides back. ([[CHG-20261228-The-Screens-Warn-Before-A-Draw]])
+- [[SUR-0003-Composition-Guides-Screen]]: The same warning about undo, and a warning when the guides of a panel are not drawn. ([[CHG-20261228-The-Screens-Warn-Before-A-Draw]])
+- [[SUR-0006-Note-Page]]: After a fan is drawn over a fan, undo brings the first fan back. ([[CHG-20261228-Undo-Works-After-Replacing-Guides-At-The-Page-Edge]])

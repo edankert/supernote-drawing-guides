@@ -2,8 +2,8 @@
 
 ## Project Identity
 - Name: supernote-perspective-guides
-- Purpose: Drawing Guides, a Supernote plugin that draws perspective guides and composition guides on the open page. The repo keeps its old name. For composition guides the user picks panels on a picture of the page and ticks guides such as the rule of thirds. For perspective guides the user marks the vanishing points with straight lines (a cross, a box, lines across a horizon), lassoes the marks and taps "Perspective". It draws straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid.
-- Published: public on GitHub at `https://github.com/edankert/supernote-perspective-guides`, MIT licence. Releases are the `REL-*` notes under `docs/releases/`.
+- Purpose: Drawing Guides, a Supernote plugin that draws perspective guides and composition guides on the open page. The repo is called supernote-drawing-guides on GitHub since 2026-12-28; the folder on Edwin's computer keeps the old name. For composition guides the user picks panels on a picture of the page and ticks guides such as the rule of thirds. For perspective guides the user marks the vanishing points with straight lines (a cross, a box, lines across a horizon), lassoes the marks and taps "Perspective". It draws straight guides for one, two or three points, curved guides for fish-eye and four-point views, and a floor grid.
+- Published: public on GitHub at `https://github.com/edankert/supernote-drawing-guides`, MIT licence. Releases are the `REL-*` notes under `docs/releases/`.
 - User guide: `README.md`
 - Canonical runtime state: `SNAPSHOT.yaml`
 

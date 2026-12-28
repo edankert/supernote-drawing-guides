@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0130
 title: "The GitHub repo is called supernote-drawing-guides"
-status: deferred
+status: doing
 phase: "[[PHASE-999-Parking-Lot]]"
 owner: user:edwin
 created: 2026-12-23

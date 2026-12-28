@@ -4,7 +4,7 @@ Drawing Guides is a plugin for Supernote tablets that draws two kinds of guide l
 
 In a note, each kind of guides goes on the "Guides" layer unless you pick another, so you can hide them with one tap in the Layers panel. Each kind replaces and clears only its own guides, so both can share a panel.
 
-Composition guides come with version 2.0.0, which is not released yet. The latest release is 1.2.0, under the plugin's old name, Perspective Guides, and it draws perspective guides only.
+The latest release is 2.0.0. Up to version 1.2.0 the plugin was called Perspective Guides, and it drew perspective guides only.
 
 ## The four buttons
 
@@ -163,7 +163,7 @@ The Supernote goes to sleep 20 seconds after the last touch, even with the plugi
 
 ## Install
 
-The package file is called `DrawingGuides.snplg` from version 2.0.0 on. Version 2.0.0 is not released yet. Until it is, the [latest release](https://github.com/edankert/supernote-perspective-guides/releases/latest) offers `PerspectiveGuides.snplg`, version 1.2.0, with perspective guides only.
+The [latest release](https://github.com/edankert/supernote-drawing-guides/releases/latest) has the package, `DrawingGuides.snplg`. Up to version 1.2.0 the file was called `PerspectiveGuides.snplg`.
 
 Download the package from the release and install it like any other Supernote plugin: copy it to the `MyStyle` folder, then on the Supernote open Settings → Apps → Plugins → Select Plugin Package and pick the file. The plugin can also be installed from InkHub, the Supernote plugin directory, which may still list it under its old name.
 
@@ -207,16 +207,16 @@ Where things are:
 
 ## Versions
 
-Each release is listed on the [releases page](https://github.com/edankert/supernote-perspective-guides/releases) with what changed in it. `ROADMAP.md` says what is being worked on and what may come later.
+Each release is listed on the [releases page](https://github.com/edankert/supernote-drawing-guides/releases) with what changed in it. `ROADMAP.md` says what is being worked on and what may come later.
 
-- **2.0.0, not released yet.** The plugin is now called Drawing Guides and draws composition guides as well as perspective guides. The package is `DrawingGuides.snplg`.
-- **1.2.0.** A "Floor grid" row for straight guides from one or two vanishing points, for fish-eye guides and for the 4-point curved grid. One leaning cross tilts the horizon, and the vertical lines stay at right angles to a tilted horizon. More guide lines near the horizon, also for curved guides. A "Bend" row for bent fish-eye spokes. An "Old guides" row to keep the guides already in a panel. A shorter guides screen, with one line of explanation per row. The tablet stays awake during a draw.
+- **2.0.0, 28 December 2026.** The plugin is now called Drawing Guides and draws composition guides as well as perspective guides. The package is `DrawingGuides.snplg`. The screens have a new look and a help page. Guides in a note are drawn in less than half the time, and undo takes a whole drawing away at once. The toolbar's fan can also be curved and have vertical lines and a floor grid.
+- **1.2.0, 15 December 2026.** A "Floor grid" row for straight guides from one or two vanishing points, for fish-eye guides and for the 4-point curved grid. One leaning cross tilts the horizon, and the vertical lines stay at right angles to a tilted horizon. More guide lines near the horizon, also for curved guides. A "Bend" row for bent fish-eye spokes. An "Old guides" row to keep the guides already in a panel. A shorter guides screen, with one line of explanation per row. The tablet stays awake during a draw.
 - **1.1.0, 11 December 2026.** Guides fill the panel as you drew it: a line across a template box splits it, and white pen over a template line merges two boxes. A "Panel edges" row, a progress bar while drawing, and a tidier guides screen.
 - **1.0.0, 10 December 2026.** The first public release: guides from your marks for one, two and three vanishing points, curved guides for fish-eye and four-point views, and the toolbar's "Perspective" fan.
 
 ## Problems and ideas
 
-Report a problem or suggest something on the [issues page](https://github.com/edankert/supernote-perspective-guides/issues). It helps to say which version of the plugin you have and what you lassoed.
+Report a problem or suggest something on the [issues page](https://github.com/edankert/supernote-drawing-guides/issues). It helps to say which version of the plugin you have and what you lassoed.
 
 ## Licence
 

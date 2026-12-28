@@ -1,16 +1,16 @@
 {
   "name": "DrawingGuides",
-  "version": "1.2.52",
+  "version": "2.0.0",
   "description": "Supernote plugin that draws perspective guides from vanishing points you mark, and composition guides inside panels",
   "license": "MIT",
   "author": "Edwin Dankert",
-  "homepage": "https://github.com/edankert/supernote-perspective-guides#readme",
+  "homepage": "https://github.com/edankert/supernote-drawing-guides#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/edankert/supernote-perspective-guides.git"
+    "url": "git+https://github.com/edankert/supernote-drawing-guides.git"
   },
   "bugs": {
-    "url": "https://github.com/edankert/supernote-perspective-guides/issues"
+    "url": "https://github.com/edankert/supernote-drawing-guides/issues"
   },
   "keywords": [
     "supernote",

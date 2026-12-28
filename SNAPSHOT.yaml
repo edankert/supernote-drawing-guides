@@ -63,8 +63,8 @@ counters:
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
   feature: ""
-  task: ""
-  note: "Build 1.2.52 is on the tablet. Everything for 2.0.0 is built, checked by Edwin on the tablet and reviewed: TASK-0151 to TASK-0156, FEAT-0015, FEAT-0019 and FEAT-0021 are done. Committed on main, not pushed. Waiting for Edwin: the publishing of 2.0.0 (REL-0004): the rename on GitHub (TASK-0130), the push and the release. ISS-0015 waits until after 2.0.0."
+  task: "TASK-0130"
+  note: "Build 1.2.52 is on the tablet. Everything for 2.0.0 is built, checked by Edwin on the tablet and reviewed: TASK-0151 to TASK-0156, FEAT-0015, FEAT-0019 and FEAT-0021 are done. Edwin said on 2026-12-28: Yes, publish 2.0.0 (REL-0004). The rename on GitHub (TASK-0130), the 2.0.0 build, the push, the tag and the release are being done, in that order. ISS-0015 waits until after 2.0.0."
   issue: ""
   release: "REL-0004"
 
@@ -348,7 +348,7 @@ items:
       blocks: [TASK-0132]
     TASK-0130:
       file: docs/features/drawing-guides/plan/tasks/TASK-0130-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides.md
-      status: deferred
+      status: doing
       phase: PHASE-999
       origin: FEAT-0019
     TASK-0129:
