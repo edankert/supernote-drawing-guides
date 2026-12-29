@@ -171,6 +171,22 @@ export function inkMapFromPng(
 export const TEMPLATE_WALL_MIN_THICKNESS_PX = 4;
 /** Template ink counts as a panel border only where it is at least this many pixels long. Dots and text are shorter. */
 export const TEMPLATE_WALL_MIN_LENGTH_PX = 48;
+/**
+ * A slanted border counts only where straight ink runs at least this many pixels (and the same thickness as above). It is
+ * longer than the limit for level and upright ink, so that a thick round drawing 400 px across is not taken for straight
+ * sides: a circle that big and 10 px thick holds a straight piece of 126 px. InkCells.kt holds the same number.
+ */
+export const TEMPLATE_SLANT_MIN_LENGTH_PX = 144;
+
+/** Across a slanted border, only pixels of runs this long count, so that another line crossing it adds no thickness. */
+const SLANT_RUN_PX = 16;
+/** The slopes of 3, 6, ... 45 degrees in 1/1024, whole numbers so that both readers walk the same pixels. */
+const SLANT_SLOPES = [54, 108, 162, 218, 274, 333, 393, 456, 522, 591, 665, 744, 829, 922, 1024];
+/** Fewer thick pixels than this that the level and upright rule leaves out, and no slant is looked for. */
+const SLANT_MIN_LEFT_PX = 256;
+/** Slants are looked for only near such pixels: in squares this wide that hold SLANT_BLOCK_LEFT_PX of them, and beside those. */
+const SLANT_BLOCK_PX = 32;
+const SLANT_BLOCK_LEFT_PX = 16;
 
 const ALONG_ROW = 1;
 const ALONG_COLUMN = 2;
@@ -184,6 +200,7 @@ const KEPT = 4;
  * - an upright piece: the same with rows and columns swapped.
  * The thickness is counted among the pixels of long runs only. At a crossing of two 1 px grid lines both runs through the
  * crossing pixel are long, so a count over all ink would keep a dot at every crossing; this count gives 1 and drops it.
+ * Slanted pieces are added by `markSlants`.
  * Each pass walks only the ink, so a page of mostly paper costs little. Returns the marks: bit KEPT for a pixel that stays.
  */
 function markTemplateWalls(ink: Uint8Array, width: number, height: number, thick: number, long: number): Uint8Array {
@@ -257,7 +274,236 @@ function markTemplateWalls(ink: Uint8Array, width: number, height: number, thick
       x = x < width ? row.indexOf(1, x) : -1;
     }
   }
+  markSlants(ink, width, height, mark, thick, TEMPLATE_SLANT_MIN_LENGTH_PX);
   return mark;
+}
+
+/**
+ * The thick ink that may be a slanted border, as a list of pixels, each also marked 1 in `on`: ink at least `thick` pixels
+ * along its row and along its column, in a patch (joined across corners too) at least `long` across of which at least
+ * SLANT_MIN_LEFT_PX pixels are not already kept. A page of level and upright borders gives an empty list.
+ */
+function slantCandidates(ink: Uint8Array, width: number, height: number, mark: Uint8Array, thick: number, long: number): {list: Int32Array; on: Uint8Array} {
+  const total = width * height;
+  // Bit 1: thick enough along the row. Bit 2: along the column.
+  const runs = new Uint8Array(total);
+  for (let y = 0; y < height; y++) {
+    const base = y * width;
+    const row = ink.subarray(base, base + width);
+    for (let a = row.indexOf(1); a >= 0; ) {
+      const gap = row.indexOf(0, a);
+      const b = gap < 0 ? width : gap;
+      if (b - a >= thick) {
+        for (let i = base + a; i < base + b; i++) {
+          runs[i] |= 1;
+        }
+      }
+      a = gap < 0 ? -1 : row.indexOf(1, gap);
+    }
+    for (let x = row.indexOf(1); x >= 0; x = row.indexOf(1, x + 1)) {
+      const top = base + x;
+      if (y > 0 && ink[top - width] === 1) {
+        continue;
+      }
+      let end = top;
+      while (end < total && ink[end] === 1) {
+        end += width;
+      }
+      if ((end - top) / width >= thick) {
+        for (let i = top; i < end; i += width) {
+          runs[i] |= 2;
+        }
+      }
+    }
+  }
+  const on = new Uint8Array(total);
+  let thickInk = 0;
+  let left = 0;
+  for (let i = 0; i < total; i++) {
+    if (runs[i] === 3) {
+      thickInk++;
+      if ((mark[i] & KEPT) === 0) {
+        left++;
+      }
+    }
+  }
+  if (left < SLANT_MIN_LEFT_PX) {
+    return {list: new Int32Array(0), on};
+  }
+  // The patches, one after another in `list`; a patch that does not qualify is written over by the next.
+  const list = new Int32Array(thickInk);
+  let kept = 0;
+  for (let start = runs.indexOf(3); start >= 0; start = runs.indexOf(3, start + 1)) {
+    let end = kept;
+    list[end++] = start;
+    runs[start] = 0;
+    let minX = width;
+    let maxX = 0;
+    let minY = height;
+    let maxY = 0;
+    let open = 0;
+    for (let at = kept; at < end; at++) {
+      const i = list[at];
+      const x = i % width;
+      const y = (i - x) / width;
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+      if ((mark[i] & KEPT) === 0) {
+        open++;
+      }
+      for (let ny = Math.max(0, y - 1); ny <= Math.min(height - 1, y + 1); ny++) {
+        for (let nx = Math.max(0, x - 1); nx <= Math.min(width - 1, x + 1); nx++) {
+          const n = ny * width + nx;
+          if (runs[n] === 3) {
+            runs[n] = 0;
+            list[end++] = n;
+          }
+        }
+      }
+    }
+    const dx = maxX - minX + 1;
+    const dy = maxY - minY + 1;
+    if (open >= SLANT_MIN_LEFT_PX && dx * dx + dy * dy >= long * long) {
+      kept = end;
+    }
+  }
+  // Of those patches, only the pixels near ink that is not kept yet: a level border far from any slant is not walked.
+  const across = Math.ceil(width / SLANT_BLOCK_PX);
+  const down = Math.ceil(height / SLANT_BLOCK_PX);
+  const block = (i: number) => Math.floor(Math.floor(i / width) / SLANT_BLOCK_PX) * across + Math.floor((i % width) / SLANT_BLOCK_PX);
+  const open = new Int32Array(across * down);
+  for (let at = 0; at < kept; at++) {
+    if ((mark[list[at]] & KEPT) === 0) {
+      open[block(list[at])]++;
+    }
+  }
+  const near = new Uint8Array(across * down);
+  for (let b = 0; b < open.length; b++) {
+    if (open[b] < SLANT_BLOCK_LEFT_PX) {
+      continue;
+    }
+    const x = b % across;
+    const y = (b - x) / across;
+    for (let ny = Math.max(0, y - 1); ny <= Math.min(down - 1, y + 1); ny++) {
+      near.fill(1, ny * across + Math.max(0, x - 1), ny * across + Math.min(across - 1, x + 1) + 1);
+    }
+  }
+  let used = 0;
+  for (let at = 0; at < kept; at++) {
+    const i = list[at];
+    if (near[block(i)] === 1) {
+      on[i] = 1;
+      list[used++] = i;
+    }
+  }
+  return {list: list.subarray(0, used), on};
+}
+
+/**
+ * Adds to `mark` (bit KEPT) the pixels of straight slanted ink: for each angle, 3 degrees apart, the pixel's run of thick
+ * ink along that angle is at least SLANT_RUN_PX pixels; across those (upright for an angle near level, level for one near
+ * upright) there are at least the pixels that `thick` px of thickness give; and somewhere across, one run is at least
+ * `long` pixels. A border of 5 px and more is found whole at every angle; one of 4 px only in places. A slanted ruling of
+ * 2 or 3 px, a crossing of two and a curve are not kept.
+ */
+function markSlants(ink: Uint8Array, width: number, height: number, mark: Uint8Array, thick: number, long: number): void {
+  const {list, on} = slantCandidates(ink, width, height, mark, thick, long);
+  if (list.length === 0) {
+    return;
+  }
+  // The runs of this angle: of SLANT_RUN_PX and more, and of `long` and more.
+  const run = new Uint8Array(width * height);
+  const straight = new Uint8Array(width * height);
+  let turn = 0;
+  for (let steep = 0; steep < 2; steep++) {
+    // u counts along the run, v across it: the row and column of a pixel, or the other way round.
+    const uCount = steep ? height : width;
+    const vCount = steep ? width : height;
+    const uStep = steep ? width : 1;
+    const vStep = steep ? 1 : width;
+    const shift = new Int32Array(uCount);
+    for (const tan of SLANT_SLOPES) {
+      if (steep && tan === 1024) {
+        continue; // 45 degrees was walked near level.
+      }
+      const square = 1048576 + tan * tan;
+      let steps = 1;
+      while (steps * steps * square < long * long * 1048576) {
+        steps++;
+      }
+      let few = 1;
+      while (few * few * square < SLANT_RUN_PX * SLANT_RUN_PX * 1048576) {
+        few++;
+      }
+      // The whole pixels that `thick` px across give at this angle. At 45 degrees a 3 px line gives as many as a 4 px one
+      // (5), so there one more is asked for.
+      let across = tan === 1024 ? thick + 2 : thick;
+      while ((across + 1) * (across + 1) * 1048576 <= thick * thick * square && tan !== 1024) {
+        across++;
+      }
+      for (const slope of [tan, -tan]) {
+        turn++;
+        for (let u = 0; u < uCount; u++) {
+          shift[u] = (u * slope + 512) >> 10;
+        }
+        for (let at = 0; at < list.length; at++) {
+          const i = list[at];
+          const x = i % width;
+          const y = (i - x) / width;
+          const u = steep ? y : x;
+          const v = steep ? x : y;
+          if (u > 0) {
+            const before = v - (shift[u] - shift[u - 1]);
+            if (before >= 0 && before < vCount && on[(u - 1) * uStep + before * vStep] === 1) {
+              continue; // Not the start of a run.
+            }
+          }
+          let end = u + 1;
+          while (end < uCount) {
+            const w = v + shift[end] - shift[u];
+            if (w < 0 || w >= vCount || on[end * uStep + w * vStep] !== 1) {
+              break;
+            }
+            end++;
+          }
+          if (end - u >= few) {
+            for (let k = u; k < end; k++) {
+              const j = k * uStep + (v + shift[k] - shift[u]) * vStep;
+              run[j] = turn;
+              if (end - u >= steps) {
+                straight[j] = turn;
+              }
+            }
+          }
+        }
+        for (let at = 0; at < list.length; at++) {
+          const i = list[at];
+          if (run[i] !== turn) {
+            continue;
+          }
+          const x = i % width;
+          const y = (i - x) / width;
+          const v = steep ? x : y;
+          if (v > 0 && run[i - vStep] === turn) {
+            continue;
+          }
+          let n = 1;
+          let seen = straight[i] === turn;
+          while (v + n < vCount && run[i + n * vStep] === turn) {
+            seen = seen || straight[i + n * vStep] === turn;
+            n++;
+          }
+          if (seen && n >= across) {
+            for (let k = 0; k < n; k++) {
+              mark[i + k * vStep] |= KEPT;
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 /**
@@ -282,7 +528,7 @@ export function templateWallPixels(
 }
 
 /**
- * The walls of the template: the panel-border pixels of `templateWallPixels`, in cells of `cell` pixels. A cell is a wall
+ * The walls of the template: the panel-border pixels of `templateWallPixels`, slanted ones too, in cells of `cell` pixels. A cell is a wall
  * when any pixel in it stays, the rule of `inkMapRows`. The native reader gives the same answer (InkCells.kt).
  */
 export function templateWalls(
@@ -587,9 +833,9 @@ export function growCells(cells: Uint8Array, cols: number, rows: number, n: numb
 
 /**
  * The page as it looks, as walls. Starts from the template's ink, then applies the strokes in the order they were drawn
- * (`order`, the element's numInPage; ties keep the given order). A dark straight line adds a wall; a dark freehand stroke
- * never does, because panel lines are always straight lines and a drawing inside a panel must not cut
- * it short. A white stroke, freehand or straight, clears every cell it covers, whether template ink or an earlier dark
+ * (`order`, the element's place in the list getElements returns; ties keep the given order). A dark straight line adds a
+ * wall; a dark freehand stroke never does, because panel lines are always straight lines and a drawing inside a panel must
+ * not cut it short. A white stroke, freehand or straight, clears every cell it covers, whether template ink or an earlier dark
  * stroke. `walls` is the result. The template grid is not changed.
  */
 export function applyPageStrokes(

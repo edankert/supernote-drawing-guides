@@ -1,6 +1,6 @@
 /** Drives the real screens with a stand-in for the device: no Supernote is needed. */
 import React from 'react';
-import {PixelRatio, Image, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Dimensions, PixelRatio, Image, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 
 let mockPress: ((e: {id: number}) => void) | null = null;
@@ -172,10 +172,14 @@ import {
 } from '../../src/composition/plan';
 import {COMPOSITION_HELP} from '../../src/helpTopics';
 import {closeScreen} from '../../src/composition/supernote';
+import {faults, measure, type HostNode} from '../../test-support/measure';
 import type {GuideId} from '../../src/composition/guides';
 import {templateWalls, type CellGrid} from '../../src/pixels';
 import type {Rect} from '../../src/geometry';
 
+/** The picture's size at the two larger windows, as it was before TASK-0169. */
+const MEASURED_994 = [402, 536];
+const MEASURED_1024 = [432, 576];
 const line = (ref: number, layerNum: number, x0: number, y0: number, x1: number, y1: number) => {
   const points = [{x: x0, y: y0}, {x: x1, y: y1}];
   return {ref, el: {layerNum, geometry: {points, penColor: 0}}, points, white: false, order: ref, straight: true};
@@ -218,7 +222,7 @@ describe('the screens', () => {
     await settle();
   };
   const layOut = () => {
-    const area = tree.root.findAllByType(View).find(v => v.props.onLayout && v.props.style?.alignItems === 'center')!;
+    const area = tree.root.findAllByType(View).find(v => v.props.testID === 'picture-area')!;
     act(() => area.props.onLayout({nativeEvent: {layout: {width: 960, height: 1280}}}));
   };
   /**
@@ -1452,8 +1456,69 @@ describe('the screens', () => {
     expect(tree.root.findAllByType(View).filter(v => flat(v).paddingBottom === BOTTOM_ROOM)).toHaveLength(1);
     const taken = flat(title).height + flat(band()).minHeight + flat(area).marginTop + selection + rowHeights.reduce((x, y) => x + y, 0) + BOTTOM_ROOM;
     const picture = 1365 - taken;
-    expect({selection, rows: rowHeights, band: flat(band()).minHeight, taken, picture}).toEqual({selection: 65, rows: [91, 91, 91, 91, 91], band: 47, taken: 679, picture: 686});
+    expect({selection, rows: rowHeights, band: flat(band()).minHeight, taken, picture}).toEqual({selection: 65, rows: [91, 91, 91, 91, 91], band: 73, taken: 705, picture: 660});
     expect(picture).toBeGreaterThanOrEqual(600);
+  });
+
+  describe('every page of the composition half in three windows (TASK-0169)', () => {
+    const windowOf = (width: number, height: number) => {
+      const win = {width, height, scale: 1, fontScale: 1};
+      act(() => Dimensions.set({window: win, screen: win}));
+    };
+    let usual: ReturnType<typeof Dimensions.get>;
+    beforeAll(() => {
+      usual = Dimensions.get('window');
+    });
+    afterEach(() => act(() => Dimensions.set({window: usual, screen: usual})));
+    const seen = (width: number, height: number) => measure(tree.toJSON() as unknown as HostNode, width, height);
+    /** Gives the picture the room `measure` works out for it, and the guide page's preview its width; answers the picture's size. */
+    const fit = (width: number, height: number) => {
+      const space = seen(width, height).places['picture-area'];
+      const area = tree.root.findAll(n => n.type === View && n.props.testID === 'picture-area')[0];
+      act(() => area.props.onLayout({nativeEvent: {layout: {width: space.width, height: space.height}}}));
+      const picture = seen(width, height).places.picture;
+      return [Math.round(picture.width), Math.round(picture.height)];
+    };
+    const check = (page: string, width: number, height: number) => expect([page, faults(seen(width, height), width, height)]).toEqual([page, []]);
+
+    it.each([
+      [749, 998, [337, 449]],
+      [994, 1325, MEASURED_994],
+      [1024, 1365, MEASURED_1024],
+    ])('at %i x %i nothing passes a side, no control lies over another and every row is whole or reached by scrolling', async (width, height, picture) => {
+      windowOf(width, height);
+      await open(BUTTON_PICK_PANEL);
+      expect(fit(width, height)).toEqual(picture);
+      check('main', width, height);
+      // The tap of the helpers counts on a picture of 960 x 1280.
+      layOut();
+      await tap(400, 400);
+      fit(width, height);
+      check('main with a panel selected', width, height);
+      layOut();
+      await pressRow('Guides');
+      const preview = tree.root.findAll(n => n.type === View && n.props.testID === 'guide-preview')[0];
+      act(() => preview.props.onLayout({nativeEvent: {layout: {width, height: 340}}}));
+      check('guide page', width, height);
+      for (const g of GUIDE_CHOICES) {
+        await pressText(g.label);
+      }
+      check('guide page with every guide ticked', width, height);
+      await pressLabel('Back');
+      fit(width, height);
+      await pressText('Layer');
+      check('Layer', width, height);
+      await pressText('+ New layer');
+      check('new layer', width, height);
+      await pressLabel('Back');
+      fit(width, height);
+      await pressText('Panel layers');
+      check('Panel Layers', width, height);
+      await pressLabel('Back');
+      fit(width, height);
+      await pressLabel('Help');
+      check('help', width, height);
+    });
   });
 
   it('the rows with › share one layout, without wrap, where the value gives way to a long name and › stays', async () => {
@@ -1895,13 +1960,13 @@ describe('the screens', () => {
     await step('Reading the lines');
     expect(band().findAllByType(Text).map(n => n.props.children)).toEqual(['Reading the lines', expect.stringMatching(/^[■□]{20}$/)]);
     expect(onScreen('Reading the lines')).toBe(1);
-    expect(height()).toBe(47);
+    expect(height()).toBe(73);
     await read.release();
     await settle();
     await tap(5, 5);
     expect(bandText()).toBe(WHOLE_PAGE_MESSAGE);
     expect(onScreen(WHOLE_PAGE_MESSAGE)).toBe(1);
-    expect(height()).toBe(47);
+    expect(height()).toBe(73);
     await setUp(400, 400, ['Rule of thirds']);
     await pressText('Layer');
     await pressText('+ New layer');
@@ -1910,7 +1975,7 @@ describe('the screens', () => {
     expect(off('Draw')).toBe(true);
     expect(bandText()).toBe(EMPTY_LAYER_NAME_MESSAGE);
     expect(onScreen(EMPTY_LAYER_NAME_MESSAGE)).toBe(1);
-    expect(height()).toBe(47);
+    expect(height()).toBe(73);
     await pressText('Layer');
     act(() => tree.root.findByType(TextInput).props.onChangeText('Guides'));
     await back();
@@ -1928,7 +1993,7 @@ describe('the screens', () => {
     expect([off('Cancel'), off('Draw')]).toEqual([true, true]);
     expect(band().findAllByType(Text).map(n => n.props.children)).toEqual(['Drawing 4 guides', expect.stringMatching(/^[■□]{20}$/)]);
     expect(onScreen('Drawing 4 guides')).toBe(1);
-    expect(height()).toBe(47);
+    expect(height()).toBe(73);
     await draw.release();
     await drawEnds();
   });
@@ -1947,7 +2012,7 @@ describe('the screens', () => {
       await setUp(400, 400, ['Rule of thirds']);
       expect([off('Draw'), bandText()]).toEqual([true, NO_LINES_MESSAGE]);
       expect(onScreen(NO_LINES_MESSAGE)).toBe(1);
-      expect(height()).toBe(47);
+      expect(height()).toBe(73);
       expect(byLabel('Cancel')).toBeDefined();
       expect([mockDevice.draws.length, closed.mock.calls.length]).toEqual([0, 0]);
     } finally {
@@ -2018,7 +2083,7 @@ describe('the screens', () => {
     await open(BUTTON_PICK_PANEL);
     expect(bandText()).toContain(STROKES_UNREADABLE_MESSAGE);
     expect(tree.root.findAllByType(Text).filter(n => String(n.props.children).includes(STROKES_UNREADABLE_MESSAGE))).toHaveLength(1);
-    expect(height()).toBe(47);
+    expect(height()).toBe(73);
   });
 
   it('Cancel works while the page is read, and nothing is drawn', async () => {

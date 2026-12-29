@@ -14,6 +14,8 @@
  * - A new element gets the next `numInPage`, one above the highest ever used on the page, so a deleted number never returns.
  * - `insertLayer` puts the new layer at the top of the list, above every other layer. The background layer stays last.
  * - `getLayers` and `getElements` answer copies, so code that changes an answer does not change the note.
+ * - `getElements` lists the elements in the order the note holds them, which is the order the tablet paints them in
+ *   (TASK-0162). It is not sorted by `numInPage`.
  * - Pen strokes (FEAT-0020): `createElement(0)` gives an element with three lists that behave as the SDK's
  *   `ElementDataAccessor`: `setRange` on an empty list inserts every value, a fraction of a point is cut off, `size` of an
  *   empty list is -1 and `getRange` past the end gives nothing. The note keeps plain arrays, and `getElements` and
@@ -568,7 +570,7 @@ export function createSdk() {
           return ok(true);
         }),
       getElements: (...args: unknown[]) =>
-        call('PluginFileAPI', 'getElements', args, () => ok([...note.elements].sort((a, b) => (a.numInPage ?? 0) - (b.numInPage ?? 0)).map(handOut))),
+        call('PluginFileAPI', 'getElements', args, () => ok(note.elements.map(handOut))),
       insertLayer: (...args: unknown[]) =>
         call('PluginFileAPI', 'insertLayer', args, () => {
           const layer = args[2] as NoteLayer;

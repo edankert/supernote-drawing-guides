@@ -4,7 +4,7 @@ id: ROADMAP
 status: draft
 owner: team:docs
 created: 2026-01-26
-updated: 2026-12-15
+updated: 2026-12-29
 tags: [roadmap]
 ---
 
@@ -17,6 +17,7 @@ tags: [roadmap]
 - **2.0.0, 2026-12-28** ([[REL-0004-v2.0.0]]). One plugin, Drawing Guides ([[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]). It draws the perspective guides and the composition guides, and its package is `DrawingGuides.snplg`. It is installed over Perspective Guides as an update.
 
 ## Now
+- **2.1.0: a circle in perspective as a guide** ([[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]). Edwin, 2026-12-29: "Okay, build Option 1 and 2!" Option 1 draws an oval inside a square the artist drew in perspective. Option 2 puts the artist's own rough oval right.
 - The listing in InkHub, the plugin directory on the Supernote. Edwin, 2026-12-10: "the intention is for it to be available using the supernote plugin directory in inkhub." The form is filled in; sending it is Edwin's step ([[TASK-0036-Publish-On-GitHub]]).
 - Checks on the Supernote that are still open for parts already released: guides from marks ([[FEAT-0002-Two-And-Three-Point]]), curved guides ([[FEAT-0003-Curved-Guides]]) and the guides screen ([[FEAT-0004-Guides-Screen-Redesign]]).
 
@@ -24,16 +25,17 @@ tags: [roadmap]
 - Saving the page as a custom template ([[TASK-0042-Probe-Saving-The-Page-As-A-Template]]). Edwin, 2026-12-11: "Let's park the template saving for now, this works satisfactory."
 
 ## Later: working inside a scene that is already set up
-Edwin, 2026-12-12: these need something already drawn, or a known place for things, beyond setting up the first perspective, so they belong to a different phase. None is filed yet.
+Edwin, 2026-12-12: these need something already drawn, or a known place for things, beyond setting up the first perspective, so they belong to a different phase. Only the oval in a square is filed.
 - A grid on a wall, for rows of windows and doors. It reuses the floor grid's maths.
 - A guide through a chosen point: a line from each vanishing point through a tick the artist marks, for figure heights at any depth.
 - Slope points: a vanishing point straight above or below a horizon point, for stairs, ramps and roofs.
-- Drawing aids, which construct part of one object and may need a second lasso button or a plugin of their own: the ellipse inside a square drawn in perspective, one face divided into equal parts, and one face repeated into the distance.
+- Drawing aids, which construct part of one object and may need a second lasso button or a plugin of their own: one face divided into equal parts, and one face repeated into the distance. The ellipse inside a square drawn in perspective was on this list too; it is now being built in [[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]].
 
 ## Later: drawing aids from the pen events
 Edwin, 2026-12-15: "But later, do not build this now, just document that this is what we should be doing." The plan is in [[ISS-0005-What-The-Pen-Events-Deliver-Is-Not-Known]].
 - **First step: a throwaway "Event Probe" plugin in its own repo.** One run on the Supernote shows what the pen-up and pen-movement events deliver. It also shows whether they arrive when the plugin has no screen open.
 - **What it would decide.** It decides whether a line can snap to a guide right after the pen lifts. The same goes for mirror drawing and sending each pen's lines to one layer.
+- **An oval that snaps into perspective by itself when the pen is held still: later, probably not.** Edwin, 2026-12-29: "Leave 3 for later but probably not since there are many issues with this potentially." Deleting the drawn stroke clears the undo list, as the maker of the plugin Snap measured. Snap turns the same stroke into a circle, so the two would clash. It would also react to handwriting. See [[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]], "Not built".
 
 ## Later: enhancements that are not needed
 Edwin, 2026-12-12: not necessary, because the current marks already handle these. None is filed yet.

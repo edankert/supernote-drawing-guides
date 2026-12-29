@@ -10,8 +10,8 @@ export const TAG_VERSION = 1; // the format below
 export const TAG_SEPARATOR = '|';
 export const DRAWING_ID_LENGTH = 6;
 
-/** What a line is: the horizon, a line to a vanishing point (straight, curved or of the fan), a vertical line, or a line of the floor grid. */
-export type GuidePart = 'horizon' | 'guide' | 'vertical' | 'grid';
+/** What a line is: the horizon, a line to a vanishing point (straight, curved or of the fan), a vertical line, a line of the floor grid, or an oval or one of its centre lines. */
+export type GuidePart = 'horizon' | 'guide' | 'vertical' | 'grid' | 'oval';
 /** A tag read back: the drawing it belongs to and the line's part. */
 export type Tag = {drawingId: string; part: string};
 

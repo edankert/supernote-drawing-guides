@@ -3,7 +3,7 @@
  * device module replaced, so a test can hold a read or a draw open.
  */
 import React from 'react';
-import {Pressable, Text, View, StyleSheet} from 'react-native';
+import {Dimensions, Pressable, Text, View, StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 
 let mockPress: (e: {id: number}) => void;
@@ -70,6 +70,7 @@ jest.mock('../src/supernote', () => ({
 import App from '../App';
 import {BUTTON_DRAW, BUTTON_GUIDES} from '../src/buttons';
 import {PERSPECTIVE_HELP} from '../src/helpTopics';
+import {faults, measure, type HostNode} from '../test-support/measure';
 import {parallelLines, xMark} from '../test-support/shapes';
 
 let tree: TestRenderer.ReactTestRenderer;
@@ -136,19 +137,19 @@ describe('the status band of the guides screen', () => {
     await open(BUTTON_GUIDES, ['page', 'panel']);
     expect(band()).toEqual(['Reading the selection…']);
     expect(onScreen('Reading the selection…')).toBe(1);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
 
     await release('page');
     expect(band()[0]).toBe('Finding the panel');
     expect(band()[1]).toMatch(bar);
     expect(onScreen('Finding the panel')).toBe(1);
     expect(onScreen('Found 1 vanishing point.')).toBe(0);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
 
     await release('panel');
     expect(band()).toEqual(['Found 1 vanishing point.']);
     expect(onScreen('Found 1 vanishing point.')).toBe(1);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
 
     mockDevice.held.add('draw');
     mockDevice.drawError = new Error('The Supernote refused the guides, so nothing was drawn.');
@@ -157,12 +158,12 @@ describe('the status band of the guides screen', () => {
     expect(band()[0]).toBe('Drawing 24 guides');
     expect(band()[1]).toMatch(bar);
     expect(onScreen('Drawing 24 guides')).toBe(1);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
 
     // The draw throws: the bar stands full for a moment, then the screen closes, and the log has why (TASK-0149).
     await release('draw');
     expect(band()[1]).toBe('■'.repeat(20));
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
     expect(mockDevice.closes).toBe(0);
     await afterDraw();
     expect(mockDevice.closes).toBe(1);
@@ -176,7 +177,7 @@ describe('the status band of the guides screen', () => {
     expect(band()[0]).toContain(PARALLEL);
     expect(words(tree.root).filter(t => t.includes(PARALLEL))).toHaveLength(1);
     expect(off('Draw')).toBe(true);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
   });
 });
 
@@ -186,12 +187,12 @@ describe('the status band of the fan screen', () => {
     expect(band()).toEqual(['Reading the current page…']);
     expect(onScreen('Reading the current page…')).toBe(1);
     expect(off('Draw Fan')).toBe(true);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
 
     await release('page');
     expect(band()).toEqual(['Page 1: 1920 × 2560 px']);
     expect(onScreen('Page 1: 1920 × 2560 px')).toBe(1);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
 
     mockDevice.held.add('draw');
     mockDevice.drawError = new Error('The Supernote refused the guides, so nothing was drawn.');
@@ -199,12 +200,12 @@ describe('the status band of the fan screen', () => {
     await step('Drawing 24 guides');
     expect(band()[0]).toBe('Drawing 24 guides');
     expect(band()[1]).toMatch(bar);
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
 
     // The draw throws: the bar stands full for a moment, then the screen closes, and the log has why (TASK-0149).
     await release('draw');
     expect(band()[1]).toBe('■'.repeat(20));
-    expect(bandHeight()).toBe(47);
+    expect(bandHeight()).toBe(73);
     expect(mockDevice.closes).toBe(0);
     await afterDraw();
     expect(mockDevice.closes).toBe(1);
@@ -389,6 +390,52 @@ describe('no page opens while a draw runs (TASK-0142)', () => {
     }
     expect(byLabel('Help')).toBeUndefined();
     await release('draw');
+  });
+});
+
+describe('every page of the perspective half in three windows (TASK-0169)', () => {
+  let usual: ReturnType<typeof Dimensions.get>;
+  beforeAll(() => {
+    usual = Dimensions.get('window');
+  });
+  afterEach(() => act(() => Dimensions.set({window: usual, screen: usual})));
+  const windowOf = (width: number, height: number) => {
+    const win = {width, height, scale: 1, fontScale: 1};
+    act(() => Dimensions.set({window: win, screen: win}));
+  };
+  const check = (page: string, width: number, height: number) => expect([page, faults(measure(tree.toJSON() as unknown as HostNode, width, height), width, height)]).toEqual([page, []]);
+
+  it.each([[749, 998], [994, 1325], [1024, 1365]])('at %i x %i the guides screen, "Panel edges", "Layer" and the help fit, with every row whole or reached by scrolling', async (width, height) => {
+    windowOf(width, height);
+    mockDevice.extraLayers = [{layerId: 1, name: 'A layer with a long name that does not fit beside the words of its row'}];
+    await open(BUTTON_GUIDES);
+    check('guides', width, height);
+    for (const row of ['Panel edges', 'Layer']) {
+      await press(row);
+      check(row, width, height);
+      await press('Back');
+    }
+    await press('Help');
+    check('help', width, height);
+  });
+
+  it.each([[749, 998], [994, 1325], [1024, 1365]])('at %i x %i the guides screen fits with the long reason why "Draw" is grey', async (width, height) => {
+    windowOf(width, height);
+    mockDevice.lasso = parallelLines();
+    await open(BUTTON_GUIDES);
+    check('guides with a warning', width, height);
+  });
+
+  it.each([[749, 998], [994, 1325], [1024, 1365]])('at %i x %i the fan screen, its "Layer" page and the help fit', async (width, height) => {
+    windowOf(width, height);
+    mockDevice.extraLayers = [1, 2, 3].map(layerId => ({layerId, name: 'Layer ' + layerId}));
+    await open(BUTTON_DRAW);
+    check('fan', width, height);
+    await press('Layer');
+    check('Layer', width, height);
+    await press('Back');
+    await press('Help');
+    check('help', width, height);
   });
 });
 

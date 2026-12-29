@@ -10,7 +10,7 @@ updated: 2026-12-28
 source: ["Edwin, 2026-12-23, cockpit card 459911c9d164: \"As Supernote does (Recommended)\" and \"All of them before we release them.\"", "Edwin, 2026-12-23, showing Supernote's Sticker plugin: \"use this to fine tune our plugin UX guidelines ... and suggest how we should update our plugins to match this more closer.\""]
 goal: "Someone who knows Supernote's own Sticker plugin finds the same title bar, sizes and lines in Drawing Guides."
 requirements: []
-tasks: ["[[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]", "[[TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude]]", "[[TASK-0142-No-Page-Opens-While-A-Draw-Runs]]", "[[TASK-0155-The-Band-Can-Show-A-Warning]]", "[[TASK-0156-The-Screens-Warn-Before-A-Draw]]"]
+tasks: ["[[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]", "[[TASK-0132-The-New-Look-Runs-On-The-Tablet]]", "[[TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude]]", "[[TASK-0142-No-Page-Opens-While-A-Draw-Runs]]", "[[TASK-0155-The-Band-Can-Show-A-Warning]]", "[[TASK-0156-The-Screens-Warn-Before-A-Draw]]", "[[TASK-0161-The-Band-Can-Keep-Room-For-Two-Lines]]", "[[TASK-0169-The-Composition-Page-Scrolls-On-A-Smaller-Supernote]]", "[[TASK-0170-A-Help-Figure-Can-Show-A-Picture]]"]
 tests: ["[[TST-0022-Supernotes-Look-On-Device]]", "[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]"]
 release: ""
 acceptance_exception: ""

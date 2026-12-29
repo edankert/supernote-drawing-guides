@@ -4,12 +4,13 @@
  * its own lines over the picture, put its own row directly under the picture and its own rows under the "Panel layers"
  * row; without them the screen is the plain picker. It also holds the parts every settings screen of the plugins uses:
  * the setting row and the scrolling list; the title bar, the status band and the ticks come from `Look.tsx`. It has no
- * device calls and no plugin words apart from "Cancel"; the texts come from the caller.
+ * device calls and no plugin words apart from "Cancel"; the texts come from the caller. In a low window, as on a Nomad,
+ * everything under the status band scrolls, so the picture can keep a size that is large enough to tap on.
  * @format
  */
 
 import React, {useMemo, useRef, useState} from 'react';
-import {Image, PixelRatio, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
+import {Image, PixelRatio, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {BLACK, BOTTOM_ROOM, LINE, MARGIN, SENTENCE_SIZE, StatusBand, TEXT_SIZE, TickBox, TitleBar, WHITE} from './Look';
 import {MORE_BELOW_HEIGHT, fitSize, showsMoreBelow, viewToPage, type Point, type Rect, type Size} from './geometry';
 
@@ -177,12 +178,23 @@ export function joinRects(rects: Rect[], pixel: number): Rect[] {
 }
 
 /**
+ * A window lower than this many units cannot hold the rows and a picture large enough to tap on. A Nomad's is 998 high, an
+ * A5 X's 1325 and an A5 X2's 1365.
+ */
+const LOW_WINDOW_HEIGHT = 1150;
+/** The part of a low window's height that the picture gets. */
+const LOW_PICTURE_SHARE = 0.45;
+
+/**
  * The status band, then the picture of the page with the picked panels shaded, then a row to open the layer ticks. While
- * `working` is set the row opens nothing, so the title and the band stay in view.
+ * `working` is set the row opens nothing, so the title and the band stay in view. In a window lower than
+ * LOW_WINDOW_HEIGHT, all that is under the band is one scrolling list, and the picture has a fixed height.
  */
 export function PanelPicker(props: PickerProps): React.JSX.Element {
   const [layersOpen, setLayersOpen] = useState(false);
   const [box, setBox] = useState<Size | null>(null);
+  const windowHeight = useWindowDimensions().height;
+  const low = windowHeight < LOW_WINDOW_HEIGHT;
   const {page, pictureUri, shades, texts} = props;
   const shown = page && box ? fitSize(page, box) : null;
   const scale = page && shown && page.width > 0 ? shown.width / page.width : 1;
@@ -194,15 +206,15 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
   );
 
   /** With `onHelp` the band of the main page has its "?"; a page behind a row and a running draw have none. */
-  const band = (onHelp?: () => void) =>
-    props.busy ? <StatusBand text={props.progress} squares={props.squares} onHelp={onHelp} /> : <StatusBand text={props.searching ? texts.searching : props.message} warning={props.searching ? undefined : props.warning} onHelp={onHelp} />;
+  const band = (onHelp?: () => void, lines?: number) =>
+    props.busy ? <StatusBand text={props.progress} squares={props.squares} onHelp={onHelp} lines={lines} /> : <StatusBand text={props.searching ? texts.searching : props.message} warning={props.searching ? undefined : props.warning} onHelp={onHelp} lines={lines} />;
 
   if (layersOpen) {
     return (
       <>
         <TitleBar title={texts.layersTitle} onBack={() => setLayersOpen(false)} />
         {/* A page behind a row has the band only while there is something going on. */}
-        {props.busy || props.searching ? band() : null}
+        {props.busy || props.searching ? band(undefined, 1) : null}
         <ListWindow>
           {props.rows.map(r => (
             <SettingRow key={r.key} name={r.label} onPress={() => props.onToggleRow(r.key)}>
@@ -214,17 +226,13 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
     );
   }
 
-  return (
+  /** Everything under the band. */
+  const under = (
     <>
-      <TitleBar
-        title={props.working ?? texts.title}
-        leave={{label: 'Cancel', on: !props.working, onPress: props.onClose}}
-        action={{label: texts.next, on: props.nextEnabled && !props.working, onPress: props.onNext}}
-      />
-      {band(props.working ? undefined : props.onHelp)}
-      <View style={styles.pictureArea} onLayout={e => setBox({width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height})}>
+      <View testID="picture-area" style={low ? [styles.pictureArea, {flex: 0, height: Math.round(windowHeight * LOW_PICTURE_SHARE)}] : styles.pictureArea} onLayout={e => setBox({width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height})}>
         {page && shown ? (
           <Pressable
+            testID="picture"
             style={{width: shown.width, height: shown.height}}
             onPress={e => {
               if (page) {
@@ -275,6 +283,18 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
         </SettingRow>
         {props.below}
       </View>
+    </>
+  );
+
+  return (
+    <>
+      <TitleBar
+        title={props.working ?? texts.title}
+        leave={{label: 'Cancel', on: !props.working, onPress: props.onClose}}
+        action={{label: texts.next, on: props.nextEnabled && !props.working, onPress: props.onNext}}
+      />
+      {band(props.working ? undefined : props.onHelp)}
+      {low ? <ListWindow>{under}</ListWindow> : under}
     </>
   );
 }

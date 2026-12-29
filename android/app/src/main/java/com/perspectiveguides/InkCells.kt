@@ -5,7 +5,8 @@ package com.perspectiveguides
  * (TASK-0102). The rule is the one in src/pixels.ts: a pixel is ink when its alpha is above 128 and 299r + 587g + 114b
  * is below 128000; a cell of cell x cell pixels is ink when any pixel in it is. Cell index i = row * cols + col is bit
  * (i % 8) of byte (i / 8), counting from the lowest bit. The walls (packWalls) keep only template ink at least
- * TEMPLATE_WALL_MIN_THICKNESS_PX thick and TEMPLATE_WALL_MIN_LENGTH_PX long, the rule of templateWalls in src/pixels.ts.
+ * TEMPLATE_WALL_MIN_THICKNESS_PX thick and TEMPLATE_WALL_MIN_LENGTH_PX long, level or upright, and straight slanted ink
+ * (markSlants), the rule of templateWalls in src/pixels.ts.
  */
 object InkCells {
 
@@ -58,6 +59,17 @@ object InkCells {
    */
   const val TEMPLATE_WALL_MIN_THICKNESS_PX = 4
   const val TEMPLATE_WALL_MIN_LENGTH_PX = 48
+
+  /** A slanted border counts only where straight ink runs at least this many pixels (src/pixels.ts, the same name). */
+  const val TEMPLATE_SLANT_MIN_LENGTH_PX = 144
+
+  private const val SLANT_RUN_PX = 16
+  /** The slopes of 3, 6, ... 45 degrees in 1/1024, whole numbers so that both readers walk the same pixels. */
+  private val SLANT_SLOPES = intArrayOf(54, 108, 162, 218, 274, 333, 393, 456, 522, 591, 665, 744, 829, 922, 1024)
+  private const val SLANT_MIN_LEFT_PX = 256
+  private const val SLANT_BLOCK_PX = 32
+  private const val SLANT_BLOCK_LEFT_PX = 16
+  private const val ONE = 1024L * 1024L
 
   private const val ALONG_ROW = 1
   private const val ALONG_COLUMN = 2
@@ -144,7 +156,198 @@ object InkCells {
         if (x - a >= thick) for (i in base + a until base + x) set(i, KEPT)
       }
     }
+    markSlants(ink, width, height, mark, thick, TEMPLATE_SLANT_MIN_LENGTH_PX)
     return mark
+  }
+
+  /**
+   * The thick ink that may be a slanted border, as a list of pixels, each also 1 in on: ink at least thick pixels along its
+   * row and its column, in a patch (joined across corners too) at least long across of which at least SLANT_MIN_LEFT_PX
+   * pixels are not kept yet, and near such pixels. As slantCandidates in src/pixels.ts.
+   */
+  private fun slantCandidates(ink: ByteArray, width: Int, height: Int, mark: ByteArray, thick: Int, long: Int, on: ByteArray): IntArray {
+    val total = width * height
+    // Bit 1: thick enough along the row. Bit 2: along the column.
+    val runs = ByteArray(total)
+    fun add(i: Int, bit: Int) {
+      runs[i] = (runs[i].toInt() or bit).toByte()
+    }
+    for (y in 0 until height) {
+      val base = y * width
+      var x = 0
+      while (x < width) {
+        if (ink[base + x].toInt() == 0) {
+          x++
+          continue
+        }
+        val a = x
+        while (x < width && ink[base + x].toInt() == 1) x++
+        if (x - a >= thick) for (i in base + a until base + x) add(i, 1)
+      }
+      for (cx in 0 until width) {
+        val top = base + cx
+        if (ink[top].toInt() == 0 || (y > 0 && ink[top - width].toInt() == 1)) continue
+        var end = top
+        while (end < total && ink[end].toInt() == 1) end += width
+        if ((end - top) / width >= thick) {
+          var i = top
+          while (i < end) {
+            add(i, 2)
+            i += width
+          }
+        }
+      }
+    }
+    fun kept(i: Int) = (mark[i].toInt() and KEPT) != 0
+    var thickInk = 0
+    var left = 0
+    for (i in 0 until total) {
+      if (runs[i].toInt() == 3) {
+        thickInk++
+        if (!kept(i)) left++
+      }
+    }
+    if (left < SLANT_MIN_LEFT_PX) return IntArray(0)
+    // The patches, one after another in list; a patch that does not qualify is written over by the next.
+    val list = IntArray(thickInk)
+    var count = 0
+    for (start in 0 until total) {
+      if (runs[start].toInt() != 3) continue
+      var end = count
+      list[end++] = start
+      runs[start] = 0
+      var minX = width
+      var maxX = 0
+      var minY = height
+      var maxY = 0
+      var open = 0
+      var at = count
+      while (at < end) {
+        val i = list[at++]
+        val x = i % width
+        val y = i / width
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+        if (!kept(i)) open++
+        for (ny in maxOf(0, y - 1)..minOf(height - 1, y + 1)) {
+          for (nx in maxOf(0, x - 1)..minOf(width - 1, x + 1)) {
+            val n = ny * width + nx
+            if (runs[n].toInt() == 3) {
+              runs[n] = 0
+              list[end++] = n
+            }
+          }
+        }
+      }
+      val dx = (maxX - minX + 1).toLong()
+      val dy = (maxY - minY + 1).toLong()
+      if (open >= SLANT_MIN_LEFT_PX && dx * dx + dy * dy >= long.toLong() * long) count = end
+    }
+    // Of those patches, only the pixels near ink that is not kept yet: a level border far from any slant is not walked.
+    val across = cellsAcross(width, SLANT_BLOCK_PX)
+    val down = cellsAcross(height, SLANT_BLOCK_PX)
+    fun block(i: Int) = (i / width) / SLANT_BLOCK_PX * across + (i % width) / SLANT_BLOCK_PX
+    val openIn = IntArray(across * down)
+    for (at in 0 until count) if (!kept(list[at])) openIn[block(list[at])]++
+    val near = BooleanArray(across * down)
+    for (b in openIn.indices) {
+      if (openIn[b] < SLANT_BLOCK_LEFT_PX) continue
+      val x = b % across
+      val y = b / across
+      for (ny in maxOf(0, y - 1)..minOf(down - 1, y + 1)) {
+        for (nx in maxOf(0, x - 1)..minOf(across - 1, x + 1)) near[ny * across + nx] = true
+      }
+    }
+    var used = 0
+    for (at in 0 until count) {
+      val i = list[at]
+      if (near[block(i)]) {
+        on[i] = 1
+        list[used++] = i
+      }
+    }
+    return list.copyOf(used)
+  }
+
+  /**
+   * Adds to mark (bit KEPT) the pixels of straight slanted ink, as markSlants in src/pixels.ts does: for each angle, 3
+   * degrees apart, the pixel's run of thick ink along that angle is at least SLANT_RUN_PX pixels; across those there are at
+   * least the pixels that thick px of thickness give; and somewhere across, one run is at least long pixels.
+   */
+  private fun markSlants(ink: ByteArray, width: Int, height: Int, mark: ByteArray, thick: Int, long: Int) {
+    val total = width * height
+    val on = ByteArray(total)
+    val list = slantCandidates(ink, width, height, mark, thick, long, on)
+    if (list.isEmpty()) return
+    // The runs of this angle: of SLANT_RUN_PX and more, and of long and more.
+    val run = ByteArray(total)
+    val straight = ByteArray(total)
+    var turn = 0
+    for (steep in 0..1) {
+      // u counts along the run, v across it: the row and column of a pixel, or the other way round.
+      val uCount = if (steep == 1) height else width
+      val vCount = if (steep == 1) width else height
+      val uStep = if (steep == 1) width else 1
+      val vStep = if (steep == 1) 1 else width
+      val shift = IntArray(uCount)
+      for (tan in SLANT_SLOPES) {
+        if (steep == 1 && tan == 1024) continue // 45 degrees was walked near level.
+        val square = ONE + tan.toLong() * tan
+        var steps = 1
+        while (steps.toLong() * steps * square < long.toLong() * long * ONE) steps++
+        var few = 1
+        while (few.toLong() * few * square < SLANT_RUN_PX.toLong() * SLANT_RUN_PX * ONE) few++
+        // The whole pixels that thick px across give at this angle. At 45 degrees a 3 px line gives as many as a 4 px one
+        // (5), so there one more is asked for.
+        var across = if (tan == 1024) thick + 2 else thick
+        while (tan != 1024 && (across + 1L) * (across + 1L) * ONE <= thick.toLong() * thick * square) across++
+        for (slope in intArrayOf(tan, -tan)) {
+          turn++
+          val now = turn.toByte()
+          for (u in 0 until uCount) shift[u] = (u * slope + 512) shr 10
+          for (i in list) {
+            val u = if (steep == 1) i / width else i % width
+            val v = if (steep == 1) i % width else i / width
+            if (u > 0) {
+              val before = v - (shift[u] - shift[u - 1])
+              if (before >= 0 && before < vCount && on[(u - 1) * uStep + before * vStep].toInt() == 1) continue
+            }
+            var end = u + 1
+            while (end < uCount) {
+              val w = v + shift[end] - shift[u]
+              if (w < 0 || w >= vCount || on[end * uStep + w * vStep].toInt() != 1) break
+              end++
+            }
+            if (end - u >= few) {
+              for (k in u until end) {
+                val j = k * uStep + (v + shift[k] - shift[u]) * vStep
+                run[j] = now
+                if (end - u >= steps) straight[j] = now
+              }
+            }
+          }
+          for (i in list) {
+            if (run[i] != now) continue
+            val v = if (steep == 1) i % width else i / width
+            if (v > 0 && run[i - vStep] == now) continue
+            var n = 1
+            var seen = straight[i] == now
+            while (v + n < vCount && run[i + n * vStep] == now) {
+              seen = seen || straight[i + n * vStep] == now
+              n++
+            }
+            if (seen && n >= across) {
+              for (k in 0 until n) {
+                val j = i + k * vStep
+                mark[j] = (mark[j].toInt() or KEPT).toByte()
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   /** The pixels that stay walls, one byte per pixel (1 stays), for the tests. */

@@ -1,6 +1,5 @@
 import type {Point} from '../src/perspective';
-import {crossing, isPluginGuide, readMarks, CROSS_TILT_MAX_DEG, HORIZON_WIDTH_THICK, MarkShape, FRAME_CORNER_GAP, X_MAX_LINE_LENGTH} from '../src/marks';
-
+import {crossing, isPluginGuide, readMarks, CROSS_TILT_MAX_DEG, HORIZON_WIDTH_THICK, MarkShape, FRAME_CORNER_GAP, X_MAX_LINE_LENGTH, GUIDE_WIDTH, drawnShapes} from '../src/marks';
 const line = (x1: number, y1: number, x2: number, y2: number, extra: Partial<MarkShape> = {}): MarkShape => ({
   type: 'straightLine',
   points: [
@@ -597,5 +596,75 @@ describe('readMarks: the tilt of a lone cross', () => {
     const a = (CROSS_TILT_MAX_DEG + 5) * deg;
     const r = ok(readMarks([line(700 - 300 * Math.cos(a), 900 - 300 * Math.sin(a), 700 + 300 * Math.cos(a), 900 + 300 * Math.sin(a)), line(700 + 300 * Math.sin(a), 900 - 300 * Math.cos(a), 700 - 300 * Math.sin(a), 900 + 300 * Math.cos(a))]));
     expect(r.tilt).toBeUndefined();
+  });
+});
+
+describe('drawnShapes: the shapes an oval goes in (TASK-0171)', () => {
+  type Corners = [number, number][];
+  /** The four sides of a shape. Each drawn end stops `short` pixels before the corner, or runs past it when negative. */
+  const sides = (c: Corners, short = 0): MarkShape[] =>
+    c.map(([x1, y1], i) => {
+      const [x2, y2] = c[(i + 1) % 4];
+      const f = short / Math.hypot(x2 - x1, y2 - y1);
+      return line(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, x2 - (x2 - x1) * f, y2 - (y2 - y1) * f);
+    });
+  /** The shape's corners, rounded, from the leftmost on, so the order they are given in does not matter. */
+  const sorted = (faces: Point[][] = []) => faces.map(f => f.map(q => [Math.round(q.x * 1000) / 1000, Math.round(q.y * 1000) / 1000]).sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+  const wanted = (...shapes: Corners[]) => sorted(shapes.map(s => s.map(([x, y]) => ({x, y}))));
+  const TILE: Corners = [[500, 1900], [1500, 1900], [1250, 1400], [750, 1400]];
+
+  it('gives the corners of a tile, where its lines meet', () => {
+    expect(sorted(drawnShapes(sides(TILE)))).toEqual(wanted(TILE));
+  });
+
+  it.each([
+    ['stop short of', 14],
+    ['run past', -14],
+  ])('gives the same corners when the drawn ends %s them by up to FRAME_CORNER_GAP', (_name, short) => {
+    expect(Math.abs(short) * 2).toBeLessThanOrEqual(FRAME_CORNER_GAP);
+    expect(sorted(drawnShapes(sides(TILE, short)))).toEqual(wanted(TILE));
+  });
+
+  it('gives the front, the side and the top of a box in one-point perspective', () => {
+    const front: Corners = [[600, 1000], [900, 1000], [900, 1300], [600, 1300]];
+    const [a, b, c, d] = front.map(([x, y]): [number, number] => [x + 0.3 * (1400 - x), y + 0.3 * (600 - y)]);
+    const edge = ([x1, y1]: [number, number], [x2, y2]: [number, number]) => line(x1, y1, x2, y2);
+    const found = drawnShapes([...sides(front), edge(front[0], a), edge(front[1], b), edge(front[2], c), edge(a, b), edge(b, c)]);
+    expect(d).toBeDefined();
+    expect(sorted(found).sort()).toEqual(wanted(front, [front[1], b, c, front[2]], [front[0], a, b, front[1]]).sort());
+  });
+
+  const LEVEL: Corners = [[100, 100], [900, 100], [900, 700], [100, 700]];
+
+  it('leaves out a level rectangle beside a tile, and gives it alone', () => {
+    expect(sorted(drawnShapes([...sides(LEVEL), ...sides(TILE)]))).toEqual(wanted(TILE));
+    expect(sorted(drawnShapes(sides(LEVEL)))).toEqual(wanted(LEVEL));
+  });
+
+  it('gives every level rectangle when there is nothing else', () => {
+    const other: Corners = [[100, 800], [900, 800], [900, 1500], [100, 1500]];
+    expect(sorted(drawnShapes([...sides(LEVEL), ...sides(other)])).sort()).toEqual(wanted(LEVEL, other).sort());
+  });
+
+  it('gives a tile with parallel sides, which has no vanishing point', () => {
+    const skew: Corners = [[100, 700], [600, 700], [800, 300], [300, 300]];
+    expect(sorted(drawnShapes(sides(skew)))).toEqual(wanted(skew));
+  });
+
+  it.each([
+    ['', false],
+    [', its first point given again at the end', true],
+  ])('takes a stored polygon with four corners%s', (_name, closing) => {
+    const points = TILE.map(([x, y]) => ({x, y}));
+    expect(sorted(drawnShapes([{type: 'GEO_polygon', points: closing ? [...points, points[0]] : points}]))).toEqual(wanted(TILE));
+  });
+
+  it('gives nothing for a cross, a circle, three lines or guides in the guide pen', () => {
+    expect(drawnShapes([...xMark(100, 100), circle(960, 1024, 40), ...sides(TILE).slice(0, 3)])).toEqual([]);
+    expect(drawnShapes(sides(TILE).map(s => ({...s, penWidth: GUIDE_WIDTH, penColor: 157})))).toEqual([]);
+  });
+
+  it('is not part of what readMarks gives the guides screen', () => {
+    expect(ok(readMarks(sides(TILE)))).not.toHaveProperty('faces');
   });
 });

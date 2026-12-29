@@ -4,12 +4,13 @@
  * @format
  */
 
-import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Pressable, Text, View} from 'react-native';
 import {BUTTON_GUIDES, type Press} from './buttons';
-import {DropDown, DropDownHost, type DropDownChoice} from './DropDown';
+import {DropDown, DropDownHost} from './DropDown';
+import {ColourSquares, LINE_WIDTH_CHOICES, LayerList, LayerValue, SettingRow, Toggle, choiceButton, styles} from './FormRows';
 import {ListWindow} from './ListWindow';
-import {BLACK, FRAME, LINE, MARGIN, OFF_OPACITY, SENTENCE_SIZE, StatusBand, TEXT_SIZE, Tick, TickBox, TitleBar, WHITE} from './Look';
+import {StatusBand, TickBox, TitleBar} from './Look';
 import {paintCurves, paintGuides, type CurvedLines, type GuideLines, type TwoPointsChoice} from './guides';
 import {readMarks, type MarksResult} from './marks';
 import {HelpPage} from './HelpPage';
@@ -17,10 +18,7 @@ import {PERSPECTIVE_HELP, PERSPECTIVE_HELP_TITLE} from './helpTopics';
 import {pageRect} from './perspective';
 import {
   HORIZON_CHOICES,
-  LINE_WIDTH_DEFAULT,
-  PEN_SIZES,
   LINES_CHOICES,
-  LINE_COLOURS,
   LINE_COUNT_DEFAULT,
   LINE_COUNT_MAX,
   LINE_COUNT_MIN,
@@ -29,23 +27,18 @@ import {
   BEND_DEFAULT,
   type BendChoice,
   TWO_POINTS_CHOICES,
+  defaultLayerChoice,
   describeMarks,
   edgesValueText,
   guidesInput,
   guidesScreenState,
-  PAGE_FULL_MESSAGE,
-  canMakeLayer,
-  defaultLayerChoice,
   fanPicksLayer,
   horizonColour,
   horizonWidth,
-  layersVerdict,
-  layersTopFirst,
   guidesRows,
   ROW_DESCRIPTIONS,
   type RowKey,
   markCentre,
-  resolveLayerChoice,
   stepLineCount,
   targetRects,
   FINDING_PANEL_STEP,
@@ -54,22 +47,13 @@ import {
   panelWithoutRead,
   readProblems,
   type PanelFound,
-  GUIDES_LAYER_NAME,
-  freshLayerName,
   isNoteFile,
   type HorizonChoice,
-  type Layer,
-  type LayerChoice,
   type LinesChoice,
   type SpokesChoice,
   hiddenPanelLayers,
-  progressBar,
-  drawShare,
-  TEMPLATE_SECONDS_NATIVE,
-  type DrawStage,
   OLD_GUIDES_CHOICES,
   OLD_GUIDES_DEFAULT,
-  afterDrawLog,
   fanRows,
   type OldGuidesChoice,
   fanDrawSeconds,
@@ -80,17 +64,13 @@ import {
   oldGuidesAction,
 } from './plan';
 import {
-  PEN_COLOR,
   drawSegments,
   readCurrentPage,
-  readLayers,
   prepareTemplateRegion,
   timedNow,
   closeScreen,
-  setProgressListener,
   readLassoShapes,
   whileAwake,
-  type DrawReport,
   type Drawable,
   type PageInfo,
 } from './supernote';
@@ -98,9 +78,8 @@ import {MAX_STROKES_BESIDE, strokesBeside} from './elementPoints';
 import {readStrokesBeside} from './penStrokes';
 import {choiceKey, choiceLabel, isTicked, panelChoices, sourcesAfterRemember, startingSources, toggleChoice, type PanelSources} from './panels';
 import type {MarkShape} from './marks';
+import {useDrawBar, useDrawEnd, useLayerRow, useLinePen, useOpenOnPress, useOpenings, useSteps} from './screenState';
 
-/** Dark grey is the colour the screen opens with, since the first device run (light grey was too faint). */
-const DEFAULT_SHADE = LINE_COLOURS.find(c => c.penColor === PEN_COLOR.darkGray) ?? LINE_COLOURS[0];
 /** Where the vanishing point sits, as a fraction of the page: centred, a little above the middle. */
 const VP_FRACTION = {x: 0.5, y: 0.4};
 /** The page reads run one after another, also across openings of the screen, so two never talk to the device at once. */
@@ -120,14 +99,8 @@ let bendMemory: BendChoice = BEND_DEFAULT;
 let twoPointsMemory: TwoPointsChoice = 'directions';
 /** The last "Horizon" choice, kept the same way. */
 let horizonMemory: HorizonChoice = 'thick';
-/** The last "Line width" choice, in pen units, kept the same way; 0.05 until the user chooses another. */
-let lineWidthMemory = LINE_WIDTH_DEFAULT;
 /** The last "Number of lines", kept the same way; 24 until the user changes it (TASK-0153). */
 let countMemory = LINE_COUNT_DEFAULT;
-/** The last "Line colour", kept the same way; dark grey until the user chooses another (TASK-0153). */
-let shadeMemory = DEFAULT_SHADE;
-/** The "Line width" drop-down's choices: every pen size, its pen units as the value and its size as the label. */
-const LINE_WIDTH_CHOICES: DropDownChoice<number>[] = PEN_SIZES.map(s => ({value: s.units, label: s.label}));
 /** The last "Old guides" choice (Replace or Keep), kept the same way; Replace until the user chooses Keep (TASK-0064). */
 let oldGuidesMemory: OldGuidesChoice = OLD_GUIDES_DEFAULT;
 
@@ -137,59 +110,6 @@ function paintPlan(plan: GuidesPlan, lineColour: number, horizon: HorizonChoice,
   return plan.curved
     ? paintCurves(plan.lines as CurvedLines, ...look).map(c => ({shape: c.points, penColor: c.penColor, penWidth: c.penWidth, part: c.part}))
     : paintGuides(plan.lines as GuideLines, ...look).map(g => ({shape: g.segment, penColor: g.penColor, penWidth: g.penWidth, part: g.part}));
-}
-
-/**
- * One full-width row, as on the Supernote's Settings pages: on the left the name with its description under it, on the
- * right the control, centred on the row. The name always sits the same distance below the line above, however tall the
- * control is (TASK-0048). A name with a description is bold; a row without one is a line of a list to pick from, regular with a
- * dotted line under it.
- */
-function SettingRow({
-  name,
-  description,
-  disabled,
-  onPress,
-  children,
-}: {
-  name: string;
-  description?: string;
-  disabled?: boolean;
-  onPress?: () => void;
-  children?: React.ReactNode;
-}): React.JSX.Element {
-  const inner = (
-    <>
-      <View style={styles.settingText}>
-        <Text style={[styles.settingName, !!description && styles.settingNameBold]}>{name}</Text>
-        {description ? <Text style={styles.settingDescription}>{description}</Text> : null}
-      </View>
-      {children ? <View style={styles.settingControl}>{children}</View> : null}
-    </>
-  );
-  return disabled ? (
-    <Pressable style={[styles.setting, !description && styles.pickLine, styles.disabled]} disabled onPress={onPress}>
-      {inner}
-    </Pressable>
-  ) : onPress ? (
-    <Pressable style={[styles.setting, !description && styles.pickLine]} onPress={onPress}>
-      {inner}
-    </Pressable>
-  ) : (
-    <View style={[styles.setting, !description && styles.pickLine]}>{inner}</View>
-  );
-}
-
-/** An ON/OFF switch like the Settings pages'. */
-function Toggle({on, onPress}: {on: boolean; onPress: () => void}): React.JSX.Element {
-  return (
-    <Pressable accessibilityRole="switch" accessibilityState={{checked: on}} style={styles.controls} onPress={onPress}>
-      <Text style={styles.toggleText}>{on ? 'ON' : 'OFF'}</Text>
-      <View style={[styles.track, on && styles.trackOn]}>
-        <View style={[styles.knob, on ? styles.knobOn : styles.knobOff]} />
-      </View>
-    </Pressable>
-  );
 }
 
 /** `press` is null until a button is pressed: the screen then waits as the fan screen, reading nothing. */
@@ -202,51 +122,30 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     countMemory = v;
     setCountState(v);
   };
-  const [shade, setShadeState] = useState(shadeMemory);
-  const setShade = (v: typeof DEFAULT_SHADE) => {
-    shadeMemory = v;
-    setShadeState(v);
-  };
-  const [layers, setLayers] = useState<Layer[] | null>(null);
-  /** True for a real-time recognition note (getLayers answered 804): no layers, drawn on like a PDF (TASK-0104). */
-  const [recognition, setRecognition] = useState(false);
-  /** The layer row: the id of a layer the page has, or 'new' with the name typed in `newName`. */
-  const [layerPick, setLayerPick] = useState<number | 'new'>('new');
-  const [newName, setNewName] = useState(GUIDES_LAYER_NAME);
+  const {shade, setShade, lineWidth, setLineWidth} = useLinePen();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string>('');
   const [horizon, setHorizonState] = useState<HorizonChoice>(horizonMemory);
   const setHorizon = (v: HorizonChoice) => {
     horizonMemory = v;
     setHorizonState(v);
   };
-  const [lineWidth, setLineWidthState] = useState(lineWidthMemory);
-  const setLineWidth = (v: number) => {
-    lineWidthMemory = v;
-    setLineWidthState(v);
-  };
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string>('');
-  /** The draw step running now, from the device code, and when it started; it sets how full the one bar of the draw is. */
-  const [step, setStep] = useState<{stage: DrawStage; label: string; fraction?: number; expected?: number; since: number} | null>(null);
-  /** Whether this draw reads the template, so the bar counts its share; and the fullest the bar has been, so it never goes back. */
-  const drawRun = useRef({withTemplate: false, templateSeconds: TEMPLATE_SECONDS_NATIVE, peak: 0, full: false});
-  const [, setTick] = useState(0);
+  const steps = useSteps();
+  const {step} = steps;
   /**
    * The panel the page read found when the guides screen opened (TASK-0116), with the key of the settings it was read for: the
    * opening, the page and the "Panel edges" ticks. A result for other settings is not used.
    */
   const [panelRead, setPanelRead] = useState<{key: string; found: PanelFound} | null>(null);
-  useEffect(() => {
-    setProgressListener((stage, label, fraction, expected) =>
-      setStep(prev => ({stage, label, fraction, expected, since: prev && prev.label === label ? prev.since : Date.now()})),
-    );
-    return () => setProgressListener(null);
-  }, []);
   const [marks, setMarks] = useState<MarksResult | null>(null);
   const [lasso, setLasso] = useState<MarkShape[]>([]);
   /** True once the page's layers are read for this opening, so the "Panel edges" ticks are known and the page can be read. */
   const [layersKnown, setLayersKnown] = useState(false);
   /** How many times the screen was opened; part of the page read's key, so a new opening reads again. */
-  const openings = useRef(0);
+  const {openings, begin} = useOpenings();
+  const layerRow = useLayerRow(page, setMessage);
+  const {layers, recognition, layerPick, setLayerPick, newName, setNewName, isNote, layerChoice, layerTarget, layerVerdict, layerValue} = layerRow;
+  const {closeAfterDraw, finishDraw} = useDrawEnd(openings, steps);
   /** What was picked on the "Panel edges" sub-page (or remembered from last time); the row shows it only if this page offers it. */
   const [stopAtPick, setStopAtPick] = useState<PanelSources | null>(stopAtMemory);
   const setStopAt = (v: PanelSources) => {
@@ -295,19 +194,13 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     setMessage('');
     setMarks(null);
     // Each opening reads the page for the panel afresh (TASK-0116).
-    openings.current += 1;
-    const opening = openings.current;
-    /** An answer that comes for an earlier opening, or after the screen has gone, changes nothing. */
-    const stale = () => opening !== openings.current;
+    const stale = begin();
     setPanelRead(null);
     setLayersKnown(false);
     if (id === BUTTON_GUIDES) {
       setMode('guides');
       setPage(null);
-      setLayers(null);
-      setRecognition(false);
-      setLayerPick('new');
-      setNewName(GUIDES_LAYER_NAME);
+      layerRow.reset();
       Promise.all([readCurrentPage(), readLassoShapes()]).then(
         ([p, shapes]) => {
           if (stale()) {
@@ -317,27 +210,16 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
           setLasso(shapes);
           setMarks(readMarks(shapes));
           // The layer row starts on "Guides" every time the screen opens.
-          readLayers(p).then(
-            ({layers: found, recognition: isRecognition}) => {
-              if (stale()) {
-                return;
-              }
-              setLayers(found);
-              setRecognition(isRecognition);
-              const first = defaultLayerChoice(found ?? []);
-              setLayerPick(first.kind === 'existing' ? first.layerId : 'new');
-              setNewName(freshLayerName(found ?? []));
-              setLayersKnown(true);
-            },
-            (e: Error) => (stale() ? undefined : setMessage(e.message)),
-          );
+          layerRow.read(p, stale, found => {
+            layerRow.startOnGuides(found);
+            setLayersKnown(true);
+          });
         },
         (e: Error) => (stale() ? undefined : setMessage(e.message)),
       );
     } else {
       setMode('draw');
-      setLayers(null);
-      setRecognition(false);
+      layerRow.forget();
       // Read the layers at once, so a real-time recognition note is known before Draw fan is tapped.
       readCurrentPage().then(
         p => {
@@ -345,65 +227,18 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
             return;
           }
           setPage(p);
-          readLayers(p).then(
-            ({layers: found, recognition: isRecognition}) => {
-              if (stale()) {
-                return;
-              }
-              setLayers(found);
-              setRecognition(isRecognition);
-              // On a full page with no "Guides" layer the fan's Layer row starts on the layer being drawn on.
-              const first = defaultLayerChoice(found ?? []);
-              setLayerPick(fanPicksLayer(found) && first.kind === 'existing' ? first.layerId : 'new');
-            },
-            (e: Error) => (stale() ? undefined : setMessage(e.message)),
-          );
+          layerRow.read(p, stale, found => {
+            // On a full page with no "Guides" layer the fan's Layer row starts on the layer being drawn on.
+            const first = defaultLayerChoice(found ?? []);
+            setLayerPick(fanPicksLayer(found) && first.kind === 'existing' ? first.layerId : 'new');
+          });
         },
         (e: Error) => (stale() ? undefined : setMessage(e.message)),
       );
     }
   };
 
-  // Runs when the screen first shows for a press and on every press after that, also of the same button.
-  useLayoutEffect(() => {
-    if (press) {
-      open(press.id);
-    }
-    // open reads only refs and state setters, which do not change between renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [press?.n]);
-
-  /**
-   * Fills the bar, waits a moment so it can be seen, and closes the plugin. A draw of an earlier opening, or of a screen that
-   * has gone, leaves the screen and the plugin as they are.
-   */
-  const closeAfterDraw = useCallback(async (opening: number) => {
-    if (opening !== openings.current) {
-      return;
-    }
-    // Show the bar full for a moment, so the draw visibly ends before the screen closes (Edwin: "the last block never filled").
-    drawRun.current.full = true;
-    setTick(t => t + 1);
-    await new Promise<void>(resolve => setTimeout(resolve, 700));
-    if (opening === openings.current) {
-      closeScreen();
-    }
-  }, []);
-
-  /**
-   * Every draw closes the screen, whatever it reports (TASK-0149). What there is to say about it goes to the device log, also
-   * a page read that went wrong (`readNotes`).
-   */
-  const finishDraw = useCallback(
-    async (drawn: DrawReport, opening: number, readNotes: string[] = []) => {
-      const logged = afterDrawLog(drawn, readNotes);
-      if (logged) {
-        console.log(logged);
-      }
-      await closeAfterDraw(opening);
-    },
-    [closeAfterDraw],
-  );
+  useOpenOnPress(press, open);
 
   const draw = useCallback(async () => {
     if (!page) {
@@ -440,17 +275,8 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     } finally {
       setBusy(false);
     }
-  }, [page, linesChoice, count, verticals, grid, spokes, bend, twoPoints, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw, closeAfterDraw, recognition]);
+  }, [page, linesChoice, count, verticals, grid, spokes, bend, twoPoints, shade, horizon, lineWidth, oldGuides, layers, layerPick, finishDraw, closeAfterDraw, recognition, openings]);
 
-  /** The layer the guides screen draws on, as chosen in the layer row. */
-  const layerChoice: LayerChoice = useMemo(
-    () => (layerPick === 'new' ? {kind: 'new', name: newName} : {kind: 'existing', layerId: layerPick}),
-    [layerPick, newName],
-  );
-  // A recognition note has no layers and draws like a PDF, so it counts as "not a note" for rows and for the draw.
-  const isNote = page ? isNoteFile(page.filePath) && !recognition : true;
-  const layerTarget = layers ? resolveLayerChoice(layers, layerChoice) : null;
-  const layerVerdict = layersVerdict(layers, isNote, recognition);
   /**
    * The ticks of "Panel edges": each shown layer except the one the guides go on (top first), then "Background Layer", the
    * page's template. Any number of them can be ticked, none included.
@@ -540,7 +366,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   // The screen is gone: a read not yet started is skipped, and a read or draw still running changes nothing.
   useEffect(
     () => () => {
-      openings.current += 1;
       wantedKey.current = null;
     },
     [],
@@ -551,16 +376,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const reading = readKey !== null && found === null;
   /** What the progress row is showing: the page read when the screen opens, a draw, or nothing. */
   const phase = busy ? 'draw' : reading ? 'read' : null;
-  useEffect(() => {
-    drawRun.current = {withTemplate: false, templateSeconds: TEMPLATE_SECONDS_NATIVE, peak: 0, full: false};
-    if (phase === null) {
-      setStep(null);
-      return;
-    }
-    // Redraw each second, so the bar of a slow device call keeps filling and never looks stuck.
-    const id = setInterval(() => setTick(t => t + 1), 1000);
-    return () => clearInterval(id);
-  }, [phase]);
+  const drawBar = useDrawBar(steps, phase, oldGuides !== 'keep');
   const pageSize = page?.size ?? null;
   /** The guides Draw will put on the page, cut to the panel; made again only when a row that shapes them changes. */
   const plan = useMemo(() => {
@@ -627,7 +443,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
       pageChanged.current = true;
       setBusy(false);
     }
-  }, [page, plan, found, shade, horizon, lineWidth, layerChoice, oldGuides, finishDraw, closeAfterDraw]);
+  }, [page, plan, found, shade, horizon, lineWidth, layerChoice, oldGuides, finishDraw, closeAfterDraw, openings]);
 
   const canDraw =
     !!page &&
@@ -666,12 +482,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     canDraw && pageSize && layerTarget?.exists && oldGuidesAction(true, oldGuides) === 'remove' && plan?.listed && !pageChanged.current && drawLosesUndo(plan.listed, layerTarget.layerId, plan.removeIn, pageSize, plan.region)
       ? UNDO_WARNING
       : undefined;
-
-  const choiceButton = (key: string, label: string, on: boolean, onPress: () => void) => (
-    <Pressable key={key} style={[styles.choice, on && styles.choiceOn]} onPress={onPress}>
-      <Text style={[styles.choiceText, on && styles.choiceOnText]}>{label}</Text>
-    </Pressable>
-  );
 
   /** A choice row of the form: the name left, the control right-aligned, the description under the name. */
   const described = (key: RowKey, name: string, control: React.ReactNode, onPress?: () => void) => (
@@ -728,17 +538,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
   const colourRow = described(
     'colour',
     'Line colour',
-    <View style={styles.spread}>
-      {LINE_COLOURS.map(c => (
-        <Pressable
-          key={c.label}
-          accessibilityLabel={c.label}
-          style={[styles.swatchFrame, c.penColor === shade.penColor && styles.swatchFrameOn]}
-          onPress={() => setShade(c)}>
-          <View style={[styles.swatch, {backgroundColor: c.swatch}]} />
-        </Pressable>
-      ))}
-    </View>,
+    <ColourSquares shade={shade} onPick={setShade} />,
   );
   // A drop-down that opens the pen sizes over the screen (TASK-0113, REF-0008 "The drop-down"); no page of its own.
   const widthRow = described('width', 'Line width', <DropDown name="Line width" value={lineWidth} choices={LINE_WIDTH_CHOICES} onChange={setLineWidth} />);
@@ -770,7 +570,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     ? guidesScreenState([{x: page.size.width * VP_FRACTION.x, y: page.size.height * VP_FRACTION.y}], pageRect(page.size), linesChoice, twoPoints, spokes, {bend, floorGrid: grid})
     : null;
   const fanShown = fanState ? fanRows(fanState, {isNote, noLayers, layerRow: fanLayerRow}) : [];
-  const layerValue = layerPick === 'new' ? (newName.trim() === '' ? 'New layer' : newName.trim()) : (layerTarget?.name ?? '');
   const onLayerPage = subPage === 'layer' && (mode === 'guides' || fanLayerRow);
   const onEdgesPage = mode === 'guides' && subPage === 'edges';
   const edgesValue = edgesValueText(stopAt);
@@ -779,25 +578,6 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     if (!busy) {
       setSubPage(next);
     }
-  };
-
-  /** How full the draw's one bar is: never less than it has been during this draw. */
-  const drawBar = () => {
-    if (drawRun.current.full) {
-      return progressBar(1);
-    }
-    if (step?.stage === 'template') {
-      drawRun.current.withTemplate = true;
-      // The step says how long it expects: 1 s in the native module, 26 s once the JavaScript decode has taken over.
-      drawRun.current.templateSeconds = step.expected ?? drawRun.current.templateSeconds;
-    }
-    // The page read when the screen opens has its own bar, and the draw after it starts on an empty one (TASK-0116).
-    const part = phase === 'read' ? 'read' : 'draw';
-    const share = step
-      ? drawShare(step.stage, step.fraction, (Date.now() - step.since) / 1000, step.expected ?? 1, drawRun.current.withTemplate, oldGuides !== 'keep', drawRun.current.templateSeconds, part)
-      : 0;
-    drawRun.current.peak = Math.max(drawRun.current.peak, share);
-    return progressBar(drawRun.current.peak);
   };
 
   const title = onLayerPage ? 'Layer' : mode === 'guides' ? (onEdgesPage ? 'Panel Edges' : 'Perspective Guides') : 'One-Point Perspective';
@@ -822,16 +602,18 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
         : 'Reading the current page…';
   /** The "?" of the band: on the main page only, and not while a draw runs. */
   const openHelp = !onSubPage && !busy ? () => setSubPage('help') : undefined;
+  /** A page behind a row has a band of one line; the main page keeps the usual two (TASK-0161). */
+  const bandLines = onSubPage ? 1 : undefined;
   /**
    * The band under the title bar: while the page is read for the panel or a draw runs, the step and the one bar; otherwise
    * what went wrong, or else what was found (TASK-0116, TASK-0131).
    */
   const statusBand =
     phase !== null ? (
-      <StatusBand text={step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP} squares={drawBar()} onHelp={openHelp} />
+      <StatusBand text={step ? step.label : phase === 'draw' ? message : FINDING_PANEL_STEP} squares={drawBar()} onHelp={openHelp} lines={bandLines} />
     ) : (
       // Under a warning stands only an answer or a read that went wrong: what was found is a hint, and gives way to it.
-      <StatusBand text={message !== '' ? message : warning ? planNotice : foundText} warning={warning} onHelp={openHelp} />
+      <StatusBand text={message !== '' ? message : warning ? planNotice : foundText} warning={warning} onHelp={openHelp} lines={bandLines} />
     );
 
   // Nothing of the screen changes for it, so a page read that runs goes on and ‹ comes back to every choice.
@@ -861,35 +643,19 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
             ))}
           </ListWindow>
         ) : onLayerPage ? (
-          <ListWindow>
-            {layersTopFirst(layers ?? []).map(l => (
-              <SettingRow
-                key={l.layerId}
-                name={l.name}
-                onPress={() => {
-                  setLayerPick(l.layerId);
-                  setSubPage('main');
-                }}>
-                {layerPick === l.layerId && <Tick />}
-              </SettingRow>
-            ))}
-            <SettingRow name="+ New layer" disabled={!canMakeLayer(layers ?? [])} onPress={() => setLayerPick('new')}>
-              {layerPick === 'new' && <Tick />}
-            </SettingRow>
-            {!canMakeLayer(layers ?? []) && <Text style={styles.found}>{PAGE_FULL_MESSAGE}</Text>}
-            {layerPick === 'new' && (
-              <View style={styles.nameBox}>
-                <TextInput
-                  style={styles.nameInput}
-                  value={newName}
-                  onChangeText={setNewName}
-                  placeholder="Layer name"
-                  placeholderTextColor="#777777"
-                  autoCorrect={false}
-                />
-              </View>
-            )}
-          </ListWindow>
+          <LayerList
+            layers={layers ?? []}
+            pick={layerPick}
+            newName={newName}
+            onName={setNewName}
+            onPick={picked => {
+              setLayerPick(picked);
+              // A layer the page has is picked and the page closes; a new one first needs its name.
+              if (picked !== 'new') {
+                setSubPage('main');
+              }
+            }}
+          />
         ) : mode === 'guides' ? (
           <>
             <ListWindow>
@@ -942,10 +708,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
                 described(
                   'layer',
                   'Layer',
-                  <View style={styles.valueRow}>
-                    <Text style={styles.value}>{layerValue}</Text>
-                    <Text style={styles.chevron}>›</Text>
-                  </View>,
+                  <LayerValue value={layerValue} />,
                   () => openPage('layer'),
                 )}
               {layerVerdict.message && (input || (page && (isNote || recognition))) && <Text style={styles.found}>{layerVerdict.message}</Text>}
@@ -969,10 +732,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
                 described(
                   'layer',
                   'Layer',
-                  <View style={styles.valueRow}>
-                    <Text style={styles.value}>{layerValue}</Text>
-                    <Text style={styles.chevron}>›</Text>
-                  </View>,
+                  <LayerValue value={layerValue} />,
                   () => openPage('layer'),
                 )}
               {(noLayers || recognition) && <Text style={styles.found}>{layerVerdict.message}</Text>}
@@ -983,48 +743,5 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     </View>
   );
 }
-
-/** The width of the button column at the right of every row, so every description wraps at the same place (TASK-0049). */
-const CONTROL_WIDTH = 260;
-
-const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: WHITE},
-  found: {fontSize: SENTENCE_SIZE, color: BLACK, marginHorizontal: MARGIN, marginTop: 16},
-  setting: {marginHorizontal: MARGIN, paddingVertical: 16, borderBottomWidth: LINE, borderBottomColor: BLACK, flexDirection: 'row', alignItems: 'flex-start'},
-  pickLine: {borderStyle: 'dotted'},
-  settingText: {flex: 1, marginRight: 24, minHeight: 44, justifyContent: 'center'},
-  settingControl: {alignSelf: 'center', width: CONTROL_WIDTH, alignItems: 'flex-end'},
-  choiceGroup: {flexDirection: 'row', alignSelf: 'stretch', gap: 10},
-  spread: {flexDirection: 'row', alignSelf: 'stretch', alignItems: 'center', justifyContent: 'space-between'},
-  settingName: {fontSize: TEXT_SIZE, color: BLACK},
-  settingNameBold: {fontWeight: '600'},
-  settingDescription: {fontSize: SENTENCE_SIZE, lineHeight: 26, color: BLACK, marginTop: 6},
-  controls: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexShrink: 1, flexWrap: 'wrap', gap: 10},
-  value: {fontSize: TEXT_SIZE, color: BLACK, flexShrink: 1},
-  // A row that opens a page: its value and ›. A long value wraps or is cut beside ›, which keeps its place.
-  valueRow: {flexDirection: 'row', alignItems: 'center', gap: 14, maxWidth: '100%'},
-  // › is a mark that says the row opens a page, not text.
-  chevron: {fontSize: 40, color: BLACK, marginTop: -6},
-  stepButton: {width: 60, height: 52, borderWidth: LINE, borderColor: BLACK, alignItems: 'center', justifyContent: 'center'},
-  stepText: {fontSize: TEXT_SIZE, fontWeight: '700', color: BLACK},
-  countText: {minWidth: 56, textAlign: 'center', fontSize: TEXT_SIZE, fontWeight: '700', color: BLACK},
-  swatchFrame: {padding: 4, borderWidth: FRAME, borderColor: WHITE},
-  swatchFrameOn: {borderColor: BLACK},
-  swatch: {width: 44, height: 44, borderWidth: LINE, borderColor: BLACK},
-  // The ON/OFF switch is as it was (FEAT-0021, "Not changed"), its outline and words included.
-  track: {width: 76, height: 40, borderRadius: 20, borderWidth: 3, borderColor: BLACK, justifyContent: 'center'},
-  trackOn: {backgroundColor: BLACK},
-  knob: {width: 26, height: 26, borderRadius: 13},
-  knobOn: {backgroundColor: WHITE, alignSelf: 'flex-end', marginRight: 6},
-  knobOff: {backgroundColor: BLACK, alignSelf: 'flex-start', marginLeft: 6},
-  toggleText: {fontSize: 20, color: BLACK},
-  nameBox: {marginHorizontal: MARGIN, marginTop: 16},
-  nameInput: {borderWidth: LINE, borderColor: BLACK, paddingVertical: 10, paddingHorizontal: 14, fontSize: TEXT_SIZE, color: BLACK},
-  choice: {flex: 1, minHeight: 52, borderWidth: LINE, borderColor: BLACK, paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
-  choiceOn: {backgroundColor: BLACK},
-  choiceText: {fontSize: TEXT_SIZE, color: BLACK},
-  choiceOnText: {color: WHITE},
-  disabled: {opacity: OFF_OPACITY},
-});
 
 export default PerspectiveScreen;

@@ -36,7 +36,7 @@ describe('the "?" of the status band', () => {
     expect([area.marginTop, area.marginBottom, area.marginRight]).toEqual([-b.paddingVertical, -b.paddingVertical, -b.paddingHorizontal]);
     expect((area.paddingLeft as number) + 28 + (area.paddingRight as number)).toBeGreaterThanOrEqual(57);
     expect(area.paddingRight).toBe(30);
-    expect([b.minHeight, b.flexDirection, b.alignItems]).toEqual([47, 'row', 'stretch']);
+    expect([b.minHeight, b.flexDirection, b.alignItems]).toEqual([73, 'row', 'stretch']);
     // The ring's middle is level with the middle of the first line.
     expect((area.paddingTop as number) + 14).toBe((b.paddingVertical as number) + 13);
     // A long message wraps beside it.

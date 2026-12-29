@@ -249,6 +249,55 @@ function vanishingPoint(group: RawLine[]): Point | null {
 }
 
 /**
+ * The corners of a face, each where its two lines meet when made longer. Null when two sides that join run together, or
+ * nearly so, so they meet nowhere that can be relied on.
+ */
+function cornersOf(f: Face): Point[] | null {
+  const corners = f.edges.map((e, i) => crossing(f.edges[(i + 3) % 4], e));
+  return corners.every(c => c !== null) ? (corners as Point[]) : null;
+}
+
+/** A stored polygon with four corners as a face, or null; its first corner may be given again at the end. */
+function polygonFace(points: Point[]): Face | null {
+  const last = points[points.length - 1];
+  const corners = points.length === 5 && Math.hypot(last.x - points[0].x, last.y - points[0].y) < 1 ? points.slice(0, 4) : points;
+  return corners.length === 4 ? {edges: corners.map((a, i) => ({a, b: corners[(i + 1) % 4]})), corners} : null;
+}
+
+/**
+ * The corners of each drawn shape an oval goes in (TASK-0171): four straight lines joined into one shape, or a stored
+ * polygon with four corners. The plugin's own guides are never one. A level rectangle that shares no line with another
+ * shape is taken for the panel's border when there are tiles or sides of a box beside it, and is left out then.
+ */
+export function drawnShapes(shapes: MarkShape[]): Point[][] {
+  const lines: RawLine[] = [];
+  const polygons: Face[] = [];
+  for (const s of shapes) {
+    if (isPluginGuide(s) || !s.points) {
+      continue;
+    }
+    if (s.type === 'GEO_polygon') {
+      const face = polygonFace(s.points);
+      if (face) {
+        polygons.push(face);
+      }
+    } else if (s.type === 'straightLine' && s.points.length === 2) {
+      const [a, b] = s.points;
+      if (Math.hypot(b.x - a.x, b.y - a.y) >= 1) {
+        lines.push({a, b});
+      }
+    }
+  }
+  const faces = [...findFaces(lines), ...polygons];
+  const uses = new Map<RawLine, number>();
+  for (const e of faces.flatMap(f => f.edges)) {
+    uses.set(e, (uses.get(e) ?? 0) + 1);
+  }
+  const others = faces.filter(f => !(isLevelRect(f) && f.edges.every(e => uses.get(e) === 1)));
+  return (others.length > 0 ? others : faces).map(cornersOf).filter((c): c is Point[] => c !== null);
+}
+
+/**
  * Takes every face out of the lines. A level rectangle that shares no line with another face is a panel (its bounding box).
  * Every other face belongs to a box: faces that share a line form one box, and the opposite sides of each face share a direction.
  * Each direction with edges that are not parallel gives one vanishing point.

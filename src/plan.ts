@@ -2,10 +2,12 @@
  * Small pure decisions the plugin screen and the device layer share. Nothing here imports sn-plugin-lib.
  */
 import {isPluginGuide, type MarkShape, type MarksResult} from './marks';
-import {cutPolyline, cutSegment, pointInRegion, type CellGrid} from './pixels';
+import type {Oval} from './ovals';
+import {cutPolyline, cutSegment, polylineLength, pointInRegion, type CellGrid} from './pixels';
 import {
   addCurvedLines,
   addGuideLines,
+  clipCurve,
   curvedGuides,
   floorGridApplies,
   guideLines,
@@ -437,11 +439,20 @@ export function elementsInsideRects(
 }
 
 /**
+ * True for the `userData` of a perspective guide with its tag. An oval has the tag too and is not one (TASK-0171): a draw
+ * of new guides, or of the fan, leaves it, and no message counts it.
+ */
+export const isPerspectiveGuide = (userData: unknown): boolean => {
+  const tag = readTag(userData);
+  return tag !== null && tag.part !== 'oval';
+};
+
+/**
  * What to delete before drawing again: the `numInPage` of each of the plugin's own guides on the layer lying inside the
  * rects. A line or pen stroke is the plugin's own when its userData holds a `pg1` tag (any pen), or when it is a straight
  * line with no tag in the guide pen (`isPluginGuide`), as every guide drawn before the tag was. An untagged pen stroke
  * is never the plugin's own. A line with another plugin's tag, such as
- * `fg1|…`, stays whatever its pen. A stroke or line of the user's on the same layer, outside the guide pen or outside the
+ * `fg1|…`, stays whatever its pen, and so does an oval of this plugin. A stroke or line of the user's on the same layer, outside the guide pen or outside the
  * rects, stays.
  */
 export function guideElementsToRemove(
@@ -452,8 +463,9 @@ export function guideElementsToRemove(
   region?: CellGrid | null,
 ): number[] {
   const guides = elements.filter(el => {
-    if (readTag(el?.userData)) {
-      return true;
+    const tag = readTag(el?.userData);
+    if (tag) {
+      return tag.part !== 'oval';
     }
     if (isOtherPluginTag(el?.userData)) {
       return false;
@@ -569,9 +581,6 @@ export function oldGuidesLasso(elements: LayerElement[], nums: number[], page: S
 /** A rectangle that holds every line of a layer, wherever it lies: a draw on the whole layer needs no page size for it. */
 export const WHOLE_LAYER: Rect = {left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity};
 
-/** True for the `userData` of a perspective guide with its tag; the layers that hold one have the strokes beside it read. */
-export const isPerspectiveGuide = (userData: unknown): boolean => readTag(userData) !== null;
-
 /** The warning on the screens before a draw that has to take old guides out through the note's file (TASK-0156). */
 export const UNDO_WARNING = 'Undo will not bring the old guides back. To keep them, set "Old guides" to Keep.';
 
@@ -604,7 +613,7 @@ export function lassoVerdict(held: LayerElement[], layerId: number, lasso: OldGu
   }
   const own = held.filter(el => {
     const tag = readTag(el?.userData);
-    return tag !== null && lasso.ids.includes(tag.drawingId) && (el.layerNum === undefined || el.layerNum === layerId);
+    return tag !== null && tag.part !== 'oval' && lasso.ids.includes(tag.drawingId) && (el.layerNum === undefined || el.layerNum === layerId);
   });
   return own.length === held.length && held.length === lasso.count ? 'works' : 'refused';
 }
@@ -1045,6 +1054,28 @@ export function cutCurvedLines(lines: CurvedLines, region: CellGrid, blocked: Ui
     }
   });
   return {horizons: cutCurves(lines.horizons, region, blocked), others, parts};
+}
+
+/**
+ * The pieces of a closed line that `cut` keeps. A plain cut would break a piece in two where the line's points start, so the
+ * line is cut going round twice: every piece then comes whole at least once, and the broken ends of the trace are left out.
+ */
+function cutLoop(loop: Point[], cut: (line: Point[]) => Point[][]): Point[][] {
+  const trace = [...loop, ...loop.slice(1)];
+  const start = {x: Math.round(loop[0].x), y: Math.round(loop[0].y)};
+  const atStart = (p: Point) => Math.round(p.x) === start.x && Math.round(p.y) === start.y;
+  const pieces = cut(trace);
+  if (pieces.length === 1 && atStart(pieces[0][0]) && atStart(pieces[0][pieces[0].length - 1]) && polylineLength(pieces[0]) > 1.5 * polylineLength(loop)) {
+    return cut(loop);
+  }
+  const whole = pieces.filter((p, i) => !(i === 0 && atStart(p[0])) && !(i === pieces.length - 1 && atStart(p[p.length - 1])));
+  return [...new Map(whole.map(p => [JSON.stringify(p.map(q => [Math.round(q.x), Math.round(q.y)])), p])).values()];
+}
+
+/** One oval and its centre lines as they go on the page: cut to each of `rects`, or to a panel's cells, in whole pixels. */
+export function cutOval(oval: Pick<Oval, 'points' | 'centreLines'>, rects: Rect[], region: CellGrid | null = null): Point[][] {
+  const cuts = region ? [(line: Point[]) => cutPolyline(line, region, null)] : rects.map(rect => (line: Point[]) => clipCurve(line, rect));
+  return cuts.flatMap(cut => [...cutLoop(oval.points, cut), ...oval.centreLines.flatMap(cut)]).map(l => l.map(q => ({x: Math.round(q.x), y: Math.round(q.y)})));
 }
 
 // ---- The panel and the guides, found when the guides screen opens (TASK-0116) ----------------------------------------

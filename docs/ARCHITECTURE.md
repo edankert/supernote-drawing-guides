@@ -12,11 +12,12 @@ tags: [architecture]
 
 Drawing Guides is a Supernote plugin that draws perspective guides and composition guides. A plugin is a React Native app that PluginHost, a Supernote system app, runs inside the NOTE and DOC apps. The plugin talks to the device through `sn-plugin-lib`. It has no server and no internet access; everything happens on the tablet.
 
-## The four buttons
-`index.js` registers them, and `src/buttons.ts` holds their ids. `App.tsx` holds the only button listener and only picks the screen: `src/PerspectiveScreen.tsx` for the two perspective buttons, `src/composition/CompositionScreen.tsx` for the two composition buttons. Each press reaches the screen as the button's number and a counter, so a second press of the same button opens the page afresh. The device remembers a button by its id, so the ids never change.
+## The five buttons
+`index.js` registers them, and `src/buttons.ts` holds their ids. `App.tsx` holds the only button listener and only picks the screen: `src/PerspectiveScreen.tsx` for the two perspective buttons, `src/composition/CompositionScreen.tsx` for the two composition buttons, `src/OvalScreen.tsx` for "Oval". Each press reaches the screen as the button's number and a counter, so a second press of the same button opens the page afresh. The device remembers a button by its id, so the ids never change.
 - **"Perspective"**, in the lasso menu of notes and documents. It shows when the selection holds straight lines, with or without handwriting. It opens the guides screen.
 - **"Perspective"**, in the toolbar of notes and documents. It opens a smaller screen that draws one fan of lines from a point a little above the middle of the page.
 - **"Composition"**, in the lasso menu (id 410) and in the toolbar (id 110), in notes only. Both open a picture of the page where panels are picked and given composition guides; the lasso button also picks the panel under the lasso.
+- **"Oval"**, in the lasso menu of notes and documents (id 420). It draws circles in perspective, and nothing else does.
 
 ## What happens when the user draws guides
 1. **Read the selection.** `readLassoShapes` in `src/supernote.ts` asks the device for the straight lines inside the lasso.
@@ -26,10 +27,15 @@ Drawing Guides is a Supernote plugin that draws perspective guides and compositi
 5. **Make the lines.** `guideLines` (straight) or `curvedGuides` (curved) in `src/guides.ts` make the guides for the rectangle of the panel. They use the fans in `src/perspective.ts` and the floor grid in `src/grid.ts`. `paintGuides` and `paintCurves` give each line its colour and width, and `cutGuides` and `cutCurves` in `src/plan.ts` cut the lines at the panel's edges.
 6. **Draw them.** `drawSegments` in `src/supernote.ts` saves the note, removes the plugin's old guides in the panel when "Old guides" is Replace, makes the layer when it is new, makes one element per line and puts them all on the page as one sticker. When the Supernote refuses or drops the sticker, the same elements go in through the note's file and the note reloads. In a standard note each element is a pen stroke (`src/penStrokes.ts`), which the Supernote writes in about a quarter of the time of a straight line element; in a PDF and a real-time recognition note it is a straight line element. A curve is one element with many points.
 
+## What happens when the user draws ovals
+`readOvalSources` in `src/supernote.ts` reads the lasso. When it holds shapes of four joined straight lines (`drawnShapes` in `src/marks.ts`), each gets an oval (`src/ovals.ts`) and the page is not read. When it holds none but has pen strokes or a stored circle, the plugin's guides on the page are read, the vanishing points are found from them (`src/vanishingPoints.ts`) and the rough oval is put right (`src/roughOval.ts`). The ovals carry the tag `pg1|…|oval`; "Old guides: Replace" leaves them.
+
 ## Source files
-- `index.js`: plugin entry; registers the view and the four buttons.
+- `index.js`: plugin entry; registers the view and the five buttons.
 - `App.tsx`: the only button listener; picks the screen for the button pressed.
 - `src/PerspectiveScreen.tsx`: the perspective guides screen and the fan screen.
+- `src/OvalScreen.tsx`: the oval screen.
+- `src/screenState.ts`: what those screens do alike: a fresh opening for each press, the layers, the squares, the end of a draw and the line colour and width. `src/FormRows.tsx` holds the rows they share.
 - `src/composition/`: the composition guides. `CompositionScreen.tsx` is the main page, `GuidePage.tsx` the guide page, `Preview.tsx` the lines over a picture, `guides.ts` the lines of each guide, `plan.ts` the choices, texts and rules, `supernote.ts` its calls to `sn-plugin-lib`.
 - `src/Look.tsx`: the look of Supernote's own Sticker plugin that every screen uses: the title bar, the status band under it, the ticks and tick boxes, and the sizes and colours. It imports nothing of this plugin, so the other plugins copy it unchanged.
 - `src/PanelPicker.tsx`: the picture of the page and its rows, used by the composition screens.

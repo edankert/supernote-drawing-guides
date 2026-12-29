@@ -6,11 +6,12 @@
  * @format
  */
 
-import {PERSPECTIVE_BUTTON_NAME} from './buttons';
+import {OVAL_BUTTON_NAME, PERSPECTIVE_BUTTON_NAME} from './buttons';
 import {spiralLines, largestOnCross, SPIRAL_DEFAULT} from './composition/guides';
 import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW, selectionText} from './composition/plan';
 import {curvedGuides, guideLines} from './guides';
 import type {HelpLine, HelpPicture, HelpPoint, HelpTopic} from './HelpPage';
+import {ovalIn} from './ovals';
 import {GUIDES_LAYER_NAME, LINES_CHOICES, OLD_GUIDES_CHOICES, TWO_POINTS_CHOICES} from './plan';
 
 export const PERSPECTIVE_HELP_TITLE = 'Perspective Help';
@@ -92,6 +93,53 @@ const [, FOUR_POINT] = TWO_POINTS_CHOICES;
 
 const [REPLACE] = OLD_GUIDES_CHOICES;
 
+// ---- Ovals -------------------------------------------------------------------------------------------------------------
+
+/** The most pieces of an oval in a picture: the help page keeps the number of views it draws modest. */
+const OVAL_PIECES = 16;
+/** The four lines of a square tile seen in one-point perspective: the slanted sides meet at (150, 10). */
+const TILE = [at(110, 70), at(190, 70), at(260, 175), at(40, 175)];
+const TILE_LINES: MarkedLine[] = TILE.map((p, i) => mark(p.x, p.y, TILE[(i + 1) % 4].x, TILE[(i + 1) % 4].y));
+/** The oval of the tile with its two centre lines, as the draw works them out. */
+const tileOval = ovalIn(TILE)!;
+const OVAL_ON_TILE = [...curves([tileOval.points], OVAL_PIECES), ...tileOval.centreLines.map(([a, b]) => guide(a, b))];
+
+/** Guides of one point, the floor square an oval lies in, and a hand's rough try at that oval. */
+const OVAL_POINT = at(150, 40);
+const OVAL_GUIDES = fan(OVAL_POINT, PANEL, 6);
+const floorOval = ovalIn([at(108, 120), at(192, 120), at(215, 170), at(85, 170)])!;
+const ROUGH_LINES: MarkedLine[] = curves(
+  [floorOval.points.map((p, i) => {
+    const wobble = 1.1 + 0.13 * Math.sin((3 * 2 * Math.PI * i) / (floorOval.points.length - 1) + 1);
+    return at(floorOval.centre.x + 4 + wobble * (p.x - floorOval.centre.x), floorOval.centre.y - 2 + wobble * (p.y - floorOval.centre.y));
+  })],
+  OVAL_PIECES,
+).map(l => ({...l, tone: 'ink'}));
+
+const SQUARE_OVAL_TOPIC: HelpTopic = {
+  name: 'An oval in a drawn square',
+  figures: [{picture: picture(300, 200, [...OVAL_ON_TILE, ...TILE_LINES]), text: 'The square you draw, and the oval the plugin adds.'}],
+  steps: [
+    'Draw a square as it looks in perspective, from four straight lines joined into one shape.',
+    'The four lines must stand for a square. A longer tile gives a stretched circle.',
+    `Select the shape with the lasso, and tap "${OVAL_BUTTON_NAME}" in the lasso menu.`,
+    `Tap "${DRAW_BUTTON_LABEL}". Each shape gets an oval and two centre lines. Your lines stay.`,
+    'Beside tiles or a box, a level rectangle is the panel border and gets no oval.',
+  ],
+};
+
+const ROUGH_OVAL_TOPIC: HelpTopic = {
+  name: 'An oval from a rough one',
+  figures: [{picture: picture(300, 200, [...OVAL_GUIDES, ...curves([floorOval.points], OVAL_PIECES), ...ROUGH_LINES]), text: 'Your rough oval in black, and the corrected oval in grey.'}],
+  steps: [
+    'Draw the guides first. A rough oval can only be put right on a page with straight guides.',
+    'Draw one rough oval as a freehand pen stroke. Put all of it inside the lasso.',
+    `Tap "${OVAL_BUTTON_NAME}" in the lasso menu. "Oval Guides" shows the corrected oval.`,
+    `Check "Lies on", then tap "${DRAW_BUTTON_LABEL}". Your rough oval stays.`,
+    "To remove an oval, tap the Supernote's undo right after the draw, or use the eraser.",
+  ],
+};
+
 export const PERSPECTIVE_HELP: HelpTopic[] = [
   {
     name: 'Draw guides from a cross',
@@ -151,6 +199,8 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
       'With nothing ticked, the guides cover the whole page.',
     ],
   },
+  SQUARE_OVAL_TOPIC,
+  ROUGH_OVAL_TOPIC,
   {
     name: 'Change or remove guides',
     steps: [
@@ -162,6 +212,9 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
     ],
   },
 ];
+
+/** The help of the oval screen: the same topics, with the two about ovals at the top. */
+export const OVAL_HELP: HelpTopic[] = [ROUGH_OVAL_TOPIC, SQUARE_OVAL_TOPIC, ...PERSPECTIVE_HELP.filter(t => t !== ROUGH_OVAL_TOPIC && t !== SQUARE_OVAL_TOPIC)];
 
 // ---- Composition guides -------------------------------------------------------------------------------------------------
 

@@ -6,7 +6,7 @@ In a note, each kind of guides goes on the "Guides" layer unless you pick anothe
 
 The latest release is 2.0.0. Up to version 1.2.0 the plugin was called Perspective Guides, and it drew perspective guides only.
 
-## The four buttons
+## The five buttons
 
 | Button | Where | What it opens |
 |---|---|---|
@@ -14,6 +14,7 @@ The latest release is 2.0.0. Up to version 1.2.0 the plugin was called Perspecti
 | Perspective | toolbar, notes and documents | a quick one-point fan, with no marks needed |
 | Composition | toolbar, notes only | a picture of the page, to pick panels on |
 | Composition | lasso menu, notes only | the same picture, with the panel you lassoed in already picked |
+| Oval | lasso menu, notes and documents | ovals: circles in perspective, in shapes you drew or from a rough oval |
 
 On each of these screens a "?" under "Draw" (or "Draw Fan") opens a page with the steps.
 
@@ -39,11 +40,11 @@ You mark where the vanishing points are, select the marks with the lasso, and ta
 
 In a note, the Supernote's undo takes the whole drawing away at once, and your own strokes from before the draw can still be undone. The plugin puts the guides on the page as one sticker, and the Supernote counts that as one step. Opening another layer is a step too. So when you draw on "Main Layer" and the guides go on "Guides", the first tap on undo changes nothing you can see, and the next one takes the guides away. The layer "Guides" is then the open one: tap undo once more, or pick your own layer in the Layers panel. With "Old guides: Replace", the plugin takes the old perspective guides away with the lasso, so the undo after the one that takes the new guides away brings the old ones back. It does this only when the lasso around the old guides holds nothing but the plugin's own guides. If it also holds a stroke of yours or a composition guide, or an old guide was drawn by version 1.2.0 or earlier (those have no tag), the old guides go through the note's file, which empties the undo list, so undo will not take this drawing away. When the plugin can tell this before the draw, a warning stands under the title bar: a black triangle with "!" and "Undo will not bring the old guides back." The toolbar screen that draws a fan has no such warning. In a real-time recognition note there are no layers, so there is no step for a layer: undo takes the guides away. A draw in a document cannot be undone this way. If the Supernote refuses a step of the sticker, or drops the sticker (no selection appears after two tries), the plugin draws the old way, through the note's file. The guides still reach the page and the screen closes, but undo will not take this drawing away.
 
-Drawing again with the same marks replaces the old perspective guides in that area, unless "Old guides" is set to Keep (see below). Your own lines stay where they are.
+Drawing again with the same marks replaces the old perspective guides in that area (ovals stay), unless "Old guides" is set to Keep (see below). Your own lines stay where they are.
 
 #### Marks the plugin understands
 
-Every mark is made of straight lines, because straight lines are the only shapes a Supernote draws.
+The marks for vanishing points and frames are made of straight lines, the only shapes a Supernote draws for you. A rough oval is not a mark for guides: it is a freehand pen stroke for the "Oval" button (see "Ovals" below).
 
 - **A cross (X).** Two short lines that cross each other. The vanishing point is where they cross. Each line may be about 250 pixels long at most (the page is 1920 × 2560 pixels). When one cross is your only mark, its flatter bar sets how far the horizon tilts, to the whole degree the Supernote shows while you draw that line; an X, with both bars at about 45 degrees, keeps a level horizon. The tilt applies to straight guides and to curved guides from that one point (fish-eye): the whole fish-eye picture turns about the cross. The vertical lines stand at right angles to the tilted horizon, and the screen names the tilt before you draw, for example "Tilted horizon: 12 degrees."
 - **A box in perspective.** Draw a box from straight lines, with the sides that run away from you leaning together. The plugin finds the vanishing points where those sides would meet: one, two or three, depending on the box.
@@ -71,7 +72,7 @@ The screen opens when you tap "Perspective" in the lasso menu. At the top it say
 
 *The guides screen in a real-time recognition note, after two crosses. In a standard note there are three more rows: "Old guides", "Panel edges" and "Layer".*
 
-- **Old guides.** Shown in notes, as the first row. Replace removes the old perspective guides in the same area on the layer first; composition guides stay. Keep adds the new guides to them, to combine guides from several sets of marks in one panel. A later draw with Replace removes all of them at once, because the plugin cannot tell one set of its guides from another; put a set you want to redraw alone on its own layer. Drawing the same marks twice with Keep draws every line twice. After a draw with Keep the screen closes, as after any draw whose guides reached the page. It starts on Replace, and a choice of Keep stays until the Supernote restarts the plugin. In a document (a PDF) and in a real-time recognition note there is no Old guides row, because nothing is removed there.
+- **Old guides.** Shown in notes, as the first row. Replace removes the old perspective guides in the same area on the layer first; composition guides and ovals stay. Keep adds the new guides to them, to combine guides from several sets of marks in one panel. A later draw with Replace removes all of them at once, because the plugin cannot tell one set of its guides from another; put a set you want to redraw alone on its own layer. Drawing the same marks twice with Keep draws every line twice. After a draw with Keep the screen closes, as after any draw whose guides reached the page. It starts on Replace, and a choice of Keep stays until the Supernote restarts the plugin. In a document (a PDF) and in a real-time recognition note there is no Old guides row, because nothing is removed there.
 - **Number of lines.** Sets how many guide lines fan out from each vanishing point. A point on the horizon gets about a third more lines than this number when it is inside the panel, and fewer when it is outside, closer together near the horizon. More lines make a denser grid. The upright lines use this number. Use the − and + buttons; the number goes from 4 to 96 in steps of 4. It starts at 24, and your last number is remembered until the Supernote restarts the plugin.
 - **Line colour.** The colour of the guide lines: black, dark grey or light grey. It starts on dark grey, and your last colour is remembered until the Supernote restarts the plugin. Light grey is the easiest to draw over. A line of yours drawn with the thinnest pen in black or grey is still taken for an old guide, so draw your marks with another pen.
 - **Line width.** How wide the guides are drawn, chosen from a list that opens on the row when you tap its box; it lists the Supernote's pen sizes: 0.05, 0.075, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.5 and 2.0. It starts on 0.05, the thinnest, and keeps your last choice until the Supernote restarts the plugin. 0.05 and 0.075 are thinner than the Supernote's own pens. New guides carry the hidden tag, so they are recognised at every width.
@@ -96,6 +97,49 @@ The screen opens when you tap "Perspective" in the lasso menu. At the top it say
 The Layers panel of the Supernote shows the "Guides" layer. Hide it to see your drawing without the guides.
 
 ![The Supernote Layers panel listing the layers Guides, Main Layer and Background Layer](docs/images/layers-panel.png)
+
+### Ovals: a circle in perspective
+
+A wheel, a cup rim or a round window is a circle on the floor or on a wall. In perspective it looks like an oval. The lasso button "Oval" draws that oval in two ways: inside a shape you draw, or from a rough oval you draw. It does not draw perspective guides, and "Perspective" does not draw ovals. The oval goes on the guides layer in a note, and you draw over it. Ovals come with version 2.1.0, which is not released yet.
+
+What you lasso decides which way is used:
+
+- A shape of four joined straight lines: each shape gets an oval. No vanishing points are needed.
+- No such shape, but a pen stroke: the plugin takes it for a rough oval.
+- Neither: the screen says what to lasso, and "Draw" is grey.
+
+#### An oval in a drawn square
+
+1. Draw a square as it looks in perspective, from four straight lines joined into one shape. It can be a floor tile or a side of a box.
+2. Select the shape with the lasso, and tap "Oval" in the lasso menu.
+3. Check the preview, then tap "Draw".
+
+Each shape gets one oval that touches its four sides, and two centre lines through the middle of the circle. A floor tile gets one oval. A box as you see it gets up to three, and a box drawn with its hidden lines gets up to six. A level rectangle beside tiles or box sides is taken for the panel's border and gets no oval. With only level rectangles lassoed, each gets an oval. The ovals stop at the edge of the page, not at a panel.
+
+The plugin cannot know whether your four lines stand for a real square. A longer tile gives a stretched circle.
+
+#### An oval from a rough one
+
+1. Draw straight guides on the page first. The plugin finds the vanishing points from them.
+2. Draw one rough oval where the circle belongs, as a freehand pen stroke.
+3. Select the oval with the lasso. The lasso takes a pen stroke only when all of it lies inside. A straight line caught beside it does no harm.
+4. Tap "Oval" in the lasso menu.
+5. Check the preview, change a row if you like, then tap "Draw".
+
+The plugin puts your oval right: the place and size stay about as you drew them, and the outline and tilt are corrected. "Draw" adds the corrected oval. It stops at the edge of the page, not at a panel. Your rough oval stays, so erase it yourself if you do not want it.
+
+This needs guides with one or two vanishing points on the horizon, and at most one above or below. Curved guides cannot be used. When the strokes are not oval enough, or the oval reaches the horizon or another line where a side disappears, the screen says so.
+
+#### The oval screen
+
+The screen is titled "Oval Guides". The preview shows what you drew in grey and the ovals "Draw" adds in black. For a rough oval it also shows the guides near it. "Cancel" closes the screen without drawing. The "?" opens the help page with the oval steps at the top.
+
+- **Lies on.** Shown for a rough oval. The side the circle lies on: "Floor" or "Wall" with one vanishing point on the horizon, "Floor", "Wall to the left" or "Wall to the right" with two. "Floor" reads "Ceiling" when your oval is above the horizon. Only sides that can hold your oval are listed, and it starts on the side that fits best.
+- **Centre lines.** Two lines through the middle of the circle, for spokes or clock hands. It starts ON.
+- **Line colour** and **Line width.** The same choices as on the guides screen, and both screens remember the same choice.
+- **Layer.** Shown in notes, as on the guides screen.
+
+The oval screen has no "Old guides" row, so it removes nothing. "Old guides" on "Replace" leaves ovals where they are too. To take an oval away, tap the Supernote's undo right after the draw, or use the eraser on the guides layer.
 
 ### The "Perspective" button in the toolbar
 
@@ -196,11 +240,13 @@ Where things are:
 
 - `src/perspective.ts` and `src/guides.ts`: the geometry, with no device calls. Unit-tested in `__tests__/`.
 - `src/marks.ts`: reads the lasso's shapes as vanishing points, frames and circles.
+- `src/ovals.ts`: the oval a circle makes inside a square seen in perspective. `src/roughOval.ts` puts a rough oval right, and `src/vanishingPoints.ts` finds the vanishing points again from the guides on the page.
+- `src/OvalScreen.tsx`: the oval screen, behind the "Oval" button. `src/FormRows.tsx` holds the rows and controls it shares with the guides screen, and `src/screenState.ts` how a screen opens, reads and closes.
 - `src/plan.ts`: the perspective screens' choices, texts and rules, also unit-tested.
 - `src/supernote.ts`: the perspective calls to `sn-plugin-lib`.
 - `src/penStrokes.ts`: makes a guide as a pen stroke and reads its points back, for both halves. `src/elementPoints.ts`: where a guide on the page lies, pen stroke or straight line.
 - `src/composition/`: the composition guides, their screens and their calls to `sn-plugin-lib`.
-- `App.tsx`: picks the screen for the button pressed. `index.js`: registers the four buttons.
+- `App.tsx`: picks the screen for the button pressed. `index.js`: registers the five buttons.
 - `PluginConfig.json`: the plugin's identity. Keep `pluginID` unchanged, or the device treats a rebuild as a different plugin.
 
 `sn-plugin-lib` is pinned to 0.2.5. Versions 0.1.65 and earlier use digitiser (EMR) coordinates instead of page pixels, and this code assumes pixels. The plugin asks the device for file read and write permission, to read the page and the lasso selection and to add and remove guides; it has no internet access (see `SECURITY.md`).

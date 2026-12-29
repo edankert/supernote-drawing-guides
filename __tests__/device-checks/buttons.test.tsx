@@ -1,8 +1,8 @@
 /**
- * The buttons the plugin registers when it starts: the four buttons keep their ids and places,
+ * The buttons the plugin registers when it starts: the four older buttons keep their ids and places,
  * because the Supernote remembers buttons by id, and each half has one name in both places (TASK-0150).
  */
-import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL} from '../../src/buttons';
+import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_OVAL, BUTTON_PICK_PANEL} from '../../src/buttons';
 import {sdk} from '../../test-support/sdk';
 
 beforeEach(() => sdk.reset());
@@ -29,9 +29,15 @@ function registeredButtons(): Map<number, Options & {type: number; in: string[]}
 }
 
 describe('the buttons the plugin registers', () => {
-  it('registers the two perspective buttons and then the two composition buttons', () => {
-    expect([...registeredButtons().keys()]).toEqual([BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, BUTTON_COMPOSITION]);
-    expect([BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, BUTTON_COMPOSITION]).toEqual([100, 400, 110, 410]);
+  it('registers the two perspective buttons, then the two composition buttons, then "Oval"', () => {
+    expect([...registeredButtons().keys()]).toEqual([BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, BUTTON_COMPOSITION, BUTTON_OVAL]);
+    expect([BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, BUTTON_COMPOSITION, BUTTON_OVAL]).toEqual([100, 400, 110, 410, 420]);
+  });
+
+  it('the oval lasso button is 420, in notes and documents, with its own icon', () => {
+    const lasso = registeredButtons().get(420)!;
+    expect(lasso).toMatchObject({type: 2, in: ['NOTE', 'DOC'], name: 'Oval', editDataTypes: [0, 5], showType: 1});
+    expect(lasso.icon.split('/').slice(-2).join('/')).toBe('assets/oval-icon.png');
   });
 
   it('the lasso button keeps id 400 and is named "Perspective"', () => {
@@ -60,6 +66,7 @@ describe('the buttons the plugin registers', () => {
       [BUTTON_GUIDES, 'assets/perspective-icon.png'],
       [BUTTON_PICK_PANEL, 'assets/composition-icon.png'],
       [BUTTON_COMPOSITION, 'assets/composition-icon.png'],
+      [BUTTON_OVAL, 'assets/oval-icon.png'],
     ]);
   });
 });

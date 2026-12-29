@@ -15,6 +15,7 @@
  *     have it, so that part prints a line and skips.
  *
  * src/PanelPicker.tsx and src/geometry.ts (TASK-0120) came in with the composition guides.
+ * src/HelpPage.tsx is shared with Comic Panels too; a figure may carry pictures since TASK-0170.
  *
  * DELIBERATE_DIFFERENCES holds the files of TASK-0131 until the sibling has taken them over. When a copy has to differ, name the file here with the reason, and write it in the note of
  * the feature that copied it (FEAT-0009 "Shared picking code" for the panel files, FEAT-0010 for the drop-down).
@@ -26,13 +27,14 @@ import {join} from 'path';
 /** Each copy by its path from the repo root, with the date it was last copied from a sibling repo (and found identical in the other one), or for the files of this look, the date they were changed here. */
 const COPIES: {path: string; copiedOn: string; sha256: string}[] = [
   {path: 'src/panels.ts', copiedOn: '2026-12-22', sha256: '1b854f2c9635901c7c35b45169de05218660911873f5c29ce87ac63aab02e09c'},
-  {path: 'src/pixels.ts', copiedOn: '2026-12-21', sha256: '0903876302d2855df02dc3052d18635c867650804182833ea7bd8eda79213f5c'},
+  {path: 'src/pixels.ts', copiedOn: '2026-12-29', sha256: '02ad831e693262f187f70a054ecaba6389f20413de11de670cd4b55237d4ff50'},
   {path: 'src/DropDown.tsx', copiedOn: '2026-12-23', sha256: 'bfd53c35332770d25b96b2a1edbc90dba303269b8d741fa3531ee8bda54d9cf5'},
-  {path: 'src/PanelPicker.tsx', copiedOn: '2026-12-28', sha256: '0827ebeadced5a532033c730d99e2a6a45759bf6f098551665502ba44af4c202'},
+  {path: 'src/PanelPicker.tsx', copiedOn: '2026-12-29', sha256: '712cbecc0dd19b5658b95f919230d92938237553f5db97ea5247379d6b1f95ff'},
   {path: 'src/geometry.ts', copiedOn: '2026-12-22', sha256: '0af5d79f4831abf03ba0bd9cbe7f656061cd20516e61513caa45959ec13caf0f'},
   {path: '__tests__/dropDown.test.tsx', copiedOn: '2026-12-23', sha256: 'ce727acbf6174dad193c1be90a44934e6dcd3e2ef84a49facbdee99f23abfb0a'},
-  {path: 'src/Look.tsx', copiedOn: '2026-12-28', sha256: '021bc0434cbc9d677c086580fee8a99f805c240037e73ba02bdc6a2cd3cba86e'},
-  {path: '__tests__/look.test.tsx', copiedOn: '2026-12-28', sha256: 'e9b9b896a6cf7063182cb95dde02b590fe125d98c334e14107c664cd217b5831'},
+  {path: 'src/Look.tsx', copiedOn: '2026-12-29', sha256: 'c05dad49e1c3b254ad5d63558ef0e6da9b8f881d423cae09761f9e26d0d357af'},
+  {path: '__tests__/look.test.tsx', copiedOn: '2026-12-29', sha256: 'ee3e38bf40a4511bd22253a8363ba2226fa550395e4aef36db347ceb8bd2a17f'},
+  {path: 'src/HelpPage.tsx', copiedOn: '2026-12-29', sha256: '6e2f663468cc0807f7594e0c58a3d37e7094e4b35fa0b79c6ae11800ffa0f614'},
 ];
 /** The files of Supernote's look (FEAT-0021, TASK-0131) were changed or written here first. */
 const TAKES_OVER = 'Changed here first for the look of Supernote\'s own plugin. FEAT-0012 of supernote-comic-panels takes this file over.';

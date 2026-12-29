@@ -49,14 +49,14 @@ counters:
   CHG:
     last_date: 0
   DES: 0
-  FEAT: 23
+  FEAT: 24
   ISS: 16
   PHASE: 0
   REQ: 0
   RISK: 11
   REL: 4
-  TASK: 159
-  TST: 23
+  TASK: 171
+  TST: 24
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
@@ -64,7 +64,7 @@ focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
   feature: ""
   task: ""
-  note: "Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
+  note: "Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). FEAT-0024 stays doing until its independent review. Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
   issue: ""
   release: ""
 
@@ -72,6 +72,14 @@ focus:
 items:
   # Pruned by retention policy (ADR-0018); the notes remain the archive.
   features:
+    FEAT-0024:
+      file: "docs/features/oval-guides/FEAT-0024-Circles-In-Perspective-As-Oval-Guides.md"
+      title: "A circle in perspective can be drawn as a guide, in a drawn square or from a rough oval"
+      status: doing
+      owner: "user:edwin"
+      tasks: ["TASK-0163", "TASK-0164", "TASK-0165", "TASK-0166", "TASK-0167", "TASK-0168", "TASK-0171"]
+      tests: ["TST-0024"]
+      risks: ["RISK-0003", "RISK-0005", "RISK-0008"]
     FEAT-0019:
       file: "docs/features/drawing-guides/FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin.md"
       title: "Perspective guides and composition guides are in one plugin, called Drawing Guides"
@@ -190,7 +198,7 @@ items:
       title: "Panel edges from several layers, with the template as one choice that can be left out"
       status: done
       owner: "user:edwin"
-      tasks: ["TASK-0074", "TASK-0075", "TASK-0076", "TASK-0077", "TASK-0118", "TASK-0119", "TASK-0140"]
+      tasks: ["TASK-0074", "TASK-0075", "TASK-0076", "TASK-0077", "TASK-0118", "TASK-0119", "TASK-0140", "TASK-0160", "TASK-0162"]
       risks: ["RISK-0008", "RISK-0010"]
     FEAT-0010:
       file: "docs/features/line-width/FEAT-0010-Line-Width.md"
@@ -229,7 +237,7 @@ items:
       title: "The screens look like Supernote's own plugin, with Cancel and Draw in the title bar"
       status: done
       owner: "user:edwin"
-      tasks: ["TASK-0131", "TASK-0132", "TASK-0133", "TASK-0142", "TASK-0155", "TASK-0156"]
+      tasks: ["TASK-0131", "TASK-0132", "TASK-0133", "TASK-0142", "TASK-0155", "TASK-0156", "TASK-0161", "TASK-0169", "TASK-0170"]
       tests: ["TST-0022"]
     FEAT-0022:
       file: "docs/features/help-page/FEAT-0022-A-Help-Page-Behind-A-Question-Mark.md"
@@ -244,10 +252,69 @@ items:
       status: backlog
       owner: "user:edwin"
   tasks:
+    TASK-0170:
+      file: docs/features/supernotes-look/plan/tasks/TASK-0170-A-Help-Figure-Can-Show-A-Picture.md
+      title: "A help figure can show a picture beside its lines and grey areas"
+      status: done
+      parent: FEAT-0021
+    TASK-0169:
+      file: docs/features/supernotes-look/plan/tasks/TASK-0169-The-Composition-Page-Scrolls-On-A-Smaller-Supernote.md
+      title: "The composition page scrolls on a smaller Supernote, and its picture stays large enough to tap"
+      status: done
+      parent: FEAT-0021
+    TASK-0163:
+      file: docs/features/oval-guides/plan/tasks/TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes.md
+      title: "The plugin can work out the oval inside a drawn square"
+      status: done
+      parent: FEAT-0024
+    TASK-0164:
+      file: docs/features/oval-guides/plan/tasks/TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square.md
+      title: "A row \"Ovals\" draws an oval in each drawn square"
+      status: done
+      parent: FEAT-0024
+      depends: [TASK-0163, TASK-0169]
+    TASK-0165:
+      file: docs/features/oval-guides/plan/tasks/TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides.md
+      title: "The plugin can read a rough oval, and find the vanishing points of the guides on the page"
+      status: done
+      parent: FEAT-0024
+      depends: [TASK-0163]
+    TASK-0166:
+      file: docs/features/oval-guides/plan/tasks/TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right.md
+      title: "A rough oval is put right on a screen of its own"
+      status: done
+      parent: FEAT-0024
+      depends: [TASK-0163, TASK-0164, TASK-0165, TASK-0169]
+    TASK-0167:
+      file: docs/features/oval-guides/plan/tasks/TASK-0167-The-Help-And-The-README-Explain-Ovals.md
+      title: "The help page and the README explain ovals"
+      status: done
+      parent: FEAT-0024
+      depends: [TASK-0164, TASK-0166]
+    TASK-0168:
+      file: docs/features/oval-guides/plan/tasks/TASK-0168-Try-The-Ovals-On-The-Tablet.md
+      title: "Edwin tries the ovals on the tablet"
+      status: done
+      parent: FEAT-0024
+      depends: [TASK-0171, TASK-0164, TASK-0166, TASK-0167]
+    TASK-0171:
+      file: docs/features/oval-guides/plan/tasks/TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own.md
+      title: "Ovals get a lasso button of their own, and Perspective draws only guides again"
+      status: done
+      parent: FEAT-0024
+      depends: [TASK-0164, TASK-0166, TASK-0167]
+    TASK-0162:
+      file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0162-The-Order-Of-The-List-Says-Which-Line-Is-On-Top.md
+      title: "After a lasso move, the guides still stop at the lines that show"
+      status: done
     TASK-0156:
       file: docs/features/supernotes-look/plan/tasks/TASK-0156-The-Screens-Warn-Before-A-Draw.md
       status: done
       parent: FEAT-0021
+    TASK-0161:
+      file: docs/features/supernotes-look/plan/tasks/TASK-0161-The-Band-Can-Keep-Room-For-Two-Lines.md
+      title: "The band has room for two lines"
+      status: done
     TASK-0154:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0154-Undo-Works-After-Replacing-Guides-At-The-Page-Edge.md
       status: done
@@ -296,18 +363,6 @@ items:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0144-Undo-Of-A-Drawing-Is-Told-And-Tested-In-Full.md
       status: done
       parent: FEAT-0015
-    TASK-0140:
-      file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked.md
-      status: done
-      parent: FEAT-0009
-    TASK-0141:
-      file: docs/features/guide-line-tags/plan/tasks/TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides.md
-      status: done
-      parent: FEAT-0012
-    TASK-0142:
-      file: docs/features/supernotes-look/plan/tasks/TASK-0142-No-Page-Opens-While-A-Draw-Runs.md
-      status: done
-      parent: FEAT-0021
     TASK-0139:
       file: docs/features/undo-a-drawing/plan/tasks/TASK-0139-The-Help-Says-How-Many-Undo-Taps-A-Drawing-Takes.md
       status: done
@@ -332,10 +387,6 @@ items:
       file: docs/features/drawing-guides/plan/tasks/TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture.md
       status: done
       parent: FEAT-0019
-    TASK-0133:
-      file: docs/features/supernotes-look/plan/tasks/TASK-0133-Npm-Test-Leaves-Out-The-Copies-Under-Claude.md
-      status: done
-      parent: FEAT-0021
     TASK-0132:
       file: docs/features/supernotes-look/plan/tasks/TASK-0132-The-New-Look-Runs-On-The-Tablet.md
       status: done
@@ -996,6 +1047,10 @@ items:
       title: "With both kinds of guides in one plugin, a fault in one can stop the other, and old composition guides cannot be cleared"
       status: open
   tests:
+    TST-0024:
+      file: "docs/tests/acceptance/TST-0024-Oval-Guides-On-Device.md"
+      title: "Ovals in perspective on a Supernote, from a drawn square and from a rough oval"
+      status: active
     TST-0022:
       file: "docs/tests/acceptance/TST-0022-Supernotes-Look-On-Device.md"
       title: "The screens look like Supernote's own plugin on a Supernote, and Cancel and Draw in the title bar work"
@@ -1130,12 +1185,12 @@ items:
 
 metrics:
   counts:
-    features_total: 23
+    features_total: 24
     features_done: 20
     phases_total: 1
     phases_done: 0
-    tasks_total: 159
-    tasks_done: 148
+    tasks_total: 171
+    tasks_done: 160
     tests_total: 4
     tests_passing: 0
     tests_failing: 0

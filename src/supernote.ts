@@ -4,13 +4,14 @@
 import {Inflate} from 'pako';
 import {NativeModules, Vibration} from 'react-native';
 import {FileUtils, PluginCommAPI, PluginFileAPI, PluginManager, PluginNoteAPI} from 'sn-plugin-lib';
-import type {MarkShape} from './marks';
+import {drawnShapes, type MarkShape} from './marks';
+import type {GuideElement} from './vanishingPoints';
 import {CELL, PEN_UNITS_PER_PX, emptyGrid, inkMapRows, parsePng, templateWalls, unpackInkBits, type CellGrid, type PageStroke} from './pixels';
-import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, WHOLE_LAYER, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
+import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_MS, INSERT_SECONDS_PER_GUIDE, LAYER_LOAD_SECONDS, LEFT_ON_LAYER_MESSAGE, MAKE_SECONDS_PER_GUIDE, MISPLACED_MESSAGE, PLACE_SECONDS, STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE, RECOGNITION_UNDO_WARNING, RELOAD_FAILED_NOTE, UNDO_LOST_MESSAGE, boundsOf, lassoVerdict, oldGuidesLasso, type OldGuidesLasso, boxFor, lassoBox, sameBox, PROGRESS_BLOCKS, RECOGNITION_NOTE_ERROR_CODE, TEMPLATE_SECONDS_JS, TEMPLATE_SECONDS_NATIVE, WHITE_PEN, type DrawStage, asksAgain, awakeAskedLine, awakeFailedLine, awakeReleaseFailedLine, canMakeLayer, chooseGuidesLayer, holdMs, holdPattern, pickableLayers, PAGE_FULL_MESSAGE, guideElementsToRemove, lassoMarks, taggedAmong, keptSentence, oldGuidesAction, WHOLE_LAYER, pageStrokeKind, isNoteFile, FINDING_PANEL_STEP, panelSentence, panelWithoutRead, resolveLayerChoice, STROKES_FAILED_NOTE, TEMPLATE_FAILED_NOTE, TEMPLATE_SIZE_NOTE, templateWallsLine, type LayerChoice, type LayerElement, type OldGuidesChoice} from './plan';
 import {findPanel, stackRanks, wallsFromEntries, type PanelSources, type WallEntry} from './panels';
 import type {Point, Rect, Segment, Size} from './perspective';
-import {newDrawingId, readTag, writeTag} from './tag';
-import {makeStroke, readGuidePoints} from './penStrokes';
+import {newDrawingId, isCompositionTag, readTag, writeTag} from './tag';
+import {makeStroke, readGuidePoints, type StrokeElement} from './penStrokes';
 
 /** Pen colours the SDK accepts. */
 export const PEN_COLOR = {black: 0, darkGray: 157, lightGray: 201, white: WHITE_PEN} as const;
@@ -1034,9 +1035,10 @@ function strokeWidthPx(el: Record<string, any>): number | undefined {
 
 /**
  * Every stroke and straight line on the ticked layers of the page, except the lassoed marks and the plugin's own guides, with
- * its pen colour (white is 254), its drawing order (`numInPage`; the array position when it is missing) and its layer's stack
- * position (0 is the bottom layer, from the shared `stackRanks`), so a lower layer is applied first. Layers that are not
- * ticked add nothing. All ticked layers come from the one `getElements` call.
+ * its pen colour (white is 254), its painting order and its layer's stack position (0 is the bottom layer, from the shared
+ * `stackRanks`), so a lower layer is applied first. The painting order is the element's place in the list from
+ * `getElements`, not its `numInPage`: after a lasso move the numbers can run against the order the Supernote paints in
+ * (TASK-0162). Layers that are not ticked add nothing. All ticked layers come from the one `getElements` call.
  */
 async function readPageStrokes(page: PageInfo, marks: MarkShape[], layerIds: number[]): Promise<{lines: PageStroke[]; listed: LayerElement[]; perLayer: Map<number, number>}> {
   const layersRes = (await timed('panel: getLayers', () => PluginFileAPI.getLayers(page.filePath, page.page))) as ApiResponse<Layer[]>;
@@ -1051,8 +1053,7 @@ async function readPageStrokes(page: PageInfo, marks: MarkShape[], layerIds: num
   const ranks = layersRes?.success && Array.isArray(layersRes.result) ? stackRanks(layersRes.result.map(l => ({name: l.name, layerId: l.layerId}))) : new Map<number, number>();
   const perLayer = new Map<number, number>();
   const lines: PageStroke[] = [];
-  for (const [index, el] of listed.result.entries()) {
-    const order = typeof el?.numInPage === 'number' ? el.numInPage : index;
+  for (const [order, el] of listed.result.entries()) {
     const kind = pageStrokeKind(el, ticked, guides.exists ? guides.layerId : null, marks as {points?: Point[] | null}[]);
     if (kind === 'skip') {
       continue;
@@ -1179,8 +1180,11 @@ async function releaseLassoElements(elements: Record<string, any>[]): Promise<vo
  * used alone, so only guides in the guide pen are left out, and the device log says so. When getLassoGeometries fails and
  * getLassoElements works, the shapes come from the type 700 elements. When both fail, the read stops with an error.
  * Every lasso element is released afterwards. The device log gets the time getLassoElements took.
+ *
+ * With `wantsStrokes` true for the shapes, the points of the lasso's pen strokes are read too, before the elements are
+ * released: they may be a rough oval (TASK-0165). Guides of either half and strokes in white are left out.
  */
-export async function readLassoShapes(): Promise<MarkShape[]> {
+async function readLasso(wantsStrokes: (shapes: MarkShape[]) => boolean): Promise<{shapes: MarkShape[]; strokes: Point[][]}> {
   await ensurePermission(FILE_READ);
   const geo = (await PluginCommAPI.getLassoGeometries()) as ApiResponse<MarkShape[]>;
   const geometries = geo?.success ? (Array.isArray(geo.result) ? geo.result : []) : null;
@@ -1197,15 +1201,69 @@ export async function readLassoShapes(): Promise<MarkShape[]> {
     if (!geometries) {
       throw new Error('getLassoGeometries failed: ' + describeError(geo));
     }
-    return geometries;
+    return {shapes: geometries, strokes: []};
   }
   try {
     const found = lassoMarks(geometries, elements);
     console.log('PGLOG lasso: ' + elements.length + ' elements in ' + (Date.now() - t0) + ' ms, ' + found.tagged + ' guide lines of the plugin left out; ' + found.shapes.length + ' shapes from ' + found.how);
-    return found.shapes;
+    let strokes: Point[][] = [];
+    if (wantsStrokes(found.shapes)) {
+      const drawn = elements.filter(el => el?.stroke?.penColor !== PEN_COLOR.white) as StrokeElement[];
+      await readGuidePoints(drawn, userData => readTag(userData) === null && !isCompositionTag(userData));
+      strokes = drawn.flatMap(el => (el.guidePoints?.length ? [el.guidePoints] : []));
+    }
+    return {shapes: found.shapes, strokes};
   } finally {
     await releaseLassoElements(elements);
   }
+}
+
+/** The lasso's marks for the guides screen (`readLasso`, with no strokes). */
+export async function readLassoShapes(): Promise<MarkShape[]> {
+  return (await readLasso(() => false)).shapes;
+}
+
+/** What the oval screen starts from: the lasso's shapes and pen strokes, and the plugin's guide lines on the page. */
+export type OvalSources = {shapes: MarkShape[]; strokes: Point[][]; guides: GuideElement[] | null};
+
+/** The plugin's guide lines on the page, ovals left out, each with its place in the list from getElements. Saves the note first. */
+async function readPageGuides(page: PageInfo): Promise<GuideElement[]> {
+  await saveNote();
+  const listed = (await timed('oval: getElements', () => PluginFileAPI.getElements(page.page, page.filePath))) as ApiResponse<Record<string, any>[]>;
+  if (!listed?.success || !Array.isArray(listed.result)) {
+    throw new Error('getElements failed: ' + describeError(listed));
+  }
+  const elements = listed.result;
+  try {
+    const isLine = (userData: unknown) => {
+      const tag = readTag(userData);
+      return tag !== null && tag.part !== 'oval';
+    };
+    await readGuidePoints(elements as StrokeElement[], isLine);
+    return elements.flatMap((el, order) => {
+      const points = (el?.geometry?.points ?? el?.guidePoints) as Point[] | undefined;
+      return isLine(el?.userData) && points?.length ? [{...readTag(el.userData)!, points, order}] : [];
+    });
+  } finally {
+    await releaseLassoElements(elements);
+  }
+}
+
+/**
+ * Reads the lasso for the oval screen (TASK-0171). A drawn shape (`drawnShapes`) is all it needs: nothing else is read.
+ * With none, and something that may be a rough oval (pen strokes, or a stored circle or ellipse), the guides of the page
+ * are read too, whatever straight lines were caught beside it; `guides` is null when the page was not read. The note is
+ * saved only after the lasso is read, because a save closes the selection.
+ */
+export async function readOvalSources(page: PageInfo, onPageRead?: () => void): Promise<OvalSources> {
+  const {shapes, strokes} = await readLasso(found => drawnShapes(found).length === 0);
+  const round = strokes.length > 0 || shapes.some(s => s.type === 'GEO_circle' || s.type === 'GEO_ellipse');
+  if (!round || drawnShapes(shapes).length > 0) {
+    return {shapes, strokes, guides: null};
+  }
+  onPageRead?.();
+  // The read of a full page takes seconds; the tablet is held awake for it.
+  return {shapes, strokes, guides: await whileAwake(holdMs(null), () => readPageGuides(page))};
 }
 
 /** A real-time recognition note has no layers; the device refuses getLayers on it with code 804. */

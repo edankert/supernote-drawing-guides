@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {Image, StyleSheet, Text, View, type ImageSourcePropType} from 'react-native';
 import {ListWindow} from './ListWindow';
 import {BLACK, LINE, MARGIN, SENTENCE_SIZE, TEXT_SIZE, TitleBar, WHITE} from './Look';
 
@@ -14,8 +14,13 @@ export type HelpPoint = {x: number; y: number};
 /** One straight piece of a picture: 'ink' is drawn by the user, 'guide' by the plugin, 'lasso' is a dashed line. */
 export type HelpLine = {a: HelpPoint; b: HelpPoint; tone: 'ink' | 'guide' | 'lasso'};
 export type HelpArea = {left: number; top: number; width: number; height: number};
-/** A picture, in screen units from its own top left. `greys` are filled areas under the lines, such as a selected panel. */
-export type HelpPicture = {width: number; height: number; lines: HelpLine[]; greys?: HelpArea[]};
+/** An image file in a picture, at its place and size; `tint` is the colour of one that is black on nothing. */
+export type HelpImage = HelpArea & {source: ImageSourcePropType; tint?: string};
+/**
+ * A picture, in screen units from its own top left. `greys` are filled areas under the lines, such as a selected panel.
+ * `images` lie over both.
+ */
+export type HelpPicture = {width: number; height: number; lines: HelpLine[]; greys?: HelpArea[]; images?: HelpImage[]};
 export type HelpFigure = {picture: HelpPicture; text?: string};
 export type HelpTopic = {name: string; figures?: HelpFigure[]; steps?: string[]};
 
@@ -37,7 +42,7 @@ function pieces(line: HelpLine): HelpLine[] {
   return out;
 }
 
-/** Each segment is a thin view turned to its angle, so a picture needs no image file and no drawing package. */
+/** Each segment is a thin view turned to its angle, so lines need no image file and no drawing package. */
 function Picture({picture}: {picture: HelpPicture}): React.JSX.Element {
   return (
     <View testID="help-picture" style={[styles.picture, {width: picture.width, height: picture.height}]}>
@@ -64,6 +69,9 @@ function Picture({picture}: {picture: HelpPicture}): React.JSX.Element {
           />
         );
       })}
+      {(picture.images ?? []).map(({source, tint, ...place}, i) => (
+        <Image key={'i' + i} source={source} fadeDuration={0} style={[styles.at, place, tint ? {tintColor: tint} : null]} />
+      ))}
     </View>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Plugin entry: registers the UI and the four buttons.
+ * Plugin entry: registers the UI and the five buttons.
  * @format
  */
 
@@ -7,7 +7,7 @@ import {AppRegistry, Image} from 'react-native';
 import App from './App';
 import {name as appName} from './app.json';
 import {PluginManager} from 'sn-plugin-lib';
-import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_PICK_PANEL, COMPOSITION_BUTTON_NAME, PERSPECTIVE_BUTTON_NAME} from './src/buttons';
+import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_GUIDES, BUTTON_OVAL, BUTTON_PICK_PANEL, COMPOSITION_BUTTON_NAME, OVAL_BUTTON_NAME, PERSPECTIVE_BUTTON_NAME} from './src/buttons';
 
 AppRegistry.registerComponent(appName, () => App);
 
@@ -15,6 +15,7 @@ PluginManager.init();
 
 const perspectiveIcon = Image.resolveAssetSource(require('./assets/perspective-icon.png')).uri;
 const compositionIcon = Image.resolveAssetSource(require('./assets/composition-icon.png')).uri;
+const ovalIcon = Image.resolveAssetSource(require('./assets/oval-icon.png')).uri;
 
 // Toolbar button in NOTE and DOC: opens the screen that draws a one-point fan.
 PluginManager.registerButton(1, ['NOTE', 'DOC'], {
@@ -50,5 +51,15 @@ PluginManager.registerButton(2, ['NOTE'], {
   name: COMPOSITION_BUTTON_NAME,
   icon: compositionIcon,
   editDataTypes: [0, 2, 5],
+  showType: 1,
+});
+
+// Lasso toolbar button in NOTE and DOC, enabled as the "Perspective" one: what is lassoed, drawn shapes or a rough oval,
+// gets ovals (TASK-0171).
+PluginManager.registerButton(2, ['NOTE', 'DOC'], {
+  id: BUTTON_OVAL,
+  name: OVAL_BUTTON_NAME,
+  icon: ovalIcon,
+  editDataTypes: [0, 5],
   showType: 1,
 });

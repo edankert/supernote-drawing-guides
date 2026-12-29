@@ -1071,7 +1071,9 @@ function strokeWidthPx(el: Record<string, any>): number | undefined {
 /**
  * Every element of the page, read once: one getElements call, then the points of this half's own strokes, then the points
  * of each white freehand stroke that is not one of those. The walls for any set of ticks are worked out from this list in
- * memory (panels.ts), so ticking a layer makes no device call.
+ * memory (panels.ts), so ticking a layer makes no device call. An element's painting order is its place in the list from
+ * `getElements`, not its `numInPage`: after a lasso move the numbers can run against the order the Supernote paints in
+ * (TASK-0162). `numInPage` stays on the element, as what names it for a delete.
  */
 export async function readPageElements(page: PageInfo): Promise<ReadElement[]> {
   const listed = (await timed('panel: getElements', () => PluginFileAPI.getElements(page.page, page.filePath))) as ApiResponse<Record<string, any>[]>;
@@ -1082,16 +1084,15 @@ export async function readPageElements(page: PageInfo): Promise<ReadElement[]> {
   await readOwnStrokes(listed.result as LayerElement[]);
   const out: ReadElement[] = [];
   for (const [ref, el] of listed.result.entries()) {
-    const order = typeof el?.numInPage === 'number' ? el.numInPage : ref;
     // A guide of this half drawn as a pen stroke: its points are read already, so a white one is not read again below.
     const own = (el as LayerElement | null)?.guidePoints;
     if (own) {
-      out.push({ref, el, points: elementPoints(el) ?? null, white: el.stroke?.penColor === PEN_COLOR.white, order, straight: false, widthPx: strokeWidthPx(el)});
+      out.push({ref, el, points: elementPoints(el) ?? null, white: el.stroke?.penColor === PEN_COLOR.white, order: ref, straight: false, widthPx: strokeWidthPx(el)});
       continue;
     }
     const pts = el?.geometry?.points;
     if (Array.isArray(pts) && pts.length >= 2) {
-      out.push({ref, el, points: pts as Point[], white: el.geometry?.penColor === PEN_COLOR.white, order, straight: true, widthPx: strokeWidthPx(el)});
+      out.push({ref, el, points: pts as Point[], white: el.geometry?.penColor === PEN_COLOR.white, order: ref, straight: true, widthPx: strokeWidthPx(el)});
       continue;
     }
     const acc = el?.stroke?.points;
@@ -1099,11 +1100,11 @@ export async function readPageElements(page: PageInfo): Promise<ReadElement[]> {
     if (acc && typeof acc.size === 'function' && el.stroke?.penColor === PEN_COLOR.white) {
       const n = await acc.size();
       if (n > 0) {
-        out.push({ref, el, points: (await acc.getRange(0, n)) as Point[], white: el.stroke?.penColor === PEN_COLOR.white, order, straight: false, widthPx: strokeWidthPx(el)});
+        out.push({ref, el, points: (await acc.getRange(0, n)) as Point[], white: el.stroke?.penColor === PEN_COLOR.white, order: ref, straight: false, widthPx: strokeWidthPx(el)});
         continue;
       }
     }
-    out.push({ref, el, points: null, white: false, order, straight: false});
+    out.push({ref, el, points: null, white: false, order: ref, straight: false});
   }
   return out;
 }

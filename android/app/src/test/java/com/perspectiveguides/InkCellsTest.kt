@@ -113,6 +113,41 @@ class InkCellsTest {
     assertArrayEquals(walls, InkCells.packWalls(pixels, width, height, cell))
   }
 
+  @Test
+  fun slantedBordersAsTheJavaScriptReadsThemOnTheSlantFixture() {
+    val lines = javaClass.classLoader!!.getResourceAsStream("ink-slant-fixture.txt")!!.bufferedReader().readLines()
+    val (width, height, cell) = lines[0].split(" ").map { it.toInt() }
+    val bits = Base64.getDecoder().decode(lines[1])
+    val ink = ByteArray(width * height) { i -> ((bits[i shr 3].toInt() shr (i and 7)) and 1).toByte() }
+    assertArrayEquals(Base64.getDecoder().decode(lines[2]), InkCells.packWalls(ink, width, height, cell))
+  }
+
+  /** A slanted line [width] px wide from (20, 20), its middle pixels kept or not. */
+  private fun slantKept(degrees: Double, width: Double, length: Int): Boolean {
+    val size = length + 60
+    val t = Math.toRadians(degrees)
+    val ink = ByteArray(size * size) { i ->
+      val x = i % size + 0.5 - 20
+      val y = i / size + 0.5 - 20
+      val along = x * Math.cos(t) + y * Math.sin(t)
+      val off = Math.abs(y * Math.cos(t) - x * Math.sin(t))
+      if (along >= 0 && along <= length && off <= width / 2) 1 else 0
+    }
+    val x = (20 + length / 2 * Math.cos(t)).toInt()
+    val y = (20 + length / 2 * Math.sin(t)).toInt()
+    return InkCells.wallPixels(ink, size, size)[y * size + x].toInt() == 1
+  }
+
+  @Test
+  fun aStraightSlantedBorderStaysAtEveryAngle() {
+    assertEquals(144, InkCells.TEMPLATE_SLANT_MIN_LENGTH_PX)
+    for (degrees in listOf(13.0, 30.0, 45.0, 60.0, 70.0)) {
+      assertTrue("$degrees", slantKept(degrees, 8.0, 300))
+      assertFalse("thin $degrees", slantKept(degrees, 2.0, 300))
+      assertFalse("short $degrees", slantKept(degrees, 8.0, 100))
+    }
+  }
+
   // ---- Template walls (TASK-0032): thin or short template ink is no wall ----
 
   /** One byte per pixel, 1 for ink, from rectangles x0 until x1, y0 until y1. */

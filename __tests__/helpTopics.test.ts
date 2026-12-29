@@ -7,8 +7,8 @@ import {join} from 'path';
 import {CLEAR_BUTTON_LABEL, DRAW_BUTTON_LABEL, FIT_CHOICES, GUIDE_CHOICES, GUIDE_ROW_NAMES, GUIDES_BUTTON_LABEL, PANEL_LAYERS_ROW, selectionText} from '../src/composition/plan';
 import {PERSPECTIVE_BUTTON_NAME} from '../src/buttons';
 import type {HelpTopic} from '../src/HelpPage';
-import {COMPOSITION_HELP, PERSPECTIVE_HELP, type MarkedLine} from '../src/helpTopics';
-import {readMarks, type MarkShape, type MarksResult} from '../src/marks';
+import {COMPOSITION_HELP, OVAL_HELP, PERSPECTIVE_HELP, type MarkedLine} from '../src/helpTopics';
+import {drawnShapes, readMarks, type MarkShape, type MarksResult} from '../src/marks';
 import {wallKind} from '../src/panels';
 import {GUIDES_LAYER_NAME, guidesScreenState, LINES_CHOICES, OLD_GUIDES_CHOICES, PEN_SIZES, TWO_POINTS_CHOICES} from '../src/plan';
 
@@ -101,6 +101,51 @@ describe('fish-eye and 4-point guides (TASK-0145)', () => {
   });
 });
 
+describe('the two ways to an oval (TASK-0167)', () => {
+  const square = named(PERSPECTIVE_HELP, 'An oval in a drawn square');
+  const rough = named(PERSPECTIVE_HELP, 'An oval from a rough one');
+  const said = (topic: HelpTopic) => topic.steps!.join(' ');
+
+  it('the drawn square is read as one square with one vanishing point, and the picture has its oval', () => {
+    const r = read(square, 0);
+    expect([r.points.length, r.panels, r.leftOut]).toEqual([1, [], 0]);
+    const lines = (square.figures![0].picture.lines as MarkedLine[]).filter(l => l.mark).map(l => ({type: 'straightLine', penWidth: 400, penColor: 0, points: [l.a, l.b].map(q => ({x: q.x * PAGE_SCALE, y: q.y * PAGE_SCALE}))}));
+    expect(drawnShapes(lines)).toHaveLength(1);
+    expect(square.figures![0].picture.lines.filter(l => l.tone === 'guide').length).toBeGreaterThan(12);
+  });
+
+  it('says that the four lines stand for a square, and what a longer tile gives', () => {
+    expect(said(square)).toContain('The four lines must stand for a square. A longer tile gives a stretched circle.');
+  });
+
+  it('says that a rough oval needs guides on the page, and that the lasso takes the whole stroke only', () => {
+    expect(said(rough)).toContain('Draw the guides first.');
+    expect(said(rough)).toContain('freehand pen stroke');
+    expect(said(rough)).toContain('all of it inside the lasso');
+  });
+
+  it('starts both from the lasso button "Oval", and says nothing of "Replace" or a tile of "Floor grid"', () => {
+    for (const topic of [square, rough]) {
+      expect(said(topic)).toMatch(/tap "Oval" in the lasso menu/i);
+      expect(said(topic)).not.toContain('Replace');
+      expect(said(topic)).not.toContain('Perspective"');
+      expect(said(topic)).not.toContain('Floor grid');
+      expect(topic.steps!.length).toBeLessThanOrEqual(5);
+      expect(topic.steps!.every(s => s.split(/\s+/).length <= 20)).toBe(true);
+    }
+  });
+
+  it('says when a level rectangle gets no oval, and how an oval is taken away', () => {
+    expect(said(square)).toContain('a level rectangle is the panel border and gets no oval');
+    expect(said(rough)).toContain('undo right after the draw');
+  });
+
+  it('the oval screen shows these two first, and every other topic after them', () => {
+    expect(OVAL_HELP.slice(0, 2)).toEqual([rough, square]);
+    expect(OVAL_HELP.slice(2)).toEqual(PERSPECTIVE_HELP.filter(t => t !== rough && t !== square));
+  });
+});
+
 describe('the pen sizes the help names', () => {
   const line = (units: number) => ({layerNum: 1, thickness: units, geometry: {penColor: 0, points: [{x: 0, y: 0}, {x: 500, y: 0}]}});
   const kind = (label: string) => wallKind(line(PEN_SIZES.find(s => s.label === label)!.units), new Set([1]), null);
@@ -170,9 +215,14 @@ describe('the words of the help', () => {
       ['Panel edges', 'src/PerspectiveScreen.tsx'],
       ['Lines', 'src/PerspectiveScreen.tsx'],
       ['Type', 'src/PerspectiveScreen.tsx'],
+      ['Old guides', 'src/PerspectiveScreen.tsx'],
+      ['Lies on', 'src/OvalScreen.tsx'],
+      ['Oval Guides', 'src/OvalScreen.tsx'],
+      ['Oval', 'src/buttons.ts'],
     ];
     for (const [word, path] of written) {
-      expect(source(path)).toContain(`'${word}'`);
+      // A word of the screens is written as a string in the code, or as the text of an attribute such as name="Lies on".
+      expect(source(path)).toMatch(new RegExp(`['"]${word}['"]`));
     }
     // "⋯" is the Supernote's own mark for the rest of the lasso menu.
     const known = [...constants, ...written.map(w => w[0]), '⋯'];

@@ -139,6 +139,11 @@ export class Screen {
     return flatten(this.pressable(label, inRow).props.style).backgroundColor === '#000000';
   }
 
+  /** True when the ON/OFF switch of a row is on. */
+  isSwitchedOn(name: string): boolean {
+    return this.row(name).findAll(n => n.type === this.bundle.RN.Pressable && n.props.accessibilityRole === 'switch')[0].props.accessibilityState.checked === true;
+  }
+
   /** True when a colour square is the chosen one: it has the black frame. */
   isColourChosen(label: string): boolean {
     return flatten(this.pressable(label).props.style).borderColor === '#000000';
@@ -273,6 +278,21 @@ export class Screen {
       outside.props.onPress();
     });
     await this.settle();
+  }
+
+  /** How many views carry this testID. */
+  count(testID: string): number {
+    return this.root.findAll(n => typeof n.type === 'string' && n.props.testID === testID).length;
+  }
+
+  /** The styles of the views that carry this testID, each flattened. */
+  stylesOf(testID: string): Record<string, unknown>[] {
+    return this.root.findAll(n => typeof n.type === 'string' && n.props.testID === testID).map(n => flatten(n.props.style));
+  }
+
+  /** The screen as a tree of host views, for `measure` (test-support/measure.ts). */
+  tree(): unknown {
+    return this.renderer.toJSON();
   }
 
   /** The line count the "Number of lines" row shows. */
@@ -453,7 +473,7 @@ export class Screen {
 /** The rows' names, in the order the guides and fan screens show them. */
 export const ROW_NAMES = ['Old guides', 'Number of lines', 'Line colour', 'Line width', 'Horizon', 'Lines', 'Spokes', 'Bend', 'Type', 'Vertical lines', 'Floor grid', 'Panel edges', 'Layer'];
 
-type MountOptions = {memory?: 'fresh' | 'carry'};
+type MountOptions = {memory?: 'fresh' | 'carry'; window?: {width: number; height: number}};
 
 /**
  * Mounts the screen the way the tablet does when the plugin opens: nothing is read yet. A test then presses the toolbar
@@ -462,6 +482,10 @@ type MountOptions = {memory?: 'fresh' | 'carry'};
 export async function mountScreen(options: MountOptions = {}): Promise<Screen> {
   (globalThis as unknown as {IS_REACT_ACT_ENVIRONMENT: boolean}).IS_REACT_ACT_ENVIRONMENT = true;
   const bundle = load((options.memory ?? 'fresh') === 'fresh');
+  if (options.window) {
+    const size = {...options.window, scale: 1, fontScale: 1};
+    bundle.RN.Dimensions.set({window: size, screen: size});
+  }
   let renderer!: ReactTestRenderer;
   await bundle.TR.act(async () => {
     renderer = bundle.TR.create(bundle.React.createElement(bundle.App));
