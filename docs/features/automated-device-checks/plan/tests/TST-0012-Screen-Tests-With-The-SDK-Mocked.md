@@ -9,10 +9,10 @@ updated: 2026-12-17
 source: ["Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
 scope: feature
 level: integration
-entrypoint: "__tests__/device-checks/screen.test.tsx"
-command: "npm test -- __tests__/device-checks/screen.test.tsx"
+entrypoint: "__tests__/device-checks/"
+command: "npm test -- __tests__/device-checks"
 last_verified: 2026-12-17
-covers: ["[[FEAT-0011-Automated-Device-Checks]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"]
+covers: ["[[FEAT-0011-Automated-Device-Checks]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]", "[[FEAT-0017-More-Below-Bar-Leaves-Rows-Readable]]", "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]", "[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]", "[[FEAT-0025-Guides-For-A-Page-Held-Sideways]]"]
 issues: []
 tasks: ["[[TASK-0082-Screen-Tests-With-The-SDK-Mocked]]"]
 artifacts: []
@@ -33,8 +33,8 @@ Runs 22 steps of the tablet run sheet (`docs/tests/acceptance/RUN-SHEET-2026-12-
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-0012` reproduces an executable test's run locally without writing anything.
 
 ## Procedure
-- Run `npm test -- __tests__/device-checks/screen.test.tsx`.
-- `npm test -- __tests__/device-checks` also runs `harness.test.tsx`: 25 tests of the stand-in note, its call log and failures, the lasso shape helpers and the screen helper.
+- Run `npm test -- __tests__/device-checks`. Since 2026-12-30 the command runs the whole folder. Before, it ran only `screen.test.tsx`, the 22 steps, and missed the tests of the ovals and of landscape notes.
+- `harness.test.tsx` has the tests of the stand-in note, its call log and failures, the lasso shape helpers and the screen helper.
 
 ## Expected results
 - All 22 screen tests pass: steps 1, 2, 3, 4, 5, 18, 20, 24, 26, 28, 29, 33, 34, 45, 47, 48, 52, 56, 58, 61, 63 and 66 of the run sheet.

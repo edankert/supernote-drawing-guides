@@ -4,6 +4,8 @@ Drawing Guides is a plugin for Supernote tablets that draws two kinds of guide l
 
 In a note, each kind of guides goes on the "Guides" layer unless you pick another, so you can hide them with one tap in the Layers panel. Each kind replaces and clears only its own guides, so both can share a panel.
 
+Both kinds work in portrait and in landscape notes, whichever way you hold the tablet, and there is nothing to set for it. Landscape notes come out right from version 2.1.0, which is not released yet.
+
 The latest release is 2.0.0. Up to version 1.2.0 the plugin was called Perspective Guides, and it drew perspective guides only.
 
 ## The five buttons

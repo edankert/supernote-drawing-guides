@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0176
 title: "Every page of the plugin works on a tablet held sideways"
-status: doing
+status: done
 phase:
 owner: agent:claude
 created: 2026-12-30
@@ -44,10 +44,10 @@ Perspective (lasso), the fan, Oval, Composition with its panel picture, the page
 - [x] When the window turns while a page is open, the choices stay. (Turned in the tests: the guides screen, the composition page and its guide page. The fan and Oval screens were not turned; they keep their choices in the same way.)
 - [x] The three upright windows give the same layout as before. (No layout was changed for this task, and the upright place checks pass. TASK-0177 changes the look of the bar in every window.)
 - [x] All tests pass and `tsc` has no errors. (61 suites, 2108 of 2108 tests.)
-- [ ] Edwin sees the pages on the tablet, held sideways.
+- [x] Edwin sees the pages on the tablet, held sideways. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work".
 
 ## Outcome
-Written on 2026-12-30 and in build 2.0.3, copied to the tablet the same day. Committed with build 2.0.5. Not yet confirmed by Edwin.
+Written on 2026-12-30 and in build 2.0.3, copied to the tablet the same day. Committed with build 2.0.5. Confirmed by Edwin the same day.
 
 The pages were measured in the three sideways windows. Nothing passed the right edge, lay over another control or became unreachable, including the parts that do not scroll: the title bar, the message band, the preview on the guide page and the screen shown while a draw runs. No layout was changed.
 
@@ -56,9 +56,7 @@ One fault was found: a drop-down list that is open while the tablet is turned st
 Not proved by these tests: how the tablet itself lays out a turned page. `measure` is a stand-in for Android's layout, and the Comic Panels session has seen rows lie over each other on a Manta held sideways. Only the Manta can be looked at; the other two window sizes are worked out.
 
 ## Handoff (2026-12-30)
-- Done: the code and tests of this task, [[TASK-0175-Guides-Land-In-Their-Place-On-A-Landscape-Note]] and [[TASK-0177-The-More-Below-Bar-Is-Bold-And-In-The-Middle]], reviewed by the main session. Nothing is committed. Build 2.0.4 on the tablet, which replaced 2.0.3, holds all of it, and TASK-0174, TASK-0178 and TASK-0179.
-- Next: Edwin installs 2.0.4 and tries it: guides on a landscape note, also in a frame on the right side; the pages with the tablet held sideways; the bar; and the message for a box that is off. After that the four tasks close, and the commit waits for Edwin's yes.
-- After the trial: tell the Tone Fill, Figure Guides and Comic Panels sessions that the repair works (`src/stickerPlace.ts`). After the commit: tell Comic Panels to copy `src/DropDown.tsx` and `src/PanelPicker.tsx`.
+- Done: committed in cab46b9 with build 2.0.5, tried by Edwin, and the other plugins know. Nothing is left in this task.
 - Set aside: a row "Side up" and a landscape setting (the note itself says which way is up), and a second layout with columns for sideways pages. Columns are open again: Edwin asked the Comic Panels session on 2026-12-30 for pictures of Drawing Guides in such a layout. Edwin decided the same day not to change the layout for now; it is filed for a later release as [[FEAT-0026-A-Layout-Of-Its-Own-For-Sideways-Pages]].
 - Edwin's words: "We need to support both orientations." and "Also the settings pages all need to support landscape as well."
 

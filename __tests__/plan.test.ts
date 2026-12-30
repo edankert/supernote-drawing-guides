@@ -1289,6 +1289,22 @@ describe('the sticker route helpers (TASK-0107)', () => {
     expect(plan.sameBox(rect, box)).toBe(false);
     expect(plan.sameBox(rect, {left: rect.left + 1, top: rect.top - 1, right: rect.right, bottom: rect.bottom})).toBe(true);
   });
+  it('asks for the size getStickerSize gave, by the left edge of a landscape page whose width was cut (TASK-0182)', () => {
+    const page = {width: 2560, height: 1920};
+    // Lines over the whole page: the sticker is measured only as wide as the short side.
+    const lines = {left: 0, top: 0, right: 2560, bottom: 1920};
+    const size = {width: 1930, height: 1932};
+    expect(plan.boxFor(lines, {left: 0, top: 0, right: 1930, bottom: 1932}, page, size)).toEqual({left: -6, top: -6, right: 1924, bottom: 1926});
+  });
+  it('asks for the full size when the box read is smaller, and keeps the size of the box when no size was given (TASK-0182)', () => {
+    const page = {width: 1920, height: 2560};
+    const lines = {left: 100, top: 200, right: 300, bottom: 320};
+    const shrunk = {left: 800, top: 1200, right: 1010, bottom: 1345};
+    expect(plan.boxFor(lines, shrunk, page, {width: 280, height: 200})).toEqual({left: 60, top: 160, right: 340, bottom: 360});
+    for (const none of [null, undefined]) {
+      expect(plan.boxFor(lines, shrunk, page, none)).toEqual({left: 95, top: 188, right: 305, bottom: 333});
+    }
+  });
   it('TASK-0117: logs the sentence of a draw whose undo does not work', () => {
     const ok = {requested: 10, inserted: 10, failed: 0, note: 'Made the layer.'};
     expect(plan.afterDrawLog({...ok, note: ok.note + ' ' + plan.UNDO_LOST_MESSAGE, undoLost: true})).toContain('undo will not take this drawing away');
@@ -1323,6 +1339,16 @@ describe('the lasso route for old guides (TASK-0108)', () => {
     expect(plan.lassoVerdict([tagged(4, 'bbbbbb', 50), tagged(5, 'aaaaaa', 400)], 1, lasso)).toBe('refused');
     expect(plan.lassoVerdict([tagged(4, 'aaaaaa', 50, 2), tagged(5, 'aaaaaa', 400)], 1, lasso)).toBe('refused');
     expect(plan.lassoVerdict([mixed[2], mixed[2]], 1, lasso)).toBe('refused');
+  });
+  it('never lets the lasso delete an oval of the plugin, even one with the id of an old drawing (TASK-0181)', () => {
+    const lasso = plan.oldGuidesLasso(mixed, [4, 5], PAGE_SIZE) as plan.OldGuidesLasso;
+    const oval = {...tagged(7, 'aaaaaa', 400), userData: 'pg1|aaaaaa|oval'};
+    expect(plan.lassoVerdict([tagged(4, 'aaaaaa', 50), oval], 1, lasso)).toBe('refused');
+  });
+  it('does not count an oval of the plugin as a perspective guide, which is what Replace keeps and removes by (TASK-0181)', () => {
+    expect(plan.isPerspectiveGuide('pg1|aaaaaa|guide')).toBe(true);
+    expect(plan.isPerspectiveGuide('pg1|aaaaaa|horizon')).toBe(true);
+    expect(plan.isPerspectiveGuide('pg1|aaaaaa|oval')).toBe(false);
   });
 });
 

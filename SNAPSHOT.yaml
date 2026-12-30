@@ -55,16 +55,16 @@ counters:
   REQ: 0
   RISK: 11
   REL: 4
-  TASK: 180
+  TASK: 182
   TST: 24
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
-  feature: "FEAT-0025"
+  feature: ""
   task: ""
-  note: "Build 2.0.5 is on the tablet, and Edwin's try on 2026-12-30 shows that perspective guides are full size and in place however note and tablet are held (TASK-0175 and TASK-0180, done). Edwin said yes to the commit on main, without a push. Build 2.0.4 was copied on 2026-12-30, and 2.0.5 holds all of it too. These still wait for a look by Edwin: the message for a box that is off (TASK-0174), every page of the plugin on a tablet held sideways (TASK-0176) and the bold \"More below\" bar (TASK-0177). Also in 2.0.4: the same bar on an open drop-down list (TASK-0178). And every list stands at the right place (TASK-0179). A layout with two columns is filed for a later release (FEAT-0026). All of this is committed on main with build 2.0.5, not pushed. Also in it: the oval screen says when a drawn box is not in correct perspective (TASK-0174), which waits for a look by Edwin on the tablet. Evening out the box (TASK-0172) was built and undone. Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). FEAT-0024 stays doing until its independent review. Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
+  note: "Build 2.0.5 is on the tablet, and Edwin's try on 2026-12-30 shows that perspective guides are full size and in place however note and tablet are held (TASK-0175 and TASK-0180, done). Edwin said yes to the commit on main, without a push. Build 2.0.4 was copied on 2026-12-30, and 2.0.5 holds all of it too. Edwin tried all of 2.0.5 on 2026-12-30: \"All checks done, sideways pages and lists work\" (TASK-0174, TASK-0176 to TASK-0179, done). The independent reviews of FEAT-0024 (two rounds) and FEAT-0025 approve both. They led to two repairs, both in build 2.0.6 (135), copied to the tablet on 2026-12-30 at 13:01: a crash of the oval screen near the horizon (TASK-0181), and the size of small guides, which now comes from getStickerSize (TASK-0182). Edwin tried 2.0.6 the same day and said \"done\", and it is committed on main, not pushed. Next, with Edwin's word: the release 2.1.0, which also needs an acceptance check for landscape notes (FEAT-0025 has none). A layout with two columns is filed for a later release (FEAT-0026). All of this is committed on main with build 2.0.5, not pushed. Also in it: the oval screen says when a drawn box is not in correct perspective (TASK-0174). Evening out the box (TASK-0172) was built and undone. Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
   issue: ""
   release: ""
 
@@ -75,9 +75,9 @@ items:
     FEAT-0024:
       file: "docs/features/oval-guides/FEAT-0024-Circles-In-Perspective-As-Oval-Guides.md"
       title: "A circle in perspective can be drawn as a guide, in a drawn square or from a rough oval"
-      status: doing
+      status: done
       owner: "user:edwin"
-      tasks: ["TASK-0163", "TASK-0164", "TASK-0165", "TASK-0166", "TASK-0167", "TASK-0168", "TASK-0171", "TASK-0172", "TASK-0173", "TASK-0174"]
+      tasks: ["TASK-0163", "TASK-0164", "TASK-0165", "TASK-0166", "TASK-0167", "TASK-0168", "TASK-0171", "TASK-0172", "TASK-0173", "TASK-0174", "TASK-0181"]
       tests: ["TST-0024"]
       risks: ["RISK-0003", "RISK-0005", "RISK-0008"]
     FEAT-0019:
@@ -253,7 +253,7 @@ items:
     FEAT-0025:
       file: "docs/features/guides-on-a-sideways-page/FEAT-0025-Guides-For-A-Page-Held-Sideways.md"
       title: "Drawing Guides in a landscape note"
-      status: doing
+      status: done
       owner: "user:edwin"
     FEAT-0023:
       file: "docs/features/composition-guides-as-a-sticker/FEAT-0023-Composition-Guides-As-A-Sticker.md"
@@ -261,6 +261,16 @@ items:
       status: backlog
       owner: "user:edwin"
   tasks:
+    TASK-0182:
+      file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0182-The-Supernote-Says-How-Large-The-Guides-Are.md
+      title: "The size of the guides comes from the Supernote, not from a sum of our own"
+      status: done
+      parent: FEAT-0025
+    TASK-0181:
+      file: docs/features/oval-guides/plan/tasks/TASK-0181-An-Oval-Close-To-The-Horizon-Opens.md
+      title: "The oval screen opens for a rough oval close to the horizon"
+      status: done
+      parent: FEAT-0024
     TASK-0170:
       file: docs/features/supernotes-look/plan/tasks/TASK-0170-A-Help-Figure-Can-Show-A-Picture.md
       title: "A help figure can show a picture beside its lines and grey areas"
@@ -327,22 +337,22 @@ items:
     TASK-0179:
       file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0179-Every-List-Stands-At-The-Right-Place.md
       title: "Every list of the plugin stands at the right place"
-      status: doing
+      status: done
       parent: FEAT-0025
     TASK-0178:
       file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0178-An-Open-List-Shows-More-Below.md
       title: "An open drop-down list shows \"▼ More below\" while a choice is hidden"
-      status: doing
+      status: done
       parent: FEAT-0025
     TASK-0177:
       file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0177-The-More-Below-Bar-Is-Bold-And-In-The-Middle.md
       title: "The \"▼ More below\" bar is bold and in the middle"
-      status: doing
+      status: done
       parent: FEAT-0025
     TASK-0176:
       file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0176-Every-Page-Of-The-Plugin-Works-On-A-Sideways-Tablet.md
       title: "Every page of the plugin works on a tablet held sideways"
-      status: doing
+      status: done
       parent: FEAT-0025
       depends: [TASK-0175]
     TASK-0175:
@@ -353,7 +363,7 @@ items:
     TASK-0174:
       file: docs/features/oval-guides/plan/tasks/TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off.md
       title: "The oval screen says when a drawn box is not in correct perspective"
-      status: doing
+      status: done
       parent: FEAT-0024
       depends: [TASK-0171]
     TASK-0173:
@@ -1245,11 +1255,11 @@ items:
 metrics:
   counts:
     features_total: 26
-    features_done: 20
+    features_done: 22
     phases_total: 1
     phases_done: 0
-    tasks_total: 180
-    tasks_done: 163
+    tasks_total: 182
+    tasks_done: 170
     tests_total: 4
     tests_passing: 0
     tests_failing: 0

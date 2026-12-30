@@ -73,7 +73,7 @@ Comic Panels waits for these too (its TASK-0188).
 
 ## Outcome
 
-The plugin now asks for the guides at their full size when the Supernote placed them smaller, on both kinds of note. This is tested on the stand-in only; it was not tried on the tablet, and no build was made.
+The plugin now asks for the guides at their full size when the Supernote placed them smaller, on both kinds of note. It was first tested on the stand-in; Edwin then tried it with build 2.0.5 (table below).
 
 The sum is in `src/stickerPlace.ts`. The larger side of the box is set against the larger side of the lines plus 12 pixels, once whole and once at short side / long side of the page, and the nearer one is taken. On a box read as too small the plugin asks for the box divided by that share.
 
@@ -104,6 +104,9 @@ Edwin drew perspective guides from two crosses three times, with the same settin
 - **"Old guides: Replace" works with the tablet upright.** The 89 lines drawn with the tablet sideways were removed.
 - **`getStickerSize` gave the full size every time,** also when the sticker was then placed smaller. Box divided by that size gives the shrinking without a sum of our own, for tiny drawings too.
 - Not in the log of this try: composition guides, ovals and the fan. They use the same code and pass on the stand-in. An upright note with the tablet upright was not in it either; the calls there are the same as before.
+
+
+**Second try, 11:54 to 12:02, build 2.0.5:** one composition draw, two oval draws and one perspective draw went in at full size and in place. In each the box was as large as the sticker file, so the tablet was held like the note. Composition guides and ovals with the tablet held the other way are therefore tested on the computer only.
 
 ## Handoff (2026-12-30, 11:45)
 - **Build 2.0.5 (134) is on the tablet since 11:44** and has the same checksum there as on the Mac. Edwin read the plan and said "i agree".

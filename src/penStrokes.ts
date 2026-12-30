@@ -5,7 +5,7 @@
  * writes the device log.
  */
 import {PluginCommAPI} from 'sn-plugin-lib';
-import type {Point} from './geometry';
+import type {Point, Size} from './geometry';
 
 /** The element type of a pen stroke. */
 const STROKE_ELEMENT_TYPE = 0;
@@ -14,18 +14,42 @@ const PEN_TYPE_TECHNICAL = 10;
 /** The pressure of every point. The technical pen draws one width, whatever the pressure. */
 const PRESSURE = 1500;
 
+/** How long a draw waits for the size of its sticker once the sticker's selection box is there. */
+const STICKER_SIZE_WAIT_MS = 2000;
+
 /**
- * Asks the Supernote for the size of a sticker file and hands the answer to `log`, for the device log (TASK-0180). Nothing
- * is decided by it: nobody has seen its answer for a landscape page. The draw does not wait for the answer, so a call that
- * fails or never answers changes nothing.
+ * Asks the Supernote for the size of a sticker file (TASK-0182): the full size, also when the sticker is then placed
+ * smaller. Call it before the insert, and call what it returns once the selection box is there. That gives the size, or
+ * null when the Supernote refuses, throws or says nothing in time. It never throws, and every answer goes to `log`.
  */
-export function askStickerSize(stickerPath: string, log: (answer: string) => void): void {
-  const failed = (e: unknown) => log('by throwing: ' + String(e));
+export function askStickerSize(stickerPath: string, log: (text: string) => void): () => Promise<Size | null> {
+  let answered = false;
+  let size: Size | null = null;
+  let arrived = () => {};
+  const answer = new Promise<void>(resolve => (arrived = resolve));
+  const take = (said: string, width?: number, height?: number) => {
+    answered = true;
+    size = (width ?? 0) > 0 && (height ?? 0) > 0 ? {width: width!, height: height!} : null;
+    log('getStickerSize answered ' + said);
+    arrived();
+  };
+  const failed = (e: unknown) => take('by throwing: ' + String(e));
   try {
-    PluginCommAPI.getStickerSize(stickerPath).then(answer => log(JSON.stringify(answer)), failed);
+    PluginCommAPI.getStickerSize(stickerPath).then(a => take(JSON.stringify(a), a?.result?.width, a?.result?.height), failed);
   } catch (e) {
     failed(e);
   }
+  return async () => {
+    if (!answered) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([answer, new Promise<void>(resolve => (timer = setTimeout(resolve, STICKER_SIZE_WAIT_MS)))]);
+      clearTimeout(timer);
+    }
+    if (!size) {
+      log('no size from getStickerSize, so the box keeps its size');
+    }
+    return size;
+  };
 }
 
 /** What a stroke is made from. `thickness` is in pen units, and `userData` is the guide's tag, by which it is found again. */

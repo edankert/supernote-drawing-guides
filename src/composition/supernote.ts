@@ -582,8 +582,8 @@ async function placedBox(): Promise<Rect | null> {
  * refused to close the selection: undo gets its step only when it closes.
  */
 async function placeSticker(stickerPath: string, bounds: Rect, page: Size): Promise<{outcome: 'works' | 'refused' | 'dropped' | 'lost'; closed: boolean}> {
-  // For the log only (TASK-0180): the file's size, to set beside the box the sticker gets.
-  askStickerSize(stickerPath, answer => logLine('sticker size: getStickerSize answered ' + answer));
+  // The size the box must have (TASK-0182). Asked before the insert, read when the box is there.
+  const fullSize = askStickerSize(stickerPath, text => logLine('sticker size: ' + text));
   let box: Rect | null = null;
   for (let attempt = 1; attempt <= STICKER_TRIES && !box; attempt++) {
     if (attempt > 1) {
@@ -599,7 +599,7 @@ async function placeSticker(stickerPath: string, bounds: Rect, page: Size): Prom
     return {outcome: 'dropped', closed: false};
   }
   logLine('sticker size: box from getLassoRect ' + JSON.stringify(box));
-  const rect = boxFor(bounds, box, page);
+  const rect = boxFor(bounds, box, page, await fullSize());
   if (!sameBox(rect, box)) {
     if (!(await accepted('resizeLassoRect ' + JSON.stringify(rect), () => PluginCommAPI.resizeLassoRect(rect)))) {
       if (await accepted('deleteLassoElements, the new lines', () => PluginCommAPI.deleteLassoElements())) {

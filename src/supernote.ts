@@ -886,8 +886,8 @@ const STICKER_DROPPED_REASON = 'no selection came for the sticker after two send
  * goes the old way (TASK-0117).
  */
 async function placeSticker(stickerPath: string, bounds: Rect, page: Size): Promise<Placed> {
-  // For the log only (TASK-0180): the file's size, to set beside the box the sticker gets.
-  askStickerSize(stickerPath, answer => console.log('PGLOG sticker size: getStickerSize answered ' + answer));
+  // The size the box must have (TASK-0182). Asked before the insert, read when the box is there.
+  const fullSize = askStickerSize(stickerPath, text => console.log('PGLOG sticker size: ' + text));
   let box: Rect | null = null;
   for (let attempt = 1; attempt <= STICKER_TRIES && !box; attempt++) {
     if (attempt > 1) {
@@ -903,7 +903,7 @@ async function placeSticker(stickerPath: string, bounds: Rect, page: Size): Prom
     return {outcome: 'dropped', closed: false};
   }
   console.log('PGLOG sticker size: box from getLassoRect ' + JSON.stringify(box));
-  const rect = boxFor(bounds, box, page);
+  const rect = boxFor(bounds, box, page, await fullSize());
   if (!sameBox(rect, box) && !(await accepted('resizeLassoRect ' + JSON.stringify(rect), () => PluginCommAPI.resizeLassoRect(rect)))) {
     if (await accepted('deleteLassoElements, the new guides', () => PluginCommAPI.deleteLassoElements())) {
       return {outcome: 'refused', closed: false};

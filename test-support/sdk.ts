@@ -29,8 +29,9 @@
  *   A note with no open layer in its setup opens its first layer that is not the background.
  * - How the tablet is held (TASK-0180): `holdTablet`. When it is held upright over a wide page, or sideways over an upright
  *   one, `insertSticker` places the lines, their pen width and the box at short side / long side of the page, as seen on the
- *   tablet both ways round. `getStickerSize` answers the full size of the sticker, which is assumed too. `resizeLassoRect` scales the placed lines and their pen width with the box, about its top left corner. That it
- *   does so is assumed: it has not been seen.
+ *   tablet both ways round. `getStickerSize` answers the full size of the sticker, and `resizeLassoRect` scales the placed
+ *   lines and their pen width with the box, about its top left corner: both measured on the tablet with build 2.0.5.
+ *   `stickerRoom` sets how much the box adds to the lines (TASK-0182).
  * - Loading after a new layer (TASK-0138): `insertLayer` with `isCurrentLayer: true` opens the new layer and closes the others
  *   (`keepNewLayerShut` makes it leave the old one open). It starts a load that has read the list of layers and writes it back
  *   at its end, `layerMadeLoadMs` later (135 ms by default, the longest measured). A `modifyLayers` sent before that answers
@@ -161,6 +162,27 @@ export function createSdk() {
   let placed: number[] = [];
   /** How the tablet is held; null is as the page is. */
   let holding: 'upright' | 'sideways' | null = null;
+  /** What the selection box of a sticker adds to the lines it measures, both sides together, at full size. */
+  let room = 16;
+  /**
+   * The size of a sticker file, and where its lines start. The device measures a sticker as if the page were upright
+   * (TASK-0175): on a landscape note the width ends at the short side of the page, and the lines stay whole. Seen with
+   * lines from edge to edge. For lines that start further right it is taken as the worst case: only what lies left of that
+   * width is measured. Null when nothing does, and then no selection comes.
+   */
+  function measure(sticker: NoteElement[]): {minX: number; minY: number; width: number; height: number} | null {
+    const pts = sticker.flatMap(pointsOfElement);
+    const minX = Math.min(...pts.map(p => p.x));
+    const minY = Math.min(...pts.map(p => p.y));
+    const wide = note.size.width > note.size.height;
+    const measured = Math.min(note.size.width, note.size.height);
+    if (wide && minX >= measured) {
+      return null;
+    }
+    const right = Math.max(...pts.map(p => p.x));
+    const width = (wide ? Math.min(right, measured) : right) - minX + room;
+    return {minX, minY, width, height: Math.max(...pts.map(p => p.y)) - minY + room};
+  }
   /** Moves the elements of the sticker that was just placed: `move` for their points, `scale` for their pen width. */
   function movePlaced(move: (p: Pt) => Pt, scale: number = 1): void {
     for (const e of note.elements) {
@@ -280,6 +302,10 @@ export function createSdk() {
     /** How the tablet is held from now on; null, the default, is as the page is (TASK-0180). */
     holdTablet(how: 'upright' | 'sideways' | null): void {
       holding = how;
+    },
+    /** Sets what the selection box of a sticker adds to its lines from now on, 16 pixels at first (TASK-0182). */
+    stickerRoom(pixels: number): void {
+      room = pixels;
     },
     /** Sets what the lasso returns. */
     setLasso(shapes: unknown[]): void {
@@ -420,6 +446,7 @@ export function createSdk() {
       box = null;
       placed = [];
       holding = null;
+      room = 16;
       clock = 0;
       waits = [];
       layerLoadMs = DEFAULT_LAYER_LOAD_MS;
@@ -525,9 +552,8 @@ export function createSdk() {
           if (!sticker || !files.has(args[0] as string)) {
             return {success: false, error: {code: 500, message: 'no such sticker file'}};
           }
-          const pts = sticker.flatMap(pointsOfElement);
-          const span = (of: number[]) => Math.max(...of) - Math.min(...of) + 16;
-          return ok({width: span(pts.map(p => p.x)), height: span(pts.map(p => p.y))});
+          const size = measure(sticker);
+          return size ? ok({width: size.width, height: size.height}) : {success: false, error: {code: 500, message: 'nothing to measure'}};
         }),
       insertSticker: (...args: unknown[]) =>
         call('PluginCommAPI', 'insertSticker', args, () => {
@@ -542,27 +568,19 @@ export function createSdk() {
             return ok(true);
           }
           const open = note.layers.find(l => l.isCurrentLayer)?.layerId ?? 0;
-          const pts = sticker.flatMap(pointsOfElement);
-          const minX = Math.min(...pts.map(p => p.x));
-          const minY = Math.min(...pts.map(p => p.y));
-          // The device measures a sticker as if the page were upright (TASK-0175): on a landscape note the box ends at the
-          // short side of the page, and the lines stay whole. Seen with lines from edge to edge. For lines that start further
-          // right it is taken as the worst case: only what lies left of that width is measured, and with nothing there no
-          // selection comes.
-          const measured = Math.min(note.size.width, note.size.height);
-          if (note.size.width > note.size.height && minX >= measured) {
+          const size = measure(sticker);
+          if (!size) {
             return ok(true);
           }
+          const {minX, minY, width: w, height: h} = size;
           placed = sticker.map(el => sdk.addElement(clone({...el, layerNum: open})).numInPage as number);
-          const w = (note.size.width > note.size.height ? Math.min(Math.max(...pts.map(p => p.x)), measured) : Math.max(...pts.map(p => p.x))) - minX + 16;
-          const h = Math.max(...pts.map(p => p.y)) - minY + 16;
           const otherWay = holding !== null && (holding === 'upright') === note.size.width > note.size.height;
           const share = otherWay ? Math.min(note.size.width, note.size.height) / Math.max(note.size.width, note.size.height) : 1;
           const left = Math.round((note.size.width - w * share) / 2);
           const top = Math.round((note.size.height - h * share) / 2);
           box = {left, top, right: left + Math.round(w * share), bottom: top + Math.round(h * share)};
-          // The sticker lies where its box is, 8 pixels (at full size) inside the left and top edge.
-          movePlaced(p => ({x: left + (p.x - minX + 8) * share, y: top + (p.y - minY + 8) * share}), share);
+          // The sticker lies where its box is, half the room (at full size) inside the left and top edge.
+          movePlaced(p => ({x: left + (p.x - minX + room / 2) * share, y: top + (p.y - minY + room / 2) * share}), share);
           return ok(true);
         }),
       getLassoRect: (...args: unknown[]) =>

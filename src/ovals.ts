@@ -94,10 +94,16 @@ function ellipseOf(map: Matrix): {middle: Point; angle: number; along: number; a
 }
 
 /**
- * The oval inside a shape with these four corners, given in order round it, from any one and in either direction. Null for
- * a shape with a dent, with sides that cross, or with no area.
+ * How the flat square lands on the page: the matrix that carries it there, in a measure whose 0,0 is at `middle` on the
+ * page and whose 1 is `size` pixels.
  */
-export function ovalIn(corners: Point[]): Oval | null {
+export type Landing = {map: Matrix; middle: Point; size: number};
+
+/**
+ * How the flat square lands on a shape with these four corners, given in order round it, from any one and in either
+ * direction. Null for a shape with a dent, with sides that cross, or with no area.
+ */
+export function landingOn(corners: Point[]): Landing | null {
   const round = corners.length === 4 ? ordered(corners) : null;
   if (!round) {
     return null;
@@ -105,7 +111,11 @@ export function ovalIn(corners: Point[]): Oval | null {
   // The sums are done with the shape moved to the middle and made about 1 wide, where they lose no accuracy.
   const middle = {x: round.reduce((s, p) => s + p.x, 0) / 4, y: round.reduce((s, p) => s + p.y, 0) / 4};
   const size = Math.max(...round.map(p => Math.hypot(p.x - middle.x, p.y - middle.y)));
-  const map = squareTo(round.map(p => ({x: (p.x - middle.x) / size, y: (p.y - middle.y) / size})));
+  return {map: squareTo(round.map(p => ({x: (p.x - middle.x) / size, y: (p.y - middle.y) / size}))), middle, size};
+}
+
+/** The oval of the circle in the flat square, where `landing` carries it. Null when its sums give no numbers. */
+export function ovalAt({map, middle, size}: Landing): Oval | null {
   const page = (p: Point): Point => ({x: middle.x + size * p.x, y: middle.y + size * p.y});
   const lands = (u: number, v: number): Point => {
     const [x, y, w] = map.map(([a, b, c]) => a * u + b * v + c);
@@ -125,15 +135,25 @@ export function ovalIn(corners: Point[]): Oval | null {
   });
   points.push(points[0]);
   const touching: Oval['touching'] = [lands(0.5, 0), lands(1, 0.5), lands(0.5, 1), lands(0, 0.5)];
+  const centre = lands(0.5, 0.5);
+  if (![...points, ...touching, centre].every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) {
+    return null;
+  }
   return {
     points,
     touching,
-    centre: lands(0.5, 0.5),
+    centre,
     centreLines: [
       [touching[0], touching[2]],
       [touching[1], touching[3]],
     ],
   };
+}
+
+/** The oval inside a shape with these four corners (see `landingOn`), or null when the shape has none. */
+export function ovalIn(corners: Point[]): Oval | null {
+  const landing = landingOn(corners);
+  return landing && ovalAt(landing);
 }
 
 /** Two ovals are apart on a shared edge when their touching points are further apart than this share of its length, */

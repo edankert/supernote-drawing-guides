@@ -3,7 +3,7 @@
  * place, width and depth on each side the view offers. Pure maths; nothing here imports sn-plugin-lib.
  * Coordinates are page pixels: origin top-left, x to the right, y down.
  */
-import {ovalIn, type Oval} from './ovals';
+import {landingOn, ovalAt, type Landing, type Oval} from './ovals';
 import type {Point} from './perspective';
 import type {GuideView} from './vanishingPoints';
 
@@ -291,14 +291,32 @@ function sideOf(e: Ellipse, toward: [Toward, Toward]) {
     const sum = (i: number, j: number) => terms[0][i] * terms[0][j] + terms[1][i] * terms[1][j] - terms[2][i] * terms[2][j];
     return conicEllipse(sum(0, 0), sum(0, 1), sum(1, 1), sum(0, 2), sum(1, 2), sum(2, 2));
   };
-  return {back, corners, ellipse};
+  /**
+   * How the flat square lands on this rectangle, for its oval. It goes by the corners where all four are on the near side of
+   * the line where the side disappears. One can lie past it while the oval, inside the rectangle's sides, does not: then
+   * the map above gives the landing straight, with no corner worked out (TASK-0181).
+   */
+  const landing = (numbers: number[]): Landing | null => {
+    const four = corners(numbers);
+    if (four) {
+      return landingOn(four);
+    }
+    const [u, v, width, height] = numbers;
+    const [a, b] = [Math.exp(width), Math.exp(height)];
+    const size = Math.max(e.a, e.b);
+    // The flat square (s, t) lies at (u - a + 2a s, v - b + 2b t) in (u, v), and from there on the page as above.
+    const [left, top] = [u - a, v - b];
+    const row = (along: number, across: number) => [(2 * a * along) / size, (2 * b * across) / size, (left * along + top * across) / size];
+    return {map: [row(dx, fx), row(dy, fy), [2 * a * k, 2 * b * m, 1 + k * left + m * top]], middle: e.centre, size};
+  };
+  return {back, corners, ellipse, landing};
 }
 
 /**
  * The oval of this side closest to the rough one, measured both ways: from points of each to the other. Least squares over
  * the four numbers of the rectangle (Levenberg-Marquardt), from each of the starts, so it does not stop in a poor minimum.
  */
-function closestOn(e: Ellipse, toward: [Toward, Toward]): {corners: Point[]; size: number; off: number} | null {
+function closestOn(e: Ellipse, toward: [Toward, Toward]): {landing: Landing; size: number; off: number} | null {
   const side = sideOf(e, toward);
   const rough = {...e, centre: {x: 0, y: 0}};
   const points = AROUND.map(([u, v]) => fromCircle(rough, u, v));
@@ -353,7 +371,8 @@ function closestOn(e: Ellipse, toward: [Toward, Toward]): {corners: Point[]; siz
     }
   }
   const oval = best && side.ellipse(best.numbers);
-  return oval ? {corners: side.corners(best!.numbers)!, size: Math.max(oval.a, oval.b) / Math.max(e.a, e.b), off: Math.sqrt(best!.sum / (2 * COMPARED))} : null;
+  const landing = best && side.landing(best.numbers);
+  return best && oval && landing ? {landing, size: Math.max(oval.a, oval.b) / Math.max(e.a, e.b), off: Math.sqrt(best.sum / (2 * COMPARED))} : null;
 }
 
 /** A result whose longest radius is under this share of the rough oval's, or over the next, is not what was drawn. */
@@ -368,8 +387,8 @@ export function correctedOvals(e: Ellipse, view: Extract<GuideView, {kind: 'ok'}
   return sidesOf(view)
     .flatMap(({side, toward}) => {
       const found = disappears(e, toward) ? null : closestOn(e, toward);
-      const oval = found && found.size >= MIN_SIZE && found.size <= MAX_SIZE ? ovalIn(found.corners) : null;
-      return oval ? [{side, oval, off: found!.off}] : [];
+      const oval = found && found.size >= MIN_SIZE && found.size <= MAX_SIZE ? ovalAt(found.landing) : null;
+      return found && oval ? [{side, oval, off: found.off}] : [];
     })
     .sort((a, b) => a.off - b.off)
     .map(({side, oval}) => ({side, oval}));

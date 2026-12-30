@@ -27,7 +27,7 @@ Guides now have the right size and place on a landscape note, and on any note wh
 ## Impact
 - On a landscape note, guides over the whole page landed 320 pixels too far to the right.
 - With the tablet held the other way from the note, guides came out at three quarters of their size. This happened on upright notes too.
-- The plugin now asks the Supernote for the full size in the right place, worked out from the size of the page. There is no new setting.
+- The plugin now asks the Supernote for the full size in the right place, and there is no new setting. In build 2.0.5 it worked out the size from the page. After that build it asks the Supernote for the size (`getStickerSize`), so a small drawing with a thick pen gets its full size too ([[TASK-0182-The-Supernote-Says-How-Large-The-Guides-Are]]).
 
 ## Evidence
 Edwin tried perspective guides with build 2.0.5 on a Manta on 2026-12-30. The measurements and the test counts are in the Outcome of [[TASK-0180-Guides-Are-Full-Size-However-The-Tablet-Is-Held]]. Composition guides, ovals and the fan use the same code and were tested on the computer only.

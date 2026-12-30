@@ -258,3 +258,74 @@ describe('the size stays about as drawn', () => {
     }
   });
 });
+
+describe('rough ovals from a fixed list of random numbers (TASK-0181)', () => {
+  type View = Extract<GuideView, {kind: 'ok'}>;
+  type Toward = [number, number, number];
+  /** What the two directions of a side run to: a point of the page, or with 0 last a direction. */
+  function towards(v: View, side: string): [Toward, Toward] {
+    const [first, second] = v.level.map((q): Toward => [q.x, q.y, 1]);
+    const along: Toward = [1, 0, 0];
+    const up: Toward = v.vertical ? [v.vertical.x, v.vertical.y, 1] : [0, 1, 0];
+    return side === 'floor' ? [first, second ?? along] : [side === 'wallRight' ? second : first, up];
+  }
+  /** The direction from a place to what a side's lines run to, one long. */
+  const heading = (from: Point, [x, y, w]: Toward): Point => {
+    const [dx, dy] = [x - w * from.x, y - w * from.y];
+    return {x: dx / Math.hypot(dx, dy), y: dy / Math.hypot(dx, dy)};
+  };
+  const cross = (a: Point, b: Point) => a.x * b.y - a.y * b.x;
+  const minus = (a: Point, b: Point) => ({x: a.x - b.x, y: a.y - b.y});
+
+  /**
+   * How far the oval is from a circle in perspective of the side: one centre line runs to each of the two points, both
+   * through the centre, and at each end of the one the line to the other point only touches the oval. Pixels.
+   */
+  function astray({touching: t, centre, points}: {touching: Point[]; centre: Point; points: Point[]}, [p, q]: [Toward, Toward]): number {
+    const lines = [[t[0], t[2]], [t[1], t[3]]];
+    const off = ([a, b]: Point[], to: Toward) => Math.abs(cross(heading(centre, to), minus(a, centre))) + Math.abs(cross(heading(centre, to), minus(b, centre)));
+    const [first, second] = off(lines[0], p) + off(lines[1], q) <= off(lines[0], q) + off(lines[1], p) ? [p, q] : [q, p];
+    const touches = (at: Point, to: Toward) => {
+      const d = heading(at, to);
+      const far = points.map(w => cross(d, minus(w, at)));
+      return Math.min(Math.max(...far), -Math.min(...far));
+    };
+    return Math.max(off(lines[0], first), off(lines[1], second), ...lines[0].map(at => touches(at, second)), ...lines[1].map(at => touches(at, first)));
+  }
+
+  it('keeps the floor for an oval one corner of whose square lies past the horizon', () => {
+    const rough: Ellipse = {centre: {x: 1097, y: 1216}, a: 258, b: 175, angle: -0.146};
+    const view: View = {kind: 'ok', drawingId: 'abcdef', horizon: 0, vertical: null, level: [{x: 406, y: 983}, {x: 1065, y: 983}]};
+    const found = correctedOvals(rough, view);
+    expect(found.map(f => f.side)).toContain('floor');
+    expect(astray(found.find(f => f.side === 'floor')!.oval, towards(view, 'floor'))).toBeLessThan(0.5);
+  });
+
+  it('never throws, and every result is a circle in perspective of its side', () => {
+    let seed = 7;
+    const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let results = 0;
+    let worst = 0;
+    for (let i = 0; i < 1500; i++) {
+      const hy = 300 + 900 * r();
+      // Half of them have two points close together and an oval just off the horizon, where the square reaches furthest.
+      const close = i % 2 === 0;
+      const x1 = close ? 100 + 700 * r() : 600 - 1500 * r();
+      const x2 = x1 + (close ? 250 + 700 * r() : 500 + 3000 * r());
+      const two = close || r() < 0.5;
+      const view: View = {kind: 'ok', drawingId: 'abcdef', horizon: 0, vertical: !close && r() < 0.3 ? {x: 960, y: 9000} : null, level: two ? [{x: x1, y: hy}, {x: x2, y: hy}] : [{x: x1 + 500, y: hy}]};
+      const a = close ? 150 + 150 * r() : 30 + 250 * r();
+      const b = a * (close ? 0.45 + 0.4 * r() : 0.2 + 0.8 * r());
+      const centre = close
+        ? {x: x1 + (x2 - x1) * (2 * r() - 0.5), y: hy + (r() < 0.5 ? -1 : 1) * b * (1.02 + 0.8 * r())}
+        : {x: 200 + 1500 * r(), y: 200 + 2100 * r()};
+      for (const {side, oval} of correctedOvals({centre, a, b, angle: r() - 0.5}, view)) {
+        results++;
+        expect(oval.points.every(w => Number.isFinite(w.x + w.y))).toBe(true);
+        worst = Math.max(worst, astray(oval, towards(view, side)));
+      }
+    }
+    expect(results).toBeGreaterThan(1500);
+    expect(worst).toBeLessThan(0.5);
+  }, 120000);
+});

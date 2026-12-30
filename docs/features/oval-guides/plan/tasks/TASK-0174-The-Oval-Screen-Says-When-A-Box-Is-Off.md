@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0174
 title: "The oval screen says when a drawn box is not in correct perspective"
-status: doing
+status: done
 phase:
 owner: agent:claude
 created: 2026-12-30
@@ -38,18 +38,15 @@ The message band of the oval screen warns that the ovals can look a little stran
 - [x] The message fits in the two-line band in windows of 1024 × 1365, 994 × 1325 and 749 × 998. Evidence: `device-checks/ovals.test.tsx` in the three windows. Tests only.
 - [x] The help has its steps of build 2.0.1 again, and the README tells when the message shows. Evidence: `src/helpTopics.ts` and its test are as in the last commit; the README paragraph was rewritten.
 - [x] All tests pass and `tsc` has no errors. Evidence: `npm test`: 59 suites, 2025 of 2025; `tsc` clean.
-- [ ] Edwin sees the message for a box that is off, on the tablet.
+- [x] Edwin sees the message for a box that is off, on the tablet. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work". That covers this message, but Edwin did not name it. The log shows two ovals drawn from one box, and does not show messages.
 
 ## Outcome
-The band warns when two ovals are clearly apart on a shared edge; the ovals are unchanged. Not built, not installed and not tried on a Supernote.
+The band warns when two ovals are clearly apart on a shared edge; the ovals are unchanged. It is in build 2.0.5, tried by Edwin on 2026-12-30.
 
 An exact box, a single tile, two separate tiles and a rough oval bring up no message, but slips of 4 pixels can when a side is narrow (seen at a sharp angle). In 3000 random boxes with three sides, each corner moved 4 pixels in a random direction, 45 brought it up: gaps of 15 to 30 pixels, 5.1% to 7.6% of edges 278 to 410 pixels long, each with a side only 54 to 77 pixels wide. With two sides it was 1 in 3000. The limits stay as they are (main session, 2026-12-30): in those boxes the ovals really are that far apart, so the message is true.
 
 ## Handoff (2026-12-30)
-- Done: code, tests and texts, reviewed by the main session. Nothing is committed.
-- Builds 2.0.2 and 2.0.3, with this message, were copied to the tablet on 2026-12-30.
-- Next: Edwin installs it, lassoes a box that is off and taps "Oval". After that this task can be closed.
-- Set aside: evening out the box ([[TASK-0172-The-Ovals-In-A-Box-Share-One-Middle]]) and a remark in the help ([[TASK-0173-The-Help-Says-How-Ovals-In-A-Box-Meet]]).
+- Done: committed in cab46b9 with build 2.0.5 and tried by Edwin. Nothing is left in this task.
 
 ## Decision record
 

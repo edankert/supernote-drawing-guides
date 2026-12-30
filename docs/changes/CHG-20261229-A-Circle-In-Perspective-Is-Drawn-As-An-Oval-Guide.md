@@ -32,6 +32,7 @@ No `SUR-*` notes exist in this project, so the screens are named in words.
 - "Old guides" on "Replace" leaves ovals on the page. Undo right after the draw, or the eraser, takes one away.
 - Help page: two new topics with a picture each. The "?" of the oval screen shows them at the top.
 - Oval screen, added on 2026-12-30 and not in build 2.0.1: when drawn sides share an edge and their ovals touch it at clearly different points, the message band says that the lines are not in correct perspective ([[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]). The ovals do not change.
+- Oval screen, repaired after build 2.0.5: it crashed for a large rough oval just below the horizon between two vanishing points close together. It now shows the corrected oval ([[TASK-0181-An-Oval-Close-To-The-Horizon-Opens]]).
 - README: five buttons, and a section on ovals under "Perspective guides".
 
 ## Evidence

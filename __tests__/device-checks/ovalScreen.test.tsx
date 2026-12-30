@@ -128,6 +128,26 @@ describe('when the oval screen opens', () => {
 });
 
 describe('what the oval screen shows', () => {
+  it('opens for a rough oval just below the horizon, one corner of whose square would lie past it (TASK-0181)', async () => {
+    const [cos, sin] = [Math.cos(-0.146), Math.sin(-0.146)];
+    const stroked = Array.from({length: 61}, (_, i) => {
+      const t = (i / 60) * 2 * Math.PI;
+      return {x: Math.round(1097 + 258 * Math.cos(t) * cos - 175 * Math.sin(t) * sin), y: Math.round(1216 + 258 * Math.cos(t) * sin + 175 * Math.sin(t) * cos)};
+    });
+    note({points: [{x: 406, y: 983}, {x: 1065, y: 983}], strokes: [stroked]});
+    const screen = await open();
+    expect(screen.has('Lies on')).toBe(true);
+    expect(screen.count('oval-corrected')).toBeGreaterThan(2);
+    expect(drawOff(screen)).toBe(false);
+    // The floor is the side whose square reaches past the horizon, and it is offered all the same.
+    await screen.press('▾', 'Lies on');
+    expect(screen.openList()!.labels).toContain('Floor');
+    await screen.pickFromList('Floor');
+    await draw(screen);
+    // The oval and its two centre lines.
+    expect(sticker().map(e => readTag(e.userData)!.part)).toEqual(['oval', 'oval', 'oval']);
+  });
+
   it('has the rough oval in grey, the corrected one in black and guides near them', async () => {
     note();
     const screen = await open();

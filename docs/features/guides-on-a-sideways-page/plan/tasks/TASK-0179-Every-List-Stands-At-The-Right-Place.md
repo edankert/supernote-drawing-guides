@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0179
 title: "Every list of the plugin stands at the right place"
-status: doing
+status: done
 phase:
 owner: agent:claude
 created: 2026-12-30
@@ -43,17 +43,14 @@ From REF-0009 of supernote-plugins-common, "Where a list stands", for every page
 - [x] Going back keeps the place, tested for each page that opens another one.
 - [x] An open list shows the chosen value, also the last width, in the three upright and the three sideways windows.
 - [x] The hashes of the changed shared files are the new ones, all tests pass and `tsc` has no errors.
-- [ ] Edwin sees it on the tablet.
+- [x] Edwin sees it on the tablet. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work".
 
 ## Handoff (2026-12-30)
-- Done: the code and its tests, reviewed by the main session. It is in build 2.0.4, copied to the tablet on 2026-12-30 in place of 2.0.3.
-- Next: Edwin installs 2.0.4, which also has [[TASK-0178-An-Open-List-Shows-More-Below]]. Edwin then goes back from the help and from "Layer" on a scrolled page, and opens "Line width" with a wide line chosen. What Edwin tries besides that is in the Handoff of [[TASK-0176-Every-Page-Of-The-Plugin-Works-On-A-Sideways-Tablet]].
-- Tone Fill has copied `src/DropDown.tsx` (sha256 4c39c74c…) and its test already, and its own tests found no fault. If the file changes after the trial, send Tone Fill the new sha256.
-- After the commit, tell three sessions, and also Figure Guides (session "Kotlin mannequin pose builder"), which replaces its own repaired `src/DropDown.tsx` by ours: Comic Panels copies `src/PanelPicker.tsx`, `src/DropDown.tsx` and `__tests__/dropDown.test.tsx`; Layer Tools (session "Frame merge, split and fade") and Tone Fill wait for `src/DropDown.tsx` and its test.
+- Done: committed in cab46b9 with build 2.0.5 and tried by Edwin. Nothing is left in this task.
 
 ## Outcome
 
-Going back from a page now shows the page before where it was left, on the perspective page, the fan, Oval Guides and Composition Guides. An open drop-down list that is cut now opens with the chosen value in sight. The list of panel layers now starts at its top. It is in build 2.0.4 and not yet seen on a tablet.
+Going back from a page now shows the page before where it was left, on the perspective page, the fan, Oval Guides and Composition Guides. An open drop-down list that is cut now opens with the chosen value in sight. The list of panel layers now starts at its top. It is in build 2.0.5, tried by Edwin on 2026-12-30.
 
 `ListWindow` with `place` is Tone Fill's (its commit 16d5af9, sha256 574d55b9…), the same below the opening comment in `src/ListWindow.tsx`, and the same function in `src/PanelPicker.tsx`. Its 16 tests run for both in `__tests__/list-place.test.tsx`.
 

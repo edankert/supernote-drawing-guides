@@ -2,7 +2,7 @@
 type: "[[feature]]"
 id: FEAT-0024
 title: "A circle in perspective can be drawn as a guide, in a drawn square or from a rough oval"
-status: doing
+status: done
 phase:
 owner: user:edwin
 created: 2026-12-29
@@ -10,16 +10,16 @@ updated: "2026-12-30"
 source: ["Edwin, 2026-12-29: \"Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.\""]
 goal: "An artist gets a circle in the chosen perspective, such as a wheel, a cup rim or a round window, from a square they drew or from their own rough oval."
 requirements: []
-tasks: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square]]", "[[TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides]]", "[[TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right]]", "[[TASK-0167-The-Help-And-The-README-Explain-Ovals]]", "[[TASK-0168-Try-The-Ovals-On-The-Tablet]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]", "[[TASK-0172-The-Ovals-In-A-Box-Share-One-Middle]]", "[[TASK-0173-The-Help-Says-How-Ovals-In-A-Box-Meet]]", "[[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]"]
+tasks: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square]]", "[[TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides]]", "[[TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right]]", "[[TASK-0167-The-Help-And-The-README-Explain-Ovals]]", "[[TASK-0168-Try-The-Ovals-On-The-Tablet]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]", "[[TASK-0172-The-Ovals-In-A-Box-Share-One-Middle]]", "[[TASK-0173-The-Help-Says-How-Ovals-In-A-Box-Meet]]", "[[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]", "[[TASK-0181-An-Oval-Close-To-The-Horizon-Opens]]"]
 tests: ["[[TST-0024-Oval-Guides-On-Device]]", "[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]"]
 release: ""
 acceptance_exception: ""
 acceptance: ""
 design: ""
-reviewed_by: ""
-review_date: ""
-review_verdict: ""
-review_round: ""
+reviewed_by: ["independent-reviewer (claude-opus-5-6, fresh context, reviewer 1)", "independent-reviewer (claude-opus-5-6, fresh context, reviewer 2)", "independent-reviewer (claude-opus-5-6, fresh context, round 2)"]
+review_date: 2026-12-30
+review_verdict: approved
+review_round: 2
 related: ["[[FEAT-0002-Two-And-Three-Point]]", "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0018-Preview-Of-The-Guides-Before-Draw]]", "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]", "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]", "[[ISS-0005-What-The-Pen-Events-Deliver-Is-Not-Known]]", "[[RISK-0003-New-SDK-Calls]]", "[[RISK-0005-Drawing-On-A-Users-Layer]]", "[[RISK-0008-Panel-Found-From-The-Page-May-Be-Wrong-Or-Slow]]"]
 ---
 
@@ -70,6 +70,7 @@ Decided on 2026-12-29. Where the code asked for a different wording, this note h
 - Undo works as for the other guides. A draw goes on the page as one sticker, and one undo takes it away. When the guides layer was not the open one, opening it is one more step. A draw in a PDF cannot be undone this way (README, "Draw guides from your marks").
 
 ### Option 1: the row "Ovals" on the guides screen
+Replaced the same day: there is no such row, ovals come from the button "Oval", and "Old guides: Replace" leaves them on the page. This part stays as the record of the first design.
 - `readMarks` in `src/marks.ts` already finds shapes of four lines joined end to end. It will also return the corners of each one that it reads as a side of a box or as a tile. A level rectangle on its own is a panel and gets no oval. A level rectangle that shares a line with another side is the front of a box, and it does get one.
 - A corner is the place where its two lines meet when they are made longer. Drawn ends can miss each other by up to 40 pixels.
 - The row has Off and On. It starts Off and is remembered like the other choices. It shows only when the lasso holds such a shape and "Lines" is "Straight". The toolbar's fan screen never shows it.
@@ -139,18 +140,37 @@ There are no `REQ-*` notes in this project. Checked: FEAT-0002, FEAT-0006, FEAT-
 **Risk scan:** no new dependency, no new setting, no new path and no new permission. One trigger applies: the oval screen reads all elements of the page before it opens, which took about 6 s on a busy page. [[RISK-0008-Panel-Found-From-The-Page-May-Be-Wrong-Or-Slow]] covers that read, and [[RISK-0003-New-SDK-Calls]] covers calls not tried yet in a PDF or a recognition note. No new risk note is needed.
 
 ## Acceptance
-- [ ] A lasso around a drawn floor tile and a tap on "Oval" gives one oval that touches all four sides, with two centre lines, and no guides. A box gives one in each side.
-- [ ] "Perspective" draws the same guides as in 2.0.0 and has no row about ovals.
-- [ ] "Old guides: Replace" on the guides screen leaves the ovals on the page.
-- [ ] A lasso around a rough oval, on a page with straight guides, and a tap on "Oval" shows the corrected oval in the preview.
-- [ ] "Lies on" starts on the side that fits best, and offers no side that cannot hold the oval.
-- [ ] A draw from the oval screen adds the corrected oval and removes nothing.
-- [ ] Without guides on the page, with curved guides, with too many points, and with a scribble, a plain message says why there is no oval.
-- [ ] The help and the README explain both ways, and say that a longer tile gives a stretched circle.
-- [ ] Both ways work on the tablet ([[TST-0024-Oval-Guides-On-Device]]).
+- [x] A lasso around a drawn floor tile and a tap on "Oval" gives one oval that touches all four sides, with two centre lines, and no guides. A box gives one in each side.
+- [x] The ovals change nothing about what "Perspective" draws, and it has no row about ovals. (Other work of 2.1.0 does change it: guides stop at slanted template borders, [[TASK-0160-Slanted-Template-Borders-Are-Panel-Borders]], and are placed right on landscape notes, [[FEAT-0025-Guides-For-A-Page-Held-Sideways]].)
+- [x] "Old guides: Replace" on the guides screen leaves the ovals on the page.
+- [x] A lasso around a rough oval, on a page with straight guides, and a tap on "Oval" shows the corrected oval in the preview.
+- [x] "Lies on" starts on the side that fits best, and offers no side that cannot hold the oval.
+- [x] A draw from the oval screen adds the corrected oval and removes nothing.
+- [x] Without guides on the page, with curved guides, with too many points, and with a scribble, a plain message says why there is no oval.
+- [x] The help and the README explain both ways, and say that a longer tile gives a stretched circle.
+- [x] Both ways work on the tablet ([[TST-0024-Oval-Guides-On-Device]]).
 
 ## Verification
-Filled in before the review.
+Repairs after the review (TASK-0181 and TASK-0182), `npm test`, 2026-12-30: 63 of 63 test files and 2333 of 2333 tests pass, on the code of build 2.0.6. `tsc` is clean, and ESLint has no errors. Edwin tried build 2.0.6 on the Manta on 2026-12-30 and said "done". The log shows a composition guide and an oval drawn on an upright note with the tablet sideways.
+
+Before the review: `npm test`, 2026-12-30: 63 of 63 test files and 2294 of 2294 tests pass, on the code of build 2.0.5 (commit cab46b9). `tsc` is clean, and ESLint has no errors. Edwin tried both ways on the tablet with build 2.0.1 on 2026-12-29: "All steps done, ovals work". The message about a box that is off came later, in 2.0.5.
+
+## Review
+
+Round 1, 2026-12-30: two independent reviewers, each in a fresh context, on packet-0024 (a diff of 6,955 lines, accepted). Combined verdict: **changes-requested**. The oval in a drawn tile and box, the centre lines, "Lies on", the draw that removes nothing, the messages, the help and the warning about a box that is off all hold.
+
+| # | Refuted or found | Evidence | What was done |
+|---|---|---|---|
+| 1 | A lasso around a rough oval shows the corrected oval | Reviewer 1: the screen throws for a large oval just below the horizon between two close points, 5 of 6000 random ovals | [[TASK-0181-An-Oval-Close-To-The-Horizon-Opens]] |
+| 2 | "Perspective" draws the same guides as in 2.0.0 | Both: guides stop at slanted template borders since 678807f | The criterion names what other work changed |
+| 3 | TST-0012 fails when what it guards is broken | Reviewer 2: its command ran one file, and Replace taking ovals away left that file green | The command runs all of `__tests__/device-checks` |
+| 4 | Ovals are spared in two places in `src/plan.ts`, and breaking both failed no test that was run | Reviewer 1 ran two test files; reviewer 2 saw 3 tests fail when one place was broken | A test for each place, in TASK-0181 |
+| 5 | Two stored four-cornered shapes that share an edge never bring up the warning | Reviewer 2 | Dropped: nothing on the Supernote makes such a shape |
+| 6 | The angle of a stored ellipse is still a guess | Both | Dropped: nothing on the Supernote makes a stored ellipse. The circles of the plugin Snap have no angle that matters |
+
+Round 2, 2026-12-30: one independent reviewer, fresh context, on packet-0024-r2. Verdict: **approved**. Findings 1 to 4 are fixed. Of 9000 random ovals close to the horizon the old code threw at 2321 and the new code at none, and the ovals that worked before are the same. The reviewer also found that no test noticed when the repaired oval lost the side "Floor"; a test for that was asked for the same day (TASK-0181).
+
+What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
 ## Links
 - Plan: [[docs/features/oval-guides/plan/PLAN|the plan]]

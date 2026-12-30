@@ -1,10 +1,10 @@
 /**
- * The tablet held the other way than the page is (TASK-0180). The stand-in then places a sticker at short side / long side
+ * The tablet held the other way than the page is (TASK-0180, TASK-0182). The stand-in then places a sticker at short side / long side
  * of the page, lines, pen width and box alike, as the Manta did with a landscape note and the tablet upright. Every test
  * reads where the lines lie on the note afterwards, how long they are and how wide.
  */
 import {MAIN, BACKGROUND, installFileFetch, sdk, type NoteElement, type NoteSetup, type Pt} from '../../test-support/sdk';
-import {boxFor} from '../../src/plan';
+import {boxFor, PEN_SIZES} from '../../src/plan';
 import {drawSegments, setProgressListener} from '../../src/supernote';
 import {drawGuideLines} from '../../src/composition/supernote';
 import {armatureLines, goldenLines, spiralLines, thirdsLines, type GuideLine} from '../../src/composition/guides';
@@ -37,6 +37,8 @@ afterEach(() => {
   setProgressListener(null);
   jest.restoreAllMocks();
 });
+
+const THICKEST = PEN_SIZES[PEN_SIZES.length - 1].units;
 
 const PAGES: Size[] = [
   {width: 2560, height: 1920},
@@ -161,14 +163,78 @@ describe.each(CASES)('a page of $page with the tablet held $held', ({size, held}
   });
 });
 
-/** As the Manta had it with build 2.0.4: lines over the whole page, and the box that was read back. */
+/**
+ * The seven draws of 2026-12-30 with build 2.0.5: the size getStickerSize gave, the box after the insert, and what 2.0.5
+ * asked for with its own sum (TASK-0182).
+ */
+const UPRIGHT = {width: 1920, height: 2560};
+const LANDSCAPE = {width: 2560, height: 1920};
+const whole = (page: Size) => ({left: 0, top: 0, right: page.width, bottom: page.height});
+const some = (width: number, height: number) => ({left: 300, top: 400, right: 300 + width, bottom: 400 + height});
 it.each([
-  ['a landscape note with the tablet upright', {width: 2560, height: 1920}, {left: 0, top: 0, right: 1447, bottom: 1449}, [-6, -6, 1924, 1926]],
-  ['an upright note with the tablet sideways', {width: 1920, height: 2560}, {left: 236, top: 317, right: 1684, bottom: 2244}, [-5, -5, 1925, 2565]],
-])('asks for the full box on %s, as measured', (_name, size, read, wanted) => {
-  const box = boxFor({left: 0, top: 0, right: size.width, bottom: size.height}, read, size);
-  [box.left, box.top, box.right, box.bottom].forEach((v, i) => expect(Math.abs(v - wanted[i])).toBeLessThanOrEqual(2));
-  process.stdout.write('BOX ' + JSON.stringify(box) + '\n');
+  ['an upright note, tablet sideways', UPRIGHT, whole(UPRIGHT), [1930, 2570], [1448, 1927], [-5, -4, 1926, 2565]],
+  ['a landscape note, tablet upright', LANDSCAPE, whole(LANDSCAPE), [1930, 1932], [1447, 1449], [-6, -6, 1923, 1926]],
+  ['a landscape note, tablet sideways', LANDSCAPE, whole(LANDSCAPE), [1930, 1932], [1930, 1932], [-6, -6, 1924, 1926]],
+  ['a whole page of perspective lines', LANDSCAPE, whole(LANDSCAPE), [1930, 1931], [1930, 1931], [-5, -5, 1925, 1926]],
+  ['a whole page of composition lines', LANDSCAPE, whole(LANDSCAPE), [1930, 1932], [1930, 1932], [-6, -6, 1924, 1926]],
+  ['a small oval', UPRIGHT, some(236, 224), [248, 236], [248, 236], [294, 394, 542, 630]],
+  ['a large oval', UPRIGHT, some(456, 308), [468, 320], [468, 320], [294, 394, 762, 714]],
+])('asks for the same rectangle as build 2.0.5 did for %s', (_name, page, lines, [width, height], [readWidth, readHeight], wanted) => {
+  const box = boxFor(lines, {left: 0, top: 0, right: readWidth, bottom: readHeight}, page, {width, height});
+  [box.left, box.top, box.right, box.bottom].forEach((v, i) => expect(Math.abs(v - wanted[i])).toBeLessThanOrEqual(1));
+});
+
+describe.each(CASES)('small drawings on a page of $page with the tablet held $held and much room round the lines', ({size, held}) => {
+  const {width: w, height: h} = size;
+
+  it.each([60, 120, 200])('a frame and a line %i pixels wide with the thickest pen get their full size and place', async side => {
+    const [left, top] = [Math.round(w * 0.3), Math.round(h * 0.4)];
+    const frame = thirdsLines({left, top, right: left + side, bottom: top + side});
+    const slant = [[{x: left, y: top}, {x: left + side, y: top + Math.round(side * 0.7)}]];
+    for (const run of [async () => void (await composition(frame, size, THICKEST)), async () => void (await perspective(slant, size, THICKEST))]) {
+      sdk.reset();
+      const expected = await byTheFile([], {size}, async () => (await run(), drawn()));
+      sdk.stickerRoom(60);
+      sdk.holdTablet(held);
+      await run();
+      expect(sdk.callsTo('insertElements')).toHaveLength(0);
+      expectInPlace(expected, drawn());
+    }
+  });
+});
+
+describe('when getStickerSize gives no size (TASK-0182)', () => {
+  const size = {width: 2560, height: 1920};
+  const slant = () => [[{x: 300, y: 300}, {x: 900, y: 700}]];
+  const HALVES: [string, () => Promise<unknown>][] = [
+    ['perspective', () => perspective(slant(), size)],
+    ['composition', () => composition(thirdsLines({left: 0, top: 0, right: 900, bottom: 600}), size)],
+  ];
+  const FAULTS: [string, () => void][] = [
+    ['refused', () => sdk.fail('PluginCommAPI', 'getStickerSize', 1, 'no')],
+    ['thrown', () => sdk.failByThrowing('PluginCommAPI', 'getStickerSize', 'native error')],
+    ['never answered', () => void sdk.hold('PluginCommAPI', 'getStickerSize')],
+  ];
+
+  describe.each(HALVES)('%s', (_half, run) => {
+    it.each(FAULTS)('draws, keeps the size of the box and can be undone when it is %s', async (_name, fault) => {
+      note([], {size});
+      sdk.holdTablet('upright');
+      fault();
+      const report = (await run()) as {undo?: string; undoLost?: boolean};
+      // The draw reports that undo takes it away: the composition half says so, the other says it was not lost.
+      expect(report.undo ?? (report.undoLost ? 'lost' : 'works')).toBe('works');
+      expect(drawn().length).toBeGreaterThan(0);
+      expect(sdk.callsTo('insertSticker')).toHaveLength(1);
+      expect(sdk.callsTo('insertElements')).toHaveLength(0);
+      // The sticker was placed at three quarters, and its box is at most moved, never made larger.
+      const read = JSON.parse(logged.find(l => l.includes('box from getLassoRect'))!.split('getLassoRect ')[1]);
+      for (const asked of resized() as {left: number; top: number; right: number; bottom: number}[]) {
+        expect([asked.right - asked.left, asked.bottom - asked.top]).toEqual([read.right - read.left, read.bottom - read.top]);
+      }
+      expect(logged.filter(l => l.includes('no size from getStickerSize, so the box keeps its size'))).toHaveLength(1);
+    });
+  });
 });
 
 describe.each(PAGES)('a page of $width x $height with the tablet held as the page is', size => {
@@ -203,22 +269,4 @@ describe('the question for the size of the sticker (TASK-0180)', () => {
     expect(logged.filter(l => /sticker size: box from getLassoRect \{"/.test(l))).toHaveLength(1);
   });
 
-  it.each([
-    ['refused', () => sdk.fail('PluginCommAPI', 'getStickerSize', 1, 'no')],
-    ['thrown', () => sdk.failByThrowing('PluginCommAPI', 'getStickerSize', 'native error')],
-    ['never answered', () => void sdk.hold('PluginCommAPI', 'getStickerSize')],
-  ])('the draw is the same when it is %s', async (_name, fault) => {
-    const run = async (broken: boolean) => {
-      sdk.reset();
-      note([], {size});
-      sdk.holdTablet('upright');
-      if (broken) {
-        fault();
-      }
-      await perspective(lines(), size);
-      await composition(thirdsLines({left: 0, top: 0, right: 900, bottom: 600}), size);
-      return [drawn(), resized()];
-    };
-    expect(await run(true)).toEqual(await run(false));
-  });
 });

@@ -1,7 +1,7 @@
 ---
 type: "[[plan]]"
 title: "Landscape notes: plan"
-status: active
+status: done
 owner: user:edwin
 created: 2026-12-30
 updated: 2026-12-30

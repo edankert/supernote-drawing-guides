@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0177
 title: "The \"▼ More below\" bar is bold and in the middle"
-status: doing
+status: done
 phase:
 owner: agent:claude
 created: 2026-12-30
@@ -30,7 +30,7 @@ On every list of the plugin the words "▼ More below" stand in the middle of th
 - [x] Both lists have the new styles, and a test checks them. (`__tests__/listWindow.test.tsx` and `__tests__/composition/listWindow.test.tsx`.)
 - [x] The hash of `PanelPicker.tsx` in `__tests__/shared-files.test.ts` is the new one.
 - [x] All tests pass and `tsc` has no errors. (61 suites, 2108 of 2108 tests.)
-- [ ] Edwin sees the new bar on the tablet.
+- [x] Edwin sees the new bar on the tablet. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work".
 
 ## Outcome
-Both lists have the new bar, and `src/PanelPicker.tsx` has its new hash. In build 2.0.3, copied to the tablet on 2026-12-30; not yet tried by Edwin.
+Both lists have the new bar, and `src/PanelPicker.tsx` has its new hash. In build 2.0.3, copied to the tablet on 2026-12-30; tried by Edwin with 2.0.5 the same day.

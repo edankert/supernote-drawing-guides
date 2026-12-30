@@ -2,7 +2,7 @@
 type: "[[task]]"
 id: TASK-0178
 title: "An open drop-down list shows \"▼ More below\" while a choice is hidden"
-status: doing
+status: done
 phase:
 owner: agent:claude
 created: 2026-12-30
@@ -32,16 +32,14 @@ The open list of "Line width" can be longer than the space it has, most of all o
 - [x] A list that fits shows no bar and has no empty room.
 - [x] Tested with the choices of "Line width" in the three upright and the three sideways windows.
 - [x] The hash of `DropDown.tsx` is the new one, all tests pass and `tsc` has no errors.
-- [ ] Edwin sees it on the tablet.
+- [x] Edwin sees it on the tablet. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work".
 
 ## Outcome
 
-An open drop-down list that is longer than its space now shows "▼ More below" at its foot, looking like the bar under the other lists. The bar goes at the end of the list. A list that fits, and a list without a host, are as before. The change is in `src/DropDown.tsx`, and the tests are in `__tests__/sidewaysLists.test.tsx`. Nothing has been built or seen on a tablet.
+An open drop-down list that is longer than its space now shows "▼ More below" at its foot, looking like the bar under the other lists. The bar goes at the end of the list. A list that fits, and a list without a host, are as before. The change is in `src/DropDown.tsx`, and the tests are in `__tests__/sidewaysLists.test.tsx`. It is in build 2.0.5, tried by Edwin on 2026-12-30.
 
 - "Longer than its space" means longer by more than 4 units, the margin `showsMoreBelow` already uses. A list cut by less gets neither the bar nor the room.
 - The shared test `__tests__/dropDown.test.tsx` said the file imports only `react` and `react-native`. It now also allows `./geometry`, so both that test and `DropDown.tsx` have a new hash. A plugin that copies them needs a `geometry.ts` with both names; Tone Fill, Figure Guides and Comic Panels all have them.
 
 ## Handoff (2026-12-30)
-- Done: the code and its tests, reviewed by the main session. It is in build 2.0.4, copied to the tablet on 2026-12-30.
-- Next: Edwin tries it in 2.0.4. What else Edwin tries, and what follows after that, is in the Handoff of [[TASK-0176-Every-Page-Of-The-Plugin-Works-On-A-Sideways-Tablet]].
-- Comic Panels has to copy `src/DropDown.tsx` and `__tests__/dropDown.test.tsx` after the commit. The file now needs `src/geometry.ts` next to it.
+- Done: committed in cab46b9 with build 2.0.5 and tried by Edwin. Nothing is left in this task.
