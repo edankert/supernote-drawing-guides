@@ -333,6 +333,9 @@ function PaintOver({scale, page, paints}: {scale: number; page: Size; paints: Pa
 function CompositionScreen({press}: {press: Press}): React.JSX.Element {
   const [subPage, setSubPage] = useState<'main' | 'layer' | 'help'>('main');
   const session = useRef<Session>(newSession(0));
+  /** Where the main page was scrolled, so the guide, "Layer" and help pages go back there; and the number of the opening. */
+  const mainPlace = useRef(0);
+  const [opening, setOpening] = useState(0);
   const pictureTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [page, setPage] = useState<PageInfo | null>(null);
   const [layers, setLayers] = useState<Layer[] | null>(null);
@@ -759,6 +762,9 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     const run = session.current.run + 1;
     session.current.run = RETIRED_RUN;
     session.current = newSession(run);
+    // A new opening starts at its top, with a new list.
+    mainPlace.current = 0;
+    setOpening(n => n + 1);
     setSubPage('main');
     setEditing(null);
     setBook(session.current.book);
@@ -1159,6 +1165,8 @@ function CompositionScreen({press}: {press: Press}): React.JSX.Element {
     <View style={styles.container}>
       <DropDownHost>
         <PanelPicker
+          key={opening}
+          place={mainPlace}
           page={page ? page.size : null}
           pictureUri={pictureUri}
           shades={selection.shades}

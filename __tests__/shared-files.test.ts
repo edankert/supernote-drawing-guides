@@ -28,10 +28,10 @@ import {join} from 'path';
 const COPIES: {path: string; copiedOn: string; sha256: string}[] = [
   {path: 'src/panels.ts', copiedOn: '2026-12-22', sha256: '1b854f2c9635901c7c35b45169de05218660911873f5c29ce87ac63aab02e09c'},
   {path: 'src/pixels.ts', copiedOn: '2026-12-29', sha256: '02ad831e693262f187f70a054ecaba6389f20413de11de670cd4b55237d4ff50'},
-  {path: 'src/DropDown.tsx', copiedOn: '2026-12-23', sha256: 'bfd53c35332770d25b96b2a1edbc90dba303269b8d741fa3531ee8bda54d9cf5'},
-  {path: 'src/PanelPicker.tsx', copiedOn: '2026-12-29', sha256: '712cbecc0dd19b5658b95f919230d92938237553f5db97ea5247379d6b1f95ff'},
+  {path: 'src/DropDown.tsx', copiedOn: '2026-12-30', sha256: '4c39c74cee799566c5549c0e83db4204eb6f782350db1dea35b1b74d26a95292'},
+  {path: 'src/PanelPicker.tsx', copiedOn: '2026-12-30', sha256: '215b6d135419fb038660a062502a39e81678ef4d65997f47fe0cc3473f316d7e'},
   {path: 'src/geometry.ts', copiedOn: '2026-12-22', sha256: '0af5d79f4831abf03ba0bd9cbe7f656061cd20516e61513caa45959ec13caf0f'},
-  {path: '__tests__/dropDown.test.tsx', copiedOn: '2026-12-23', sha256: 'ce727acbf6174dad193c1be90a44934e6dcd3e2ef84a49facbdee99f23abfb0a'},
+  {path: '__tests__/dropDown.test.tsx', copiedOn: '2026-12-30', sha256: '923465e7922db8e77637d9fedc400fcc127308117c062cd0490f8dbd024fbe3f'},
   {path: 'src/Look.tsx', copiedOn: '2026-12-29', sha256: 'c05dad49e1c3b254ad5d63558ef0e6da9b8f881d423cae09761f9e26d0d357af'},
   {path: '__tests__/look.test.tsx', copiedOn: '2026-12-29', sha256: 'ee3e38bf40a4511bd22253a8363ba2226fa550395e4aef36db347ceb8bd2a17f'},
   {path: 'src/HelpPage.tsx', copiedOn: '2026-12-29', sha256: '6e2f663468cc0807f7594e0c58a3d37e7094e4b35fa0b79c6ae11800ffa0f614'},

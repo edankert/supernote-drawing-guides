@@ -116,6 +116,8 @@ What you lasso decides which way is used:
 
 Each shape gets one oval that touches its four sides, and two centre lines through the middle of the circle. A floor tile gets one oval. A box as you see it gets up to three, and a box drawn with its hidden lines gets up to six. A level rectangle beside tiles or box sides is taken for the panel's border and gets no oval. With only level rectangles lassoed, each gets an oval. The ovals stop at the edge of the page, not at a panel.
 
+When two shapes share an edge, the screen checks that their ovals touch it at the same point. If the two points are clearly apart, it says "Your lines are not in correct perspective, so the ovals can look a little strange." before you tap "Draw". "Draw" still adds the ovals.
+
 The plugin cannot know whether your four lines stand for a real square. A longer tile gives a stretched circle.
 
 #### An oval from a rough one

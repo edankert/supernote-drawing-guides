@@ -275,23 +275,7 @@ export function boundsOf(points: Point[]): Rect {
   return r;
 }
 
-/**
- * Where the selection box of a newly placed sticker must go so that its lines land in their place. The Supernote puts the
- * sticker in the middle of the page, in a box a little wider than the lines. The box keeps its size, which keeps the lines
- * their size and their pen width, and its middle goes to the middle of the lines (supernote-event-probe TST-0008).
- */
-export function boxFor(bounds: Rect, box: Rect): Rect {
-  const width = Math.round(box.right - box.left);
-  const height = Math.round(box.bottom - box.top);
-  const left = Math.round((bounds.left + bounds.right - width) / 2);
-  const top = Math.round((bounds.top + bounds.bottom - height) / 2);
-  return {left, top, right: left + width, bottom: top + height};
-}
-
-/** True when two boxes are the same, give or take a pixel. A box already in its place is not moved. */
-export function sameBox(a: Rect, b: Rect): boolean {
-  return [a.left - b.left, a.top - b.top, a.right - b.right, a.bottom - b.bottom].every(d => Math.abs(d) <= 1);
-}
+export {boxFor, sameBox} from './stickerPlace';
 
 /**
  * What a draw has to say: the failure when nothing was drawn; for a draw that kept the old guides, "Done." with the

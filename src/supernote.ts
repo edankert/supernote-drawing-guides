@@ -11,7 +11,8 @@ import {AWAKE_RELEASED_LINE, CLEAR_LAYER_SECONDS, GUIDES_LAYER_NAME, HOLD_CHECK_
 import {findPanel, stackRanks, wallsFromEntries, type PanelSources, type WallEntry} from './panels';
 import type {Point, Rect, Segment, Size} from './perspective';
 import {newDrawingId, isCompositionTag, readTag, writeTag} from './tag';
-import {makeStroke, readGuidePoints, type StrokeElement} from './penStrokes';
+import {movedLeft, stickerShift} from './stickerPlace';
+import {makeStroke, readGuidePoints, askStickerSize, type StrokeElement} from './penStrokes';
 
 /** Pen colours the SDK accepts. */
 export const PEN_COLOR = {black: 0, darkGray: 157, lightGray: 201, white: WHITE_PEN} as const;
@@ -370,6 +371,9 @@ const STICKER_LAYER = 0;
  */
 type ElementKind = {kind: 'pen-stroke'; layerNum: number} | {kind: 'straight-line'};
 
+/** The segments, `by` pixels further left: what a sticker of a landscape note is made from (TASK-0175). */
+const shiftedLeft = (segments: Drawable[], by: number): Drawable[] => (by === 0 ? segments : segments.map(s => movedLeft(pointsOf(s), by)));
+
 /**
  * Builds one element per segment, each with its tag. `createElement` answers {success, result: Element}; the element is
  * the result.
@@ -478,6 +482,9 @@ export async function drawSegments(
     return insertOnCurrentLayer('PDF: guides go on the current layer; undo removes them.');
   }
 
+  // Where the lines belong, and how far left of that the sticker is made (TASK-0175: not 0 only on a landscape note).
+  const bounds = boundsOf(segments.flatMap(pointsOf));
+  const shift = stickerShift(bounds, page.size);
   say('save', 'Saving the note', undefined, 0.5);
   await timed('draw: save note', () => saveNote());
   const layersRes = (await timed('draw: getLayers', () => PluginFileAPI.getLayers(page.filePath, page.page))) as ApiResponse<Layer[]>;
@@ -486,14 +493,14 @@ export async function drawSegments(
     // the layer switching); when a step is refused, or the Supernote drops the sticker twice, one insertPageElements call
     // follows, which may clear the undo history (TASK-0117).
     say('make', 'Preparing the guides', undefined, Math.max(1, segments.length * STRAIGHT_LINE_MAKE_SECONDS_PER_GUIDE));
-    const made = await timed('draw: makeElements ' + segments.length, () => makeElements(segments, {kind: 'straight-line'}, page.page, style, tags, colours, extra.widths));
+    const made = await timed('draw: makeElements ' + segments.length, () => makeElements(shiftedLeft(segments, shift), {kind: 'straight-line'}, page.page, style, tags, colours, extra.widths));
     const stickerPath = await writeSticker(made);
     let placed: StickerOutcome = 'refused';
     let closed = false;
     if (stickerPath !== null) {
       try {
         say('draw', made.length === 1 ? 'Drawing 1 guide' : 'Drawing ' + made.length + ' guides', undefined, PLACE_SECONDS);
-        ({outcome: placed, closed} = await placeSticker(stickerPath, boundsOf(segments.flatMap(pointsOf))));
+        ({outcome: placed, closed} = await placeSticker(stickerPath, bounds, page.size));
       } finally {
         await removeStickerFile(stickerPath);
       }
@@ -509,7 +516,8 @@ export async function drawSegments(
     console.log(
       'PGLOG draw: recognition note, by way of insertPageElements, because ' + (placed === 'dropped' ? STICKER_DROPPED_REASON : 'the sticker route was refused'),
     );
-    return insertOnCurrentLayer('Recognition note: guides go on the page with your writing. ' + RECOGNITION_UNDO_WARNING, made, true);
+    // The elements of a shifted sticker are not where the lines belong, so they are made anew.
+    return insertOnCurrentLayer('Recognition note: guides go on the page with your writing. ' + RECOGNITION_UNDO_WARNING, shift === 0 ? made : undefined, true);
   }
   if (!layersRes?.success || !Array.isArray(layersRes.result)) {
     throw new Error('getLayers failed: ' + describeError(layersRes));
@@ -539,7 +547,7 @@ export async function drawSegments(
   const prepare = async (): Promise<{elements: Record<string, unknown>[]; stickerPath: string | null}> => {
     if (!prepared.value) {
       say('make', 'Preparing the guides', undefined, Math.max(1, segments.length * MAKE_SECONDS_PER_GUIDE));
-      const made = await timed('draw: makeElements ' + segments.length, () => makeElements(segments, {kind: 'pen-stroke', layerNum: STICKER_LAYER}, page.page, style, tags, colours, extra.widths));
+      const made = await timed('draw: makeElements ' + segments.length, () => makeElements(shiftedLeft(segments, shift), {kind: 'pen-stroke', layerNum: STICKER_LAYER}, page.page, style, tags, colours, extra.widths));
       prepared.value = {elements: made, stickerPath: await writeSticker(made)};
     }
     return prepared.value;
@@ -658,7 +666,7 @@ export async function drawSegments(
         open = await openLayerForPage(page, layers, layerId);
       }
       if (open) {
-        ({outcome: undo, closed} = await placeSticker(stickerFile, boundsOf(segments.flatMap(pointsOf))));
+        ({outcome: undo, closed} = await placeSticker(stickerFile, bounds, page.size));
       }
     }
   } finally {
@@ -692,11 +700,13 @@ export async function drawSegments(
   // the note's file, then reload.
   console.log('PGLOG draw: by way of the file, because ' + (undo === 'dropped' ? STICKER_DROPPED_REASON : 'the sticker route was refused'));
   // The sticker's elements name the main layer (the device refuses a sticker whose marks name another layer); the file route needs the guides' layer.
-  for (const el of elements) {
+  // A shifted sticker's elements are not where the lines belong, so they are made anew (TASK-0175).
+  const forFile = shift === 0 ? elements : await makeElements(segments, {kind: 'pen-stroke', layerNum: STICKER_LAYER}, page.page, style, tags, colours, extra.widths);
+  for (const el of forFile) {
     el.layerNum = layerId;
   }
-  say('draw', label, undefined, Math.max(1, elements.length * INSERT_SECONDS_PER_GUIDE));
-  const res = (await timed('draw: insertElements ' + elements.length, () => PluginFileAPI.insertElements(page.filePath, page.page, elements))) as ApiResponse<boolean>;
+  say('draw', label, undefined, Math.max(1, forFile.length * INSERT_SECONDS_PER_GUIDE));
+  const res = (await timed('draw: insertElements ' + forFile.length, () => PluginFileAPI.insertElements(page.filePath, page.page, forFile))) as ApiResponse<boolean>;
   const ok = !!res?.success && res.result !== false;
   if (!ok) {
     // The SDK's own text goes to the device log; the screen gets a plain sentence (`drawFailure`).
@@ -875,7 +885,9 @@ const STICKER_DROPPED_REASON = 'no selection came for the sticker after two send
  * once more (TASK-0114); when none comes then either, or the second send is refused, the answer is 'dropped' and the caller
  * goes the old way (TASK-0117).
  */
-async function placeSticker(stickerPath: string, bounds: Rect): Promise<Placed> {
+async function placeSticker(stickerPath: string, bounds: Rect, page: Size): Promise<Placed> {
+  // For the log only (TASK-0180): the file's size, to set beside the box the sticker gets.
+  askStickerSize(stickerPath, answer => console.log('PGLOG sticker size: getStickerSize answered ' + answer));
   let box: Rect | null = null;
   for (let attempt = 1; attempt <= STICKER_TRIES && !box; attempt++) {
     if (attempt > 1) {
@@ -890,7 +902,8 @@ async function placeSticker(stickerPath: string, bounds: Rect): Promise<Placed> 
   if (!box) {
     return {outcome: 'dropped', closed: false};
   }
-  const rect = boxFor(bounds, box);
+  console.log('PGLOG sticker size: box from getLassoRect ' + JSON.stringify(box));
+  const rect = boxFor(bounds, box, page);
   if (!sameBox(rect, box) && !(await accepted('resizeLassoRect ' + JSON.stringify(rect), () => PluginCommAPI.resizeLassoRect(rect)))) {
     if (await accepted('deleteLassoElements, the new guides', () => PluginCommAPI.deleteLassoElements())) {
       return {outcome: 'refused', closed: false};

@@ -14,6 +14,20 @@ const PEN_TYPE_TECHNICAL = 10;
 /** The pressure of every point. The technical pen draws one width, whatever the pressure. */
 const PRESSURE = 1500;
 
+/**
+ * Asks the Supernote for the size of a sticker file and hands the answer to `log`, for the device log (TASK-0180). Nothing
+ * is decided by it: nobody has seen its answer for a landscape page. The draw does not wait for the answer, so a call that
+ * fails or never answers changes nothing.
+ */
+export function askStickerSize(stickerPath: string, log: (answer: string) => void): void {
+  const failed = (e: unknown) => log('by throwing: ' + String(e));
+  try {
+    PluginCommAPI.getStickerSize(stickerPath).then(answer => log(JSON.stringify(answer)), failed);
+  } catch (e) {
+    failed(e);
+  }
+}
+
 /** What a stroke is made from. `thickness` is in pen units, and `userData` is the guide's tag, by which it is found again. */
 export type StrokeSpec = {points: Point[]; pageNum: number; layerNum: number; thickness: number; penColor: number; userData: string};
 

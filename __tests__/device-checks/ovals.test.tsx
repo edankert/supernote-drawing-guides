@@ -9,6 +9,7 @@ import {putMarksInNote} from '../../test-support/draw';
 import {boxCorner, line, xMark} from '../../test-support/shapes';
 import {forgetModules, mountScreen, unmountAll, type Screen} from '../../test-support/screen';
 import {faults, measure, type HostNode} from '../../test-support/measure';
+import {barFaults} from '../../test-support/moreBelow';
 import {BUTTON_DRAW, BUTTON_OVAL} from '../../src/buttons';
 import type {MarkShape} from '../../src/marks';
 import {setProgressListener} from '../../src/supernote';
@@ -360,15 +361,67 @@ describe('a press of another button while the screen reads or draws', () => {
   });
 });
 
+describe('lines that are not in correct perspective (TASK-0174)', () => {
+  /** The seven lines of a box with two sides in view: the shared edge and each side's three other edges. */
+  const box = (right: Pt): MarkShape[] => {
+    const [t, b, lt, lb, rb]: Corners = [[924.4, 626.4], [925.2, 1090], [660.8, 775.6], [608, 1001.2], [1156, 968.4]];
+    const rt: [number, number] = [right.x, right.y];
+    return [[t, b], [t, lt], [lt, lb], [lb, b], [t, rt], [rt, rb], [rb, b]].map(([p, q]) => line(...p, ...q) as MarkShape);
+  };
+  /** Edwin's box, read off a screenshot of his page. */
+  const EDWIN = box({x: 1167.6, y: 782});
+  const OFF = 'Your lines are not in correct perspective, so the ovals can look a little strange. Draw adds 2 ovals.';
+
+  it("says so for Edwin's box, and Draw still adds both ovals", async () => {
+    note(EDWIN);
+    const screen = await open();
+    expect(screen.has(OFF)).toBe(true);
+    expect(screen.isDisabled('Draw')).toBe(false);
+    await draw(screen);
+    expect(sticker()).toHaveLength(6);
+  });
+
+  it.each([
+    ['a single tile', TILE, 1],
+    ['an exact corner of a box', boxCorner(), 3],
+    ['two separate tiles', [...LEVEL, ...sides([[200, 1400], [900, 1400], [900, 2000], [200, 2000]])], 2],
+  ])('says nothing of it for %s', async (_name, shapes, ovals) => {
+    note(shapes);
+    const screen = await open();
+    expect(screen.has(bandFor(ovals))).toBe(true);
+  });
+
+  it.each([
+    {width: 749, height: 998},
+    {width: 994, height: 1325},
+    {width: 1024, height: 1365},
+    {width: 1365, height: 1024},
+    {width: 1325, height: 994},
+    {width: 998, height: 749},
+  ])('says it in at most two lines in a window of $width x $height, and fits', async window => {
+    note(EDWIN);
+    const screen = await open(BUTTON_OVAL, {window});
+    const seen = measure(screen.tree() as HostNode, window.width, window.height);
+    expect(faults(seen, window.width, window.height)).toEqual([]);
+    expect(barFaults(screen.moreBelow(seen))).toEqual([]);
+    const said = seen.texts.find(t => t.name === OFF)!;
+    expect(said.at.height).toBeLessThanOrEqual(2 * 40);
+  });
+});
+
 describe('the oval screen with drawn shapes in the windows of the three Supernotes', () => {
   const WINDOWS = [
     {width: 749, height: 998},
     {width: 994, height: 1325},
     {width: 1024, height: 1365},
+    {width: 1365, height: 1024},
+    {width: 1325, height: 994},
+    {width: 998, height: 749},
   ];
   const check = (screen: Screen, window: {width: number; height: number}) => {
     const seen = measure(screen.tree() as HostNode, window.width, window.height);
     expect(faults(seen, window.width, window.height)).toEqual([]);
+    expect(barFaults(screen.moreBelow(seen))).toEqual([]);
     return seen;
   };
 

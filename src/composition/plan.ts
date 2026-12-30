@@ -560,23 +560,7 @@ export function bandWarning({listed, layerId, page, cleared, replaced, oldGuides
   return [undo, outside > 0 ? outsideMessage(outside) : ''].filter(t => t !== '').join(' ');
 }
 
-/**
- * Where the selection box of newly placed lines must go so that the lines land in their place. The Supernote puts them in
- * the middle of the page, in a box a little wider than the lines. The box keeps its size, which keeps the lines their
- * size, and its middle goes to the middle of the lines.
- */
-export function boxFor(bounds: Rect, box: Rect): Rect {
-  const width = Math.round(box.right - box.left);
-  const height = Math.round(box.bottom - box.top);
-  const left = Math.round((bounds.left + bounds.right - width) / 2) + 0;
-  const top = Math.round((bounds.top + bounds.bottom - height) / 2) + 0;
-  return {left, top, right: left + width, bottom: top + height};
-}
-
-/** True when two boxes are the same, give or take a pixel. A box already in its place is not moved. */
-export function sameBox(a: Rect, b: Rect): boolean {
-  return [a.left - b.left, a.top - b.top, a.right - b.right, a.bottom - b.bottom].every(d => Math.abs(d) <= 1);
-}
+export {boxFor, sameBox} from '../stickerPlace';
 
 export const MISPLACED_MESSAGE = 'The Supernote did not let the guides be moved into place, so they are in the middle of the page. Tap undo to take them away.';
 

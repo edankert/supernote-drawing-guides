@@ -6,11 +6,11 @@ status: doing
 phase:
 owner: user:edwin
 created: 2026-12-29
-updated: 2026-12-29
+updated: "2026-12-30"
 source: ["Edwin, 2026-12-29: \"Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.\""]
 goal: "An artist gets a circle in the chosen perspective, such as a wheel, a cup rim or a round window, from a square they drew or from their own rough oval."
 requirements: []
-tasks: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square]]", "[[TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides]]", "[[TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right]]", "[[TASK-0167-The-Help-And-The-README-Explain-Ovals]]", "[[TASK-0168-Try-The-Ovals-On-The-Tablet]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]"]
+tasks: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square]]", "[[TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides]]", "[[TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right]]", "[[TASK-0167-The-Help-And-The-README-Explain-Ovals]]", "[[TASK-0168-Try-The-Ovals-On-The-Tablet]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]", "[[TASK-0172-The-Ovals-In-A-Box-Share-One-Middle]]", "[[TASK-0173-The-Help-Says-How-Ovals-In-A-Box-Meet]]", "[[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]"]
 tests: ["[[TST-0024-Oval-Guides-On-Device]]", "[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]"]
 release: ""
 acceptance_exception: ""
@@ -51,6 +51,8 @@ Both ways come out together in 2.1.0.
 Decided on 2026-12-29. Where the code asked for a different wording, this note has the wording that fits the code.
 
 **Changed the same day: ovals have a button of their own.** The parts "Option 1" and "Option 2" below were first built behind the button "Perspective". The maths and the way an oval is put right stay as described. How the screen opens, the row "Ovals", and what "Old guides: Replace" does with ovals are now as in [[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]], which counts where the two differ.
+
+**Decided on 2026-12-30: each oval in a box stays right for its own side as drawn.** Two ovals in a box touch their shared edge at the same point only when the edges of the box follow the guides. A trial that evened out the box was built and undone ([[TASK-0172-The-Ovals-In-A-Box-Share-One-Middle]]). The oval screen says so when the drawn sides do not fit together ([[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]).
 
 ### The oval
 - The maths is in a new file, `src/ovals.ts`, with no calls to the Supernote. It works out how a flat square lands on a shape with four corners on the page (the projective map). The oval is where the circle inside that square lands.
@@ -153,3 +155,9 @@ Filled in before the review.
 ## Links
 - Plan: [[docs/features/oval-guides/plan/PLAN|the plan]]
 - The plan Edwin read and approved is a draft outside the repo. Everything from it that still counts is in this note.
+
+## Decision record
+
+> [!note] Answered in the bar, asked by agent:claude — 2026-12-30 (user:edwin)
+> Should I drop the change to the ovals in a box, now that the box turns out to be what is off?
+> → Accept — option 1: Drop it, add a help line (Recommended): Ovals stay as in 2.0.1: each one touches the four lines you drew. The help says that both ovals in a box meet when its edges follow the guides. I stop the helper and undo its changes.

@@ -131,6 +131,7 @@ jest.mock('../../src/composition/supernote', () => {
 });
 
 import App from '../../App';
+import {layOut as layOut2, lists, scrollPage} from '../../test-support/place';
 import {BUTTON_COMPOSITION, BUTTON_DRAW, BUTTON_PICK_PANEL} from '../../src/buttons';
 import {CONTROL_WIDTH} from '../../src/PanelPicker';
 import {BOTTOM_ROOM, BOX_SIZE, TickBox} from '../../src/Look';
@@ -173,6 +174,7 @@ import {
 import {COMPOSITION_HELP} from '../../src/helpTopics';
 import {closeScreen} from '../../src/composition/supernote';
 import {faults, measure, type HostNode} from '../../test-support/measure';
+import {barFaults, moreBelow} from '../../test-support/moreBelow';
 import type {GuideId} from '../../src/composition/guides';
 import {templateWalls, type CellGrid} from '../../src/pixels';
 import type {Rect} from '../../src/geometry';
@@ -1460,7 +1462,7 @@ describe('the screens', () => {
     expect(picture).toBeGreaterThanOrEqual(600);
   });
 
-  describe('every page of the composition half in three windows (TASK-0169)', () => {
+  describe('every page of the composition half, upright (TASK-0169) and sideways (TASK-0176)', () => {
     const windowOf = (width: number, height: number) => {
       const win = {width, height, scale: 1, fontScale: 1};
       act(() => Dimensions.set({window: win, screen: win}));
@@ -1479,12 +1481,19 @@ describe('the screens', () => {
       const picture = seen(width, height).places.picture;
       return [Math.round(picture.width), Math.round(picture.height)];
     };
-    const check = (page: string, width: number, height: number) => expect([page, faults(seen(width, height), width, height)]).toEqual([page, []]);
+    const check = (page: string, width: number, height: number) => {
+      const now = seen(width, height);
+      expect([page, faults(now, width, height), barFaults(moreBelow(tree.root, now))]).toEqual([page, [], []]);
+    };
 
     it.each([
       [749, 998, [337, 449]],
       [994, 1325, MEASURED_994],
       [1024, 1365, MEASURED_1024],
+      // Sideways (TASK-0176).
+      [1365, 1024, [346, 461]],
+      [1325, 994, [335, 447]],
+      [998, 749, [253, 337]],
     ])('at %i x %i nothing passes a side, no control lies over another and every row is whole or reached by scrolling', async (width, height, picture) => {
       windowOf(width, height);
       await open(BUTTON_PICK_PANEL);
@@ -1518,6 +1527,35 @@ describe('the screens', () => {
       fit(width, height);
       await pressLabel('Help');
       check('help', width, height);
+    });
+
+    it.each([
+      [1365, 1024],
+      [1325, 994],
+      [998, 749],
+    ])('keeps the selection and the ticks when the tablet is turned to %i x %i', async (width, height) => {
+      windowOf(height, width);
+      await open(BUTTON_PICK_PANEL);
+      fit(height, width);
+      layOut();
+      await tap(400, 400);
+      await pressRow('Guides');
+      await tickOnly(['Golden section']);
+      // With the guide page open.
+      windowOf(width, height);
+      await settle();
+      expect(ticked()).toEqual(['Golden section']);
+      check('guide page after a turn', width, height);
+      // And on the main page, both ways.
+      await back();
+      const selected = selectedLine();
+      for (const [w, h] of [[height, width], [width, height]]) {
+        windowOf(w, h);
+        await settle();
+        fit(w, h);
+        expect([selectedLine(), drawButton().props.disabled]).toEqual([selected, false]);
+        check('main after a turn', w, h);
+      }
     });
   });
 
@@ -2512,5 +2550,56 @@ describe('the screens', () => {
     expect(look('Rule of thirds')).toEqual(TICKED);
     expect(look(GUIDE_CHOICES[1].label)).toEqual(EMPTY);
     await back();
+  });
+  describe('going back to the main page finds it where it was left (TASK-0179)', () => {
+    let usual: ReturnType<typeof Dimensions.get>;
+    beforeAll(() => {
+      usual = Dimensions.get('window');
+    });
+    afterEach(() => act(() => Dimensions.set({window: usual, screen: usual})));
+    /** A low window, where the main page is one scrolling list. */
+    const low = () => {
+      const win = {width: 998, height: 749, scale: 1, fontScale: 1};
+      act(() => Dimensions.set({window: win, screen: win}));
+    };
+
+    it('from "Layer", the help, the panel layers and a guide page, each of which starts at its top', async () => {
+      low();
+      await open(BUTTON_PICK_PANEL);
+      layOut();
+      await tap(400, 400);
+      let y = 100;
+      const pages: [string, () => Promise<void>][] = [
+        ['Layer', () => pressText('Layer')],
+        ['Help', () => pressLabel('Help')],
+        ['Panel layers', () => pressText('Panel layers')],
+        ['guide page', () => pressRow('Guides')],
+      ];
+      for (const [name, go] of pages) {
+        y += 50;
+        scrollPage(tree.root, y);
+        const main = lists(tree.root)[0].instance;
+        await go();
+        expect([name, lists(tree.root)[0].instance === main]).toEqual([name, false]);
+        // The page behind the row is a list of its own, at its top.
+        expect([name, layOut2(tree.root)]).toEqual([name, []]);
+        scrollPage(tree.root, 33);
+        await pressLabel('Back');
+        expect([name, layOut2(tree.root)]).toEqual([name, [y]]);
+      }
+      // The guide page starts at its top each time, also after it was scrolled.
+      layOut();
+      await tap(400, 400);
+      await pressRow('Guides');
+      expect(layOut2(tree.root)).toEqual([]);
+    });
+
+    it('and starts at the top when the screen is opened again', async () => {
+      low();
+      await open(BUTTON_PICK_PANEL);
+      scrollPage(tree.root, 300);
+      await open(BUTTON_PICK_PANEL);
+      expect(layOut2(tree.root)).toEqual([]);
+    });
   });
 });

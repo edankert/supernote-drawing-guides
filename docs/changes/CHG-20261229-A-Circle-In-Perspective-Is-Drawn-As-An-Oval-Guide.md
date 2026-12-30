@@ -16,7 +16,7 @@ features: ["[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]"]
 reviewed_by: ""
 review_date: ""
 review_verdict: ""
-related: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square]]", "[[TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides]]", "[[TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right]]", "[[TASK-0167-The-Help-And-The-README-Explain-Ovals]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]"]
+related: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square]]", "[[TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides]]", "[[TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right]]", "[[TASK-0167-The-Help-And-The-README-Explain-Ovals]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]", "[[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]"]
 ---
 
 # A circle in perspective can be drawn as an oval guide
@@ -31,6 +31,7 @@ No `SUR-*` notes exist in this project, so the screens are named in words.
 - Oval screen (new, titled "Oval Guides"): a lasso of shapes of four joined straight lines gets an oval with two centre lines in each. A lasso of a rough oval, on a page with straight guides, gets that oval put right and leaves the rough one.
 - "Old guides" on "Replace" leaves ovals on the page. Undo right after the draw, or the eraser, takes one away.
 - Help page: two new topics with a picture each. The "?" of the oval screen shows them at the top.
+- Oval screen, added on 2026-12-30 and not in build 2.0.1: when drawn sides share an edge and their ovals touch it at clearly different points, the message band says that the lines are not in correct perspective ([[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]). The ovals do not change.
 - README: five buttons, and a section on ovals under "Perspective guides".
 
 ## Evidence

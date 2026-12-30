@@ -28,7 +28,7 @@ Drawing Guides is a Supernote plugin that draws perspective guides and compositi
 6. **Draw them.** `drawSegments` in `src/supernote.ts` saves the note, removes the plugin's old guides in the panel when "Old guides" is Replace, makes the layer when it is new, makes one element per line and puts them all on the page as one sticker. When the Supernote refuses or drops the sticker, the same elements go in through the note's file and the note reloads. In a standard note each element is a pen stroke (`src/penStrokes.ts`), which the Supernote writes in about a quarter of the time of a straight line element; in a PDF and a real-time recognition note it is a straight line element. A curve is one element with many points.
 
 ## What happens when the user draws ovals
-`readOvalSources` in `src/supernote.ts` reads the lasso. When it holds shapes of four joined straight lines (`drawnShapes` in `src/marks.ts`), each gets an oval (`src/ovals.ts`) and the page is not read. When it holds none but has pen strokes or a stored circle, the plugin's guides on the page are read, the vanishing points are found from them (`src/vanishingPoints.ts`) and the rough oval is put right (`src/roughOval.ts`). The ovals carry the tag `pg1|…|oval`; "Old guides: Replace" leaves them.
+`readOvalSources` in `src/supernote.ts` reads the lasso. When it holds shapes of four joined straight lines (`drawnShapes` in `src/marks.ts`), each gets an oval (`src/ovals.ts`) and the page is not read. Where two shapes share a line, `ovalsApart` in `src/ovals.ts` compares where their ovals touch it; when the points are clearly apart, the screen says the lines are not in correct perspective. When it holds none but has pen strokes or a stored circle, the plugin's guides on the page are read, the vanishing points are found from them (`src/vanishingPoints.ts`) and the rough oval is put right (`src/roughOval.ts`). The ovals carry the tag `pg1|…|oval`; "Old guides: Replace" leaves them.
 
 ## Source files
 - `index.js`: plugin entry; registers the view and the five buttons.
@@ -47,6 +47,7 @@ Drawing Guides is a Supernote plugin that draws perspective guides and compositi
 - `src/pixels.ts`: reads a PNG into a grid of cells, finds the region around a point, and cuts lines against it.
 - `src/plan.ts`: the screen's choices, texts and rules: which rows show, the layer rules, what a redraw removes, the progress line.
 - `src/supernote.ts`: the perspective half's calls to `sn-plugin-lib`.
+- `src/stickerPlace.ts`: where the selection box of a new sticker goes, also on a landscape note; both halves use it.
 - `src/penStrokes.ts`: makes a guide as a pen stroke and reads the points of our own strokes back; both halves use it.
 - `src/elementPoints.ts`: the points of a guide on the page, whether it is a pen stroke or a straight line element; no device calls.
 - `scripts/bump-version.js`: raises the version before each build.

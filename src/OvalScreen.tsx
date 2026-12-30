@@ -4,7 +4,7 @@
  * @format
  */
 
-import React, {useMemo, useState} from 'react';
+import React, {useMemo, useRef, useState} from 'react';
 import {StyleSheet, Text, View, useWindowDimensions} from 'react-native';
 import type {Press} from './buttons';
 import {GuideLinesView} from './composition/Preview';
@@ -16,8 +16,8 @@ import {HelpPage} from './HelpPage';
 import {OVAL_HELP, PERSPECTIVE_HELP_TITLE} from './helpTopics';
 import {ListWindow} from './ListWindow';
 import {LINE, MARGIN, StatusBand, TitleBar} from './Look';
-import {drawnShapes} from './marks';
-import {ovalIn, type Oval} from './ovals';
+import {drawnFigures} from './marks';
+import {ovalIn, ovalsApart, type Oval} from './ovals';
 import {pageRect, type Point, type Rect} from './perspective';
 import {ROW_DESCRIPTIONS, cutOval, holdMs} from './plan';
 import {correctedOvals, fitEllipse, storedEllipse, type Ellipse, type Side} from './roughOval';
@@ -34,7 +34,10 @@ export const NO_SIDE_MESSAGE = 'No floor, ceiling or wall can hold this oval. Dr
 export const READY_MESSAGE = 'Draw adds the oval. Your rough oval stays.';
 /** For a lasso with neither a drawn shape nor anything that may be a rough oval. */
 export const NOTHING_MESSAGE = 'Lasso a shape of four straight lines, or a rough oval drawn by hand.';
-export const shapesMessage = (ovals: number): string => 'Draw adds ' + (ovals === 1 ? 'an oval' : ovals + ' ovals') + '. Your lines stay.';
+const adds = (ovals: number): string => 'Draw adds ' + (ovals === 1 ? 'an oval' : ovals + ' ovals') + '.';
+export const shapesMessage = (ovals: number): string => adds(ovals) + ' Your lines stay.';
+/** For sides that share an edge and do not fit together, so their ovals touch it at different points (TASK-0174). */
+export const offMessage = (ovals: number): string => 'Your lines are not in correct perspective, so the ovals can look a little strange. ' + adds(ovals);
 const READING_SELECTION = 'Reading your selection';
 const READING_GUIDES = 'Reading the guides';
 
@@ -114,15 +117,15 @@ function frameOf(lines: Point[][], page: Rect, box: {width: number; height: numb
 
 /** What the lasso read makes: an oval in each drawn shape, the rough oval put right, or nothing. */
 type Made =
-  | {kind: 'shapes'; ovals: Oval[]; shapes: Point[][]}
+  | {kind: 'shapes'; ovals: Oval[]; shapes: Point[][]; off: boolean}
   | ({kind: 'rough'} & ReturnType<typeof work>)
   | {kind: 'nothing'};
 
 function make(sources: OvalSources): Made {
-  const shapes = drawnShapes(sources.shapes);
+  const {shapes, shared} = drawnFigures(sources.shapes);
   const ovals = shapes.map(ovalIn).filter((o): o is Oval => o !== null);
   if (ovals.length > 0) {
-    return {kind: 'shapes', ovals, shapes};
+    return {kind: 'shapes', ovals, shapes, off: ovalsApart(shapes, shared)};
   }
   return sources.guides ? {kind: 'rough', ...work(sources)} : {kind: 'nothing'};
 }
@@ -151,8 +154,12 @@ export function OvalScreen({press}: {press: Press}): React.JSX.Element {
   const {closeAfterDraw, finishDraw} = useDrawEnd(openings, steps);
   const drawBar = useDrawBar(steps, busy ? 'draw' : reading ? 'read' : null, false);
 
+  /** Where the main list was scrolled, so the "Layer" page and the help go back there. */
+  const mainPlace = useRef(0);
+
   const open = () => {
     const stale = begin();
+    mainPlace.current = 0;
     setSubPage('main');
     setMessage('');
     setSide(null);
@@ -235,7 +242,7 @@ export function OvalScreen({press}: {press: Press}): React.JSX.Element {
   const onLayerPage = subPage === 'layer';
   const drawnOvals = perOval.filter(o => o.length > 0).length;
   const said =
-    made?.kind === 'rough' ? (made.problem ?? READY_MESSAGE) : made?.kind === 'shapes' && drawnOvals > 0 ? shapesMessage(drawnOvals) : made ? NOTHING_MESSAGE : '';
+    made?.kind === 'rough' ? (made.problem ?? READY_MESSAGE) : made?.kind === 'shapes' && drawnOvals > 0 ? (made.off ? offMessage : shapesMessage)(drawnOvals) : made ? NOTHING_MESSAGE : '';
   const band =
     busy || reading ? (
       <StatusBand text={step ? step.label : busy ? 'Drawing…' : READING_SELECTION} squares={drawBar()} lines={onLayerPage ? 1 : undefined} />
@@ -282,7 +289,7 @@ export function OvalScreen({press}: {press: Press}): React.JSX.Element {
             }}
           />
         ) : (
-          <ListWindow>
+          <ListWindow key={openings.current} place={mainPlace}>
             {preview}
             {lines.length > 0 && !noLayers && (
               <>

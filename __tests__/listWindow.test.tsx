@@ -6,6 +6,7 @@ import React from 'react';
 import {ScrollView, StyleSheet, Text} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {MORE_BELOW_HEIGHT} from '../src/geometry';
+import {LINE} from '../src/Look';
 import {ListWindow} from '../src/ListWindow';
 
 const MORE = '▼ More below';
@@ -72,11 +73,14 @@ describe('the list of a page', () => {
     expect(bar.bottom).toBe(0);
   });
 
-  it('draws the bar white with a 1-thick black line across its top, so it reads as the edge of the list', () => {
+  it('draws the bar white with a black line twice as thick as a row\'s across its top, so it reads as the edge of the list', () => {
     lay();
     const bar = StyleSheet.flatten(bars()[0].parent!.props.style);
     expect(bar.backgroundColor).toBe('#ffffff');
-    expect(bar.borderTopWidth).toBe(1);
+    // TASK-0177: the words in bold in the middle, under the thicker line.
+    expect(bar.borderTopWidth).toBe(2 * LINE);
+    expect(bar.alignItems).toBe('center');
+    expect(StyleSheet.flatten(bars()[0].props.style)).toMatchObject({fontWeight: '600', fontSize: 20});
     expect(bar.borderTopColor).toBe('#000000');
     expect(bar.left).toBe(0);
     expect(bar.right).toBe(0);

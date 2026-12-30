@@ -4,6 +4,7 @@
  * Coordinates are page pixels: origin top-left, x to the right, y down.
  */
 import {curveSteps} from './guides';
+import type {ShapeSide} from './marks';
 import type {Point} from './perspective';
 
 export type Oval = {
@@ -133,4 +134,38 @@ export function ovalIn(corners: Point[]): Oval | null {
       [touching[1], touching[3]],
     ],
   };
+}
+
+/** Two ovals are apart on a shared edge when their touching points are further apart than this share of its length, */
+const APART_SHARE = 0.05;
+/** and at least this many page pixels apart. */
+const APART_PX = 10;
+
+/** Where the oval of the shape with these corners touches its side from corner `side` to the next. */
+function touchingOn(oval: Oval, corners: Point[], side: number): Point {
+  const a = corners[side];
+  const b = corners[(side + 1) % 4];
+  const off = (p: Point) => Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x));
+  return oval.touching.reduce((best, p) => (off(p) < off(best) ? p : best));
+}
+
+/**
+ * Whether two ovals that meet on an edge touch it at different points (TASK-0174). In correct perspective the two sides of
+ * a shared edge put that point at the same place, so a gap says the drawn lines are not in correct perspective.
+ */
+export function ovalsApart(shapes: Point[][], shared: [ShapeSide, ShapeSide][]): boolean {
+  return shared.some(pair => {
+    const met = pair.map(({shape, side}) => {
+      const corners = shapes[shape];
+      const oval = ovalIn(corners);
+      const next = corners[(side + 1) % 4];
+      return oval ? {at: touchingOn(oval, corners, side), length: Math.hypot(next.x - corners[side].x, next.y - corners[side].y)} : null;
+    });
+    const [p, q] = met;
+    if (!p || !q) {
+      return false;
+    }
+    const gap = Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y);
+    return gap >= APART_PX && gap > APART_SHARE * ((p.length + q.length) / 2);
+  });
 }

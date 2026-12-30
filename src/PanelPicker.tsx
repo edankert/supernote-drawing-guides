@@ -9,12 +9,15 @@
  * @format
  */
 
-import React, {useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Image, PixelRatio, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {BLACK, BOTTOM_ROOM, LINE, MARGIN, SENTENCE_SIZE, StatusBand, TEXT_SIZE, TickBox, TitleBar, WHITE} from './Look';
 import {MORE_BELOW_HEIGHT, fitSize, showsMoreBelow, viewToPage, type Point, type Rect, type Size} from './geometry';
 
 export {TICK_SIZE, Tick, TitleBar} from './Look';
+
+/** How long a list waits after a new height before it takes the window's and the content's height as both in. */
+const SIZES_IN_MS = 100;
 
 /**
  * One full-width row: on the left the name with its description under it, on the right the control, centred on the row.
@@ -58,36 +61,86 @@ export function SettingRow({
  * A scrolling list that fills the space it is given. While part of a row lies below its lower edge, the bar
  * "▼ More below" shows at its foot, under a line across the screen, so the bar reads as the edge of the list and not as a
  * label on a row. The list has empty room as high as the bar under its last row: at the end nothing lies in the bar's place.
+ *
+ * A list forgets its offset when it leaves the screen. A caller that wants it back keeps a number in `place`: the list
+ * writes its offset there, and a list mounted with it goes back there without a glide, once. That is at the first moment
+ * the window's height and the height of rows are both known, or at the new end when the kept offset is past it. So give
+ * such a list all its rows at once: rows that come in a later step cannot be gone back to.
  */
-export function ListWindow({children}: {children: React.ReactNode}): React.JSX.Element {
+export function ListWindow({children, place}: {children: React.ReactNode; place?: React.MutableRefObject<number>}): React.JSX.Element {
+  const list = useRef<ScrollView>(null);
   const sizes = useRef({content: 0, window: 0, y: 0});
+  /** False while a kept offset waits to be gone back to. Until then the scroll events say nothing about the user. */
+  const back = useRef(!place || place.current <= 0);
+  const calm = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(calm.current), []);
   const [more, setMore] = useState(false);
   const update = () => setMore(showsMoreBelow(sizes.current.content, sizes.current.window, sizes.current.y));
-  /** The end of a drag or of a glide. Android sends no last scroll event when a list stops, so the position is read here too. */
-  const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    sizes.current.y = e.nativeEvent.contentOffset.y;
+  const moveTo = (y: number) => {
+    sizes.current.y = y;
+    if (place) {
+      place.current = y;
+    }
     update();
+  };
+  /** The furthest the list can be scrolled; the content height holds the empty room under the last row. */
+  const end = () => Math.max(0, sizes.current.content - sizes.current.window);
+  /** After a new height of the window or of the content. */
+  const resized = () => {
+    const {content, window} = sizes.current;
+    update();
+    if (window <= 0 || content <= 0) {
+      return;
+    }
+    if (!back.current) {
+      // Only the empty room: the rows are not laid out yet.
+      if (content <= MORE_BELOW_HEIGHT) {
+        return;
+      }
+      back.current = true;
+      const y = Math.min(place!.current, end());
+      list.current?.scrollTo({x: 0, y, animated: false});
+      // Android may send no scroll event for this.
+      moveTo(y);
+      return;
+    }
+    // A list that got shorter stands at its new end, which Android sees to itself. The two heights come one after the
+    // other after a turn of the tablet, in either order, so the offset is lowered only when no more heights come in:
+    // the end worked out from an old and a new height could be too low.
+    clearTimeout(calm.current);
+    calm.current = setTimeout(() => {
+      if (sizes.current.y > end()) {
+        moveTo(end());
+      }
+    }, SIZES_IN_MS);
+  };
+  /**
+   * A scroll event, and the end of a drag or of a glide: Android sends no last scroll event when a list stops, so the
+   * position is read there too.
+   */
+  const scrolled = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (back.current) {
+      moveTo(e.nativeEvent.contentOffset.y);
+    }
   };
   return (
     <View style={styles.scroll}>
       <ScrollView
+        ref={list}
         style={styles.scroll}
         contentContainerStyle={styles.listEnd}
         scrollEventThrottle={100}
-        onScrollEndDrag={settle}
-        onMomentumScrollEnd={settle}
+        onScrollEndDrag={scrolled}
+        onMomentumScrollEnd={scrolled}
         onLayout={e => {
           sizes.current.window = e.nativeEvent.layout.height;
-          update();
+          resized();
         }}
         onContentSizeChange={(_w, h) => {
           sizes.current.content = h;
-          update();
+          resized();
         }}
-        onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
-          sizes.current.y = e.nativeEvent.contentOffset.y;
-          update();
-        }}>
+        onScroll={scrolled}>
         {children}
       </ScrollView>
       {more && (
@@ -147,6 +200,8 @@ export type PickerProps = {
   underPicture?: React.ReactNode;
   /** Optional: the title while the work runs, such as "Drawing…". While it is set both words are grey and take no tap, and the "Panel layers" row opens nothing. */
   working?: string;
+  /** Optional: keeps where the main list was scrolled, for a caller that shows a page of its own in the picker's place. */
+  place?: React.MutableRefObject<number>;
 };
 
 /**
@@ -193,6 +248,8 @@ const LOW_PICTURE_SHARE = 0.45;
 export function PanelPicker(props: PickerProps): React.JSX.Element {
   const [layersOpen, setLayersOpen] = useState(false);
   const [box, setBox] = useState<Size | null>(null);
+  const ownPlace = useRef(0);
+  const mainPlace = props.place ?? ownPlace;
   const windowHeight = useWindowDimensions().height;
   const low = windowHeight < LOW_WINDOW_HEIGHT;
   const {page, pictureUri, shades, texts} = props;
@@ -215,7 +272,8 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
         <TitleBar title={texts.layersTitle} onBack={() => setLayersOpen(false)} />
         {/* A page behind a row has the band only while there is something going on. */}
         {props.busy || props.searching ? band(undefined, 1) : null}
-        <ListWindow>
+        {/* A key of its own, so it starts at its top and is not the main page's list scrolled on. */}
+        <ListWindow key="layers">
           {props.rows.map(r => (
             <SettingRow key={r.key} name={r.label} onPress={() => props.onToggleRow(r.key)}>
               <TickBox ticked={r.ticked} />
@@ -294,7 +352,13 @@ export function PanelPicker(props: PickerProps): React.JSX.Element {
         action={{label: texts.next, on: props.nextEnabled && !props.working, onPress: props.onNext}}
       />
       {band(props.working ? undefined : props.onHelp)}
-      {low ? <ListWindow>{under}</ListWindow> : under}
+      {low ? (
+        <ListWindow key="main" place={mainPlace}>
+          {under}
+        </ListWindow>
+      ) : (
+        under
+      )}
     </>
   );
 }
@@ -312,14 +376,14 @@ const styles = StyleSheet.create({
     bottom: 0,
     height: MORE_BELOW_HEIGHT,
     justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: MARGIN,
     backgroundColor: WHITE,
-    borderTopWidth: LINE,
+    borderTopWidth: 2 * LINE,
     borderTopColor: BLACK,
   },
   listEnd: {paddingBottom: MORE_BELOW_HEIGHT},
-  // "▼ More below" keeps the size it had (FEAT-0021, "Not changed").
-  moreBelowText: {fontSize: 20, color: BLACK},
+  moreBelowText: {fontSize: 20, fontWeight: '600', color: BLACK},
   setting: {marginHorizontal: MARGIN, paddingVertical: 16, borderBottomWidth: LINE, borderBottomColor: BLACK, flexDirection: 'row', alignItems: 'flex-start'},
   pickLine: {borderStyle: 'dotted'},
   settingText: {flex: 1, marginRight: 24, minHeight: 44, justifyContent: 'center'},

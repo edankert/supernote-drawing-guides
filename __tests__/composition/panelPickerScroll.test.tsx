@@ -158,6 +158,28 @@ describe('the band of the picker (TASK-0161)', () => {
   });
 });
 
+describe('the picker on a tablet held sideways, with a landscape page (TASK-0176)', () => {
+  const WIDE = {width: 2560, height: 1920};
+  it.each([
+    [1365, 1024],
+    [1325, 994],
+    [998, 749],
+  ])('at %i x %i shows the page whole, takes a tap at the right page point and leaves part of the rows in view', (width, height) => {
+    const page = show(width, height, {page: WIDE, warning: WARNING, message: LONG});
+    expect(faults(page, width, height)).toEqual([]);
+    const picture = page.places.picture;
+    const room = page.places['picture-area'];
+    expect(picture.width / picture.height).toBeCloseTo(WIDE.width / WIDE.height, 2);
+    expect(picture.left).toBeGreaterThanOrEqual(room.left);
+    expect(picture.left + picture.width).toBeLessThanOrEqual(room.left + room.width);
+    expect(picture.top + picture.height).toBeLessThanOrEqual(room.top + room.height);
+    expect(page.texts.find(t => t.name === '2 panels selected')!.at.top).toBeLessThan(height);
+    act(() => tree.root.findAll(n => n.type === Pressable && n.props.testID === 'picture')[0].props.onPress({nativeEvent: {locationX: picture.width * 0.75, locationY: picture.height * 0.25, timestamp: 5}}));
+    const [point] = onTap.mock.calls[0];
+    expect([Math.round(point.x), Math.round(point.y)]).toEqual([1920, 480]);
+  });
+});
+
 describe('the picker in a taller window', () => {
   it.each([[994, 1325], [1024, 1365]])('at %i x %i has no scrolling list, also with a warning and a long message', (width, height) => {
     const page = show(width, height, {warning: WARNING, message: LONG});

@@ -4,7 +4,7 @@ title: "Oval guides: plan"
 status: active
 owner: user:edwin
 created: 2026-12-29
-updated: 2026-12-29
+updated: 2026-12-30
 source: ["Edwin, 2026-12-29: \"Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.\""]
 implements: ["[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]"]
 related: []
@@ -22,6 +22,8 @@ Six code and text tasks, then one short check on the tablet. The design is in [[
 5. [[TASK-0167-The-Help-And-The-README-Explain-Ovals]]: the help page and the README.
 6. [[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]: both options move to a lasso button "Oval" (Edwin, 2026-12-29, after tasks 1 to 5 were done).
 7. [[TASK-0168-Try-The-Ovals-On-The-Tablet]]: Edwin tries both on the tablet.
+8. [[TASK-0173-The-Help-Says-How-Ovals-In-A-Box-Meet]]: the help and the README say that ovals can look a little strange when a box is not drawn in correct perspective (Edwin, 2026-12-30). [[TASK-0172-The-Ovals-In-A-Box-Share-One-Middle]], which made them meet by evening out the box, was built and undone the same day.
+9. [[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]: the remark moves from the help to the oval screen, which shows it only for a box that is off (Edwin, 2026-12-30).
 
 ## Dependencies
 - **First:** [[TASK-0169-The-Composition-Page-Scrolls-On-A-Smaller-Supernote]], a repair of the composition page for a Nomad, comes before all of these. Its helper that measures a page in a test is used by tasks 2 and 4.

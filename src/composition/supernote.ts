@@ -7,7 +7,8 @@ import {FileUtils, PluginCommAPI, PluginFileAPI, PluginManager, PluginNoteAPI} f
 import type {GuideLine} from './guides';
 import {elementPoints} from '../elementPoints';
 import type {Point, Rect, Size} from '../geometry';
-import {makeStroke, readGuidePoints} from '../penStrokes';
+import {movedLeft, stickerShift} from '../stickerPlace';
+import {makeStroke, readGuidePoints, askStickerSize} from '../penStrokes';
 import {CELL, PEN_UNITS_PER_PX, inkMapRows, parsePng, templateWalls, unpackInkBits, type CellGrid} from '../pixels';
 import {
   AWAKE_RELEASED_LINE,
@@ -467,7 +468,10 @@ function closeLasso(): Promise<boolean> {
 
 /** Makes the lines and writes them to the plugin's sticker file. Null when the device does not write it. */
 async function writeSticker(lines: GuideLine[], to: DrawPlace, style: LineStyle, drawingId: string): Promise<string | null> {
-  const elements = await timed('draw: makeElements ' + lines.length, () => makeElements(lines, to.page.page, STICKER_LAYER, style, drawingId));
+  // On a landscape note the lines are made at the left edge; placeSticker moves them to their place (TASK-0175).
+  const shift = stickerShift(boundsOf(lines.flatMap(l => l.points)), to.page.size);
+  const made = shift === 0 ? lines : lines.map(l => ({...l, points: movedLeft(l.points, shift)}));
+  const elements = await timed('draw: makeElements ' + made.length, () => makeElements(made, to.page.page, STICKER_LAYER, style, drawingId));
   try {
     const machineType = (await PluginManager.getDeviceType()) as unknown;
     const dir = (await PluginManager.getPluginDirPath()) as string | null | undefined;
@@ -577,7 +581,9 @@ async function placedBox(): Promise<Rect | null> {
  * the plugin could neither move into place nor take away. `closed` is false when the lines are placed but the Supernote
  * refused to close the selection: undo gets its step only when it closes.
  */
-async function placeSticker(stickerPath: string, bounds: Rect): Promise<{outcome: 'works' | 'refused' | 'dropped' | 'lost'; closed: boolean}> {
+async function placeSticker(stickerPath: string, bounds: Rect, page: Size): Promise<{outcome: 'works' | 'refused' | 'dropped' | 'lost'; closed: boolean}> {
+  // For the log only (TASK-0180): the file's size, to set beside the box the sticker gets.
+  askStickerSize(stickerPath, answer => logLine('sticker size: getStickerSize answered ' + answer));
   let box: Rect | null = null;
   for (let attempt = 1; attempt <= STICKER_TRIES && !box; attempt++) {
     if (attempt > 1) {
@@ -592,7 +598,8 @@ async function placeSticker(stickerPath: string, bounds: Rect): Promise<{outcome
   if (!box) {
     return {outcome: 'dropped', closed: false};
   }
-  const rect = boxFor(bounds, box);
+  logLine('sticker size: box from getLassoRect ' + JSON.stringify(box));
+  const rect = boxFor(bounds, box, page);
   if (!sameBox(rect, box)) {
     if (!(await accepted('resizeLassoRect ' + JSON.stringify(rect), () => PluginCommAPI.resizeLassoRect(rect)))) {
       if (await accepted('deleteLassoElements, the new lines', () => PluginCommAPI.deleteLassoElements())) {
@@ -877,7 +884,7 @@ export async function drawGuideLines(
       if (undo === 'works') {
         // A new layer has had its wait already.
         say('draw', drawingLabel(lines.length), undefined, target.exists ? PLACE_SECONDS : PLACE_SECONDS - LAYER_LOAD_MS / 1000);
-        ({outcome: undo, closed} = await placeSticker(sticker, boundsOf(lines.flatMap(l => l.points))));
+        ({outcome: undo, closed} = await placeSticker(sticker, boundsOf(lines.flatMap(l => l.points)), to.page.size));
       }
     }
 

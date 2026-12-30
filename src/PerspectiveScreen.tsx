@@ -188,11 +188,17 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
     setOldGuidesState(v);
   };
 
+  /** Where the main list was scrolled, for the guides and for the fan, so a page behind a row or the help goes back there. */
+  const guidesPlace = useRef(0);
+  const fanPlace = useRef(0);
+
   /** The opening code of the screen, for the button pressed. */
   const open = (id: number) => {
     setSubPage('main');
     setMessage('');
     setMarks(null);
+    guidesPlace.current = 0;
+    fanPlace.current = 0;
     // Each opening reads the page for the panel afresh (TASK-0116).
     const stale = begin();
     setPanelRead(null);
@@ -658,7 +664,8 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
           />
         ) : mode === 'guides' ? (
           <>
-            <ListWindow>
+            {/* The key gives each opening a new list, at its top. */}
+            <ListWindow key={'guides' + openings.current} place={guidesPlace}>
               {settingsShown && showRow('oldGuides') && oldGuidesRow}
               {settingsShown && countRow}
               {settingsShown && colourRow}
@@ -717,7 +724,7 @@ function PerspectiveScreen({press}: {press: Press | null}): React.JSX.Element {
           </>
         ) : (
           <>
-            <ListWindow>
+            <ListWindow key={'fan' + openings.current} place={fanPlace}>
               {fanShown.includes('oldGuides') && oldGuidesRow}
               {!noLayers && countRow}
               {!noLayers && colourRow}

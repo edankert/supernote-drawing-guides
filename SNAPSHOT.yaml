@@ -49,22 +49,22 @@ counters:
   CHG:
     last_date: 0
   DES: 0
-  FEAT: 24
+  FEAT: 26
   ISS: 16
   PHASE: 0
   REQ: 0
   RISK: 11
   REL: 4
-  TASK: 171
+  TASK: 180
   TST: 24
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
 # Current focus (set when something is actively being worked).
 focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
-  feature: ""
+  feature: "FEAT-0025"
   task: ""
-  note: "Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). FEAT-0024 stays doing until its independent review. Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
+  note: "Build 2.0.5 is on the tablet, and Edwin's try on 2026-12-30 shows that perspective guides are full size and in place however note and tablet are held (TASK-0175 and TASK-0180, done). Edwin said yes to the commit on main, without a push. Build 2.0.4 was copied on 2026-12-30, and 2.0.5 holds all of it too. These still wait for a look by Edwin: the message for a box that is off (TASK-0174), every page of the plugin on a tablet held sideways (TASK-0176) and the bold \"More below\" bar (TASK-0177). Also in 2.0.4: the same bar on an open drop-down list (TASK-0178). And every list stands at the right place (TASK-0179). A layout with two columns is filed for a later release (FEAT-0026). All of this is committed on main with build 2.0.5, not pushed. Also in it: the oval screen says when a drawn box is not in correct perspective (TASK-0174), which waits for a look by Edwin on the tablet. Evening out the box (TASK-0172) was built and undone. Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). FEAT-0024 stays doing until its independent review. Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
   issue: ""
   release: ""
 
@@ -77,7 +77,7 @@ items:
       title: "A circle in perspective can be drawn as a guide, in a drawn square or from a rough oval"
       status: doing
       owner: "user:edwin"
-      tasks: ["TASK-0163", "TASK-0164", "TASK-0165", "TASK-0166", "TASK-0167", "TASK-0168", "TASK-0171"]
+      tasks: ["TASK-0163", "TASK-0164", "TASK-0165", "TASK-0166", "TASK-0167", "TASK-0168", "TASK-0171", "TASK-0172", "TASK-0173", "TASK-0174"]
       tests: ["TST-0024"]
       risks: ["RISK-0003", "RISK-0005", "RISK-0008"]
     FEAT-0019:
@@ -246,6 +246,15 @@ items:
       owner: "user:edwin"
       tasks: ["TASK-0135", "TASK-0136", "TASK-0145", "TASK-0148"]
       tests: ["TST-0023"]
+    FEAT-0026:
+      file: "docs/features/sideways-page-layout/FEAT-0026-A-Layout-Of-Its-Own-For-Sideways-Pages.md"
+      title: "Pages with a picture use the full width of a sideways tablet (for a later release)"
+      status: backlog
+    FEAT-0025:
+      file: "docs/features/guides-on-a-sideways-page/FEAT-0025-Guides-For-A-Page-Held-Sideways.md"
+      title: "Drawing Guides in a landscape note"
+      status: doing
+      owner: "user:edwin"
     FEAT-0023:
       file: "docs/features/composition-guides-as-a-sticker/FEAT-0023-Composition-Guides-As-A-Sticker.md"
       title: "Composition guides that can be moved and resized like a sticker (possible, after 2.0.0)"
@@ -303,6 +312,56 @@ items:
       status: done
       parent: FEAT-0024
       depends: [TASK-0164, TASK-0166, TASK-0167]
+    TASK-0172:
+      file: docs/features/oval-guides/plan/tasks/TASK-0172-The-Ovals-In-A-Box-Share-One-Middle.md
+      title: "The ovals in a box share one middle on the edge between them"
+      status: cancelled
+      parent: FEAT-0024
+      depends: [TASK-0171]
+    TASK-0180:
+      file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0180-Guides-Are-Full-Size-However-The-Tablet-Is-Held.md
+      title: "Guides are full size however the tablet is held"
+      status: done
+      parent: FEAT-0025
+      depends: [TASK-0175]
+    TASK-0179:
+      file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0179-Every-List-Stands-At-The-Right-Place.md
+      title: "Every list of the plugin stands at the right place"
+      status: doing
+      parent: FEAT-0025
+    TASK-0178:
+      file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0178-An-Open-List-Shows-More-Below.md
+      title: "An open drop-down list shows \"▼ More below\" while a choice is hidden"
+      status: doing
+      parent: FEAT-0025
+    TASK-0177:
+      file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0177-The-More-Below-Bar-Is-Bold-And-In-The-Middle.md
+      title: "The \"▼ More below\" bar is bold and in the middle"
+      status: doing
+      parent: FEAT-0025
+    TASK-0176:
+      file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0176-Every-Page-Of-The-Plugin-Works-On-A-Sideways-Tablet.md
+      title: "Every page of the plugin works on a tablet held sideways"
+      status: doing
+      parent: FEAT-0025
+      depends: [TASK-0175]
+    TASK-0175:
+      file: docs/features/guides-on-a-sideways-page/plan/tasks/TASK-0175-Guides-Land-In-Their-Place-On-A-Landscape-Note.md
+      title: "Guides land in their place on a landscape note"
+      status: done
+      parent: FEAT-0025
+    TASK-0174:
+      file: docs/features/oval-guides/plan/tasks/TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off.md
+      title: "The oval screen says when a drawn box is not in correct perspective"
+      status: doing
+      parent: FEAT-0024
+      depends: [TASK-0171]
+    TASK-0173:
+      file: docs/features/oval-guides/plan/tasks/TASK-0173-The-Help-Says-How-Ovals-In-A-Box-Meet.md
+      title: "The help says how the ovals in a box meet"
+      status: done
+      parent: FEAT-0024
+      depends: [TASK-0171]
     TASK-0162:
       file: docs/features/panel-edges-from-several-layers/plan/tasks/TASK-0162-The-Order-Of-The-List-Says-Which-Line-Is-On-Top.md
       title: "After a lasso move, the guides still stop at the lines that show"
@@ -1185,12 +1244,12 @@ items:
 
 metrics:
   counts:
-    features_total: 24
+    features_total: 26
     features_done: 20
     phases_total: 1
     phases_done: 0
-    tasks_total: 171
-    tasks_done: 160
+    tasks_total: 180
+    tasks_done: 163
     tests_total: 4
     tests_passing: 0
     tests_failing: 0

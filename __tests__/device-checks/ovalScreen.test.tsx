@@ -6,6 +6,7 @@
 import {BACKGROUND, MAIN, installFileFetch, lineElement, sdk, type NoteElement, type NoteSetup, type Pt} from '../../test-support/sdk';
 import {forgetModules, mountScreen, unmountAll, type Screen} from '../../test-support/screen';
 import {faults, measure, type HostNode} from '../../test-support/measure';
+import {barFaults} from '../../test-support/moreBelow';
 import {line} from '../../test-support/shapes';
 import {curvedGuides, guideLines, paintGuides} from '../../src/guides';
 import {BUTTON_OVAL} from '../../src/buttons';
@@ -322,6 +323,9 @@ describe('the oval screen in the windows of the three Supernotes', () => {
     {width: 749, height: 998},
     {width: 994, height: 1325},
     {width: 1024, height: 1365},
+    {width: 1365, height: 1024},
+    {width: 1325, height: 994},
+    {width: 998, height: 749},
   ];
   it.each(WINDOWS)('fits at $width x $height, with the pages behind it', async window => {
     note({points: TWO, layers: [{name: 'Ink', layerId: 1}, MAIN, BACKGROUND]});
@@ -329,6 +333,7 @@ describe('the oval screen in the windows of the three Supernotes', () => {
     const check = () => {
       const seen = measure(screen.tree() as HostNode, window.width, window.height);
       expect(faults(seen, window.width, window.height)).toEqual([]);
+    expect(barFaults(screen.moreBelow(seen))).toEqual([]);
       return seen;
     };
     const main = check();
@@ -340,5 +345,25 @@ describe('the oval screen in the windows of the three Supernotes', () => {
     await screen.press('Back');
     await screen.press('?');
     check();
+  });
+});
+
+describe('going back to the oval screen finds it where it was left (TASK-0179)', () => {
+  it('from the "Layer" page and from the help, and starts at the top when it is opened again', async () => {
+    note({points: TWO, layers: [{name: 'Ink', layerId: 1}, MAIN, BACKGROUND]});
+    const screen = await open();
+    let y = 100;
+    for (const row of ['Layer', '?']) {
+      y += 50;
+      screen.scrollPageTo(y);
+      await screen.press(row);
+      expect(screen.layOutList()).toEqual([]);
+      await screen.press('Back');
+      expect([row, screen.layOutList()]).toEqual([row, [y]]);
+    }
+    await screen.pressToolbar(BUTTON_OVAL);
+    await screen.press('?');
+    await screen.press('Back');
+    expect(screen.layOutList()).toEqual([]);
   });
 });

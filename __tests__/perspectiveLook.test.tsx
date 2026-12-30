@@ -71,6 +71,8 @@ import App from '../App';
 import {BUTTON_DRAW, BUTTON_GUIDES} from '../src/buttons';
 import {PERSPECTIVE_HELP} from '../src/helpTopics';
 import {faults, measure, type HostNode} from '../test-support/measure';
+import {barFaults, moreBelow} from '../test-support/moreBelow';
+import {layOut, lists, scrollPage} from '../test-support/place';
 import {parallelLines, xMark} from '../test-support/shapes';
 
 let tree: TestRenderer.ReactTestRenderer;
@@ -393,7 +395,7 @@ describe('no page opens while a draw runs (TASK-0142)', () => {
   });
 });
 
-describe('every page of the perspective half in three windows (TASK-0169)', () => {
+describe('every page of the perspective half, upright (TASK-0169) and sideways (TASK-0176)', () => {
   let usual: ReturnType<typeof Dimensions.get>;
   beforeAll(() => {
     usual = Dimensions.get('window');
@@ -403,9 +405,38 @@ describe('every page of the perspective half in three windows (TASK-0169)', () =
     const win = {width, height, scale: 1, fontScale: 1};
     act(() => Dimensions.set({window: win, screen: win}));
   };
-  const check = (page: string, width: number, height: number) => expect([page, faults(measure(tree.toJSON() as unknown as HostNode, width, height), width, height)]).toEqual([page, []]);
+  const check = (page: string, width: number, height: number) => {
+    const seen = measure(tree.toJSON() as unknown as HostNode, width, height);
+    expect([page, faults(seen, width, height), barFaults(moreBelow(tree.root, seen))]).toEqual([page, [], []]);
+  };
 
-  it.each([[749, 998], [994, 1325], [1024, 1365]])('at %i x %i the guides screen, "Panel edges", "Layer" and the help fit, with every row whole or reached by scrolling', async (width, height) => {
+  // A part of a page with no list can be squeezed when the window is low, so the draw's own screen is measured too.
+  it.each([[1365, 1024], [1325, 994], [998, 749]])('at %i x %i the screen shown while a draw runs fits', async (width, height) => {
+    windowOf(width, height);
+    for (const [id, draw] of [[BUTTON_GUIDES, 'Draw'], [BUTTON_DRAW, 'Draw Fan']] as const) {
+      await open(id);
+      mockDevice.held.add('draw');
+      await press(draw);
+      check('drawing', width, height);
+      await release('draw');
+      act(() => tree.unmount());
+    }
+  });
+
+  it.each([[1365, 1024], [1325, 994], [998, 749]])('keeps the choices when the tablet is turned to %i x %i with the guides screen open', async (width, height) => {
+    windowOf(height, width);
+    await open(BUTTON_GUIDES);
+    const chosen = () => tree.root.findAll(n => typeof n.type !== 'string' && n.type === Text).map(n => [n.props.children].flat().join(''));
+    await press('Black');
+    const style = () => StyleSheet.flatten(byLabel('Black')!.props.style).borderColor;
+    const before = [style(), chosen()];
+    windowOf(width, height);
+    await settle();
+    expect([style(), chosen()]).toEqual(before);
+    check('guides after a turn', width, height);
+  });
+
+  it.each([[749, 998], [994, 1325], [1024, 1365], [1365, 1024], [1325, 994], [998, 749]])('at %i x %i the guides screen, "Panel edges", "Layer" and the help fit, with every row whole or reached by scrolling', async (width, height) => {
     windowOf(width, height);
     mockDevice.extraLayers = [{layerId: 1, name: 'A layer with a long name that does not fit beside the words of its row'}];
     await open(BUTTON_GUIDES);
@@ -419,14 +450,14 @@ describe('every page of the perspective half in three windows (TASK-0169)', () =
     check('help', width, height);
   });
 
-  it.each([[749, 998], [994, 1325], [1024, 1365]])('at %i x %i the guides screen fits with the long reason why "Draw" is grey', async (width, height) => {
+  it.each([[749, 998], [994, 1325], [1024, 1365], [1365, 1024], [1325, 994], [998, 749]])('at %i x %i the guides screen fits with the long reason why "Draw" is grey', async (width, height) => {
     windowOf(width, height);
     mockDevice.lasso = parallelLines();
     await open(BUTTON_GUIDES);
     check('guides with a warning', width, height);
   });
 
-  it.each([[749, 998], [994, 1325], [1024, 1365]])('at %i x %i the fan screen, its "Layer" page and the help fit', async (width, height) => {
+  it.each([[749, 998], [994, 1325], [1024, 1365], [1365, 1024], [1325, 994], [998, 749]])('at %i x %i the fan screen, its "Layer" page and the help fit', async (width, height) => {
     windowOf(width, height);
     mockDevice.extraLayers = [1, 2, 3].map(layerId => ({layerId, name: 'Layer ' + layerId}));
     await open(BUTTON_DRAW);
@@ -467,5 +498,44 @@ describe('the sizes of the look on the guides screen (TASK-0142)', () => {
     const list = tree.root.findAll(n => n.props.testID === 'dropDown-list' && typeof n.type !== 'string')[0];
     expect(style(list).borderRadius).toBe(5);
     expect(style(list.findAllByType(Pressable)[0]).borderStyle).toBe('dotted');
+  });
+});
+
+describe('going back to the guides and fan screens finds them where they were left (TASK-0179)', () => {
+  const LAYERS = [1, 2, 3].map(layerId => ({layerId, name: 'Layer ' + layerId}));
+
+  it.each([
+    ['guides', BUTTON_GUIDES, ['Layer', 'Panel edges', 'Help']],
+    ['fan', BUTTON_DRAW, ['Layer', 'Help']],
+  ])('the %s screen, from each page it opens', async (_name, id, rows) => {
+    mockDevice.extraLayers = LAYERS;
+    await open(id);
+    let y = 100;
+    for (const row of rows) {
+      y += 50;
+      scrollPage(tree.root, y);
+      await press(row);
+      // The page behind the row is a new list at its top.
+      expect(layOut(tree.root)).toEqual([]);
+      await press('Back');
+      expect([row, layOut(tree.root)]).toEqual([row, [y]]);
+    }
+  });
+
+  it.each([
+    ['guides', BUTTON_GUIDES],
+    ['fan', BUTTON_DRAW],
+  ])('a new opening of the %s screen starts at the top', async (_name, id) => {
+    mockDevice.extraLayers = LAYERS;
+    await open(id);
+    scrollPage(tree.root, 300);
+    const before = lists(tree.root)[0].instance;
+    act(() => mockPress({id}));
+    await settle();
+    expect(lists(tree.root)[0].instance).not.toBe(before);
+    expect(layOut(tree.root)).toEqual([]);
+    await press('Help');
+    await press('Back');
+    expect(layOut(tree.root)).toEqual([]);
   });
 });

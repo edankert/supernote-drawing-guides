@@ -13,6 +13,9 @@
 import type {ReactTestInstance, ReactTestRenderer} from 'react-test-renderer';
 import {BUTTON_DRAW, BUTTON_GUIDES} from '../src/buttons';
 import {sdk} from './sdk';
+import type {Measured} from './measure';
+import {moreBelow, type ListSeen} from './moreBelow';
+import {layOut, scrollPage} from './place';
 
 type Bundle = {
   React: typeof import('react');
@@ -68,6 +71,16 @@ export class Screen {
 
   private get root(): ReactTestInstance {
     return this.renderer.root;
+  }
+
+  /** Lays the page's list out and gives the places it was asked to scroll to (TASK-0179). */
+  layOutList(): number[] {
+    return layOut(this.root, this.bundle.TR.act);
+  }
+
+  /** Gives the page's list its sizes and scrolls it to `y`. */
+  scrollPageTo(y: number): void {
+    scrollPage(this.root, y, this.bundle.TR.act);
   }
 
   private textOf(node: ReactTestInstance | string): string {
@@ -288,6 +301,11 @@ export class Screen {
   /** The styles of the views that carry this testID, each flattened. */
   stylesOf(testID: string): Record<string, unknown>[] {
     return this.root.findAll(n => typeof n.type === 'string' && n.props.testID === testID).map(n => flatten(n.props.style));
+  }
+
+  /** What the page's "▼ More below" bar does in a window, from the page measured in it (`test-support/moreBelow.ts`). */
+  moreBelow(seen: Measured): ListSeen | null {
+    return moreBelow(this.root, seen, this.bundle.TR.act);
   }
 
   /** The screen as a tree of host views, for `measure` (test-support/measure.ts). */

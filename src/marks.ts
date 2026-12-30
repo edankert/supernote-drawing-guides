@@ -264,12 +264,16 @@ function polygonFace(points: Point[]): Face | null {
   return corners.length === 4 ? {edges: corners.map((a, i) => ({a, b: corners[(i + 1) % 4]})), corners} : null;
 }
 
+/** Side `side` of the drawn shape `shape`: it runs from that shape's corner `side` to the next one. */
+export type ShapeSide = {shape: number; side: number};
+
 /**
  * The corners of each drawn shape an oval goes in (TASK-0171): four straight lines joined into one shape, or a stored
  * polygon with four corners. The plugin's own guides are never one. A level rectangle that shares no line with another
- * shape is taken for the panel's border when there are tiles or sides of a box beside it, and is left out then.
+ * shape is taken for the panel's border when there are tiles or sides of a box beside it, and is left out then. `shared`
+ * holds, for each line that two of these shapes use, the side of each that it is (TASK-0174).
  */
-export function drawnShapes(shapes: MarkShape[]): Point[][] {
+export function drawnFigures(shapes: MarkShape[]): {shapes: Point[][]; shared: [ShapeSide, ShapeSide][]} {
   const lines: RawLine[] = [];
   const polygons: Face[] = [];
   for (const s of shapes) {
@@ -294,7 +298,24 @@ export function drawnShapes(shapes: MarkShape[]): Point[][] {
     uses.set(e, (uses.get(e) ?? 0) + 1);
   }
   const others = faces.filter(f => !(isLevelRect(f) && f.edges.every(e => uses.get(e) === 1)));
-  return (others.length > 0 ? others : faces).map(cornersOf).filter((c): c is Point[] => c !== null);
+  const kept = (others.length > 0 ? others : faces).flatMap(face => {
+    const corners = cornersOf(face);
+    return corners ? [{edges: face.edges, corners}] : [];
+  });
+  const shared = kept.flatMap(({edges}, a) =>
+    edges.flatMap((e, i) =>
+      kept.slice(a + 1).flatMap((other, rest): [ShapeSide, ShapeSide][] => {
+        const j = other.edges.indexOf(e);
+        return j < 0 ? [] : [[{shape: a, side: i}, {shape: a + 1 + rest, side: j}]];
+      }),
+    ),
+  );
+  return {shapes: kept.map(k => k.corners), shared};
+}
+
+/** The corners of each of those shapes. */
+export function drawnShapes(shapes: MarkShape[]): Point[][] {
+  return drawnFigures(shapes).shapes;
 }
 
 /**
