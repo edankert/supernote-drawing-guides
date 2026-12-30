@@ -1,12 +1,11 @@
 # <img src="assets/icon.svg" alt="" width="40" height="40"> Drawing Guides for Supernote
 
-Drawing Guides is a plugin for Supernote tablets that draws two kinds of guide lines on the page you are working on: perspective guides and composition guides. Perspective guides fan out from vanishing points that you mark, so you can sketch a room, a street or a box with the right angles. Composition guides, such as the rule of thirds or the golden spiral, go inside each comic or picture panel you pick, to help place what you draw.
+Drawing Guides is a plugin for Supernote tablets that draws guide lines on the page you are working on: perspective guides, composition guides, and circles in perspective. Perspective guides fan out from vanishing points that you mark, so you can sketch a room, a street or a box with the right angles. Composition guides, such as the rule of thirds or the golden spiral, go inside each comic or picture panel you pick, to help place what you draw.
 
 In a note, each kind of guides goes on the "Guides" layer unless you pick another, so you can hide them with one tap in the Layers panel. Each kind replaces and clears only its own guides, so both can share a panel.
 
-Both kinds work in portrait and in landscape notes, whichever way you hold the tablet, and there is nothing to set for it. Landscape notes come out right from version 2.1.0, which is not released yet.
-
-The latest release is 2.0.0. Up to version 1.2.0 the plugin was called Perspective Guides, and it drew perspective guides only.
+Both kinds work in portrait and in landscape notes, whichever way you hold the tablet, and there is nothing to set for it.
+The latest release is 2.1.0. Up to version 1.2.0 the plugin was called Perspective Guides, and it drew perspective guides only.
 
 ## The five buttons
 
@@ -102,7 +101,9 @@ The Layers panel of the Supernote shows the "Guides" layer. Hide it to see your 
 
 ### Ovals: a circle in perspective
 
-A wheel, a cup rim or a round window is a circle on the floor or on a wall. In perspective it looks like an oval. The lasso button "Oval" draws that oval in two ways: inside a shape you draw, or from a rough oval you draw. It does not draw perspective guides, and "Perspective" does not draw ovals. The oval goes on the guides layer in a note, and you draw over it. Ovals come with version 2.1.0, which is not released yet.
+A wheel, a cup rim or a round window is a circle on the floor or on a wall. In perspective it looks like an oval. The lasso button "Oval" draws that oval in two ways: inside a shape you draw, or from a rough oval you draw. It does not draw perspective guides, and "Perspective" does not draw ovals. The oval goes on the guides layer in a note, and you draw over it.
+
+![Three pairs of pictures: a square drawn in perspective and its oval with two centre lines, a box and an oval in each side, and a rough oval on guides and the same oval put right](docs/images/inkhub/7-ovals.png)
 
 What you lasso decides which way is used:
 
@@ -259,6 +260,7 @@ Where things are:
 
 Each release is listed on the [releases page](https://github.com/edankert/supernote-drawing-guides/releases) with what changed in it. `ROADMAP.md` says what is being worked on and what may come later.
 
+- **2.1.0, 30 December 2026.** A new lasso button "Oval" draws circles in perspective, inside a drawn square or from a rough oval. Guides have the right size and place on landscape notes, and with the tablet held the other way from the note. All screens work with the tablet sideways. Guides stop at slanted borders of a template.
 - **2.0.0, 28 December 2026.** The plugin is now called Drawing Guides and draws composition guides as well as perspective guides. The package is `DrawingGuides.snplg`. The screens have a new look and a help page. Guides in a note are drawn in less than half the time, and undo takes a whole drawing away at once. The toolbar's fan can also be curved and have vertical lines and a floor grid.
 - **1.2.0, 15 December 2026.** A "Floor grid" row for straight guides from one or two vanishing points, for fish-eye guides and for the 4-point curved grid. One leaning cross tilts the horizon, and the vertical lines stay at right angles to a tilted horizon. More guide lines near the horizon, also for curved guides. A "Bend" row for bent fish-eye spokes. An "Old guides" row to keep the guides already in a panel. A shorter guides screen, with one line of explanation per row. The tablet stays awake during a draw.
 - **1.1.0, 11 December 2026.** Guides fill the panel as you drew it: a line across a template box splits it, and white pen over a template line merges two boxes. A "Panel edges" row, a progress bar while drawing, and a tidier guides screen.

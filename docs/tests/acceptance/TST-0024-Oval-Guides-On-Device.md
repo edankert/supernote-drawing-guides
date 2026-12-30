@@ -11,7 +11,7 @@ scope: feature
 level: acceptance
 entrypoint: "Oval lasso button"
 command: ""
-last_verified: 2026-12-29
+last_verified: 2026-12-30
 covers: ["[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]"]
 issues: []
 tasks: ["[[TASK-0168-Try-The-Ovals-On-The-Tablet]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]"]

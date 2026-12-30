@@ -15,9 +15,9 @@ tags: [roadmap]
 - **1.1.0, 2026-12-11** ([[REL-0002-v1.1.0]]). Guides fill the panel as the page looks: a line drawn across a template box splits it, and white pen over a template line merges two boxes ([[FEAT-0006-Panels-Drawn-On-The-Page]]). The guides screen got its present layout.
 - **1.2.0, 2026-12-15** ([[REL-0003-v1.2.0]]). A floor grid in perspective, and upright lines that lean with a tilted horizon ([[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]).
 - **2.0.0, 2026-12-28** ([[REL-0004-v2.0.0]]). One plugin, Drawing Guides ([[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]). It draws the perspective guides and the composition guides, and its package is `DrawingGuides.snplg`. It is installed over Perspective Guides as an update.
+- **2.1.0, 2026-12-30** ([[REL-0005-v2.1.0]]). A circle in perspective as a guide, inside a drawn square or from the artist's own rough oval ([[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]). Guides come out right on landscape notes, however the tablet is held ([[FEAT-0025-Guides-For-A-Page-Held-Sideways]]).
 
 ## Now
-- **2.1.0: a circle in perspective as a guide** ([[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]). Edwin, 2026-12-29: "Okay, build Option 1 and 2!" Option 1 draws an oval inside a square the artist drew in perspective. Option 2 puts the artist's own rough oval right.
 - The listing in InkHub, the plugin directory on the Supernote. Edwin, 2026-12-10: "the intention is for it to be available using the supernote plugin directory in inkhub." The form is filled in; sending it is Edwin's step ([[TASK-0036-Publish-On-GitHub]]).
 - Checks on the Supernote that are still open for parts already released: guides from marks ([[FEAT-0002-Two-And-Three-Point]]), curved guides ([[FEAT-0003-Curved-Guides]]) and the guides screen ([[FEAT-0004-Guides-Screen-Redesign]]).
 
@@ -29,7 +29,7 @@ Edwin, 2026-12-12: these need something already drawn, or a known place for thin
 - A grid on a wall, for rows of windows and doors. It reuses the floor grid's maths.
 - A guide through a chosen point: a line from each vanishing point through a tick the artist marks, for figure heights at any depth.
 - Slope points: a vanishing point straight above or below a horizon point, for stairs, ramps and roofs.
-- Drawing aids, which construct part of one object and may need a second lasso button or a plugin of their own: one face divided into equal parts, and one face repeated into the distance. The ellipse inside a square drawn in perspective was on this list too; it is now being built in [[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]].
+- Drawing aids, which construct part of one object and may need a second lasso button or a plugin of their own: one face divided into equal parts, and one face repeated into the distance. The ellipse inside a square drawn in perspective was on this list too; it is in 2.1.0 ([[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]).
 
 ## Later: drawing aids from the pen events
 Edwin, 2026-12-15: "But later, do not build this now, just document that this is what we should be doing." The plan is in [[ISS-0005-What-The-Pen-Events-Deliver-Is-Not-Known]].

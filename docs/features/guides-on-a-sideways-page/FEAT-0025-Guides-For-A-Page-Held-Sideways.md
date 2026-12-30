@@ -59,7 +59,7 @@ Edwin tried build 2.0.5 on the Manta on 2026-12-30. Perspective guides were trie
 
 With build 2.0.6 a composition guide and an oval were tried on an upright note with the tablet sideways, and got their full size.
 
-Not tried: the fan with the tablet held the other way from the note, composition guides and ovals on a landscape note with the tablet upright, and guides that all lie on the right side of a landscape page. The tests on the computer cover these. Nothing was tried on a Nomad or an A5X.
+With 2.1.0 the rest was tried: the fan with the tablet turned, and a composition guide and an oval at the right end of a landscape note with the tablet upright. Nothing was tried on a Nomad or an A5X.
 
 ## Open questions
 None about how it should work.
@@ -72,7 +72,7 @@ None about how it should work.
 - [x] Every list that goes on below its window, also an open drop-down list, shows "▼ More below", bold and in the middle.
 - [x] Going back from a page shows the page before where the user left it. A new opening starts at the top. An open drop-down list shows the chosen value.
 
-No acceptance check for the tablet covers landscape notes yet. One is to be written when the release 2.1.0 is prepared.
+On the tablet: [[TST-0025-Landscape-Notes-And-A-Turned-Tablet-On-Device]], passed by Edwin with 2.1.0 on 2026-12-30.
 
 ## Verification
 Repairs after the review (TASK-0181 and TASK-0182), `npm test`, 2026-12-30: 63 of 63 test files and 2333 of 2333 tests pass, on the code of build 2.0.6. `tsc` is clean, and ESLint has no errors. Edwin tried build 2.0.6 on the Manta on 2026-12-30 and said "done". The log shows a composition guide and an oval drawn on an upright note with the tablet sideways.

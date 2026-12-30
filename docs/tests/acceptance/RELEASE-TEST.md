@@ -11,7 +11,7 @@ length_limits: {error: false}
 
 # Section order
 
-Drawing Guides is tested on one platform, the Supernote. The build to test is 1.2.46, and the same code is planned to be released as 2.0.0. The plugin was called Perspective Guides until 2026-12-22. Its ledger is `docs/releases/ledgers/WORKING-supernote.json`. What a release test does with this file is stated once in `tools/instructions/TESTING.md`, "The release test".
+Drawing Guides is tested on one platform, the Supernote. The build to test is 2.1.0. Only the section "Ovals and landscape notes" is written for it. The other sections were written for build 1.2.46, which became 2.0.0, and still name that build. The plugin was called Perspective Guides until 2026-12-22. Its ledger is `docs/releases/ledgers/WORKING-supernote.json`. What a release test does with this file is stated once in `tools/instructions/TESTING.md`, "The release test".
 
 Walk the sections from top to bottom in one session. "Installing Drawing Guides" must be first: it needs the old plugins, and they are gone after it. The other sections reuse the pages of the sections before them.
 
@@ -85,4 +85,13 @@ bench: ["The Supernote with Drawing Guides 1.2.46", "A USB cable to the computer
 checks: ["TST-0021"]
 state: "Drawing Guides 1.2.46 is installed. The page with guides of the old Perspective Guides version, prepared in the first section, is still there."
 bench: ["The Supernote with Drawing Guides 1.2.46", "A USB cable to the computer, so the agent can read the tablet's log"]
+```
+
+### Ovals and landscape notes
+
+```yaml
+surfaces: ["Oval screen"]
+checks: ["TST-0024", "TST-0025"]
+state: "Drawing Guides 2.1.0 is installed. A landscape note and a portrait note each have an empty page."
+bench: ["The Supernote with Drawing Guides 2.1.0", "A USB cable to the computer, so the agent can read the tablet's log"]
 ```
