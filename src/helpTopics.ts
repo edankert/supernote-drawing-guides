@@ -169,6 +169,7 @@ export const PERSPECTIVE_HELP: HelpTopic[] = [
         text: 'A frame around the marks: the guides stay inside it.',
       },
     ],
+    steps: ['Draw every mark with straight lines.'],
   },
   {
     name: 'Fish-eye and 4-point guides',

@@ -22,7 +22,7 @@ related: ["[[TASK-0175-Guides-Land-In-Their-Place-On-A-Landscape-Note]]", "[[TAS
 # Guides land in their place on landscape notes, and however the tablet is held
 
 ## Summary
-Guides now have the right size and place on a landscape note, and on any note while the tablet is held the other way. The change is for version 2.1.0, which is not released.
+Guides now have the right size and place on a landscape note, and on any note while the tablet is held the other way. It came with version 2.1.0, released on 2026-12-30.
 
 ## Impact
 - On a landscape note, guides over the whole page landed 320 pixels too far to the right.

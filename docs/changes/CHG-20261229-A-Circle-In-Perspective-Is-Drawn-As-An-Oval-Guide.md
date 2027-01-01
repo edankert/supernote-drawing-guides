@@ -22,7 +22,7 @@ related: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-01
 # A circle in perspective can be drawn as an oval guide
 
 ## Summary
-Someone who wants a wheel, a cup rim or a round window in perspective can now let the plugin draw the oval, in two ways. The change is for version 2.1.0, which is not released. Edwin tried it on the tablet with build 2.0.1 on 2026-12-29 ([[TASK-0168-Try-The-Ovals-On-The-Tablet]]).
+Someone who wants a wheel, a cup rim or a round window in perspective can now let the plugin draw the oval, in two ways. It came with version 2.1.0, released on 2026-12-30. Edwin tried it on the tablet with build 2.0.1 on 2026-12-29 ([[TASK-0168-Try-The-Ovals-On-The-Tablet]]).
 
 ## Impact
 No `SUR-*` notes exist in this project, so the screens are named in words.

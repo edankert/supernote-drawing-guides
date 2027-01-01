@@ -25,7 +25,7 @@ import {useDrawBar, useDrawEnd, useLayerRow, useLinePen, useOpenOnPress, useOpen
 import {closeScreen, drawSegments, readCurrentPage, readOvalSources, whileAwake, type OvalSources, type PageInfo} from './supernote';
 import {guideView, type GuideElement, type GuideView} from './vanishingPoints';
 
-export const NO_GUIDES_MESSAGE = 'This page has no perspective guides yet. Draw the guides first, then the oval.';
+export const NO_GUIDES_MESSAGE = 'A rough oval needs guides on the page first. Or draw a square with four straight lines and lasso that.';
 export const CURVED_MESSAGE = 'The guides on this page are curved. An oval needs straight guides.';
 export const POINTS_MESSAGE = 'These guides need one or two points on the horizon, and at most one above or below.';
 export const NO_POINTS_MESSAGE = 'No vanishing point was found in the guides on this page.';

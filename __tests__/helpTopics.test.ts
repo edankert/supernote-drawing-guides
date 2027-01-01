@@ -157,6 +157,28 @@ describe('the pen sizes the help names', () => {
   });
 });
 
+describe('every mark is made from straight lines (TASK-0184)', () => {
+  it('"Marks you can use" says it under its figures', () => {
+    expect(named(PERSPECTIVE_HELP, 'Marks you can use').steps).toEqual(['Draw every mark with straight lines.']);
+  });
+
+  it('every step that says to draw a cross or a square names straight lines', () => {
+    const drawing = [...PERSPECTIVE_HELP, ...COMPOSITION_HELP].flatMap(t => t.steps ?? []).filter(step => /^Draw a (small cross|square)/.test(step));
+    expect(drawing).toHaveLength(3);
+    expect(drawing.filter(step => !step.includes('straight lines'))).toEqual([]);
+  });
+
+  it('the description of the plugin says it', () => {
+    const config = JSON.parse(readFileSync(join(__dirname, '..', 'PluginConfig.json'), 'utf8'));
+    expect(config.desc).toContain('draw crosses or a box with straight lines');
+  });
+
+  it('the README says that the marks must be straight lines', () => {
+    const readme = readFileSync(join(__dirname, '..', 'README.md'), 'utf8');
+    expect(readme.split('#### Marks the plugin understands')[1].split('####')[0]).toContain('must be straight lines');
+  });
+});
+
 describe('removing guides in a note (TASK-0139)', () => {
   it('says to undo right after the draw until the guides are gone, and then to look which layer is open', () => {
     expect(named(PERSPECTIVE_HELP, 'Change or remove guides').steps!.slice(1, 4)).toEqual([

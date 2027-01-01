@@ -93,7 +93,7 @@ describe('readMarks: errors', () => {
   it('says an empty selection has no marks', () => {
     const r = readMarks([]);
     expect(r.kind).toBe('error');
-    expect(r.kind === 'error' && r.message).toMatch(/no marks/);
+    expect(r.kind === 'error' && r.message).toBe('No cross or box of straight lines found.');
   });
   it('says a lone line makes no point', () => {
     const r = readMarks([handDrawn]);

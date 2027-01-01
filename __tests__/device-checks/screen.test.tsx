@@ -11,6 +11,8 @@ import {installFileFetch, lineElement, MAIN, BACKGROUND, sdk} from '../../test-s
 import {comicTemplatePng, encodePng} from '../../test-support/template';
 import {boxFace, frame, parallelLines, xMark} from '../../test-support/shapes';
 import {forgetModules, mountScreen, unmountAll, type Screen} from '../../test-support/screen';
+import {faults, measure, type HostNode} from '../../test-support/measure';
+import {line} from '../../test-support/shapes';
 
 const guides = {name: 'Guides', layerId: 1, isVisible: true};
 const sketch = {name: 'Sketch', layerId: 2, isVisible: true};
@@ -41,6 +43,46 @@ beforeEach(() => {
   forgetModules();
 });
 afterEach(unmountAll);
+
+describe('the messages that ask for marks of straight lines (TASK-0184)', () => {
+  const NONE = 'No cross or box of straight lines found.';
+  const ONE_LINE = 'One line alone makes no vanishing point. Draw a second straight line across it, or a box in perspective.';
+  const NO_POINT = 'These lines make no vanishing point. Draw a small cross or a box in perspective, with straight lines.';
+  /** A cross drawn freehand: two pen strokes that cross. The lasso takes them, and gives no shape for them. */
+  const strokes = [[{x: 900, y: 940}, {x: 955, y: 1004}, {x: 1020, y: 1060}], [{x: 900, y: 1060}, {x: 968, y: 996}, {x: 1020, y: 940}]].map((points, i) => ({
+    layerNum: 0,
+    type: 0,
+    thickness: 300,
+    uuid: 's' + i,
+    stroke: {penColor: 0, points},
+  }));
+  const loose = [line(20, 1500, 200, 1700), line(20, 2000, 250, 2300), line(1700, 1400, 1850, 1700), line(1750, 2000, 1900, 2400)];
+
+  it('a lassoed freehand cross gets the message on the screen', async () => {
+    setUp([]);
+    sdk.setLassoElements(strokes);
+    const screen = await openGuides();
+    expect(screen.has(NONE)).toBe(true);
+    expect(screen.isDisabled('Draw')).toBe(true);
+  });
+
+  const WINDOWS = [[1024, 1365], [994, 1325], [749, 998], [1365, 1024], [1325, 994], [998, 749]];
+  it.each([
+    ['a freehand cross', [], NONE],
+    ['one line', [line(100, 400, 900, 300)], ONE_LINE],
+    ['lines without a point', loose, NO_POINT],
+  ])('for %s says it within the two lines of the band in all six windows', async (_name, shapes, message) => {
+    for (const [width, height] of WINDOWS) {
+      setUp(shapes);
+      const screen = await mountScreen({window: {width, height}});
+      await screen.pressLasso();
+      const seen = measure(screen.tree() as HostNode, width, height);
+      expect([width, height, faults(seen, width, height)]).toEqual([width, height, []]);
+      expect([width, height, seen.texts.find(t => t.name === message)!.at.height <= 2 * 26]).toEqual([width, height, true]);
+      unmountAll();
+    }
+  });
+});
 
 describe('part 1: straight guides', () => {
   it('TST-0003.1, TST-0005.1 (step 1): one X gives the title, the sentence, the rows in order and a Draw button', async () => {

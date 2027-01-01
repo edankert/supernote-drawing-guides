@@ -49,13 +49,13 @@ counters:
   CHG:
     last_date: 0
   DES: 0
-  FEAT: 26
-  ISS: 16
+  FEAT: 28
+  ISS: 17
   PHASE: 0
   REQ: 0
   RISK: 11
   REL: 5
-  TASK: 183
+  TASK: 184
   TST: 25
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
@@ -64,14 +64,20 @@ focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
   feature: ""
   task: ""
-  note: "Build 2.0.5 is on the tablet, and Edwin's try on 2026-12-30 shows that perspective guides are full size and in place however note and tablet are held (TASK-0175 and TASK-0180, done). Edwin said yes to the commit on main, without a push. Build 2.0.4 was copied on 2026-12-30, and 2.0.5 holds all of it too. Edwin tried all of 2.0.5 on 2026-12-30: \"All checks done, sideways pages and lists work\" (TASK-0174, TASK-0176 to TASK-0179, done). The independent reviews of FEAT-0024 (two rounds) and FEAT-0025 approve both. They led to two repairs, both in build 2.0.6 (135), copied to the tablet on 2026-12-30 at 13:01: a crash of the oval screen near the horizon (TASK-0181), and the size of small guides, which now comes from getStickerSize (TASK-0182). Edwin tried 2.0.6 the same day and said \"done\", and it is committed on main, not pushed. Edwin then said \"prepare 2.1.0\": the release note is REL-0005 (draft), and TST-0025 is the new check for landscape notes. Edwin did the short check and said \"publish 2.1.0\" on 2026-12-30. A layout with two columns is filed for a later release (FEAT-0026). All of this is committed on main with build 2.0.5, not pushed. Also in it: the oval screen says when a drawn box is not in correct perspective (TASK-0174). Evening out the box (TASK-0172) was built and undone. Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
+  note: "FEAT-0027 (2027-01-01): every text that asks for a cross or a box says that it is made from straight lines. No build: Edwin answered \"Nothing for now\" to a version 2.1.1 (2027-01-01). Build 2.0.5 is on the tablet, and Edwin's try on 2026-12-30 shows that perspective guides are full size and in place however note and tablet are held (TASK-0175 and TASK-0180, done). Edwin said yes to the commit on main, without a push. Build 2.0.4 was copied on 2026-12-30, and 2.0.5 holds all of it too. Edwin tried all of 2.0.5 on 2026-12-30: \"All checks done, sideways pages and lists work\" (TASK-0174, TASK-0176 to TASK-0179, done). The independent reviews of FEAT-0024 (two rounds) and FEAT-0025 approve both. They led to two repairs, both in build 2.0.6 (135), copied to the tablet on 2026-12-30 at 13:01: a crash of the oval screen near the horizon (TASK-0181), and the size of small guides, which now comes from getStickerSize (TASK-0182). Edwin tried 2.0.6 the same day and said \"done\", and it is committed on main, not pushed. Edwin then said \"prepare 2.1.0\": the release note is REL-0005 (draft), and TST-0025 is the new check for landscape notes. Edwin did the short check and said \"publish 2.1.0\" on 2026-12-30. It is released (tag v2.1.0 on 331cd0b). Edwin published it on InkHub the same day. A layout with two columns is filed for a later release (FEAT-0026). All of this is committed on main with build 2.0.5, not pushed. Also in it: the oval screen says when a drawn box is not in correct perspective (TASK-0174). Evening out the box (TASK-0172) was built and undone. Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
   issue: ""
-  release: "REL-0005"
+  release: ""
 
 # Canonical state for tracked items (empty for a fresh template).
 items:
   # Pruned by retention policy (ADR-0018); the notes remain the archive.
   features:
+    FEAT-0027:
+      file: "docs/features/straight-lines-made-clear/FEAT-0027-Everyone-Knows-The-Marks-Are-Straight-Lines.md"
+      title: "Everyone knows that crosses and boxes are made from straight lines"
+      status: doing
+      owner: "user:edwin"
+      tasks: ["TASK-0184"]
     FEAT-0024:
       file: "docs/features/oval-guides/FEAT-0024-Circles-In-Perspective-As-Oval-Guides.md"
       title: "A circle in perspective can be drawn as a guide, in a drawn square or from a rough oval"
@@ -246,6 +252,10 @@ items:
       owner: "user:edwin"
       tasks: ["TASK-0135", "TASK-0136", "TASK-0145", "TASK-0148"]
       tests: ["TST-0023"]
+    FEAT-0028:
+      file: "docs/features/plugin-languages/FEAT-0028-The-Plugin-In-Other-Languages.md"
+      title: "The plugin's texts in other languages (for a later release)"
+      status: backlog
     FEAT-0026:
       file: "docs/features/sideways-page-layout/FEAT-0026-A-Layout-Of-Its-Own-For-Sideways-Pages.md"
       title: "Pages with a picture use the full width of a sideways tablet (for a later release)"
@@ -261,6 +271,11 @@ items:
       status: backlog
       owner: "user:edwin"
   tasks:
+    TASK-0184:
+      file: docs/features/straight-lines-made-clear/plan/tasks/TASK-0184-The-Plugin-Says-Draw-Straight-Lines.md
+      title: "The plugin and its InkHub page say: draw the cross with straight lines"
+      status: done
+      parent: FEAT-0027
     TASK-0183:
       file: docs/features/oval-guides/plan/tasks/TASK-0183-The-Listing-Shows-Ovals.md
       title: "The InkHub listing gets a picture and a text for ovals and landscape notes"
@@ -1228,7 +1243,7 @@ items:
     REL-0005:
       file: "docs/releases/REL-0005-v2.1.0.md"
       title: "Drawing Guides 2.1.0"
-      status: draft
+      status: released
       version: "2.1.0"
       tag: "v2.1.0"
       features: ["FEAT-0024", "FEAT-0025"]
@@ -1265,16 +1280,16 @@ items:
 
 metrics:
   counts:
-    features_total: 26
+    features_total: 28
     features_done: 22
     phases_total: 1
     phases_done: 0
-    tasks_total: 183
-    tasks_done: 171
+    tasks_total: 184
+    tasks_done: 172
     tests_total: 4
     tests_passing: 0
     tests_failing: 0
-    issues_open: 4
+    issues_open: 5
     issues_triage: 0
     risks_open: 10
     releases_total: 5

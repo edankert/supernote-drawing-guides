@@ -1,6 +1,6 @@
 {
   "name": "Drawing Guides",
-  "desc": "Draws perspective guides and composition guides. Perspective: draw crosses or a box, lasso them and tap Perspective in the lasso menu. Composition: in a note, tap Composition in the toolbar.",
+  "desc": "Draws perspective guides and composition guides. Perspective: draw crosses or a box with straight lines, lasso them and tap Perspective in the lasso menu. Composition: in a note, tap Composition in the toolbar.",
   "iconPath": "assets/icon@3x.png",
   "versionName": "2.1.0",
   "versionCode": "136",

@@ -13,7 +13,7 @@ import {BUTTON_OVAL} from '../../src/buttons';
 import {setProgressListener} from '../../src/supernote';
 import {readTag, writeTag} from '../../src/tag';
 
-const NO_GUIDES = 'This page has no perspective guides yet. Draw the guides first, then the oval.';
+const NO_GUIDES = 'A rough oval needs guides on the page first. Or draw a square with four straight lines and lasso that.';
 const CURVED = 'The guides on this page are curved. An oval needs straight guides.';
 const POINTS = 'These guides need one or two points on the horizon, and at most one above or below.';
 const NO_POINTS = 'No vanishing point was found in the guides on this page.';
@@ -264,6 +264,16 @@ describe('what the oval screen shows', () => {
     expect(drawOff(screen)).toBe(true);
     expect(screen.has('Lies on')).toBe(false);
     expect(screen.has('Cancel')).toBe(true);
+  });
+});
+
+describe('the words for a page with no guides (TASK-0184)', () => {
+  it.each([[1024, 1365], [994, 1325], [749, 998], [1365, 1024], [1325, 994], [998, 749]])('stand within the two lines of the band at %i x %i', async (width, height) => {
+    note({drawn: []});
+    const screen = await open({window: {width, height}});
+    const seen = measure(screen.tree() as HostNode, width, height);
+    expect(faults(seen, width, height)).toEqual([]);
+    expect(seen.texts.find(t => t.name === NO_GUIDES)!.at.height).toBeLessThanOrEqual(2 * 26);
   });
 });
 

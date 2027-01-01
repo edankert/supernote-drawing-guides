@@ -500,8 +500,8 @@ export function readMarks(shapes: MarkShape[]): MarksResult {
         faced.boxes.length > 0
           ? noPointBox
           : lines.length === 1
-            ? 'One line alone makes no vanishing point. Draw a box in perspective, a small X, or a second line that crosses it.'
-            : 'The selection holds no marks that make a vanishing point. Draw a box in perspective with the line tool, or a small X, and select it.',
+            ? 'One line alone makes no vanishing point. Draw a second straight line across it, or a box in perspective.'
+            : 'No cross or box of straight lines found.',
     };
   }
   let linePoints: Point[] = [];
@@ -531,7 +531,7 @@ export function readMarks(shapes: MarkShape[]): MarksResult {
     return {
       ...withCircle,
       kind: 'error',
-      message: faced.boxes.length > 0 ? noPointBox : 'These lines make no vanishing point. Draw a box in perspective with the line tool, or a small X.',
+      message: faced.boxes.length > 0 ? noPointBox : 'These lines make no vanishing point. Draw a small cross or a box in perspective, with straight lines.',
     };
   }
   // A lone cross (small, or a "+" of two longer lines) whose flatter bar leans sets the horizon's tilt; an X (steeper bars) and every other mark keep it level.
