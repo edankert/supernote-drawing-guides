@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-09
 updated: 2026-12-09
-source: ["Edwin, 2026-12-09: \"Can you make sure to update the version of the plugin each time?\""]
+source: ["Chat, 2026-12-09"]
 commit: ""
 pr: ""
 impacts: []

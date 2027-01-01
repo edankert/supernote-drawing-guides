@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-29
 updated: "2026-12-29"
-source: ["Edwin, 2026-12-29, about Comic Panels 0.0.52, passed on by the session of supernote-comic-panels: \"the page jumps too much because it often adds extra text in the top area, maybe we should always make this so it supports 2 lines at least?\"", "Edwin, 2026-12-29 18:20, for all plugins, passed on by the same session: \"use two lines in the other plugins too\""]
+source: ["Chat, 2026-12-29, about Comic Panels 0.0.52, passed on by the session of supernote-comic-panels: the page moves when the band grows", "Chat, 2026-12-29 18:20, for all plugins, passed on by the same session: the band has two lines everywhere"]
 parent: "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"
 effort: "S"
 due: ""
@@ -21,7 +21,7 @@ tests: []
 
 The message band under the title bar is now at least two lines high in every plugin, so the page below it does not move when a second line appears. The change is made here because every plugin copies `src/Look.tsx` from this repo.
 
-It replaces the one line that Edwin chose for Drawing Guides on 2026-12-23: "do we only have one text line, why would the demarcation line then be so much lower?" On 2026-12-29 Edwin saw in Comic Panels that the page jumps when the text grows, and decided for all plugins: "use two lines in the other plugins too". This session has that second sentence from the session of Comic Panels, not from Edwin directly.
+It replaces the band of one line that Drawing Guides got on 2026-12-23, when the line under the band stood too low for a single line of text. Reported 2026-12-29 in Comic Panels: the page jumps when the text grows. Decided the same day for all plugins: the band has room for two lines. This session has that decision from the session of Comic Panels, not from the owner directly.
 
 ## What changes
 - `StatusBand` in `src/Look.tsx` takes `lines`, a number: the least number of text lines the band has room for. Left out, it is 2.
@@ -29,7 +29,7 @@ It replaces the one line that Edwin chose for Drawing Guides on 2026-12-23: "do 
 - The screens of Drawing Guides pass nothing, so their band becomes 26 higher.
 - The first line, the warning sign, the progress squares and the round "?" stay at the top of the band, where they were. The "?" takes taps over the whole height.
 - A longer message still makes the band higher, and is never cut off.
-- Pages behind a row keep a band of one line: they pass `lines={1}`. In Drawing Guides these are "Panel Layers" (`src/PanelPicker.tsx`) and the pages behind a row on the perspective screens (`src/PerspectiveScreen.tsx`). Both show the band only while something runs. Edwin, 2026-12-29 19:23, about Comic Panels 0.0.53, passed on by its session: "There is no need to make the status section at the top 2 lines for these secundary pages, only the main page should have the 2 lines at the top."
+- Pages behind a row keep a band of one line: they pass `lines={1}`. In Drawing Guides these are "Panel Layers" (`src/PanelPicker.tsx`) and the pages behind a row on the perspective screens (`src/PerspectiveScreen.tsx`). Both show the band only while something runs. Decided 2026-12-29 19:23, about Comic Panels 0.0.53, passed on by its session: only the main page gets a band of two lines, and the pages behind it do not.
 
 ## Definition of Done
 - [x] Failing tests first, in `__tests__/look.test.tsx`: the least height is 73 without `lines` for a message, a warning and the progress squares, and 47 with `lines` 1.
@@ -37,10 +37,10 @@ It replaces the one line that Edwin chose for Drawing Guides on 2026-12-23: "do 
 - [x] `npm test` (1773 of 1773), `npx tsc --noEmit` and eslint on the changed files are clean, 2026-12-29.
 - [x] Checked in the code: what in Drawing Guides reckons with the height of the band or has little room in height (the screens, the drop-downs, the panel picker, the help page).
 - [x] The pages behind a row have a band of one line, and the main pages keep two; both are shown by a test first.
-- [x] On the tablet, at the next install: the page does not move when a second line appears, and nothing at the foot of a screen is lost. Evidence: Edwin did the step with build 2.0.1 on 2026-12-29: "All steps done, ovals work".
+- [x] On the tablet, at the next install: the page does not move when a second line appears, and nothing at the foot of a screen is lost. Evidence: the owner did the step with build 2.0.1 on 2026-12-29, and every step was done.
 - [x] The Comic Panels session knows the names and that the file is ready to copy.
 
-No version, build or commit belongs to this task. They wait for Edwin.
+No version, build or commit belongs to this task. They wait for the owner.
 
 ## Outcome
 The code was written by an implementer agent and reviewed in the main session on 2026-12-29. Seven tests expected 73 and got 47 before the default changed; they pass now.
@@ -53,12 +53,12 @@ No code in `src` measures the band or reckons with its height. What the 26 extra
 The one-line band on pages behind a row, 2026-12-29: "Panel Layers" and the perspective screens pass `lines={1}`; `src/Look.tsx` did not change. A test showed 73 before and shows 47 now on "Panel Layers". The perspective change has no such test, because no path was found that shows a band there: only a draw shows it on those pages, no page opens while a draw runs, and they have no "Draw". `npm test`: 1826 of 1826, `npx tsc --noEmit` and eslint on the changed files clean.
 
 ## Handoff
-Nothing is open. Edwin did the step on the tablet with build 2.0.1 on 2026-12-29: "All steps done, ovals work, commit it on main".
+Nothing is open. The owner did the step on the tablet with build 2.0.1 on 2026-12-29, with every step done. Decided: the work is committed on main.
 
-Set aside: one line as the usual height, with `lines` 2 only for Comic Panels. Edwin's words for all plugins replaced it: "use two lines in the other plugins too".
+Set aside: one line as the usual height, with `lines` 2 only for Comic Panels. The decision for all plugins replaced it: two lines everywhere.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-29 (user:edwin)
-> Shall I prepare a new test build of Drawing Guides with the changes made since 2.0.0?
-> → Accept — option 1: Yes, all three (Recommended): The band is two lines high. Guides stop at slanted borders of a template (written by the Comic Panels session; I review it first). I also fix which line counts as on top after a lasso move. You then test once. No commit and no release.
+> Is a new test build of Drawing Guides made with the changes since 2.0.0?
+> Decided: yes, with all three changes. The band has two lines. Guides stop at slanted borders of a template; the Comic Panels session wrote that, and it is reviewed here first. The plugin also takes the right line as the one on top after a lasso move. One test covers all of it. Nothing is committed or released.

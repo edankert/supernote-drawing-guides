@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-18
-source: ["Edwin, 2026-12-18, answering the proposal on cockpit card 8507d776400e to probe native PNG decoding: \"Make it so.\"", "Edwin, 2026-12-18, cockpit card 8c18a0df0ab1: \"Finish, into 1.3.0 ... Do TASK-0099 now ... ship it in 1.3.0. Drop TASK-0100\""]
+source: ["Chat, 2026-12-18, the go-ahead for the proposal on cockpit card 8507d776400e to probe native PNG decoding", "Cockpit card 8c18a0df0ab1, 2026-12-18: TASK-0099 now, in 1.3.0, without TASK-0100"]
 parent: "[[FEAT-0016-Panel-Found-In-About-A-Second]]"
 effort: "S"
 due: ""
@@ -33,7 +33,7 @@ Only if [[TASK-0098-Run-The-Native-Decode-On-The-Tablet]] passes. The plugin sto
 - [x] Update the risks.
 
 ## Notes
-Composition Guides and Comic Panels each get their own task in their own repo when Edwin asks; this task only makes the shared note exist.
+Composition Guides and Comic Panels each get their own task in their own repo when that is requested; this task only makes the shared note exist.
 
 ## Outcome
 The first template read no longer runs the JavaScript decode beside the native one: the comparison block, its flag and its ink-count helper are gone from `src/supernote.ts`, and the JavaScript decode stays as the fallback with its "native decode unavailable" log line. [[RISK-0004-Png-Decoding-Dependency]] is rewritten to the native decode and [[RISK-0008-Panel-Found-From-The-Page-May-Be-Wrong-Or-Slow]] carries the measured times. `npm test` passed 632 tests in 14 suites, tsc and eslint were clean, and `npm run build:plugin` made version 1.2.2 with `app.npk` in the package and `nativeCodePackage` in `PluginConfig.json`. The shared note is `REF-0013-Native-Code-In-A-Plugin` in `supernote-plugins-common`.

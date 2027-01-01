@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-18
-source: ["Edwin, 2026-12-17, release test of 1.2.0, TST-0005 step 19: \"the layers page has an x on it, this should only be the < button.\"", "Edwin, 2026-12-17, cockpit card 64e0638992a0: fix it after the test, in the next release with ISS-0007", "Edwin, 2026-12-18, on ISS-0011: \"the back button icon < is not big enough, it seems to be significantly smaller than the usual back icon\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Release test of 1.2.0, 2026-12-17, TST-0005 step 19", "Cockpit card 64e0638992a0, 2026-12-17: fix it after the test, in the next release with ISS-0007", "Chat, 2026-12-18, on ISS-0011", "Chat, 2026-12-18, on the scope of the release"]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "S"
 due: ""
@@ -33,7 +33,7 @@ The ‹ itself (ISS-0011): draw it as a shape rather than the text character ‹
 - [x] `npm test`, `npx tsc --noEmit` and eslint pass.
 
 ## Acceptance checks reopened
-- [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 19 (hand step): Edwin saw the ✕ on the Layer page there. Rerun in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]; steps 11 and 18 are computer tests. The same session takes a screenshot of the Layer page and of the main screen to compare the ‹ with the ✕ (ISS-0011, "How to check").
+- [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 19 (hand step): the ✕ was seen on the Layer page there. Rerun in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]; steps 11 and 18 are computer tests. The same session takes a screenshot of the Layer page and of the main screen to compare the ‹ with the ✕ (ISS-0011, "How to check").
 
 ## Notes
 - [[FEAT-0009-Panel-Edges-From-Several-Layers]] is in 1.3.0, and its [[TASK-0076-Panel-Edges-Page-With-Ticks]] changes the same Panel edges page, so this task comes first (TASK-0076 depends on it).

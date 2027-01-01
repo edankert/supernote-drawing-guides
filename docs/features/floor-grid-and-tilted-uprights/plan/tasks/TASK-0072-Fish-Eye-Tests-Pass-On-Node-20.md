@@ -19,7 +19,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 # Two fish-eye floor-grid tests fail on the x64 machines CI uses
 
-GitHub's check for the 1.2.0 push failed: two tests in `__tests__/guides.test.ts` fail there and pass on Edwin's Mac. After this task they pass on both. The plugin's drawing does not change.
+GitHub's check for the 1.2.0 push failed: two tests in `__tests__/guides.test.ts` fail there and pass on the owner's Mac. After this task they pass on both. The plugin's drawing does not change.
 
 ## Why it happens
 The first guess below, the Node version, was wrong; the Outcome gives the confirmed cause, the processor type. GitHub's workflow (`.github/workflows/validate-docs.yml`) runs the tests on Node 20 (v20.20.2); the Mac has Node 24 (v24.14.0). One failing test is "fish-eye guides with the floor grid › without a panel: Q is the circle's lowest point, arc 1 crosses halfway at 12 lines, and only the arcs below are replaced". Its helper `expectSwapped` (around line 1150) turns each curve into a text key with the exact coordinates (`keyOf`, `p.x + ',' + p.y`) and looks for the key of each removed arc among the old arcs (`expect(i).toBeGreaterThanOrEqual(0)`, line 1154). The old arcs come from a saved fixture, or are worked out again in the test. A last-digit difference in `Math.sin`, `Math.cos` or `Math.pow` between the two Node versions changes the text key, so the lookup finds nothing. The second failing test is not named in the CI excerpt; it is in the same suite.

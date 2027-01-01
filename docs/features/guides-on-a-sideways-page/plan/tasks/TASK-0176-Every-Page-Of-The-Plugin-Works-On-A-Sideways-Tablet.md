@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-30
 updated: "2026-12-30"
-source: ["Edwin, 2026-12-30: \"Also the settings pages all need to support landscape as well. (which means that more will need to support the more below message)\""]
+source: ["Chat, 2026-12-30, on the settings pages in landscape"]
 parent: "[[FEAT-0025-Guides-For-A-Page-Held-Sideways]]"
 effort: "M"
 due: ""
@@ -19,7 +19,7 @@ tests: ["[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]"]
 
 # Every page of the plugin works on a tablet held sideways
 
-With the tablet held sideways every page of the plugin can be used in full. A page that is too long for the lower screen scrolls and shows "▼ More below" at its foot. This replaces Edwin's earlier words of the same day that the pages "can stay in portrait mode".
+With the tablet held sideways every page of the plugin can be used in full. A page that is too long for the lower screen scrolls and shows "▼ More below" at its foot. This replaces the earlier decision of the same day to leave the pages upright.
 
 ## What is known
 - The Supernote turns its screen for the plugin host too: the screen was 2560 × 1920 pixels with the tablet sideways (Manta, 2026-12-30). A plugin page then gets 1365 × 1024 units. The same turn gives 1325 × 994 on an A5X and 998 × 749 on a Nomad. Those two are worked out, not seen.
@@ -44,10 +44,10 @@ Perspective (lasso), the fan, Oval, Composition with its panel picture, the page
 - [x] When the window turns while a page is open, the choices stay. (Turned in the tests: the guides screen, the composition page and its guide page. The fan and Oval screens were not turned; they keep their choices in the same way.)
 - [x] The three upright windows give the same layout as before. (No layout was changed for this task, and the upright place checks pass. TASK-0177 changes the look of the bar in every window.)
 - [x] All tests pass and `tsc` has no errors. (61 suites, 2108 of 2108 tests.)
-- [x] Edwin sees the pages on the tablet, held sideways. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work".
+- [x] The owner sees the pages on the tablet, held sideways. The five checks passed, 2026-12-30 with build 2.0.5; the sideways pages and the lists work.
 
 ## Outcome
-Written on 2026-12-30 and in build 2.0.3, copied to the tablet the same day. Committed with build 2.0.5. Confirmed by Edwin the same day.
+Written on 2026-12-30 and in build 2.0.3, copied to the tablet the same day. Committed with build 2.0.5. Tried by the owner the same day.
 
 The pages were measured in the three sideways windows. Nothing passed the right edge, lay over another control or became unreachable, including the parts that do not scroll: the title bar, the message band, the preview on the guide page and the screen shown while a draw runs. No layout was changed.
 
@@ -56,12 +56,12 @@ One fault was found: a drop-down list that is open while the tablet is turned st
 Not proved by these tests: how the tablet itself lays out a turned page. `measure` is a stand-in for Android's layout, and the Comic Panels session has seen rows lie over each other on a Manta held sideways. Only the Manta can be looked at; the other two window sizes are worked out.
 
 ## Handoff (2026-12-30)
-- Done: committed in cab46b9 with build 2.0.5, tried by Edwin, and the other plugins know. Nothing is left in this task.
-- Set aside: a row "Side up" and a landscape setting (the note itself says which way is up), and a second layout with columns for sideways pages. Columns are open again: Edwin asked the Comic Panels session on 2026-12-30 for pictures of Drawing Guides in such a layout. Edwin decided the same day not to change the layout for now; it is filed for a later release as [[FEAT-0026-A-Layout-Of-Its-Own-For-Sideways-Pages]].
-- Edwin's words: "We need to support both orientations." and "Also the settings pages all need to support landscape as well."
+- Done: committed in cab46b9 with build 2.0.5, tried by the owner, and the other plugins know. Nothing is left in this task.
+- Set aside: a row "Side up" and a landscape setting (the note itself says which way is up), and a second layout with columns for sideways pages. Columns are open again: pictures of Drawing Guides in such a layout were requested in the Comic Panels session on 2026-12-30. Decided the same day: the layout does not change for now, and it is filed for a later release as [[FEAT-0026-A-Layout-Of-Its-Own-For-Sideways-Pages]].
+- Required since 2026-12-30: notes work upright and sideways, and so does every settings page.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-30 (user:edwin)
-> The sideways pages and the new "More below" bar are ready. Shall I put them on the tablet as 2.0.3?
-> → Accept — option 1: Yes, build and copy 2.0.3: it replaces 2.0.2 on the tablet and holds everything: the landscape repair, the oval message, the sideways pages and the bold "More below" bar. You install and test once. No commit yet. (proposed)
+> Do the sideways pages and the new "More below" bar go on the tablet as 2.0.3?
+> Decided: yes, build 2.0.3 and copy it to the tablet in place of 2.0.2. The repair for landscape notes, the oval message, the pages held sideways and the bold "More below" bar are all in it, so one install and one test are enough. It is not committed yet.

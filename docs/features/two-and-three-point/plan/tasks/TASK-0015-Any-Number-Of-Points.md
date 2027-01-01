@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-10
 updated: "2026-12-17"
-source: ["Edwin, 2026-12-10: \"Also, I cannot do 4 point yet, which would make sense and should be possible, why would we limit, we just draw the lines from that point?\""]
+source: ["Chat, 2026-12-10, after the first use on the device"]
 parent: "[[FEAT-0002-Two-And-Three-Point]]"
 effort: "S"
 due: ""
@@ -27,7 +27,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0003-Guides-From-Marks-On-Dev
 - [x] `npm test`, `npx tsc --noEmit` and eslint pass, and the rebuilt package is on the device. Evidence: `npm test` 87 passed, tsc and eslint clean, v0.0.12 on the device (md5 615eead4e007e934d505dbaaba1b886e).
 
 ## Notes
-Edwin's question was why the plugin stops at three points. There is no geometric reason: each point just gets its own fan. The limit came from the original scope ("1-, 2- or 3-point").
+The question raised on 2026-12-10 was why the plugin stops at three points. There is no geometric reason: each point just gets its own fan. The limit came from the original scope ("1-, 2- or 3-point").
 
 ## Outcome
 Marks that give any number of points now draw a fan from each. Four or more points follow one written rule; one to three points are unchanged. Version 0.0.12 is on the device; the device check waits on TST-0003.

@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-11
 updated: 2026-12-22
-source: ["Edwin, 2026-12-11: how comic pages are made today (quoted under Goal)", "Edwin, 2026-12-11, asked whether the added lines are straight lines: \"I am not sure if I used straight lines but could do from now on if really required but ideally not, I used white pen to cover the lines.\"", "Edwin, 2026-12-11, correcting the earlier answer: \"Sorry, the panel lines are always using straight lines, I am not sure about the white pen covering the template lines though.\"", "Agreed with Edwin, 2026-12-11: fix it inside Perspective Guides first; the panel is found from the page as it looks"]
+source: ["Chat, 2026-12-11: how comic pages are made today", "Chat, 2026-12-11, on whether the added lines are straight lines", "Chat, 2026-12-11, a correction of that answer", "Agreed in chat, 2026-12-11: fix it inside Perspective Guides first; the panel is found from the page as it looks"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective lasso button"
@@ -65,7 +65,7 @@ Drawing Guides 1.2.46 is installed. A note page uses the 4-horizontal-panels com
 ## More about the expected lines
 The release test prints one short line for each step. What the longer lines said until 2026-12-22 is kept here. Step 9 was the second half of step 5's line.
 
-- **Step 6.** The loop does not become the panel, because only straight lines make panel edges (Edwin, 2026-12-11: "the panel lines are always using straight lines").
+- **Step 6.** The loop does not become the panel, because only straight lines make panel edges (settled 2026-12-11: panel lines are always drawn as straight lines).
 - **Step 9.** The row shows "Main Layer ›" with the description under it. The page lists the layers in the order of the Layers panel (top layer first; the layer the guides go on is not listed), then "Background Layer". There is a tick on each source in use, and no "None" line.
 - The Evidence below was written before step 9 was split off.
 
@@ -75,16 +75,16 @@ The release test prints one short line for each step. What the longer lines said
 - Saving the page as a template: [[TASK-0042-Probe-Saving-The-Page-As-A-Template]] is a probe with no check.
 
 ## Evidence (fill after running)
-- Build 1.0.5 (md5 807a159f998b238db81338cef43c56f1), run by Edwin on 2026-12-11 on his test page (Probe.note page 4, the 4-panel comic template, not the exact setup in Setup), with a screenshot over USB. Layers were chosen on the "Panel edges" page, Main Layer.
+- Build 1.0.5 (md5 807a159f998b238db81338cef43c56f1), run by the owner on 2026-12-11 on his test page (Probe.note page 4, the 4-panel comic template, not the exact setup in Setup), with a screenshot over USB. Layers were chosen on the "Panel edges" page, Main Layer.
 - Covers step 1 and step 4 in part: in the left half of the middle box, split by two straight dividers on the Main Layer, the guides stay inside the half and the horizon runs the full half width through the "+" mark. Not checked on this run: that the report names the panel, and the drawn marks being two Xs.
 - Covers step 4 and step 5 in part: the bottom two boxes are joined by a wide white freehand stroke on the Main Layer. The guides cross the painted-out line, stay inside the joined panel, and the horizon runs edge to edge through both "+" marks.
-- Covers step 5 in part: the "Panel edges" page lists Sketch above Main Layer, the order of Edwin's Layers panel, and a straight line on the Sketch layer did not stop the guides. Edwin: "the order is correct, sketch lines are ignored".
-- Also seen: the top box's guides cover the whole page, because Edwin's white test cut opens that box's border. This is the expected result of a cut through the border, not a step of this check.
+- Covers step 5 in part: the "Panel edges" page lists Sketch above Main Layer, the order of the owner's Layers panel, and a straight line on the Sketch layer did not stop the guides. Both results were confirmed: the order is right, and lines on Sketch have no effect.
+- Also seen: the top box's guides cover the whole page, because the owner's white test cut opens that box's border. This is the expected result of a cut through the border, not a step of this check.
 - Not run: step 2 (right half draws its own guides, the left half's stay), step 3 (draw again in one half; only that half's guides change), step 6 (closed freehand loop), step 7, step 8 ("Template only" and the report wording), and the "Panel edges" row text and description under the row. Earlier runs on 1.0.1 to 1.0.4 are in [[TASK-0041-Run-Drawn-Panels-On-Device]] Notes and do not count as a pass of these steps.
-- Second run on 1.0.5, Edwin on 2026-12-11, verbatim: "1. works 2. works, 3. works, 4. works, 5. 60 secs with template, 35 secs after the template has been read". In the order I asked: the right half of the split box draws its own guides (step 2); drawing again in the left half changes only that half's guides (step 3); a closed freehand loop around the marks does not shrink the panel (step 6); "Template only" ignores the Main Layer lines (step 8, the guides part).
+- Second run on 1.0.5, 2026-12-11: steps 1 to 4 work. Step 5: a draw takes 60 s when it reads the template, and 35 s once that is done. The steps in the order they were asked: the right half of the split box draws its own guides (step 2); drawing again in the left half changes only that half's guides (step 3); a closed freehand loop around the marks does not shrink the panel (step 6); "Template only" ignores the Main Layer lines (step 8, the guides part).
 - Draw time: 60 s for the first draw on the page, when the template is read, and 35 s for each draw after. Before FEAT-0006 a draw of 24 guides took about 3 s. This is too slow to pass. Build 1.0.6 logs each step's time so the slow step can be found ([[TASK-0041-Run-Drawn-Panels-On-Device]]).
 - Still not seen: step 7, the report wording in steps 1 and 8, and the text under the "Panel edges" row.
 - Later the same day, the guides screen on 1.0.7 (screenshot over USB) shows the "Panel edges" row as "Main Layer ›", with the description under it: "Guides stop at the edges of the panel around your marks: the template's boxes plus the straight lines on this layer. White paint on this layer removes an edge. None: guides cover the whole page." Step 5's row text is seen.
 - The report wording in steps 1 and 8 cannot be seen after a good draw. Since FEAT-0004 the screen closes by itself after a clean draw, so the report sentence shows only when a draw falls back to the whole page. Those two Expect lines are out of date. Only step 7 is left to run.
-- Step 7, Edwin on 2026-12-11: "I tried step 7 already, that works." The guides fill box 4, and the loop does not stop them.
-- Result: every step has now been seen on the device. Step 7 was run by Edwin on 2026-12-11 ("I tried step 7 already, that works"). The draw time that failed on 1.0.5 is fixed: about 19 s per draw on 1.0.8 and later, plus about 24 s for the template on the first draw ([[TASK-0044-One-Page-Read-Per-Draw]]), and the screen shows a progress bar meanwhile ([[TASK-0046-Show-Progress-While-Drawing]]). Edwin accepted the build on the device on 2026-12-11 (1.0.23): "That is it, let's release this as 1.1.0". `mark: done` records this; the check rests at `active` like the other acceptance checks, and its verdict for release 1.1.0 belongs in the release ledger.
+- Step 7, 2026-12-11: passed. The guides fill box 4, and the loop does not stop them.
+- Result: every step has now been seen on the device. Step 7 was run by the owner on 2026-12-11 and passed. The draw time that failed on 1.0.5 is fixed: about 19 s per draw on 1.0.8 and later, plus about 24 s for the template on the first draw ([[TASK-0044-One-Page-Read-Per-Draw]]), and the screen shows a progress bar meanwhile ([[TASK-0046-Show-Progress-While-Drawing]]). The build was accepted on the device on 2026-12-11 (1.0.23) and approved for release as 1.1.0. `mark: done` records this; the check rests at `active` like the other acceptance checks, and its verdict for release 1.1.0 belongs in the release ledger.

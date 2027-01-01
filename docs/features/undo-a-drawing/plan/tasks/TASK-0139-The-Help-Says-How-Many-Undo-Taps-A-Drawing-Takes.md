@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-24
 updated: 2026-12-28
-source: ["Found on 2026-12-24 in the tablet's log of 2026-12-23 while closing the open features (Edwin, 2026-12-24: \"Work out what needs to be done to make all the open features as done?\")"]
+source: ["Found on 2026-12-24 in the tablet's log of 2026-12-23 while closing the open features (chat, 2026-12-24)"]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
 due: ""
@@ -23,7 +23,7 @@ The README promises that one tap on the Supernote's undo takes a whole drawing a
 
 ## What the log shows
 - A draw on another layer adds three steps to the Supernote's undo list: opening "Guides", placing the guides, and opening the user's layer again. In the draw of 2026-12-23 17:05 (build 1.2.38) the list went from 15 to 16 to 17.
-- Edwin tapped undo four times at 13:17 that day, after a fill by Tone Fill, which draws with the same calls. The first tap took back only the opening of the layer. The second took the drawing away.
+- The owner tapped undo four times at 13:17 that day, after a fill by Tone Fill, which draws with the same calls. The first tap took back only the opening of the layer. The second took the drawing away.
 - After two taps the layer "Guides" is therefore still the open one, so the next pen stroke would land there. A third tap, or picking the layer in the Layers panel, puts that right.
 - The plugin cannot avoid the extra steps. A sticker (the small file that puts all guides on the page at once) lands on the open layer, opening a layer always adds a step, and the SDK has no call that joins steps.
 

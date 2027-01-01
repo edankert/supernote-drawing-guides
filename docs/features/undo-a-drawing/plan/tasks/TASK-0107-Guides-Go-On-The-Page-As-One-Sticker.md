@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-28
-source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Chat, 2026-12-18, about the open issues, FEAT-0008 and FEAT-0015"]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "L"
 due: ""

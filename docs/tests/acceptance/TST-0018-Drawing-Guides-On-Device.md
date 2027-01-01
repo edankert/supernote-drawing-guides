@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-27
-source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
+source: ["Chat, 2026-12-22, on joining the composition guides with the perspective guides"]
 scope: feature
 level: acceptance
 entrypoint: "The buttons Perspective and Composition, in the toolbar and in the lasso menu"

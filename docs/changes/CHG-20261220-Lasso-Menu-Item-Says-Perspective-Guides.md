@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-20
 updated: 2026-12-22
-source: ["Edwin, 2026-12-20, cockpit card 1f3556911945: \"Keep name, rename lasso item: Stay \\\"Perspective Guides\\\"; the lasso menu item \\\"Draw guides\\\" becomes \\\"Perspective guides\\\"\""]
+source: ["Cockpit card 1f3556911945, 2026-12-20"]
 commit: ""
 pr: ""
 impacts: []

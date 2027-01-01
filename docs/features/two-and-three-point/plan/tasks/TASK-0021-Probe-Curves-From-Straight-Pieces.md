@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-10
 updated: 2026-12-17
-source: ["Edwin, 2026-12-10: \"can we mimic the 5 point perspective with straigh guides somehow?\"", "Edwin, 2026-12-10, on running a device probe for it: \"yes to both\", then \"yes, go ahead\""]
+source: ["Chat, 2026-12-10, on imitating five-point perspective with straight guides", "Chat, 2026-12-10, approval of a device probe for it"]
 parent: "[[FEAT-0002-Two-And-Three-Point]]"
 effort: "S"
 due: ""
@@ -38,7 +38,7 @@ It runs only in a note whose name starts with "Probe" (the same guard as the ear
 Built and installed in 0.0.19. The screen has six buttons: `1 Many-point line`, `2 Open polygon`, `3a Time 100 lines`, `3b Time 200 lines`, `3c Time 400 lines`, `4 Clean up`. Each prints a block starting `== <button label>`. Each timing step first clears the Guides layer (untimed), so the batches do not add up on the page; it times `saveCurrentNote`, `createElement` for all lines, `insertElements` and `reloadFile` separately. Steps 1 and 2 also read the elements back and print the point count of the last one.
 
 ## Results
-Run on 2026-12-10 at 12:35 in Edwin's note "Probe" (comic template), version 0.0.19, by the agent pressing the probe buttons over USB.
+Run on 2026-12-10 at 12:35 in the owner's note "Probe" (comic template), version 0.0.19, by the agent pressing the probe buttons over USB.
 
 | Step | Result |
 |---|---|
@@ -51,10 +51,10 @@ Run on 2026-12-10 at 12:35 in Edwin's note "Probe" (comic template), version 0.0
 - `insertElements` costs about 63 ms per element and grows in a straight line with the count; save and reload add about 1.1 s per draw whatever the count.
 - One element can hold many points and the device draws it as one curve. So a curved guide costs the same as a straight one: 24 curves take about 2.6 s plus 1.1 s, against 27 s for 400 separate pieces.
 - The read-back after step 1 still counted 400 elements; after step 2 it counted 401 and the last held 17 points. The screenshot shows both curves, so the read-back after step 1 was too early.
-- The timing steps cleared Edwin's earlier guides in the Probe note, as warned; the 400 pieces and two curves are still on its Guides layer until step 4 runs.
+- The timing steps cleared the owner's earlier guides in the Probe note, as warned; the 400 pieces and two curves are still on its Guides layer until step 4 runs.
 
 ## Next Actions
-- Edwin reopens "Probe curves" in the Probe note so the agent can press "4 Clean up" (or deletes the Guides layer in that note). Then remove the probe code and rebuild.
+- The owner reopens "Probe curves" in the Probe note so the agent can press "4 Clean up" (or deletes the Guides layer in that note). Then remove the probe code and rebuild.
 - Nothing since commit e3ed3dc is committed.
 
 Decision 2026-12-10: the "4 Clean up" device step is dropped. It only cleared the Guides layer of the current page in a note named Probe; leftover probe lines can be erased by hand or the Probe note deleted. The probe code is removed under TASK-0033.

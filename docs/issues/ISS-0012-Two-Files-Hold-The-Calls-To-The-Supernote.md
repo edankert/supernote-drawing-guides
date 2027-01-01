@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-22
-source: ["The design of the merge, 2026-12-22 (main session, not Edwin)"]
+source: ["The design of the merge, 2026-12-22 (main session, not the owner)"]
 reported_by: "agent"
 question: ""
 severity: low

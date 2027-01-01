@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-16
 updated: 2026-12-22
-source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
+source: ["Chat, 2026-12-16, feature requests for the panel layers and the line thickness"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective lasso button, Panel edges row"

@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-16
 updated: 2026-12-22
-source: ["Edwin, 2026-12-16: \"Another idea, not a perspective guide but still a drawing guide, introduce different ideal composition guides, like the golden rule and I just saw Frazetta squares, there might be more? Should this be its own plugin?\"", "Edwin, 2026-12-16, cockpit card 6f839c6beb40: \"Own plugin, later\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Chat, 2026-12-16, on composition guides and where they belong", "Cockpit card 6f839c6beb40, 2026-12-16", "Chat, 2026-12-18, on the open issues and features for this release"]
 reported_by: "user:edwin"
 question: ""
 severity: low
@@ -21,22 +21,22 @@ waiver_expires: 2027-03-18
 
 # Composition guides go in their own plugin, later (Composition Guides)
 
-Done for Perspective Guides: the Composition Guides plugin exists in its own repo, `/Users/Edwin/Dev/repos/supernote-composition-guides`, and nothing in this plugin has to change. Set to `fixed` on 2026-12-18, after Edwin said "ISS-0006 has also been implemented now?".
+Done for Perspective Guides: the Composition Guides plugin exists in its own repo, `/Users/Edwin/Dev/repos/supernote-composition-guides`, and nothing in this plugin has to change. Set to `fixed` on 2026-12-18, after the question whether this issue was not built by then.
 
-**2026-12-22:** Edwin reversed "Own plugin, later". The composition guides move into this plugin, which is then called Drawing Guides: [[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]].
+**2026-12-22:** the decision for a separate plugin was reversed. The composition guides move into this plugin, which is then called Drawing Guides: [[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]].
 
 ## Where it stands (2026-12-18)
 - **The plugin is built.** That repo holds a whole plugin (`App.tsx`, `src/`, tests) and four features: the first version (rule of thirds, golden section, golden spiral, squares from each end), picking a panel on the page, undo of a drawing with one tap, and more guides and settings. Version 0.0.4 is built as `build/outputs/CompositionGuides.snplg` and, by that repo's `ROADMAP.md`, copied to `MyStyle`.
 - **It has not run on a Supernote yet.** Its acceptance checks (its TST-0002 to TST-0005) are all `draft`, and its first version is `doing`.
-- **Its repo has no commits.** Everything in it is on Edwin's Mac only. Committing it is that repo's business, not this one's.
-- **Nothing to remove here.** No composition guide was ever built in Perspective Guides: a search of `src/`, `App.tsx` and the tests finds none. The guides named below are kept as the record of what Edwin asked for; the other repo's `ROADMAP.md` says which of them are built.
+- **Its repo has no commits.** Everything in it is on the owner's Mac only. Committing it is that repo's business, not this one's.
+- **Nothing to remove here.** No composition guide was ever built in Perspective Guides: a search of `src/`, `App.tsx` and the tests finds none. The guides named below are kept as the record of what was requested; the other repo's `ROADMAP.md` says which of them are built.
 - Further work on Composition Guides is tracked in that repo.
 
 ## Problem
-Edwin wants composition guides on the Supernote, such as the golden section and the squares from each end of the frame. These guides are not perspective guides. They need only a frame, no vanishing points, so this plugin's marks reading does not apply and its guides screen is already full.
+Composition guides are wanted on the Supernote, such as the golden section and the squares from each end of the frame. These guides are not perspective guides. They need only a frame, no vanishing points, so this plugin's marks reading does not apply and its guides screen is already full.
 
 ## Decision
-Edwin, 2026-12-16, on cockpit card 6f839c6beb40, chose "Own plugin, later": a future plugin called "Composition Guides", in its own repo, written down now and built later. Nothing is built.
+Decided 2026-12-16 on cockpit card 6f839c6beb40: composition guides get a separate plugin, "Composition Guides", with a repo of its own. It is recorded now and built at a later time.
 
 ## What was asked for
 - Create the plugin in its own repo, set up like Figure Guides, Tone Fill and Layer Tools.
@@ -48,7 +48,7 @@ Edwin, 2026-12-16, on cockpit card 6f839c6beb40, chose "Own plugin, later": a fu
 - **Rule of thirds:** a 3 × 3 grid.
 - **Golden section:** the same grid at 0.382 and 0.618.
 - **Golden spiral:** a Fibonacci spiral with its rectangles; a choice of corner and direction gives 8 orientations.
-- **Squares from each end, with diagonals.** The common term for laying a square in from each end of the frame is rabatment; this guide adds each square's diagonals and centre lines. Edwin, 2026-12-16: "If this is not a common way to address these compositions then I don't think we should use the term Frazetta's squares." The name "Frazetta's squares" is used only by the video it came from ("Frazetta's Squares" by Phil Stein, https://www.youtube.com/watch?v=OeErwrZ6Igc, read from its thumbnail diagram on 2026-12-16; no transcript could be fetched), so the plugin does not use it. For a portrait frame:
+- **Squares from each end, with diagonals.** The common term for laying a square in from each end of the frame is rabatment; this guide adds each square's diagonals and centre lines. Decided 2026-12-16: the name "Frazetta's squares" is used only if it is the common one. The name "Frazetta's squares" is used only by the video it came from ("Frazetta's Squares" by Phil Stein, https://www.youtube.com/watch?v=OeErwrZ6Igc, read from its thumbnail diagram on 2026-12-16; no transcript could be fetched), so the plugin does not use it. For a portrait frame:
   - a square the width of the frame, laid in from the top, and another laid in from the bottom; each square's inner edge is a line across the frame;
   - both diagonals of each square, which cross at the square's centre;
   - a line across through each of those two centres;

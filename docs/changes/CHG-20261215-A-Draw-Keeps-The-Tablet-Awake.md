@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-15
 updated: 2026-12-15
-source: ["Edwin, 2026-12-14, in the Tone Fill project, after its build 0.1.15 ran on the tablet: \"Btw. the fix seems to work. Can you read the logs and update the other plugins with the same fix?\"", "Edwin, 2026-12-15: \"Both the stay awake and tghe floor-grid have been run on the tablet, so remove any references to this. Do not change the cross rule, mark for future. ... I have done the device run.\""]
+source: ["Chat in the Tone Fill project, 2026-12-14, after its build 0.1.15 ran on the tablet", "Chat, 2026-12-15, after the run on the tablet"]
 commit: "ce6b4b9"
 pr: ""
 impacts: []
@@ -22,7 +22,7 @@ related: ["[[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]", "[[RISK-0002-Line-Inser
 # A draw keeps the tablet awake
 
 ## Summary
-A long draw no longer stops when the Supernote goes to sleep. The tablet sleeps 20 seconds after the last touch, and nothing runs while it sleeps, so a draw that took longer than that used to stand still until the next touch. Now "Draw guides" and "Draw fan" ask the tablet to stay awake from before their first step until the draw ends, and they let go in every ending, also when the draw stops early or throws. Edwin ran it on the tablet on 2026-12-15, and the device log shows the request and its release around each of four draws ([[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]).
+A long draw no longer stops when the Supernote goes to sleep. The tablet sleeps 20 seconds after the last touch, and nothing runs while it sleeps, so a draw that took longer than that used to stand still until the next touch. Now "Draw guides" and "Draw fan" ask the tablet to stay awake from before their first step until the draw ends, and they let go in every ending, also when the draw stops early or throws. The owner ran it on the tablet on 2026-12-15, and the device log shows the request and its release around each of four draws ([[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]).
 
 ## Impact
 - **What a person notices.** A draw of 20 s or more, for example the first draw on a page with a template, which reads the template for about 26 s, runs to its end without a touch. Before this change it could stop part way.
@@ -48,4 +48,4 @@ A long draw no longer stops when the Supernote goes to sleep. The tablet sleeps 
 - snapshot: updated
 
 ## Follow-ups
-- [ ] Edwin decides whether the request alone closes [[ISS-0003-A-Draw-Stops-While-The-Tablet-Sleeps]], or whether the sleep clock and the notice are built too.
+- [ ] Decide whether the request alone closes [[ISS-0003-A-Draw-Stops-While-The-Tablet-Sleeps]], or whether the sleep clock and the notice are built too.

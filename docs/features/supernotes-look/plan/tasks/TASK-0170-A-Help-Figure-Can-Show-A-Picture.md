@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-29
 updated: "2026-12-29"
-source: ["Edwin, 2026-12-29, in the chat of Comic Panels: smooth icons on the toolbar and the help page (TASK-0171 there)"]
+source: ["Chat of Comic Panels, 2026-12-29: smooth icons on the toolbar and the help page (TASK-0171 there)"]
 parent: "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"
 effort: "S"
 due: ""
@@ -39,5 +39,5 @@ No page of Drawing Guides uses a picture yet. Its test is a file of its own, `__
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-29 (user:edwin)
-> Drawing Guides: should ovals get their own button in the lasso menu, instead of being part of "Perspective"?
-> → Accept — option 1: Own button only (Recommended): A lasso button "Oval" does everything with ovals. Lasso a square or box you drew: only the ovals are added, no new guides. Lasso a rough oval: it is put right. The row "Ovals" leaves the Perspective screen. For a box with guides and ovals you lasso twice. The lasso menu gets a third button from this plugin.
+> Drawing Guides: do ovals get a lasso button of their own instead of a place in "Perspective"?
+> Decided: yes, a button "Oval" does everything with ovals, and the row "Ovals" leaves the Perspective screen. With a drawn square or box in the lasso, only ovals are added and no guides. With a rough oval in it, that oval is put right. A box that needs guides and ovals is lassoed twice. This plugin then has three buttons in the lasso menu.

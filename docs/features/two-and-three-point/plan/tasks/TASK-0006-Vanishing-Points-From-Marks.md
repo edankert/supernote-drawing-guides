@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-09
 updated: "2026-12-09"
-source: ["Edwin, 2026-12-09: \"Mark it as done, I have reviewed. Next steps\""]
+source: ["Chat, 2026-12-09, after the review of the first version, go-ahead for the next steps"]
 parent: "[[FEAT-0002-Two-And-Three-Point]]"
 effort: "M"
 due: ""
@@ -39,7 +39,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 ## Notes
 This task is pure maths. It needs no device.
 
-Edwin's decisions, 2026-12-09 (card b4cb0a65fa90, in the Decision record below): points are placed by drawing marks; a third, off-page point comes from two steep lines, and "Maybe we have to ask, I don't mind about that." So the rule is two lines steeper than 45 degrees, and the plugin asks when the marks fit more than one reading. Edwin also wrote: "I think this would work with any type of perspective and could work as well with multiple frames on a page?" Reviewed: yes for both. Each frame is lassoed on its own with its own marks and panel rectangle. Two rectangles in one lasso share one scene's points. Lines the plugin already drew are ignored as marks, so a frame can be lassoed again. For fish-eye ([[FEAT-0003-Curved-Guides]]), a large circle can mark the lens edge, with its centre as the middle point.
+Decided 2026-12-09 (card b4cb0a65fa90, in the Decision record below): points are placed by drawing marks; a third, off-page point comes from two steep lines, and the plugin may ask the user. So the rule is two lines steeper than 45 degrees, and the plugin asks when the marks fit more than one reading. Two questions came with the answer: does this work for every type of perspective, and for several frames on one page? Reviewed: yes for both. Each frame is lassoed on its own with its own marks and panel rectangle. Two rectangles in one lasso share one scene's points. Lines the plugin already drew are ignored as marks, so a frame can be lassoed again. For fish-eye ([[FEAT-0003-Curved-Guides]]), a large circle can mark the lens edge, with its centre as the middle point.
 
 A shape-tool line is stored as `{type: "straightLine", points: [a, b]}` in page pixels, proven on a Supernote Nomad on 2026-12-09 ([[TST-0002-Fan-Draws-On-Device]]).
 
@@ -47,14 +47,14 @@ A shape-tool line is stored as `{type: "straightLine", points: [a, b]}` in page 
 2026-12-09: `src/marks.ts` exports `readMarks(shapes)`, `crossing`, `isPluginGuide` and the thresholds. `readMarks` returns `ok` (points and panels), `choose` (candidate readings with plain-words labels, plus panels) or `error` (a sentence). Lines within 2 degrees of parallel never meet; steep means over 45 degrees from horizontal; a circle counts as a point up to radius 200 px. Tests: `__tests__/marks.test.ts`, 27 tests; `npm test` 43 of 43 pass and `npx tsc --noEmit` is clean. Circle and polygon forms follow the `sn-plugin-lib` types until [[TASK-0007-Device-Probe-Shapes-And-Layers]] confirms them on the device.
 
 ## Next Actions
-- 2026-12-09: unblocked by Edwin's answers; handed to the implementer.
-- [[TASK-0008-Clip-And-Spread-Lines]] is done. [[TASK-0007-Device-Probe-Shapes-And-Layers]] needs Edwin at the device.
+- 2026-12-09: unblocked by the answers; handed to the implementer.
+- [[TASK-0008-Clip-And-Spread-Lines]] is done. [[TASK-0007-Device-Probe-Shapes-And-Layers]] needs the owner at the device.
 - Everything before this is in commit e3ed3dc.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-09 (user:edwin)
 > 2 questions
-> → Accept:
-> 1. How should you place vanishing points for FEAT-0002? → Draw marks (Recommended): Draw circles or lines with the shape tool, lasso them, tap the plugin's lasso button. Works off the page via two crossing lines. — I think this would work with any type of perspective and could work as well with multiple frames on a page? Can you review this remark if this makes sense?
-> 2. How should you mark a third vanishing point that is off the page (3-point perspective)? → Two steep lines: Any two lines steeper than 45 degrees pair up into the third point, so it can be off the page. — Maybe we have to ask, I don't mind about that.
+> Decided:
+> 1. How are the vanishing points for FEAT-0002 placed? → Decided: by drawing marks. The user draws circles or lines, lassoes them and taps the plugin's lasso button. Two crossing lines give a point off the page. To be reviewed: whether this fits every type of perspective and several frames on one page.
+> 2. How is a third vanishing point marked that lies off the page (3-point perspective)? → Decided: by two steep lines. A pair of lines, each leaning more than 45 degrees, gives the third point. The plugin may ask the user when that is needed.

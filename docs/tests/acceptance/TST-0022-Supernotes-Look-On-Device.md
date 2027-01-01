@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-23
-source: ["Edwin, 2026-12-23, cockpit card 459911c9d164: \"As Supernote does (Recommended)\" and \"All of them before we release them.\""]
+source: ["Cockpit card 459911c9d164, 2026-12-23, on Supernote's look in every plugin"]
 scope: feature
 level: acceptance
 entrypoint: "The lasso button Perspective and the toolbar buttons Perspective and Composition"
@@ -54,9 +54,9 @@ The build of [[TASK-0132-The-New-Look-Runs-On-The-Tablet]] is installed. Page 1 
 - Step 7: The screen closes by itself with both guides in the panel.
 
 ## Judging the steps
-- **Step 1, the bold names.** Bold is a trial. Edwin says whether it stays; a "no" is not a failure of the step.
+- **Step 1, the bold names.** Bold is a trial. The owner judges whether it stays; a "no" is not a failure of the step.
 - **Step 1, the size of the text.** The names went from 24 to 21, and the Supernote draws them 15% smaller still. A text that is hard to read fails the step; write down which one.
-- **Steps 1, 6 and 7, the messages.** They stand in one band under the title bar: what was found, the step that runs with the progress squares, or what went wrong. Edwin says whether that is the right place; a "no" is not a failure of the step.
+- **Steps 1, 6 and 7, the messages.** They stand in one band under the title bar: what was found, the step that runs with the progress squares, or what went wrong. The owner judges whether that is the right place; a "no" is not a failure of the step.
 - **Step 7, the sentence in the band.** It says "Tap a panel to choose its guides.", then 'Tap "Guides" to choose its guides.', and after ‹ "Draws guides in 1 panel."
 - **Step 6, the two words.** "Cancel" and "Draw Fan" are grey during the draw.
 - **Step 4, the dotted lines.** A solid line in place of a dotted one is not a failure. Write it down, because the other plugins copy it.

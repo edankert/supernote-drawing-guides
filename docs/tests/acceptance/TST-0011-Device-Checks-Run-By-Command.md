@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-17: \"Can you recheck the tests and make sure all of them need me and cannot be automated, ideally I would like to have as many as possible automated.\"", "Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
+source: ["Chat, 2026-12-17, about which tests can be automated", "Chat, 2026-12-17, about the split between tablet and computer tests"]
 scope: feature
 level: acceptance
 entrypoint: "__tests__/device-checks/"
@@ -25,13 +25,13 @@ review_round: ""
 related: ["[[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]]", "[[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]]", "[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]", "[[TST-0013-Draws-Against-An-In-Memory-Note]]", "[[TST-0014-Template-Tests-On-A-Built-Template-Picture]]"]
 area: ""
 after: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]"]
-readiness_for: {supernote: {kind: decision, reason: "Not part of the 2026-12-17 tablet run. The note records an earlier pass (mark: done) that is not in the ledger yet; Edwin decides whether to carry it over.", result: excused}}
+readiness_for: {supernote: {kind: decision, reason: "Not part of the 2026-12-17 tablet run. The note records an earlier pass (mark: done) that is not in the ledger yet; the owner decides whether to carry it over.", result: excused}}
 ---
 
 # The computer tests cover every step they can, and the short run sheet keeps only the tablet steps
 
 ## Purpose
-Shows that every step of TST-0003, TST-0004 and TST-0005 with a computer part has a passing Jest test, and that the run sheet left for Edwin holds only the steps whose result shows on the tablet alone. No tablet is needed for this check.
+Shows that every step of TST-0003, TST-0004 and TST-0005 with a computer part has a passing Jest test, and that the run sheet left for the owner holds only the steps whose result shows on the tablet alone. No tablet is needed for this check.
 
 ## Setup
 - A checkout of the repository with `npm ci` run.

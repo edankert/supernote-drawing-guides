@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-23
-source: ["Edwin, 2026-12-23, cockpit card 459911c9d164: \"As Supernote does (Recommended)\" and \"All of them before we release them.\"", "Edwin, 2026-12-23: \"Can you also consider where we should show the status messages then?\""]
+source: ["Cockpit card 459911c9d164, 2026-12-23", "Chat, 2026-12-23, on the place of the status messages"]
 commit: ""
 pr: ""
 impacts: []
@@ -22,7 +22,7 @@ related: ["[[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]", "[[TASK-0132-Th
 # Cancel and Draw are in the title bar, messages stand right under it, and the text has Supernote's sizes
 
 ## Summary
-"Draw" has moved from the bottom of every screen to the top right, and "Cancel" at the top left replaces the ✕. All messages and the progress squares stand in one band right under the title bar, with a line under it. Text, lines and margins have the sizes of Supernote's own Sticker plugin, so the names of rows are smaller and bold and the lines are thinner. What the plugin draws has not changed. Build 1.2.30 was the first with it. Build 1.2.31 adds the line under the messages, build 1.2.32 makes the band one line high, and in build 1.2.33 the band of "Composition Guides" says what "Draw" will do. Edwin asked for all three after seeing the builds on the tablet. In build 1.2.34 a cleared panel on "Composition Guides" keeps a whole border on the picture and is evenly grey when selected again ([[TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture]]), and build 1.2.35 closes a white line of one pixel that was left in that grey. Build 1.2.36 adds a round "?" under "Draw" that opens a help page ([[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]); the band is 4 units higher for it. The tablet checks are not finished. It is planned for release 2.0.0.
+"Draw" has moved from the bottom of every screen to the top right, and "Cancel" at the top left replaces the ✕. All messages and the progress squares stand in one band right under the title bar, with a line under it. Text, lines and margins have the sizes of Supernote's own Sticker plugin, so the names of rows are smaller and bold and the lines are thinner. What the plugin draws has not changed. Build 1.2.30 was the first with it. Build 1.2.31 adds the line under the messages, build 1.2.32 makes the band one line high, and in build 1.2.33 the band of "Composition Guides" says what "Draw" will do. All three came from looking at the builds on the tablet. In build 1.2.34 a cleared panel on "Composition Guides" keeps a whole border on the picture and is evenly grey when selected again ([[TASK-0134-A-Cleared-Panel-Shows-Clean-On-The-Picture]]), and build 1.2.35 closes a white line of one pixel that was left in that grey. Build 1.2.36 adds a round "?" under "Draw" that opens a help page ([[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]); the band is 4 units higher for it. The tablet checks are not finished. It is planned for release 2.0.0.
 
 ## Impact
 - [[SUR-0001-Guides-Screen]]: "Cancel" is at the top left where ✕ was, and "Draw" is at the top right. Nothing is at the bottom any more.

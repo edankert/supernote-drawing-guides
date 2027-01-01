@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29, for all plugins, passed on by the session of supernote-comic-panels: \"use two lines in the other plugins too\""]
+source: ["Chat, 2026-12-29, for all plugins, passed on by the session of supernote-comic-panels"]
 commit: ""
 pr: ""
 impacts: []
@@ -30,7 +30,7 @@ The message band under the title bar is now at least two lines high, 73 instead 
 - `src/Look.tsx` is shared: Comic Panels, Tone Fill and Figure Guides copy it.
 
 ## Evidence
-- `npm test` on 2026-12-29: 1773 of 1773; `npx tsc --noEmit` and eslint clean. Edwin tried it on the tablet with build 2.0.1 the same day: "All steps done, ovals work".
+- `npm test` on 2026-12-29: 1773 of 1773; `npx tsc --noEmit` and eslint clean. Tried on the tablet with build 2.0.1 the same day: all steps were done and the ovals work.
 
 ## Documentation Coverage (All Types Considered)
 - features: not-applicable

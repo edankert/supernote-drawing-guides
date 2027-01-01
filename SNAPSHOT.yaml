@@ -55,7 +55,7 @@ counters:
   REQ: 0
   RISK: 11
   REL: 5
-  TASK: 184
+  TASK: 185
   TST: 25
   WF: 3 # high-water mark only. WF-0001..0003 were removed 2026-08-14 (they restated tools/); counters never fall, so 3 stays and the next project-authored workflow is WF-0004
 
@@ -64,7 +64,7 @@ focus:
   phase: ""        # Active development phase (PHASE-### note link/ID preferred)
   feature: ""
   task: ""
-  note: "FEAT-0027 (2027-01-01): every text that asks for a cross or a box says that it is made from straight lines. No build: Edwin answered \"Nothing for now\" to a version 2.1.1 (2027-01-01). Build 2.0.5 is on the tablet, and Edwin's try on 2026-12-30 shows that perspective guides are full size and in place however note and tablet are held (TASK-0175 and TASK-0180, done). Edwin said yes to the commit on main, without a push. Build 2.0.4 was copied on 2026-12-30, and 2.0.5 holds all of it too. Edwin tried all of 2.0.5 on 2026-12-30: \"All checks done, sideways pages and lists work\" (TASK-0174, TASK-0176 to TASK-0179, done). The independent reviews of FEAT-0024 (two rounds) and FEAT-0025 approve both. They led to two repairs, both in build 2.0.6 (135), copied to the tablet on 2026-12-30 at 13:01: a crash of the oval screen near the horizon (TASK-0181), and the size of small guides, which now comes from getStickerSize (TASK-0182). Edwin tried 2.0.6 the same day and said \"done\", and it is committed on main, not pushed. Edwin then said \"prepare 2.1.0\": the release note is REL-0005 (draft), and TST-0025 is the new check for landscape notes. Edwin did the short check and said \"publish 2.1.0\" on 2026-12-30. It is released (tag v2.1.0 on 331cd0b). Edwin published it on InkHub the same day. A layout with two columns is filed for a later release (FEAT-0026). All of this is committed on main with build 2.0.5, not pushed. Also in it: the oval screen says when a drawn box is not in correct perspective (TASK-0174). Evening out the box (TASK-0172) was built and undone. Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). Edwin published 2.0.0 on InkHub the same day. After 2.0.0, all tried by Edwin on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
+  note: "FEAT-0027 (2027-01-01): every text that asks for a cross or a box says that it is made from straight lines. No build: decided 2027-01-01, no version 2.1.1 for now. Build 2.0.5 is on the tablet, and the owner's try on 2026-12-30 shows that perspective guides are full size and in place however note and tablet are held (TASK-0175 and TASK-0180, done). Decided: commit on main, without a push. Build 2.0.4 was copied on 2026-12-30, and 2.0.5 holds all of it too. All of 2.0.5 passed on the tablet on 2026-12-30, with the sideways pages and the lists (TASK-0174, TASK-0176 to TASK-0179, done). The independent reviews of FEAT-0024 (two rounds) and FEAT-0025 approve both. They led to two repairs, both in build 2.0.6 (135), copied to the tablet on 2026-12-30 at 13:01: a crash of the oval screen near the horizon (TASK-0181), and the size of small guides, which now comes from getStickerSize (TASK-0182). 2.0.6 passed on the tablet the same day, and it is committed on main, not pushed. The preparation of 2.1.0 followed: the release note is REL-0005 (draft), and TST-0025 is the new check for landscape notes. The short check passed on 2026-12-30, and the release of 2.1.0 was approved the same day. It is released (tag v2.1.0 on 331cd0b). The owner published it on InkHub the same day. A layout with two columns is filed for a later release (FEAT-0026). All of this is committed on main with build 2.0.5, not pushed. Also in it: the oval screen says when a drawn box is not in correct perspective (TASK-0174). Evening out the box (TASK-0172) was built and undone. Drawing Guides 2.0.0 is released (REL-0004, 2026-12-28): tag v2.0.0 on 99ac77a. The six new InkHub pictures are in docs/images/inkhub (TASK-0158, done). The owner published 2.0.0 on InkHub the same day. After 2.0.0, all tried by the owner on the tablet with build 2.0.1 on 2026-12-29 and committed on main, not pushed: TASK-0160, TASK-0161, TASK-0162, TASK-0169, TASK-0170 and the oval guides for 2.1.0 with their lasso button \"Oval\" (FEAT-0024, TASK-0163 to TASK-0168 and TASK-0171). Open: ISS-0016, ISS-0015, ISS-0014, ISS-0012, and TASK-0159, which waits for what Comic Panels learns on the tablet."
   issue: ""
   release: ""
 
@@ -132,13 +132,13 @@ items:
       title: "First public release: Perspective Guides 1.0.0 on GitHub"
       status: done
       owner: "user:edwin"
-      tasks: ["TASK-0033", "TASK-0034", "TASK-0035", "TASK-0036", "TASK-0037", "TASK-0039", "TASK-0051"]
+      tasks: ["TASK-0033", "TASK-0034", "TASK-0035", "TASK-0036", "TASK-0037", "TASK-0039", "TASK-0051", "TASK-0185"]
       tests: ["TST-0006", "TST-0001"]
       risks: ["RISK-0006", "RISK-0007"]
       release: "REL-0001"
     FEAT-0006:
       file: "docs/features/panels-drawn-on-the-page/FEAT-0006-Panels-Drawn-On-The-Page.md"
-      title: "Panels drawn on the page: guides fill the panel Edwin drew, not the template box under it"
+      title: "Panels drawn on the page: guides fill the panel the owner drew, not the template box under it"
       status: done
       owner: "user:edwin"
       deferred: ["TASK-0042"]
@@ -215,7 +215,7 @@ items:
       risks: ["RISK-0003", "RISK-0005"]
     FEAT-0011:
       file: "docs/features/automated-device-checks/FEAT-0011-Automated-Device-Checks.md"
-      title: "Device checks tested on the computer, so Edwin's tablet session keeps only what the tablet must show"
+      title: "Device checks tested on the computer, so the owner's tablet session keeps only what the tablet must show"
       status: done
       owner: "user:edwin"
       tasks: ["TASK-0081", "TASK-0082", "TASK-0083", "TASK-0084", "TASK-0085", "TASK-0086", "TASK-0087", "TASK-0088", "TASK-0089", "TASK-0090"]
@@ -331,7 +331,7 @@ items:
       depends: [TASK-0164, TASK-0166]
     TASK-0168:
       file: docs/features/oval-guides/plan/tasks/TASK-0168-Try-The-Ovals-On-The-Tablet.md
-      title: "Edwin tries the ovals on the tablet"
+      title: "The owner tries the ovals on the tablet"
       status: done
       parent: FEAT-0024
       depends: [TASK-0171, TASK-0164, TASK-0166, TASK-0167]
@@ -1112,7 +1112,7 @@ items:
       status: open
     RISK-0006:
       file: "docs/risks/RISK-0006-Private-Material-In-A-Public-Repo.md"
-      title: "Publishing the repository may expose private material from Edwin's machine"
+      title: "Publishing the repository may expose private material from the owner's machine"
       status: open
     RISK-0007:
       file: "docs/risks/RISK-0007-Rewriting-The-Git-History.md"
@@ -1124,7 +1124,7 @@ items:
       status: open
     RISK-0009:
       file: "docs/risks/RISK-0009-Driving-The-Supernote-By-Command.md"
-      title: "Driving Edwin's Supernote by command may draw on, tap or photograph the wrong note"
+      title: "Driving the owner's Supernote by command may draw on, tap or photograph the wrong note"
       status: closed
     RISK-0010:
       file: "docs/risks/RISK-0010-Copied-Panel-Files-May-Change-In-Their-Own-Repos.md"
@@ -1284,8 +1284,8 @@ metrics:
     features_done: 22
     phases_total: 1
     phases_done: 0
-    tasks_total: 184
-    tasks_done: 172
+    tasks_total: 185
+    tasks_done: 173
     tests_total: 4
     tests_passing: 0
     tests_failing: 0

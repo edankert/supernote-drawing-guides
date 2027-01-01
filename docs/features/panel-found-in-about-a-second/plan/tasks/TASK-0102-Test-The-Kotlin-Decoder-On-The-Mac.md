@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-18
-source: ["Edwin, 2026-12-18, cockpit card 3a6802a6ac0e: \"Add a small test: ... Move the decoder's pixel loop into a plain Kotlin function and test it on the Mac with JUnit (gradle), so the ink rule and bit order are checked by a test; only Android's own PNG reading stays tablet-only.\""]
+source: ["Cockpit card 3a6802a6ac0e, 2026-12-18"]
 parent: "[[FEAT-0016-Panel-Found-In-About-A-Second]]"
 effort: "S"
 due: ""

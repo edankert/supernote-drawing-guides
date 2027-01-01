@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-18
-source: ["Edwin, 2026-12-17, release test of 1.2.0, TST-0005 step 28: \"this needs to be highlighted as an issue and we should not allow to create more than allowed\"", "Edwin, 2026-12-17, cockpit card 99d4db789a1d, on the fan screen on a full page: \"It needs to open the page and allow to select a layer, default to current layer.\""]
+source: ["Release test of 1.2.0, TST-0005 step 28, 2026-12-17", "Cockpit card 99d4db789a1d, 2026-12-17, on the fan screen on a full page"]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "M"
 due: ""
@@ -30,12 +30,12 @@ Follow Figure Guides, which already does this (`../supernote-figure-guides/src/p
 
 In `App.tsx`:
 5. The Layer page: when `canMakeLayer` is false, "+ New layer" is greyed out and cannot be chosen, and a sentence under it says, for example, "This page already has five layers, the most a page can hold. Delete a layer in the Layers panel to make a new one."
-6. The fan screen, on a full page with no "Guides" layer (Edwin's answer of 2026-12-17, [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]], open question 2):
+6. The fan screen, on a full page with no "Guides" layer (decided 2026-12-17, [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]], open question 2):
    - It shows a "Layer" row as its last row, as the guides screen does. The row starts on the current layer (item 4) and shows its name.
    - A tap on the row opens the same "Layer" page as the guides screen: ‹ only, the page's layers top first with a tick on the chosen one, and "+ New layer" greyed out with the sentence of item 5. A tap on a layer picks it and goes back.
    - "Draw fan" stays available and draws the fan on the chosen layer.
    - "Old guides: Replace" on that layer removes only the plugin's own guides on it, over the whole page: the guides screen's rule (`guideElementsToRemove`, with the page as the one panel). It never empties the layer with `clearLayerElements`, which today's fan does on its own "Guides" layer. Emptying a user's layer would delete their drawing ([[RISK-0005-Drawing-On-A-Users-Layer]]). In code: the fan's `draw` passes `layer` and `[pageRect(page.size)]` as `panels` to `drawSegments` when it draws on a layer the user picked.
-   - On every other page the fan screen is as in 1.2.0: no "Layer" row, and the fan goes on "Guides", made when the page has none. The row shows only on such a full page: Edwin decided this on 2026-12-18 (FEAT-0013, open question 3, cockpit card f1395b9366f6).
+   - On every other page the fan screen is as in 1.2.0: no "Layer" row, and the fan goes on "Guides", made when the page has none. The row shows only on such a full page: this was decided on 2026-12-18 (FEAT-0013, open question 3, cockpit card f1395b9366f6).
    - In code: `fanRows` takes a new flag for the Layer row, and the Layer sub-page in `App.tsx` is reachable from the fan screen (today `onLayerPage` needs `mode === 'guides'`).
 
 In `src/supernote.ts`:
@@ -43,7 +43,7 @@ In `src/supernote.ts`:
 
 Assumptions:
 - The issue offers two readings for the Layer page, "lists only the existing layers" or "+ New layer greyed out with a plain sentence". This task builds the second, because it tells the user why.
-- Edwin asked for the current layer as the fan screen's starting layer. The guides screen gets the same start on a full page (item 4), so both screens behave alike. Figure Guides starts on the top layer; the current layer is the more direct reading of Edwin's answer.
+- Required since 2026-12-17: the fan screen starts on the current layer. The guides screen gets the same start on a full page (item 4), so both screens behave alike. Figure Guides starts on the top layer; the current layer is the more direct reading of that decision.
 
 ## Definition of Done
 - [x] `__tests__/plan.test.ts`: `freeLayerId` gives 1 on a page with only Main Layer, 2 on a page with ids 1 and 3, and null on a page with ids 1, 2 and 3. `resolveLayerChoice` for a new name gives id 2 on a page with ids 1 and 3 (today it gives 4), and null on a full page. `chooseGuidesLayer` follows the same rule; its test at line 23 changes. `defaultLayerChoice` on a full page without "Guides" gives the top layer.

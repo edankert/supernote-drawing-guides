@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-15
 updated: 2026-12-24
-source: ["Edwin, 2026-12-15: \"Why is there a limit at all? I would have expected to be able to draw a line all the way across and its tilt would still be recognised as the horizon tilt?\"", "Edwin, 2026-12-15: \"Do not change the cross rule, mark for future.\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\"", "Edwin, 2026-12-18, cockpit card 54e942c19747: \"Build it in 1.3.0\""]
+source: ["Chat, 2026-12-15, two messages", "Chat, 2026-12-18, about the open issues, FEAT-0008 and FEAT-0015", "Cockpit card 54e942c19747, 2026-12-18"]
 reported_by: "user:edwin"
 severity: low
 component: "src/marks.ts"
@@ -19,16 +19,16 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 # A long leaning horizon line with one line across it gives no tilt
 
 ## Problem
-A one-point horizon tilts only when the mark is a small cross, with both bars at most 250 px long. A horizon drawn all the way across the panel, with one line crossing it, gives the same vanishing point but a level horizon, whatever its lean. Edwin expected the long line's lean to set the tilt. 1.2.0 kept the rule as it is. On 2026-12-18 Edwin asked to include the open issues in 1.3.0, so the fix is planned there as [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]], under [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]. That reverses his "mark for future" of 2026-12-15. On 2026-12-18 he agreed the rule under Next Actions and chose to build it in 1.3.0.
+A one-point horizon tilts only when the mark is a small cross, with both bars at most 250 px long. A horizon drawn all the way across the panel, with one line crossing it, gives the same vanishing point but a level horizon, whatever its lean. The long line's lean was expected to set the tilt. 1.2.0 kept the rule as it is. On 2026-12-18 the open issues were included in 1.3.0, so the fix is planned there as [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]], under [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]. That reverses the decision of 2026-12-15 to keep it for later. The rule under Next Actions was agreed on 2026-12-18, to be built in 1.3.0.
 
-> [!quote] As reported — 2026-12-15 (user:edwin)
-> Why is there a limit at all? I would have expected to be able to draw a line all the way across and its tilt would still be recognised as the horizon tilt?
+> [!note] Reported — 2026-12-15 (user:edwin)
+> Question: why is there a limit on the length of a cross at all? Expected: a line from one side of the panel to the other sets the tilt of the horizon just as a small cross does.
 
-> [!quote] Decision — 2026-12-15 (user:edwin)
-> Do not change the cross rule, mark for future.
+> [!note] Decided — 2026-12-15 (user:edwin)
+> The rule for a cross stays as it is. The idea is kept for later.
 
 ## Repro
-Draw a "+" whose flatter bar is longer than 250 px and leans a few degrees (Edwin's on 2026-12-15: a 285 px bar leaning -5 degrees through a 238 px upright bar). Lasso it and draw guides with build 1.1.15.
+Draw a "+" whose flatter bar is longer than 250 px and leans a few degrees (the owner's on 2026-12-15: a 285 px bar leaning -5 degrees through a 238 px upright bar). Lasso it and draw guides with build 1.1.15.
 
 ## Expected
 The horizon leans with the flatter line, as it does for a small cross.
@@ -43,8 +43,8 @@ The horizon, the fan, the floor grid and the vertical lines are level. `takeXMar
 The 250 px limit keeps small crosses (one point each) apart from long lines, which are read together as a horizon with lines crossing it. Without a limit, a long horizon and the first line across it would be taken as a cross before the horizon rule runs, and the other crossing lines would be read wrongly.
 
 ## Next Actions
-- [x] The rule suggested on 2026-12-15, agreed by Edwin on 2026-12-18 ("Build it in 1.3.0", cockpit card 54e942c19747): two lines that cross within both lengths at roughly right angles (within about 20 degrees of square) count as a "+" at any length, and the flatter one sets the tilt. It applies only when exactly two lines are left after boxes and small crosses, so a horizon with two or more lines across it still reads as two points. Small crosses keep the 250 px limit. Two lines meeting at a sharp angle, such as two road edges, still give no tilt.
-- [x] Plan a task: [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]], in 1.3.0 (Edwin, 2026-12-18).
+- [x] The rule suggested on 2026-12-15, agreed on 2026-12-18 for 1.3.0 (cockpit card 54e942c19747): two lines that cross within both lengths at roughly right angles (within about 20 degrees of square) count as a "+" at any length, and the flatter one sets the tilt. It applies only when exactly two lines are left after boxes and small crosses, so a horizon with two or more lines across it still reads as two points. Small crosses keep the 250 px limit. Two lines meeting at a sharp angle, such as two road edges, still give no tilt.
+- [x] Plan a task: [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]], in 1.3.0 (decided 2026-12-18).
 - [ ] Build the rule: [[TASK-0111-A-Long-Leaning-Horizon-Line-Sets-The-Tilt]].
 
 ## Fixed (2026-12-24)

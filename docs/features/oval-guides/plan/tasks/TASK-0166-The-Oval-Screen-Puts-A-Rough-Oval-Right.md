@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29: \"Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.\""]
+source: ["Chat, 2026-12-29, about the three options for circles"]
 parent: "[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]"
 effort: "L"
 due: ""

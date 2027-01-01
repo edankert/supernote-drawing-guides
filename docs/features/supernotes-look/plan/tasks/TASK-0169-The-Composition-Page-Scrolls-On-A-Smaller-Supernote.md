@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29, in the session of supernote-comic-panels: \"Can you make sure none of the other plugins would have issues when running them on the nomad (or A5X)?\""]
+source: ["Chat in the session of supernote-comic-panels, 2026-12-29, about the plugins on a Nomad and an A5X"]
 parent: "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"
 effort: "M"
 due: ""
@@ -59,7 +59,7 @@ Everything else was fine: every page of the perspective half, the help, and the 
 - The tap uses its place within the picture (`locationX`, `locationY`), so scrolling should not shift it. A drag that starts on the picture may scroll the page. That is fine here, because nothing on the picture is dragged.
 - `PanelPicker.tsx` has a `ListWindow` of its own, next to the one in `src/ListWindow.tsx`. Use its own one. The picture has no `testID` for the helper to find it by.
 - The helper names a few views of Comic Panels, such as "side-row" and "main-picture". Those names have to become a setting of the helper or go out.
-- It goes into the next build, with TASK-0160, TASK-0161, TASK-0162 and [[TASK-0168-Try-The-Ovals-On-The-Tablet]]. Nothing is built or installed before Edwin wants to test.
+- It goes into the next build, with TASK-0160, TASK-0161, TASK-0162 and [[TASK-0168-Try-The-Ovals-On-The-Tablet]]. Nothing is built or installed before the next test on the tablet.
 
 ## Only a real tablet can show
 - The size of the plugin's window and its density.

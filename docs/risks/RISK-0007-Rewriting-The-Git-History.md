@@ -6,7 +6,7 @@ status: open
 owner: user:edwin
 created: 2026-12-10
 updated: 2026-12-10
-source: ["Edwin, 2026-12-10: \"what else do we need to do now for us to publish this?\"", "Edwin, 2026-12-10, on the five-step publishing plan: \"GitHub, MIT, keep my name, go ahead\""]
+source: ["Chat, 2026-12-10, about what publishing still needs", "Chat, 2026-12-10, approval of the five-step publishing plan: GitHub, MIT, the author's name kept"]
 likelihood: low
 impact: medium
 mitigation: ["[[TASK-0035-Clean-History-For-Publishing]]"]

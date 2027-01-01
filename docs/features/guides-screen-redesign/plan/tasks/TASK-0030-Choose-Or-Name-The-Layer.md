@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-10
 updated: "2026-12-17"
-source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
+source: ["Chat, 2026-12-10: the 12-point list of changes to the guides screen, listed under Goal of FEAT-0004", "Chat, 2026-12-10, on the proposal, about the default layer"]
 parent: "[[FEAT-0004-Guides-Screen-Redesign]]"
 effort: "M"
 due: ""

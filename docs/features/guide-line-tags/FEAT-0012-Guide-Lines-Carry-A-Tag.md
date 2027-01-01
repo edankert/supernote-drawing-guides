@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-24
-source: ["Edwin, 2026-12-16, in the Layer Tools project: \"We can update the other plugins, please suggest\"; and to the question whether Tone Fill and Perspective Guides take the shared tag: \"1. yes\"", "Edwin, 2026-12-17, cockpit card 99d4db789a1d, on what goes into 1.3.0: \"And FEAT 0012 and possibly more.\""]
+source: ["Chat in the Layer Tools project, 2026-12-16, on the shared tag for Tone Fill and Perspective Guides", "Cockpit card 99d4db789a1d, 2026-12-17, on what goes into 1.3.0"]
 goal: "Each new guide line says that it is a Perspective Guides line, which draw it came from and what kind of line it is, so Layer Tools can move or remove only some of the guides."
 requirements: []
 tasks: ["[[TASK-0073-Guide-Lines-Carry-A-Tag]]", "[[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]]"]
@@ -25,7 +25,7 @@ related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[FEAT-0013-Fixes-From-The-1-
 
 # Every guide line carries a tag that names its drawing and its part
 
-This feature holds [[TASK-0073-Guide-Lines-Carry-A-Tag]]. Edwin planned it into this release on 2026-12-17. The build order across all of 2.0.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: TASK-0073 comes after the four fixes and before [[FEAT-0010-Line-Width]], which needs the tag to know its own wide lines. The look on the tablet is in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. The task was first filed under [[FEAT-0004-Guides-Screen-Redesign]]. It moved here on 2026-12-17, when FEAT-0004 was finished, because the tag is not part of the guides screen.
+This feature holds [[TASK-0073-Guide-Lines-Carry-A-Tag]]. The owner planned it into this release on 2026-12-17. The build order across all of 2.0.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: TASK-0073 comes after the four fixes and before [[FEAT-0010-Line-Width]], which needs the tag to know its own wide lines. The look on the tablet is in [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. The task was first filed under [[FEAT-0004-Guides-Screen-Redesign]]. It moved here on 2026-12-17, when FEAT-0004 was finished, because the tag is not part of the guides screen.
 
 ## Findings
 - The form, the parts and what must keep working are in TASK-0073.

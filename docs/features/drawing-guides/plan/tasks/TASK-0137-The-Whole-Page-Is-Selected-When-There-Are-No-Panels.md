@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-28
-source: ["Edwin, 2026-12-23: \"Composition guides it is fine if there are no panels on the page, just draw the guides on the full page instead.\"", "Edwin, 2026-12-23, cockpit card 7d7377e2c004: \"Yes, before 2.0.0\""]
+source: ["Chat, 2026-12-23", "Cockpit card 7d7377e2c004, 2026-12-23"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
@@ -21,8 +21,8 @@ tests: ["[[TST-0019-Composition-Guides-On-Device]]"]
 
 When the plugin finds no panel on the page, "Composition Guides" opens with the whole page selected and says so. The user taps only "Guides" and "Draw". Until now a tap on such a page gave "That area reaches all four edges of the page, so it is not a panel.", and the way out was to untick every line under "Panel layers".
 
-## What Edwin decided (2026-12-23, card 7d7377e2c004)
-> Yes, before 2.0.0 (Recommended): When no panel is found, the whole page is selected at once and the band says so. You only tap "Guides" and "Draw". On a page with panels, a tap between the panels still selects nothing.
+## Decided (2026-12-23, card 7d7377e2c004)
+> This goes into 2.0.0. On a page without panels the plugin selects the whole page by itself and the band says it, so that "Guides" and "Draw" are the only taps needed. On a page with panels, a tap between them selects nothing, as before.
 
 This replaces the rule of the old Composition Guides plugin that the picker never falls back to the whole page (its FEAT-0002). That rule was there because a missed tap could put guides over the whole page. It still holds on a page that has panels.
 
@@ -38,19 +38,19 @@ This replaces the rule of the old Composition Guides plugin that the picker neve
 - **Time.** The search for panels runs at every opening, so it must be quick. It stops at the first panel it finds, and its time goes into the log.
 - **Texts.** "Composition Help" and `README.md` say what happens on a page without panels.
 
-## Added after Edwin tried build 1.2.37 (2026-12-23): a page with a box in the drawing
-> The composite guides on an non empty page is not working
+## Added after the owner tried build 1.2.37 (2026-12-23): a page with a box in the drawing
+> [!note] Reported — 2026-12-23: composition guides did not work on a page that already has a drawing.
 
 The page has a ruled template and a drawing with one closed rectangle, about an eighth of the page. The log said "panel search: a panel", and seven taps outside the rectangle each gave "That area reaches all four edges of the page, so it is not a panel." One box in a drawing does not make a comic page, so the rule was too strict.
 
 - **An open page.** A page is open when the empty area around its panels, the one that reaches all four edges, covers more than half of it. This is measured on the area around the panels, because ink inside a panel would make the panel count as smaller. A page without panels is open too. A comic page is not: its panels cover most of it.
 - **On an open page the area around the boxes stands for the whole page.** The whole page is selected at opening. With a box on the page the band says "The whole page is selected. Tap a panel to select only that."
 - **One or the other.** A tap on a box selects it and takes the whole page out of the selection. A tap outside the boxes selects the whole page and takes the boxes out. Guides that were set stay set for both, and "Draw" draws both.
-- **On a page that is not open** a tap between the panels still selects nothing, as Edwin decided.
+- **On a page that is not open** a tap between the panels still selects nothing, as decided above.
 - **Waiting taps only select.** Taps made while the page is still being read (here 7.7 seconds, because of the many tone strokes) never take a selection away.
 
 ## Known limit
-When the panel borders are on a layer that is not ticked, the plugin finds no panels and selects the whole page. The grey picture and the band show it before "Draw". Edwin was told this before the choice.
+When the panel borders are on a layer that is not ticked, the plugin finds no panels and selects the whole page. The grey picture and the band show it before "Draw". This was known before the choice was made.
 
 ## Checks
 - [x] Tests: a blank, a ruled and a dotted page open with the whole page selected and the sentence in the band; "Guides" and "Draw" put guides on the whole page; a page with a small closed box only does the same. (`__tests__/composition/screen.test.tsx`; the ruled and dotted templates go through `templateWalls`, as the device reader's do.)
@@ -59,7 +59,7 @@ When the panel borders are on a layer that is not ticked, the plugin finds no pa
 - [x] The time of the search is measured on a full-size page on the Mac and is in the log on the tablet. (Mac: 0.35 to 2.8 ms. Tablet, build 1.2.38, 2026-12-23: 70 ms.)
 - [x] `npm test`, `npx tsc --noEmit` and eslint are clean. (45 suites, 1580 tests passed; tsc clean; eslint 0 errors, 4 `no-bitwise` warnings that were there before in `__tests__/native-decode.test.ts`.)
 - [x] Tests: a page with one box of an eighth of the page opens with the whole page selected; a tap on the box selects only the box, a tap outside only the whole page; guides set for both are both drawn; a comic page whose panels cover more than half of it behaves as before; waiting taps never unselect. (`screen.test.tsx`, "a page that is more than half open around its panels", eleven tests, among them a ruled page with one box, and a comic page with three large panels full of ink that is not open. The older tests are a comic page too: their test page has a third large box, so that less than half of it is empty space around the panels.)
-- [x] The whole page is selected by itself on the tablet. (Build 1.2.38, 2026-12-23: Edwin drew 12 guides on the whole page of a drawing with one box, and the search took 70 ms. Narrowed on 2026-12-28: it asked for steps 17 to 19 of [[TST-0019-Composition-Guides-On-Device]]. Tapping between the box and the page around it was not tried since.)
+- [x] The whole page is selected by itself on the tablet. (Build 1.2.38, 2026-12-23: the owner drew 12 guides on the whole page of a drawing with one box, and the search took 70 ms. Narrowed on 2026-12-28: it asked for steps 17 to 19 of [[TST-0019-Composition-Guides-On-Device]]. Tapping between the box and the page around it was not tried since.)
 
 ## Outcome
 
@@ -82,7 +82,7 @@ Choices made where this note said nothing:
 
 Older tests that changed: the default test page of `screen.test.tsx` got a third large box, because its two boxes now count as an open page. Three tests that need panels over more than half of the page got larger boxes or templates, one tap moved outside the new box, and the word tests take the new shape of `drawSentence`.
 
-Build 1.2.37 (versionCode 113), md5 `425992e8616bcd7c4c721fdb8b152db0`, had the rule for pages without any panel only. Edwin tried it on 2026-12-23 and found the fault with the box.
+Build 1.2.37 (versionCode 113), md5 `425992e8616bcd7c4c721fdb8b152db0`, had the rule for pages without any panel only. The owner tried it on 2026-12-23 and found the fault with the box.
 
-Build 1.2.38 (versionCode 114), md5 `2cd05c7f4473ac204efd417efa0e9979`, has the rule for a page with a box in the drawing. Edwin drew with it on that page on 2026-12-23. The log says "panel search: 1 panels, open area 88 % of the page, 70 ms", and 12 guides were drawn. They landed on Main Layer, a separate fault ([[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]).
+Build 1.2.38 (versionCode 114), md5 `2cd05c7f4473ac204efd417efa0e9979`, has the rule for a page with a box in the drawing. The owner drew with it on that page on 2026-12-23. The log says "panel search: 1 panels, open area 88 % of the page, 70 ms", and 12 guides were drawn. They landed on Main Layer, a separate fault ([[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]]).
 

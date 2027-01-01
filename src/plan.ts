@@ -133,7 +133,7 @@ export const NO_LAYERS_MESSAGE = "This note has no layer to draw on, so Drawing 
 /** What a real-time recognition note shows in place of the layer row: it has no layers, and the guides go on the page with the writing (TASK-0104). */
 export const RECOGNITION_NOTE_MESSAGE = 'This is a real-time recognition note. It has no layers, so the guides go on the page with your writing.';
 
-/** The warning a draw writes to the device log (TASK-0117) when, in a recognition note, it went through insertPageElements (the sticker was refused), which may clear undo (Edwin, 2026-12-18). */
+/** The warning a draw writes to the device log (TASK-0117) when, in a recognition note, it went through insertPageElements (the sticker was refused), which may clear undo (accepted 2026-12-18). */
 export const RECOGNITION_UNDO_WARNING = "Drawing here clears undo, so writing from before the guides can't be undone.";
 
 /** The error code the device gives when a plugin asks for the layers of a real-time recognition note (seen 2026-12-10). */
@@ -705,7 +705,7 @@ export function curvedRefusal(points: Point[], rects: Rect[], options: CurvedOpt
  * the page. The first tells a level point from a vertical one, for the rows. For Curved, "Draw" is on only when
  * `curvedRefusal` finds that every rectangle gives curves, with `options` as the draw passes them (TASK-0116); a box's two
  * points with "4-point" may draw whether or not the box fits, as the 4-point draw does not use the fit.
- * "Two points" shows for Curved with exactly two level points, from crosses or from a box (Edwin, 2026-12-10); "Both ends" is
+ * "Two points" shows for Curved with exactly two level points, from crosses or from a box (decided 2026-12-10); "Both ends" is
  * the four-point grid. "Floor grid" shows for Straight with one or two level points plus at most one vertical point
  * (`floorGridApplies`), for Curved with one point (fish-eye, TASK-0061), and for Curved with two level points while
  * `twoPoints` is 'ends' ("4-point", TASK-0063); not while it is 'directions' ("2-point"). "Bend" shows only with "Spokes"
@@ -940,7 +940,7 @@ export const MARK_MATCH_PX = 4;
 /**
  * True when the page element with these points is one of the lassoed marks: same number of points, each within
  * `tol` pixels of the mark's, in the same or reverse order. On the device (1.0.1, 2026-12-11) an exact match by
- * `lineKey` missed Edwin's "+" marks, so their bars became panel edges and cut the horizon short.
+ * `lineKey` missed the owner's "+" marks, so their bars became panel edges and cut the horizon short.
  */
 export function isMarkLine(points: Point[], marks: {points?: Point[] | null}[], tol: number = MARK_MATCH_PX): boolean {
   const near = (a: Point, b: Point) => Math.abs(a.x - b.x) <= tol && Math.abs(a.y - b.y) <= tol;
@@ -1173,7 +1173,7 @@ export function planGuides(input: GuidesInput, page: Size, choices: GuidesChoice
   return {curved, lines, ...base, refusal: empty ? noGuideFitsMessage(frames ? 'frame' : 'panel', found?.notes ?? []) : null};
 }
 
-/** How many blocks the draw's progress bar has; Edwin found 10 too few (2026-12-11). */
+/** How many blocks the draw's progress bar has; 10 were too few (2026-12-11). */
 export const PROGRESS_BLOCKS = 20;
 
 /** The steps of a draw, in order, and how long each usually takes on the device, in seconds (TASK-0044 timings). */
@@ -1226,8 +1226,8 @@ export const READ_STAGES: DrawStage[] = ['template', 'strokes', 'panel'];
  * within the step (the template decode); without it the step fills with `elapsed` against `stepSeconds` and stops
  * at 90 % of its share until the next step starts. The template's share counts only when the template is read in this
  * draw (`withTemplate`); it is cached after the first draw. The result never reaches 1, as the screen closes when
- * the draw ends. Edwin, 2026-12-11: "can we have all the blocks visible when starting and increase throughout and have
- * the text then achored to the right?" The removing step counts only when old guides are removed (`withRemove`;
+ * the draw ends. Decided 2026-12-11: every block of the bar shows from the start, the bar only fills up, and the text
+ * stands at the right. The removing step counts only when old guides are removed (`withRemove`;
  * "Old guides: Keep" skips it, TASK-0064). `templateSeconds` is how long this draw's template step is planned to take: the
  * native figure unless the JavaScript decode ran, which takes 26. `part` (TASK-0116) limits the bar to the page read the guides
  * screen runs when it opens ('read': the template, the strokes and the panel) or to the draw after it ('draw': the rest), so

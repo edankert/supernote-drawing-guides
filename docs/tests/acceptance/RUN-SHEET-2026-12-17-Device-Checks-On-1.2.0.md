@@ -7,7 +7,7 @@ owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
 scope: "One device session: TST-0003, TST-0004 and TST-0005 on 1.2.0"
-source: ["Edwin, cockpit card d8410d1c0b94, 2026-12-17: \"Device checks first: I update the three old tablet checklists (TST-0003, 0004, 0005) to today's screen. You run them in one session on 1.2.0. That closes FEAT-0002, 0003 and 0004 and 13 tasks.\""]
+source: ["Cockpit card d8410d1c0b94, 2026-12-17: the device checks come first. TST-0003, 0004 and 0005 are brought up to the screen of 1.2.0 and run in one session, which closes FEAT-0002, 0003 and 0004 and 13 tasks."]
 related: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0004-Curved-Guides-On-Device]]", "[[TST-0005-Redesigned-Guides-Screen-On-Device]]", "[[FEAT-0002-Two-And-Three-Point]]", "[[FEAT-0003-Curved-Guides]]", "[[FEAT-0004-Guides-Screen-Redesign]]", "[[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]]", "[[FEAT-0011-Automated-Device-Checks]]"]
 ---
 

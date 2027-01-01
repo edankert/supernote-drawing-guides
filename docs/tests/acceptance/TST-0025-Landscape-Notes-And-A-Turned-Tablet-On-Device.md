@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-30
 updated: 2026-12-30
-source: ["Edwin, 2026-12-30: \"We need to support both orientations.\"", "Edwin, 2026-12-30: \"prepare 2.1.0\""]
+source: ["Chat, 2026-12-30, on supporting both orientations", "Chat, 2026-12-30, on preparing 2.1.0"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective, Composition and Oval buttons"
@@ -50,5 +50,5 @@ Make one landscape note and one portrait note, each with an empty page. The Supe
 - Step 6: The whole fan goes away at once.
 
 ## Not this check
-- Whether each page of the plugin can be used with the tablet sideways: computer tests cover six window sizes, and Edwin tried it on 2026-12-30 with build 2.0.5.
+- Whether each page of the plugin can be used with the tablet sideways: computer tests cover six window sizes, and the owner tried it on 2026-12-30 with build 2.0.5.
 - Ovals in themselves: [[TST-0024-Oval-Guides-On-Device]].

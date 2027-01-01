@@ -5,7 +5,7 @@ status: done
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-17: \"Can you recheck the tests and make sure all of them need me and cannot be automated, ideally I would like to have as many as possible automated.\"", "Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
+source: ["Chat, 2026-12-17, on which device checks can run on the computer", "Chat, 2026-12-17, on who does the manual tests"]
 parent: "[[FEAT-0011-Automated-Device-Checks]]"
 implements: ["[[FEAT-0011-Automated-Device-Checks]]"]
 related: ["[[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]]", "[[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]]"]
@@ -19,7 +19,7 @@ related: ["[[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]]", "[[RUN-SHEET-2026-1
 3. **The template tests** ([[TASK-0088-Template-Tests-On-A-Built-Template-Picture]]): steps 36, 44 and 46.
 4. **The short run sheet** ([[TASK-0086-Run-Sheet-Keeps-Only-The-Steps-That-Need-Edwin]]): the 18 manual steps.
 
-Nothing here needs the tablet until step 4's sheet is handed to Edwin.
+Nothing here needs the tablet until step 4's sheet is handed to the owner.
 
 ## Dependencies
 - **Hard:** step 1 before steps 2 and 3, which use its harness. Steps 1, 2 and 3 before step 4, because a test may show that a step cannot be checked on the computer after all.
@@ -31,7 +31,7 @@ Nothing here needs the tablet until step 4's sheet is handed to Edwin.
 - The tests: `__tests__/device-checks/screen.test.tsx`, `draw.test.tsx` and `template.test.tsx`, one per build task, so each task's test note can run its own file.
 
 ## Which steps go where
-"Computer" means a Jest test in `npm test`; the task in brackets builds it. "Manual" means Edwin does it on the tablet. "Computer + manual" means the test checks what the plugin asks the SDK to do, and Edwin looks once at what the tablet did. The rule for each class is in [[FEAT-0011-Automated-Device-Checks]], "How a step is classed".
+"Computer" means a Jest test in `npm test`; the task in brackets builds it. "Manual" means the owner does it on the tablet. "Computer + manual" means the test checks what the plugin asks the SDK to do, and the owner looks once at what the tablet did. The rule for each class is in [[FEAT-0011-Automated-Device-Checks]], "How a step is classed".
 
 Counts: 48 computer only, 9 computer + manual, 9 manual only, 1 none. By task: TASK-0082 has 22 steps, TASK-0087 has 32, TASK-0088 has 3.
 
@@ -44,7 +44,7 @@ Counts: 48 computer only, 9 computer + manual, 9 manual only, 1 none. By task: T
 | 5 | TST-0005.5 | Computer (TASK-0082) | Close, then press the lasso button again, once on the same mounted screen and once on a fresh mount: 24 and dark grey both times. That covers either way the tablet rebuilds the screen. |
 | 6 | TST-0003.2 | Computer (TASK-0087) + manual | Computer: the bar fills, the screen closes, and the note holds a fan to the page edges, vertical lines and a black horizon. Manual: the lines appear on the tablet's screen. This is the first draw of the session. |
 | 7 | TST-0003.3 | Computer (TASK-0087) + manual | Computer: `insertLayer` makes "Guides" above "Main Layer", and every inserted element is on it. Manual: the tablet's own Layers panel shows "Guides" above "Main Layer". |
-| 8 | TST-0003.4 | Manual | Undo belongs to the tablet. The plugin makes no call when Edwin taps it. |
+| 8 | TST-0003.4 | Manual | Undo belongs to the tablet. The plugin makes no call when the owner taps it. |
 | 9 | TST-0003.5 | Manual | Redo belongs to the tablet. |
 | 10 | TST-0003.6 | Manual | Hiding a layer happens in the tablet's Layers panel, and only the screen shows the result. |
 | 11 | TST-0003.7 | Manual | Showing it again, as step 10. |

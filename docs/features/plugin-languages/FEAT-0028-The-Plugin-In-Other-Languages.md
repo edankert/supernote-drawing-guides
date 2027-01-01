@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2027-01-01
 updated: 2027-01-01
-source: ["Edwin, 2027-01-01: \"Btw. can we provide different languages for the plugin?\"", "Edwin, 2027-01-01: \"create a feature for the languages, leave it for later\""]
+source: ["Chat, 2027-01-01, on other languages for the plugin"]
 goal: "Someone whose Supernote is set to a language other than English reads the plugin's screens, messages and help in that language."
 requirements: []
 tasks: []
@@ -24,12 +24,10 @@ related: ["[[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]", "[[FEAT-0019-Persp
 
 # The plugin's texts in other languages (for a later release)
 
-All texts of Drawing Guides are in English. This feature shows the screens, the messages and the help in the language the Supernote is set to. Nothing is built until Edwin starts it.
+All texts of Drawing Guides are in English. This feature shows the screens, the messages and the help in the language the Supernote is set to. Nothing is built until the owner starts it.
 
-> [!quote] As asked (Edwin, 2027-01-01)
-> "Btw. can we provide different languages for the plugin?"
->
-> "create a feature for the languages, leave it for later"
+> [!note] Requested — 2027-01-01
+> The plugin in more languages than English. It is filed as a feature now and built later.
 
 ## Findings
 Read on 2027-01-01 in Supernote's documentation and in the code of `sn-plugin-lib`. Nothing was tried on a tablet.

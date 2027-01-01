@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-30
 updated: 2026-12-30
-source: ["Edwin, 2026-12-30: \"We need to support both orientations.\""]
+source: ["Chat, 2026-12-30, about both orientations of note and tablet"]
 commit: ""
 pr: ""
 impacts: []
@@ -30,7 +30,7 @@ Guides now have the right size and place on a landscape note, and on any note wh
 - The plugin now asks the Supernote for the full size in the right place, and there is no new setting. In build 2.0.5 it worked out the size from the page. After that build it asks the Supernote for the size (`getStickerSize`), so a small drawing with a thick pen gets its full size too ([[TASK-0182-The-Supernote-Says-How-Large-The-Guides-Are]]).
 
 ## Evidence
-Edwin tried perspective guides with build 2.0.5 on a Manta on 2026-12-30. The measurements and the test counts are in the Outcome of [[TASK-0180-Guides-Are-Full-Size-However-The-Tablet-Is-Held]]. Composition guides, ovals and the fan use the same code and were tested on the computer only.
+The owner tried perspective guides with build 2.0.5 on a Manta on 2026-12-30. The measurements and the test counts are in the Outcome of [[TASK-0180-Guides-Are-Full-Size-However-The-Tablet-Is-Held]]. Composition guides, ovals and the fan use the same code and were tested on the computer only.
 
 ## Documentation Coverage (All Types Considered)
 

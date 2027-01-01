@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-19
 updated: 2026-12-22
-source: ["Edwin, 2026-12-19: \"Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
+source: ["Chat, 2026-12-19, on the bar and the Line width drop-down"]
 commit: ""
 pr: ""
 impacts: []
@@ -35,4 +35,4 @@ Build 1.2.22 changes two things on every screen of the plugin. "▼ More below" 
 
 ## Evidence
 - `npx jest` without `.claude/worktrees`, 2026-12-19: 808 of 808 tests pass. `npx tsc --noEmit`: no errors.
-- Not yet seen on the tablet. Edwin's look is [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 2 and [[TST-0010-Line-Width-On-Device]] steps 1 and 8.
+- Not yet seen on the tablet. The owner's look is [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 2 and [[TST-0010-Line-Width-On-Device]] steps 1 and 8.

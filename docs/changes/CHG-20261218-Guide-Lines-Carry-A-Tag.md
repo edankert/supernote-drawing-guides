@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-22
-source: ["Edwin, 2026-12-16, in the Layer Tools project: \"We can update the other plugins, please suggest\""]
+source: ["Chat in the Layer Tools project, 2026-12-16"]
 commit: ""
 pr: ""
 impacts: []

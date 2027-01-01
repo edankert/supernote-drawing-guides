@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12, after trying build 1.1.3: \"Is there any way we can keep the fan out lines the same for each of the options (we can discuss if the angle should get smaller closer to the horizon in general, which I think we should do and can we then have the horizontal lines independently of the fan out lines go from wide to smaller to the horizon?\"", "Edwin, 2026-12-12: \"Can you double the first spacing of the horizontal lines and can you introduce even more lines in the fan out near the horizon?\"", "Cockpit card eda01aef0595, answered 2026-12-12 (Decision record on TASK-0056)"]
+source: ["Chat, 2026-12-12, after trying build 1.1.3", "Chat, 2026-12-12, after seeing the first picture", "Cockpit card eda01aef0595, answered 2026-12-12 (Decision record on TASK-0056)"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "M"
 due: ""
@@ -19,23 +19,23 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 # Floor grid as lines across, over one fan that has more lines near the horizon
 
-Edwin rejected the floor grids of builds 1.1.1, 1.1.2 and 1.1.3. After this task the lines from a vanishing point are the same whether "Floor grid" is on or off, and they are closer together near the horizon. "Floor grid: On" only adds lines across the floor, wide apart near the viewer and closer toward the horizon.
+The floor grids of builds 1.1.1, 1.1.2 and 1.1.3 were rejected. After this task the lines from a vanishing point are the same whether "Floor grid" is on or off, and they are closer together near the horizon. "Floor grid: On" only adds lines across the floor, wide apart near the viewer and closer toward the horizon.
 
-> [!quote] Edwin, 2026-12-12, on build 1.1.3
-> I really don't understand that looks terrible, can you have a look? there are no lines near the horizon at all and the fan out lines are also not going close to the horizon. Is there any way we can keep the fan out lines the same for each of the options (we can discuss if the angle should get smaller closer to the horizon in general, which I think we should do and can we then have the horizontal lines independently of the fan out lines go from wide to smaller to the horizon?
+> [!note] Reported — 2026-12-12, on build 1.1.3
+> The floor grid does not look right: the area near the horizon is empty, and the lines from the vanishing point stop well before it. Required: those lines are the same for every setting, with smaller angles between them near the horizon. The horizontal lines are spaced on their own, wide near the viewer and narrow near the horizon.
 
-> [!quote] Edwin, 2026-12-12, on the first picture
-> Can you double the first spacing of the horizontal lines and can you introduce even more lines in the fan out near the horizon?
+> [!note] Required — 2026-12-12, after the first picture
+> The first gap between the horizontal lines is twice as large, and the fan gets still more lines close to the horizon.
 
-## What Edwin decided (cockpit card eda01aef0595)
-1. The lines from a vanishing point are spread "closer toward the horizon", for every option. His reason: "This is to provide the extra guidance near the horizon".
+## What was decided (cockpit card eda01aef0595)
+1. The lines from a vanishing point are spread "closer toward the horizon", for every option. The reason: the eye needs more guidance there.
 2. The lines across are spaced by equal steps on the floor (true perspective). They run out below the horizon and the fan goes on.
 3. With two vanishing points, "Floor grid" adds the lines across too.
 
-He saw both in a picture before answering: `/private/tmp/claude-502/s/821018871762/scratchpad/floor-grid-proposal-2.png`, made by `proposal2.js` in the same folder. This task builds what that picture shows.
+Both were shown in a picture before the decision: `/private/tmp/claude-502/s/821018871762/scratchpad/floor-grid-proposal-2.png`, made by `proposal2.js` in the same folder. This task builds what that picture shows.
 
 ## Why the tile lines go
-Builds 1.1.1 to 1.1.3 replaced the fan below the horizon with exact tile edges running to the vanishing point. Tile edges crowd toward the horizon without ever reaching it, so every build had to stop them somewhere and left a bare wedge under the horizon. Edwin reported that wedge three times. The fan reaches the horizon, so the fan stays and the tile edges to the vanishing point are removed.
+Builds 1.1.1 to 1.1.3 replaced the fan below the horizon with exact tile edges running to the vanishing point. Tile edges crowd toward the horizon without ever reaching it, so every build had to stop them somewhere and left a bare wedge under the horizon. That wedge was reported three times. The fan reaches the horizon, so the fan stays and the tile edges to the vanishing point are removed.
 
 ## Part A: the fan gets more lines near the horizon
 This changes the lines from every level vanishing point (a point on the horizon) in straight guides, with "Floor grid" on or off. A vertical point (the third point above or below the panel) keeps today's even fan, `fanOverRect`.
@@ -53,7 +53,7 @@ Where it is used (`src/guides.ts`, and any other place a fan from a level point 
 - Two level points, with or without a vertical point: the angle of the line through both.
 - Three or more level points: angle 0.
 
-The 1.5 factor and the power 2.2 are the values of the picture Edwin saw. Each is one constant.
+The 1.5 factor and the power 2.2 are the values of the picture the owner saw. Each is one constant.
 
 ## Part B: "Floor grid: On" adds only lines across
 - **No fan line is removed** when the grid is on. `floorGridFor` no longer returns `replaces`, and `guideLines` and `tiltedOnePoint` no longer filter the fan.
@@ -64,7 +64,7 @@ The 1.5 factor and the power 2.2 are the values of the picture Edwin saw. Each i
 - The existing `depthFamily` and `depthWalk` already draw such lines for one point; reuse them.
 
 ## Out of scope
-- Curved guides (fish-eye, four-point, from a box). Edwin has seen a picture of arcs across for fish-eye and has not decided.
+- Curved guides (fish-eye, four-point, from a box). The owner has seen a picture of arcs across for fish-eye and has not decided.
 - The "Number of lines" stepper and its default.
 
 ## Texts
@@ -78,20 +78,20 @@ The 1.5 factor and the power 2.2 are the values of the picture Edwin saw. Each i
 - [x] `fanFamily`, `replaces` and `withinLimit` are gone, and no test refers to them.
 - [x] The row text and the README are updated.
 - [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- [x] A rendering of one point and of two points from the built code matches the second picture; then build with `npm run build:plugin`, install with `npm run install:device`, and tell Edwin the version. Evidence: a rendering from the built code (one point, two points outside and inside a panel, a tilted one-point panel, three points) matched the picture Edwin approved. Build 1.1.4 (versionCode 63) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`8a7276e0…`) matches the build.
+- [x] A rendering of one point and of two points from the built code matches the second picture; then build with `npm run build:plugin`, install with `npm run install:device`, and tell the owner the version. Evidence: a rendering from the built code (one point, two points outside and inside a panel, a tilted one-point panel, three points) matched the approved picture. Build 1.1.4 (versionCode 63) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`8a7276e0…`) matches the build.
 - [x] [[FEAT-0007-Floor-Grid-And-Tilted-Uprights]], [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], [[RISK-0002-Line-Insert-Speed]] (line counts) and the change note say what the build now does.
 
-## Research Edwin asked for (2026-12-12)
-He asked what other products and artists' guidelines do before settling the fan spacing.
+## Research on fan spacing (2026-12-12)
+What other products and artists' guidelines do was looked up before the fan spacing was settled.
 - **Krita, Vanishing Point assistant** (source `VanishingPointAssistant.cc`): one line every N degrees, N set by the user, at least 1. Even angles.
 - **Krita, 2 Point Perspective assistant** (source `TwoPointAssistant.cc`): a true grid. Lines run from each vanishing point through equal steps on a line parallel to the horizon, up to 300 per side, stopping 0.25 degrees from the horizon. Such lines crowd toward the horizon. A user on krita-artists.org (2024) calls the small cells near it "always extremely bunched together" and "generally useless".
 - **Clip Studio Paint**: the perspective ruler has a grid per plane with a "Grid size"; the manual does not say how far it runs. **Procreate**: the handbook gives thickness and opacity of the guide lines and no spacing.
 - **Printed and hand-made grids** (Studio Chalkboard, artincontext.org generator): equal marks along a ground line joined to the vanishing point, then a diagonal for the lines across. Those lines also crowd toward the horizon.
-- No product found spreads a plain fan closer toward the horizon by a rule of its own. The crowding in true grids is the same effect Edwin asked for. On a screen those tools draw hundreds of lines to reach the horizon; at about 63 ms a line here, the power rule above gets the same look from 36.
+- No product found spreads a plain fan closer toward the horizon by a rule of its own. The crowding in true grids is the same effect as the one required here. On a screen those tools draw hundreds of lines to reach the horizon; at about 63 ms a line here, the power rule above gets the same look from 36.
 - Adobe (Illustrator, Fresco), Affinity and Lazy Nezumi pages could not be read (refused or empty).
 
 ## Outcome
-The code, the tests, build 1.1.4 and the notes are done. Edwin has not tried 1.1.4 on the device yet; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]. The linked test is [[TST-0001-Geometry-Unit-Tests]], as for TASK-0057 and TASK-0058.
+The code, the tests, build 1.1.4 and the notes are done. The owner has not tried 1.1.4 on the device yet; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]. The linked test is [[TST-0001-Geometry-Unit-Tests]], as for TASK-0057 and TASK-0058.
 
 - Build 1.1.4 (versionCode 63) is installed in `MyStyle`; the md5 on the device is `8a7276e0ecc5c0d1a6cf44632a8febca`, the same as the build.
 - Lines on a full 1920 x 2560 page, counted and not timed (grid off, then on): one point in the middle, 24 lines 57 and 77, 96 lines 221 and 257; two points on the page, 24 lines 89 and 102, 96 lines 345 and 363; two points off the page, 24 lines 85 and 99, 96 lines 335 and 363. The numbers are in [[RISK-0002-Line-Insert-Speed]].

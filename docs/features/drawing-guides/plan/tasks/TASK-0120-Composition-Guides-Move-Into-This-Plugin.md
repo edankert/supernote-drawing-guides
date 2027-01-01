@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-28
-source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
+source: ["Chat, 2026-12-22, on merging the two guide plugins"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "L"
 due: ""
@@ -21,7 +21,7 @@ tests: ["[[TST-0018-Drawing-Guides-On-Device]]", "[[TST-0019-Composition-Guides-
 
 After this task the plugin shows four buttons instead of two, and the two new ones open the pages of the Composition Guides plugin. That plugin's code is copied from `../supernote-composition-guides`, called C below; this repo is called P. No guide, setting or text of either half changes here.
 
-The layout below was decided in the design, not by Edwin.
+The layout below was decided in the design, not by the owner.
 
 ## Definition of Done
 - [x] The four buttons are registered as in the table of [[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]], and each opens its own page.

@@ -7,7 +7,7 @@ phase: "[[PHASE-999-Parking-Lot]]"
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-17, sharing the transcript of Rembert Montaldo's YouTube video \"How to Draw an Infinite Fisheye perspective\": \"suggest how to create a perspective using multiple fisheyes ... review this and suggest if and how we can do this with the current tools already and or how we could update the perspective guides to allow for this\"", "Edwin, 2026-12-17, cockpit card 4419541cfe7d: \"Backlog feature\""]
+source: ["Chat, 2026-12-17, with the transcript of Rembert Montaldo's YouTube video \"How to Draw an Infinite Fisheye perspective\": whether the plugin can do this now or after a change", "Cockpit card 4419541cfe7d, 2026-12-17"]
 goal: "One draw gives several connected fish-eye balls: from a row of crosses on a horizon, one ball between each pair of neighbouring crosses."
 requirements: []
 tasks: []
@@ -24,16 +24,16 @@ related: ["[[FEAT-0003-Curved-Guides]]", "[[FEAT-0007-Floor-Grid-And-Tilted-Upri
 
 # Several fish-eyes in one drawing, as in Rembert Montaldo's "infinite fisheye loop" (later)
 
-Rembert Montaldo draws a fish-eye picture as a chain of balls, so a long or cramped space can be drawn in one picture. The plugin draws one fish-eye or one four-point grid per draw. This feature would draw the whole chain at once. Edwin filed it for the backlog on 2026-12-17; nothing is built until he picks it up, and 1.3.0 stays the four fixes of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]].
+Rembert Montaldo draws a fish-eye picture as a chain of balls, so a long or cramped space can be drawn in one picture. The plugin draws one fish-eye or one four-point grid per draw. This feature would draw the whole chain at once. The owner filed it for the backlog on 2026-12-17; nothing is built until it is picked up, and 1.3.0 stays the four fixes of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]].
 
 ## Findings
 
-**What the video draws** (Rembert Montaldo, "How to Draw an Infinite Fisheye perspective", YouTube; Edwin pasted the transcript on 2026-12-17):
-- A horizon a little above the middle with a row of dots on it ("our line dot dot dot dot dot").
-- Between each pair of neighbouring dots a ball: arcs through both dots ("the contours of a ball"), and arcs through its top and bottom. The balls should "ideally be all the same, the same size".
-- Neighbouring balls share a dot, so their curves run into one another: "these ones skip towards the other point. So this one doesn't go to this one. This one goes to the other one."
-- Balls may also overlap or sit inside one another ("a ball within a ball within a ball") and be stacked up and down ("you can keep stacking them and they get foreshortened").
-- It is drawn by eye: "it doesn't have to be mathematically accurate". The artist chooses which ball a shape follows ("you can choose which circle you want to lean on").
+**What the video draws** (Rembert Montaldo, "How to Draw an Infinite Fisheye perspective", YouTube; the owner pasted the transcript on 2026-12-17):
+- A horizon a little above the middle with a row of dots on it.
+- Between each pair of neighbouring dots a ball: arcs through both dots, which give its outline, and arcs through its top and bottom. The balls are best equal in size.
+- Neighbouring balls share a dot, so their curves run into one another: a curve runs on to the far point of the next ball and skips the near one.
+- Balls may also overlap or sit inside one another and be stacked up and down, where they look flatter and flatter.
+- It is drawn by eye and need not be exact. The artist chooses which ball a shape follows.
 
 **Each ball is a grid the plugin already draws.** A ball between two dots is the four-point grid ("Lines: Curved", "Type: 4-point", `fourPointGuides` in `src/guides.ts`). A ball around one point inside a drawn large circle is the fish-eye (`fishEyeGuides`), which stops at the circle.
 
@@ -51,7 +51,7 @@ Rembert Montaldo draws a fish-eye picture as a chain of balls, so a long or cram
 3. **Balls stacked up and down**, a grid of balls: the rule of idea 1 on the upright line too. Built on idea 1.
 
 ## Open questions
-These are for Edwin when he picks the feature up.
+These are for the owner when the feature is picked up.
 1. **Try the workaround first?** One tablet session would show whether a frame holds each ball and how the chain looks. Recommendation: yes, before any design.
 2. **How to tell a row from a box.** Three crosses in a row could be a box seen at an angle. Recommendation: crosses within a few degrees of one straight line are a row; anything else stays a box.
 3. **Inside the circle or inside the square?** The video's balls bulge past the circle ("more force on the outside"). Recommendation: the square around each circle, as the workaround draws it.
@@ -60,7 +60,7 @@ These are for Edwin when he picks the feature up.
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-17 (user:edwin)
-> Multiple fish-eyes (Rembert Montaldo's "infinite fisheye loop"): should I record it as a feature, and when? My suggestion: a row of crosses on a horizon draws one ball between each pair in one draw, with several large circles as a later step.
-> → Accept — option 1: Backlog feature: Recommended. File a feature note in the backlog now, with the workaround and the three ideas as findings. Nothing built until you pick it; 1.3.0 stays the four fixes.
+> Whether several fish-eyes in one drawing (after Rembert Montaldo's video) become a feature, and when. The proposal: a row of crosses on a horizon gives one ball between each pair in one draw, and several large circles come later.
+> Decided: it gets a feature note in the backlog, which holds the way to do it today and the three ideas. Nothing is built before it is picked up, and 1.3.0 keeps its four fixes.
 
 The cockpit wrote this answer into TASK-0092 (the snapshot's focus task when the card was filed); it was moved here, where it belongs.

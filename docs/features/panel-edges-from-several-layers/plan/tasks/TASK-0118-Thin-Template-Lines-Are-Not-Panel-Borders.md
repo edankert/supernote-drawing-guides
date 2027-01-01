@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-20
 updated: 2026-12-24
-source: ["Edwin, 2026-12-20, in the cockpit (recorded in comic-panels TASK-0021, \"Decision record\"): ISS-0003 → \"R1 (recommended): Template ink counts only where it is at least 4 px thick and 48 px long. Panel templates with borders under 4 px lose their panels. Changes three plugins at once.\" Asked whether he uses a panel template with borders under 4 px or turns 3 px panels into a template with Layer Tools: \"No: R1 is safe on this point.\"", "Edwin, 2026-12-20: \"I have the page open. (on the other open questions: yes if it would not cause unforeseen issues and yes, The panel lines also need to work like this for the other plugins but they cannot depend on the userdata as we have seen in the layers plugin)\""]
+source: ["Cockpit, 2026-12-20 (recorded in comic-panels TASK-0021, \"Decision record\"): ISS-0003, rule R1", "Chat, 2026-12-20, about the same rule in the other plugins"]
 parent: "[[FEAT-0009-Panel-Edges-From-Several-Layers]]"
 effort: "M"
 due: ""
@@ -21,15 +21,15 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]","[[TST-0014-Template-Tests-On-A-Built
 
 After this task, the rulings, dots and thin grid lines of a page's template no longer close off panels in this plugin. Template ink counts as a panel border only where it is at least 4 px thick and 48 px long. A panel template with borders 4 px or thicker keeps its panels. Lines drawn on the page's layers do not change. The rule is built in supernote-comic-panels, TASK-0032, and reaches this repo through the shared `src/pixels.ts` and the same change to `InkCells.kt`.
 
-Edwin decided this in the cockpit on 2026-12-20, for all three plugins that find panels:
+This was decided in the cockpit on 2026-12-20, for all three plugins that find panels:
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-20 (user:edwin)
 > 2 questions
-> → Accept:
-> 1. Which template lines should count as panel borders, so a ruled, dotted or grid page counts as empty? (ISS-0003) → R1 (recommended): Template ink counts only where it is at least 4 px thick and 48 px long. Panel templates with borders under 4 px lose their panels. Changes three plugins at once.
-> 2. Do you use a panel template with borders under 4 px, or turn 3 px panels into a template with Layer Tools? → No: R1 is safe on this point.
+> Decided:
+> 1. Which template lines count as panel borders, so that a ruled, dotted or grid page counts as empty (ISS-0003)? → Decided: R1. Template ink counts from 4 px thick and 48 px long. A panel template with thinner borders loses its panels. Three plugins change together.
+> 2. Is a panel template with borders under 4 px in use, or are 3 px panels made into a template with Layer Tools? → No, so R1 does no harm there.
 
-His earlier words set the limit: "The panel lines also need to work like this for the other plugins but they cannot depend on the userdata as we have seen in the layers plugin". The rule reads only the template picture, so it uses no `userData` (the hidden tag text each element carries).
+An earlier requirement sets the limit: panel lines follow the same rule in the other plugins, and that rule must not need `userData`, as the Layer Tools work showed. The rule reads only the template picture, so it uses no `userData` (the hidden tag text each element carries).
 
 ## What to do
 The design, the two constants and the unit tests are in supernote-comic-panels, `docs/features/one-main-page/plan/tasks/TASK-0032-Thin-Template-Lines-Are-Not-Panel-Borders.md` ("The rule", "Where the rule lives"). Wait for that task's `src/pixels.ts` and `InkCells.kt` to pass there, then take them here.
@@ -38,12 +38,12 @@ The design, the two constants and the unit tests are in supernote-comic-panels, 
 - [x] `src/pixels.ts` is copied from supernote-comic-panels byte-identical; `cmp` is silent for `src/pixels.ts` and `src/panels.ts` against both other repos. `__tests__/shared-files.test.ts` gets the new SHA-256 of `src/pixels.ts` and the date it was copied.
 - [x] `android/app/src/main/java/com/perspectiveguides/InkCells.kt` gets the same change as in supernote-comic-panels. Afterwards it differs from that copy only in the package line and the task number in its comment, as today; `TemplateDecoderModule.kt` calls it the same way. The JUnit test `android/app/src/test/java/com/perspectiveguides/InkCellsTest.kt` and the fixture `android/app/src/test/resources/ink-fixture.txt` take the same new cases.
 - [x] The JavaScript fallback in this repo's `src/supernote.ts` gives the same filtered walls as the native reader, and the template read writes its time to the log with the prefix `PGTIME`, for the native reader and the fallback. The fallback calls `inkMapRows(raw, width, height, CELL)` directly, so it gets the filter from the shared file or calls it before the cells are built.
-- [x] This repo's tests pass: `npm test` (including `__tests__/shared-files.test.ts`, `__tests__/comic-page.test.ts` on Edwin's page and `__tests__/ink-fixture.test.ts`), `npx tsc --noEmit`, `npm run lint` and `cd android && ./gradlew :app:testDebugUnitTest`. (2026-12-24, on the code of 1.2.41: 1591 tests pass, the type check is clean, and eslint gives no error on the plugin's own files. `npm run lint` over the whole folder still stops on 34 errors in `tools/cockpit`, which belongs to the cockpit and is not in the plugin.)
-- [~] On the tablet, at the next install of this plugin: on Edwin's ruled, dotted and grid pages, a tap no longer finds a strip or a square between template lines; on the Sketchbook panel template the panels are found as before. The `PGTIME` lines give the time of the first template read. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Computer tests: `__tests__/pixels.test.ts`, `__tests__/ink-fixture.test.ts`, `__tests__/comic-page.test.ts` and `InkCellsTest.kt`.
+- [x] This repo's tests pass: `npm test` (including `__tests__/shared-files.test.ts`, `__tests__/comic-page.test.ts` on the owner's page and `__tests__/ink-fixture.test.ts`), `npx tsc --noEmit`, `npm run lint` and `cd android && ./gradlew :app:testDebugUnitTest`. (2026-12-24, on the code of 1.2.41: 1591 tests pass, the type check is clean, and eslint gives no error on the plugin's own files. `npm run lint` over the whole folder still stops on 34 errors in `tools/cockpit`, which belongs to the cockpit and is not in the plugin.)
+- [~] On the tablet, at the next install of this plugin: on the owner's ruled, dotted and grid pages, a tap no longer finds a strip or a square between template lines; on the Sketchbook panel template the panels are found as before. The `PGTIME` lines give the time of the first template read. Not looked at on the tablet; left out on 2026-12-24 (only the smallest necessary amount of testing was wanted). Computer tests: `__tests__/pixels.test.ts`, `__tests__/ink-fixture.test.ts`, `__tests__/comic-page.test.ts` and `InkCellsTest.kt`.
 
 ## Notes
 - **What a user of this plugin notices.** On a ruled, dotted or grid page, the guides no longer stop at a ruling or a grid line. The panel search finds a region that reaches all four page edges, and the guides cover the page with the note "No panel around the marks, so the guides cover the page." (`src/supernote.ts`).
-- **Where it goes in the 2.0.0 build order.** This repo builds 2.0.0 in the order of the plan of FEAT-0013, and 1.2.26 waits on the tablet. This task is not in that order yet. Edwin decides whether it goes into 2.0.0 or after it.
+- **Where it goes in the 2.0.0 build order.** This repo builds 2.0.0 in the order of the plan of FEAT-0013, and 1.2.26 waits on the tablet. This task is not in that order yet. The owner decides whether it goes into 2.0.0 or after it.
 - **Building raises the version here.** `npm run build:plugin` raises the plugin version before it builds. The tests above do not build.
 - **Focus.** This note does not change `focus` in `SNAPSHOT.yaml`: TASK-0114 to TASK-0117 are in flight there, and the document-first gate only needs some `focus.task` to be set. Set `focus.task` to this task when the work starts here.
 - **No version change, no build in planning.** This note was written in preflight only. Building and installing follow this repo's own rules in CLAUDE.md.
@@ -70,7 +70,7 @@ A change to a test from the work in flight: the "tiny box" template in `__tests_
 Not done here:
 - `npm run lint` (`eslint .`) exits 1 with 34 errors, all in `tools/cockpit/src/project_os_cockpit/static/cockpit.js` (32) and `sse-reload.js` (2). This task did not touch those files, so the fourth box stays open. `npx eslint` on the files this task changed gives no errors.
 - The tablet step. No build or install was made, and the version is unchanged.
-- Where this goes in the 2.0.0 build order: Edwin wrote on 2026-12-21, as relayed by the agent that started this work, "Updated perspective and composition guides need to be released together with the panels plugin, so that should go in now as well."
+- Where this goes in the 2.0.0 build order: decided on 2026-12-21, as passed on by the agent that started this work: it goes in now, because Perspective Guides and Composition Guides are released at the same time as Comic Panels.
 
 ## Handoff (2026-12-24)
-- The tablet box is left out at Edwin's request. The test and lint box stays open for the main session, so the task stays `doing`.
+- The tablet box is left out as decided. The test and lint box stays open for the main session, so the task stays `doing`.

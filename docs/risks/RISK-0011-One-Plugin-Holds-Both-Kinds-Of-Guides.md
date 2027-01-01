@@ -6,7 +6,7 @@ status: open
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-22
-source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
+source: ["Chat, 2026-12-22, on merging the two plugins"]
 likelihood: medium
 impact: medium
 mitigation: ["[[TASK-0121-Each-Half-Leaves-The-Other-Halfs-Guides-Alone]]", "[[TASK-0122-The-Plugin-Is-Called-Drawing-Guides]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]"]
@@ -29,7 +29,7 @@ Someone who only uses perspective guides now also gets the composition code, whi
 - Tests in both directions for Replace, Clear, the lasso and the panel borders (TASK-0121).
 - The build stops when the package does not hold exactly one `.bundle` file (TASK-0122).
 - The README tells users of the separate Composition Guides plugin to clear its guides first and then uninstall it (TASK-0122).
-- Edwin drew both kinds of guides on the tablet on 2026-12-27 with 1.2.42, and both worked. The rest of [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]] was not walked.
+- The owner drew both kinds of guides on the tablet on 2026-12-27 with 1.2.42, and both worked. The rest of [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]] was not walked.
 - If the merged plugin fails on the tablet, 1.2.0 stays the public version. Going back on a tablet means uninstalling first, because the Supernote refuses a lower versionCode.
 
 ## Triggers

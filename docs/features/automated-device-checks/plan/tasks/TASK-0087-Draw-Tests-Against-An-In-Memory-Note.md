@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-17: \"Can you recheck the tests and make sure all of them need me and cannot be automated, ideally I would like to have as many as possible automated.\"", "Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
+source: ["Chat, 2026-12-17, on which tests can be automated", "Chat, 2026-12-17, on who does the manual tests"]
 parent: "[[FEAT-0011-Automated-Device-Checks]]"
 effort: "M"
 due: ""
@@ -44,7 +44,7 @@ The draw tests are in: `__tests__/device-checks/draw.test.tsx` has 32 tests, one
 
 - **Files.** New: `test-support/draw.ts` (what a draw put in the note, and the geometry), `__tests__/device-checks/draw.test.tsx`. Changed: `test-support/shapes.ts` gained `levelBoxFace`, `levelBoxPoints`, `boxFacePoints` and `boxCornerPoints`, and a `scale` for `boxCorner`. The mock (`__mocks__`, `test-support/sdk.ts`) needed no change. Nothing under `src/`, `App.tsx` or `index.js` changed.
 - **Gate.** TST-0011 stays unsettled, so this task lists its own command test note, as TASK-0082 did.
-- **Step 35 reading.** The wide, flat triangle (Xs at (300, 1450), (1600, 1400), (950, 1250)) gives curves, not the square-box sentence, and the test name says "curves". Edwin's own triangle on the tablet may give the other outcome.
+- **Step 35 reading.** The wide, flat triangle (Xs at (300, 1450), (1600, 1400), (950, 1250)) gives curves, not the square-box sentence, and the test name says "curves". The owner's own triangle on the tablet may give the other outcome.
 - **Steps 37 to 39 use boxes with the points on the page.** The test boxes have their vanishing points at (360, 550) and (1560, 550), and (180, 1150), (1740, 1180) and (990, 2380), so "the curves meet at the point" can be measured. A box with the points far off the page cannot be measured this way, because the curves are cut at the page edge.
 - **Step 21 and 22 fan lines** are compared with a line through the point and the guide's own middle, so a short guide cut off at the page corner is judged by where its ends are, not by an angle that half a pixel moves by ten pixels at the point.
-- **Each tablet step left to Edwin** (the "manual" half of the eight "computer part" tests) is unchanged: the tablet's own screen, Layers panel, PDF saving and lasso menu.
+- **Each tablet step left to the owner** (the "manual" half of the eight "computer part" tests) is unchanged: the tablet's own screen, Layers panel, PDF saving and lasso menu.

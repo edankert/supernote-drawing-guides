@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29, in the session of supernote-comic-panels: \"Can you make sure none of the other plugins would have issues when running them on the nomad (or A5X)?\""]
+source: ["Chat in the session of supernote-comic-panels, 2026-12-29, about the plugins on a Nomad and an A5X"]
 commit: ""
 pr: ""
 impacts: []

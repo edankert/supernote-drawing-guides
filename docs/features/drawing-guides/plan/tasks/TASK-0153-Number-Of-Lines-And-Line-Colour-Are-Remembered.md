@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28: \"I also want both to remember line colour and number of lines.\""]
+source: ["Chat, 2026-12-28"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
@@ -21,8 +21,8 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 The screens behind "Perspective" in the toolbar and in the lasso menu open with the last "Number of lines" and the last "Line colour". Until now both rows went back to 24 and dark grey each time a screen opened, while the other rows kept their choice.
 
-> [!quote] The request (Edwin, 2026-12-28)
-> "I also want both to remember line colour and number of lines."
+> [!note] Required — 2026-12-28
+> The line colour and the number of lines are kept on both screens.
 
 "Both" is read as the two perspective screens, because the message answers a sentence about them.
 
@@ -39,7 +39,7 @@ The screens behind "Perspective" in the toolbar and in the lasso menu open with 
 - [x] The first opening after the plugin starts has 24 and dark grey. (`draw.test.tsx`, "TASK-0153", first opening)
 - [x] The README says that both are remembered. (the two rows' texts, the introduction of the guides screen and the "Perspective" button section)
 - [x] `npm test`, `npx tsc --noEmit` and eslint are clean, and a build has it. (2026-12-28: 45 suites and 1686 tests pass, tsc clean, eslint 0 errors; build 1.2.48)
-- [x] Edwin has seen it on the tablet. (Edwin, 2026-12-28, on 1.2.48: "All three checks done"; the third draw had 108 lines)
+- [x] The owner has seen it on the tablet. (2026-12-28, on 1.2.48: the three checks passed; the third draw had 108 lines)
 
 ## Outcome (2026-12-28)
-Done in build 1.2.48, seen on the tablet by Edwin.
+Done in build 1.2.48, seen on the tablet by the owner.

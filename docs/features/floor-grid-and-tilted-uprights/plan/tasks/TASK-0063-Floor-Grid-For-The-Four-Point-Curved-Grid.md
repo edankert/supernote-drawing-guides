@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12: \"What is the story with the 4-point grid and arcs?\"", "Edwin, 2026-12-12, after seeing the picture: \"yes, add it to the 4-point grid\""]
+source: ["Chat, 2026-12-12, on the 4-point grid and its arcs", "Chat, 2026-12-12, after seeing the picture"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "S"
 due: ""
@@ -21,10 +21,10 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 The "Floor grid" row shows for straight guides and for fish-eye guides. After this task it also shows for the 4-point curved grid (Lines: Curved, two vanishing points, "4-point"). Turned on, the arcs across below the horizon are spaced by equal steps on the floor, as the fish-eye guides do since build 1.1.7.
 
-> [!quote] Edwin, 2026-12-12, after seeing the picture
-> yes, add it to the 4-point grid
+> [!note] Decided — 2026-12-12, after seeing the picture
+> The floor grid comes to the 4-point grid as well.
 
-He saw it as `/private/tmp/claude-502/s/821018871762/scratchpad/four-point-proposal.png`, made by `fourpoint.js` in the same folder. That script is the reference for this task.
+The picture was `/private/tmp/claude-502/s/821018871762/scratchpad/four-point-proposal.png`, made by `fourpoint.js` in the same folder. That script is the reference for this task.
 
 ## What the 4-point grid draws today
 `fourPointGuides(p, q, rect, count)` in `src/guides.ts` centres a circle between the two points, with half their distance as its radius. It draws the straight horizon through both points, arcs through both points that bow up and down (the arcs across), arcs through the circle's top and bottom points, and one straight upright. The arcs across are spread evenly from the horizon to the panel's farthest edge, which can lie beyond the circle. Two points at different heights tilt the whole grid.
@@ -49,7 +49,7 @@ He saw it as `/private/tmp/claude-502/s/821018871762/scratchpad/four-point-propo
 - [x] With the flag on, tests check: a level pair in a comic panel (floor arcs follow the rule; the replaced arcs are gone; the other curves are untouched); a tilted pair; a tall panel that reaches below the circle (arcs beyond the circle stay); the mirrored case. With the flag off the output equals a fixture saved from the code before this change.
 - [x] The fish-eye guides give exactly what build 1.1.7 gives (their tests pass unchanged).
 - [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- [x] A rendering is compared with the picture; a new build is made with `npm run build:plugin`, installed with `npm run install:device`, and Edwin is told the version. Evidence: a rendering from the built code (a level pair in a comic panel, a tilted pair, a tall panel reaching below the circle, a panel wholly above the horizon) matches the picture Edwin approved; the fish-eye curve counts are unchanged from build 1.1.7. Build 1.1.8 (versionCode 67) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`67e9ea4c544109581db0fec9eadb21e0`) matches the build. Edwin is told the version in the hand-over; he has not tried it yet.
+- [x] A rendering is compared with the picture; a new build is made with `npm run build:plugin`, installed with `npm run install:device`, and the owner is told the version. Evidence: a rendering from the built code (a level pair in a comic panel, a tilted pair, a tall panel reaching below the circle, a panel wholly above the horizon) matches the approved picture; the fish-eye curve counts are unchanged from build 1.1.7. Build 1.1.8 (versionCode 67) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`67e9ea4c544109581db0fec9eadb21e0`) matches the build. The owner is told the version in the hand-over; he has not tried it yet.
 - [x] [[FEAT-0007-Floor-Grid-And-Tilted-Uprights]], [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], [[RISK-0002-Line-Insert-Speed]] and the change note say what the build now does.
 
 ## Outcome
@@ -71,4 +71,4 @@ One existing test in the fish-eye group changed: "applies to fish-eye only: the 
 
 `npm test`: 487 passed, 0 failed. `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` report nothing.
 
-The rendering, the build and the other notes are done (boxes 5 and 6). Build 1.1.8 holds this task. Edwin has not tried it on the device; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+The rendering, the build and the other notes are done (boxes 5 and 6). Build 1.1.8 holds this task. The owner has not tried it on the device; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].

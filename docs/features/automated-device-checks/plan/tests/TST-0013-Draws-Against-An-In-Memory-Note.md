@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-28
-source: ["Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
+source: ["Chat, 2026-12-17, on who does the manual tests"]
 scope: feature
 level: integration
 entrypoint: "__tests__/device-checks/draw.test.tsx"
@@ -28,7 +28,7 @@ related: ["[[TST-0011-Device-Checks-Run-By-Command]]", "[[TST-0012-Screen-Tests-
 # Draws against an in-memory note: tablet steps run on the computer
 
 ## Purpose
-Began as 32 steps of the tablet run sheet (`docs/tests/acceptance/RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0.md`) run on the computer; later tasks added their own draws to the same file. The steps are those where the result is what a draw does to the note: which layer the guides go on, their pen colours and widths, where their points lie, and which old elements are deleted or cleared. Each test renders `App.tsx`, presses Draw, and reads the in-memory note and the call log of the Supernote SDK stand-in (`test-support/sdk.ts`). The geometry is judged by `test-support/draw.ts`, in page pixels with a tolerance. Eight tests end "computer part": they check what the plugin asks the SDK to do, and Edwin still looks once at what the tablet shows (steps 6, 7, 14, 19, 23, 42, 62 and 65).
+Began as 32 steps of the tablet run sheet (`docs/tests/acceptance/RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0.md`) run on the computer; later tasks added their own draws to the same file. The steps are those where the result is what a draw does to the note: which layer the guides go on, their pen colours and widths, where their points lie, and which old elements are deleted or cleared. Each test renders `App.tsx`, presses Draw, and reads the in-memory note and the call log of the Supernote SDK stand-in (`test-support/sdk.ts`). The geometry is judged by `test-support/draw.ts`, in page pixels with a tolerance. Eight tests end "computer part": they check what the plugin asks the SDK to do, and the owner still looks once at what the tablet shows (steps 6, 7, 14, 19, 23, 42, 62 and 65).
 
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-0013` reproduces an executable test's run locally without writing anything.
 

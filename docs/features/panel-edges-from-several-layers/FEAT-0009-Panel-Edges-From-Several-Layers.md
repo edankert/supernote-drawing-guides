@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-16
 updated: 2026-12-28
-source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
+source: ["Chat, 2026-12-16, request for features: the layers that give the panels, with or without the template, and one line width standard for all plugins"]
 goal: "The Panel edges page lets the user tick any number of the page's layers and the template, so the panel can come from lines on several layers, or from drawn lines alone with the template left out."
 requirements: []
 tasks: ["[[TASK-0074-Panel-Edge-Choices-Become-A-Set]]", "[[TASK-0075-Panel-Read-From-The-Ticked-Layers-In-Layer-Order]]", "[[TASK-0076-Panel-Edges-Page-With-Ticks]]", "[[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]]", "[[TASK-0118-Thin-Template-Lines-Are-Not-Panel-Borders]]", "[[TASK-0119-Straight-Lines-Under-4-px-Are-Not-Panel-Borders]]", "[[TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked]]", "[[TASK-0160-Slanted-Template-Borders-Are-Panel-Borders]]", "[[TASK-0162-The-Order-Of-The-List-Says-Which-Line-Is-On-Top]]"]
@@ -26,12 +26,12 @@ related: ["[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[FEAT-0004-Guides-Screen-R
 # Panel edges from several layers, with the template as one choice that can be left out
 
 ## Goal
-Planned for 2.0.0 (Edwin, 2026-12-17, cockpit card 99d4db789a1d). The build order across all of 2.0.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: this feature is built last, after the fixes and [[FEAT-0010-Line-Width]], on the shared panel files (see "Shared picking code").
+Planned for 2.0.0 (decided 2026-12-17, cockpit card 99d4db789a1d). The build order across all of 2.0.0 is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]: this feature is built last, after the fixes and [[FEAT-0010-Line-Width]], on the shared panel files (see "Shared picking code").
 
 The "Panel edges" page will let the user tick several sources at once: any of the page's layers, and the template. The guides then stop at panel lines drawn on more than one layer, and a page whose template boxes are not the panels can leave the template out. Today the page offers exactly one choice: one layer (with the template always added), "Template only", or "None".
 
-> [!quote] As requested (Edwin, 2026-12-16)
-> Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).
+> [!note] Requested — 2026-12-16
+> The user chooses which layers give the panels. The template is one of them and can be left out. A second feature was requested with it: the width of the lines can be set, by one standard for all plugins ([[FEAT-0010-Line-Width]]).
 
 ## What happens today
 - **One choice.** The "Panel edges" row ([[TASK-0043-Stop-At-Chooses-A-Layer]]) opens a page that lists the page's layers top first, then "Template only", then "None". A tap picks one and closes the page. The value is a `StopAt` in `src/plan.ts`: `{kind: 'layer'}`, `{kind: 'template'}` or `{kind: 'none'}`.
@@ -56,14 +56,14 @@ Out of scope:
 - The fan screen, which has no "Panel edges" row.
 
 ## Assumptions
-These are the readings the request most directly supports. The implementer builds them unless Edwin says otherwise.
-- **The starting choice is today's default.** "Background Layer" and "Main Layer" are ticked when the page has a layer called Main Layer; otherwise "Background Layer" and the layer with id 0; otherwise "Background Layer" alone. A layer called "Panels" (made by Comic Panels) is ticked too when the page has one. This keeps every draw Edwin makes today the same.
+These are the readings the request most directly supports. The implementer builds them unless something else is decided.
+- **The starting choice is today's default.** "Background Layer" and "Main Layer" are ticked when the page has a layer called Main Layer; otherwise "Background Layer" and the layer with id 0; otherwise "Background Layer" alone. A layer called "Panels" (made by Comic Panels) is ticked too when the page has one. This keeps every draw the owner makes today the same.
 - **A remembered choice whose layers are all missing** on a new page, with the template unticked, falls back to the starting choice, so the user is not silently switched to "None".
-- **The template's line is called "Background Layer"**, the name the Supernote's Layers panel uses for the bottom layer (Edwin, 2026-12-16, open question 2). The code still reads the template picture for it, as today; only the label changes. The report sentence and the README keep the word "template" for what that line contributes, for example "from the template and Main Layer".
+- **The template's line is called "Background Layer"**, the name the Supernote's Layers panel uses for the bottom layer (decided 2026-12-16, open question 2). The code still reads the template picture for it, as today; only the label changes. The report sentence and the README keep the word "template" for what that line contributes, for example "from the template and Main Layer".
 - **Several layers cost no extra device call.** `getElements` already returns every layer of the page in one call; the filter keeps a set of layer ids in place of one.
 
 ## Open questions
-All three were answered by Edwin on 2026-12-16; his words are under "Decision record".
+All three were answered on 2026-12-16; the answers are under "Decision record".
 1. **Should a white stroke on a higher layer clear a line on a lower layer?** Options: (a) yes, layers apply bottom to top, as the page looks (Scope item 4); (b) no, white clears only lines on its own layer and the template. Recommendation: (a). It matches what the user sees, and with one layer ticked it behaves as today. **Answered 2026-12-16: (a), "Yes, clears below".**
 2. **What is the template's line called on the page?** Options: (a) "Template"; (b) "Background Layer", as the Layers panel names it; (c) "Template (Background Layer)". Recommendation was (a). **Answered 2026-12-16: (b), "Background Layer".** Every label, example and check in this feature now says "Background Layer".
 3. **Is an explicit "None" line still wanted on the page?** Options: (a) no, untick everything and the row shows "None"; (b) keep a "None" line at the bottom that unticks everything in one tap. Recommendation: (a); with two or three ticks to clear, a separate line adds little. **Answered 2026-12-16: (a), "No, untick all".**
@@ -92,14 +92,14 @@ Round 1, 2026-12-24: two independent reviewers, each in a fresh context, on pack
 
 Also fixed: a test with one splitting line instead of a closed square, and an old comment above `stopChoices` (TASK-0140); the "Panels" layer added to "Assumptions".
 
-Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0009-r2. Verdict: **changes-requested**. Findings 1 to 4 are fixed; each new test failed when its rule was broken. Finding 5 was not: the reworded criterion 8 said that a ticked layer without lines is not named, but the code names every ticked layer once one of them gave a line. The author then reworded the criterion to what the code does, one of the two ways the reviewer named. No reviewer has checked that sentence. Whether this closes the review is Edwin's decision.
+Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0009-r2. Verdict: **changes-requested**. Findings 1 to 4 are fixed; each new test failed when its rule was broken. Finding 5 was not: the reworded criterion 8 said that a ticked layer without lines is not named, but the code names every ticked layer once one of them gave a line. The author then reworded the criterion to what the code does, one of the two ways the reviewer named. No reviewer has checked that sentence. Whether this closes the review is the owner's decision.
 
-Outcome, 2026-12-28: Edwin approved closing it on cockpit card 41f056e00346 ("Yes, close them"), without a further reviewer run. The sentence corrected after round two has been read by no reviewer. The `review_verdict` is Edwin's approval; the reviewer of round two returned `changes-requested`.
+Outcome, 2026-12-28: closing it was approved on cockpit card 41f056e00346, without a further reviewer run. The sentence corrected after round two has been read by no reviewer. The `review_verdict` is the owner's approval; the reviewer of round two returned `changes-requested`.
 
 What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
 ## Verification
-Closed on 2026-12-24 on computer tests, at Edwin's request for the minimum of testing: "I want to do the minimum amount required to actually test this". [[TST-0009-Panel-Edges-From-Several-Layers-On-Device]] was not run; its ledger entry is `excused`. The tablet showed one thing: the panel read from three sources on 2026-12-20 and 2026-12-23. Since build 1.2.41 the row shows the names up to 20 characters and otherwise the first name and a count, such as "Background Layer + 1" ([[TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked]]). Whether that text fits the row was not looked at on the tablet.
+Closed on 2026-12-24 on computer tests, because only the smallest necessary amount of testing on the tablet was wanted. [[TST-0009-Panel-Edges-From-Several-Layers-On-Device]] was not run; its ledger entry is `excused`. The tablet showed one thing: the panel read from three sources on 2026-12-20 and 2026-12-23. Since build 1.2.41 the row shows the names up to 20 characters and otherwise the first name and a count, such as "Background Layer + 1" ([[TASK-0140-The-Panel-Edges-Row-Says-How-Many-Are-Ticked]]). Whether that text fits the row was not looked at on the tablet.
 
 Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.
 
@@ -118,7 +118,7 @@ Checked: [[FEAT-0006-Panels-Drawn-On-The-Page]] (`done`) and its [[TASK-0043-Sto
 - **FEAT-0006's rule "white clears only on the chosen layer" widens.** With several layers, white on one ticked layer also clears lines on lower ticked layers (open question 1).
 - **The compact guides screen.** The row stays one line, so the screen keeps its row count. The value column is narrow (TASK-0049, one control width), so the summary must be cut to fit (Scope item 5).
 - **The same functions change in FEAT-0010.** [[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]] adds a tag check to `pageStrokeKind`, which TASK-0074 changes to take a set of layers and the shared `wallKind`. TASK-0074 keeps the skip of this plugin's own `pg1` guides and of untagged lines in the guide pen. It changes one case: a line tagged by another plugin follows the shared rule ("Shared picking code") instead of counting as the user's own line.
-- **The same function and page change in FEAT-0013.** [[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]] adds a step to `prepareTemplateRegion` that lets guides run past ink enclosing nothing. Edwin decided on 2026-12-17 that a closed shape stops the guides only on a panel-edge source, which with this feature means a ticked layer or the "Background Layer" tick. TASK-0075 builds on TASK-0092 and keeps that rule. [[TASK-0093-Sub-Pages-Show-Only-Back]] changes the bar of the "Panel edges" page; TASK-0076 builds on it.
+- **The same function and page change in FEAT-0013.** [[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]] adds a step to `prepareTemplateRegion` that lets guides run past ink enclosing nothing. Decided on 2026-12-17: a closed shape stops the guides only on a panel-edge source, which with this feature means a ticked layer or the "Background Layer" tick. TASK-0075 builds on TASK-0092 and keeps that rule. [[TASK-0093-Sub-Pages-Show-Only-Back]] changes the bar of the "Panel edges" page; TASK-0076 builds on it.
 - **Phases.** The project uses no active phase; nothing here depends on parked work in PHASE-999.
 
 ## Risks
@@ -135,7 +135,7 @@ Where the shared rules differ from what this note said before, this feature take
 - **Ink that closes nothing off.** The shared island fill also fills a patch holding up to 4 empty cells (a thin wedge beside a shallow crossing), where TASK-0092's version filled only patches of pure ink.
 - **Summary cut-off.** The shared summary is cut at 40 characters; TASK-0076 checks that it fits the row.
 
-No difference is kept on purpose. A fault found here in the shared code goes to Edwin as a follow-up for the other two plugins, not into the copy.
+No difference is kept on purpose. A fault found here in the shared code goes to the owner as a follow-up for the other two plugins, not into the copy.
 
 ## Links
 - Plan: `docs/features/panel-edges-from-several-layers/plan/PLAN.md`
@@ -145,20 +145,20 @@ No difference is kept on purpose. A fault found here in the shared code goes to 
 
 ## Decision record
 
-> [!note] Condition met — 2026-12-18 (agent:claude, after Edwin asked "But is panel edges from multiple layers not already implemented in the guides and the comic-panels?")
+> [!note] Condition met — 2026-12-18 (agent:claude, after a question whether the guides and Comic Panels already have it)
 > The shared picker files are finished: `src/panels.ts` and `src/pixels.ts` are byte-identical in supernote-composition-guides and supernote-comic-panels, and the tasks that built them are done (Composition Guides TASK-0003 and TASK-0004, Comic Panels TASK-0003 and TASK-0009). They have not run on a Supernote yet. So the wait chosen on card d3f206582ddb is over, and FEAT-0009 is built next on those files (TASK-0074 to TASK-0076).
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-18 (user:edwin)
-> Steps 1–11 of 1.3.0 are built (1.2.16). Only FEAT-0009 (panel edges from several layers) is left before the tablet session. Another session added to its note that it should use the panel picker Composition Guides and Comic Panels are building in shared files (REF-0012); that picker is still being built and has not run on a Supernote. How should FEAT-0009 go?
-> → Accept — option 3: Wait in 1.3.0: Keep it in 1.3.0 and wait until the shared picker files are finished, then build on them; the tablet session waits too.
+> How does FEAT-0009 go on? Steps 1 to 11 of 1.3.0 are built (1.2.16), and only this feature is left before the tablet session. It should use the panel picker that Composition Guides and Comic Panels build in shared files (REF-0012), but that picker is not finished and has not run on a Supernote.
+> Decided: it stays in 1.3.0 and is built on the shared picker files once they are ready. The tablet session waits as well.
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-16 (user:edwin)
 > 4 questions
-> → Accept:
-> 1. Panel edges from several layers (FEAT-0009): should white pen on a higher layer clear panel lines on the layers below it? → Yes, clears below: Recommended. Matches how the page looks: a line hidden under white is not a panel edge.
-> 2. What should the template's line on the "Panel edges" page be called? → Background Layer: The name the Supernote's Layers panel uses for it.
-> 3. Should the "Panel edges" page keep a separate "None" line? → No, untick all: Recommended. With nothing ticked the row shows "None" and the guides cover the whole page.
+> Decided:
+> 1. Does a white stroke also clear the panel lines of the layers under it? → Decided: yes. That is how the page looks: a line covered by white is no panel edge.
+> 2. What is the template's line on the "Panel edges" page called? → Decided: "Background Layer", as in the Supernote's Layers panel.
+> 3. Does the "Panel edges" page keep a "None" line of its own? → Decided: no, the user unticks everything. The row then shows "None", and the guides fill the page.
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-19 (user:edwin)
-> FEAT-0009 now builds on the panel files shared with Composition Guides and Comic Panels. Their rule: a line tagged by another plugin's guides (a Composition Guides thirds line, a Figure Guides line) is never a panel edge, while a Comic Panels border is. Perspective Guides should follow that rule too?
-> → Accept — option 1: Yes, shared rule: Recommended. Another plugin's guide line never splits a panel; the copied files stay identical to the shared ones.
+> Does this plugin follow the rule of the shared panel files about tagged lines? By that rule a guide line of another plugin (a thirds line of Composition Guides, a line of Figure Guides) is never a panel edge, and a Comic Panels border is one.
+> Decided: yes. No guide line of another plugin splits a panel, and the copied files stay the same as the shared ones.

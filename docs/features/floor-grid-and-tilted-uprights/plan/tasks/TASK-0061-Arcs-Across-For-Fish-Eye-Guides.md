@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12: \"add the arcs across for the fish-eye guides.\"", "Edwin, 2026-12-12: \"can you paint a picture for the horizontal lines in a curved perspective?\""]
+source: ["Chat, 2026-12-12, about arcs across for fish-eye guides", "Chat, 2026-12-12, request for a picture of horizontal lines in a curved view"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "S"
 due: ""
@@ -21,10 +21,10 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 The "Floor grid" row only shows for straight guides. After this task it also shows for fish-eye guides (Lines: Curved, one vanishing point). Turned on, the arcs across below the horizon are spaced by equal steps on the floor: wide apart near the viewer and closer toward the horizon.
 
-> [!quote] Edwin, 2026-12-12
-> add the arcs across for the fish-eye guides.
+> [!note] Required — 2026-12-12
+> Fish-eye guides get arcs across the floor.
 
-He saw this as section 4 of the picture `/private/tmp/claude-502/s/821018871762/scratchpad/floor-grid-proposal-2.png` (made by `proposal2.js` in the same folder, the part after the comment "4. Curved (fish-eye) guides for one point").
+It was shown as section 4 of the picture `/private/tmp/claude-502/s/821018871762/scratchpad/floor-grid-proposal-2.png` (made by `proposal2.js` in the same folder, the part after the comment "4. Curved (fish-eye) guides for one point").
 
 ## What the fish-eye guides draw today
 `fishEyeGuides` in `src/guides.ts` draws spokes from the centre, arcs through the circle's top and bottom points, and arcs through its far left and right points. The last set are the arcs across. They cross the upright line through the centre at even steps, `radius * j / (h + 1)`, above and below the horizon alike.
@@ -44,13 +44,13 @@ He saw this as section 4 of the picture `/private/tmp/claude-502/s/821018871762/
 - The "Floor grid" bullet in `README.md` says the row also shows for curved guides from one point, where the lines across are arcs.
 
 ## Out of scope
-- The 4-point grid, and curved guides from a box or from two directions. The 4-point grid has the same kind of arcs and could take the same rule; Edwin asked for fish-eye.
+- The 4-point grid, and curved guides from a box or from two directions. The 4-point grid has the same kind of arcs and could take the same rule; the request was for fish-eye only.
 
 ## Definition of Done
 - [x] The row shows for Curved with one point and not for the other curved guides (`plan.test.ts`).
 - [x] With the flag on: no evenly spread arc across below the horizon is left; arc `j` crosses the upright line at the stated `d_j`; arc 0 touches the panel's bottom edge below the centre; the gaps only shrink; the 8 px stop; the 75-degree limit with a tall panel and with a small drawn circle; the mirrored case. With the flag off the output is identical to today's.
 - [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- [x] A rendering is compared with section 4 of the picture; a new build is made with `npm run build:plugin`, installed with `npm run install:device`, and Edwin is told the version. Evidence: renderings from the built code (comic panel at 24 lines, bent spokes at 48 lines, a full page, a drawn circle smaller than the panel) match section 4. Build 1.1.6 (versionCode 65) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`654d6e6c…`) matches the build. Edwin is told the version in the hand-over; he has not tried it yet.
+- [x] A rendering is compared with section 4 of the picture; a new build is made with `npm run build:plugin`, installed with `npm run install:device`, and the owner is told the version. Evidence: renderings from the built code (comic panel at 24 lines, bent spokes at 48 lines, a full page, a drawn circle smaller than the panel) match section 4. Build 1.1.6 (versionCode 65) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`654d6e6c…`) matches the build. The owner is told the version in the hand-over; he has not tried it yet.
 - [x] [[FEAT-0007-Floor-Grid-And-Tilted-Uprights]], [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], [[RISK-0002-Line-Insert-Speed]] and the change note say what the build now does.
 
 ## Outcome
@@ -64,6 +64,6 @@ The "Floor grid" row now shows for fish-eye guides (Curved, one point) and for n
 
 `npm test`: 474 passed, 0 failed. `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` report nothing.
 
-Build 1.1.6 (versionCode 65) holds it. The rendering matches section 4 of the picture, and the notes in the last box now describe the build. Edwin has not tried it on the device; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+Build 1.1.6 (versionCode 65) holds it. The rendering matches section 4 of the picture, and the notes in the last box now describe the build. The owner has not tried it on the device; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
 
 Curve counts for [[RISK-0002-Line-Insert-Speed]], counted and not timed (row off, then on): comic panel 1440 x 820 at 24 lines, 44 and 49; the same panel with bent spokes at 48 lines, 91 and 92; a full 1920 x 2560 page at 24 lines, 44 and 67.

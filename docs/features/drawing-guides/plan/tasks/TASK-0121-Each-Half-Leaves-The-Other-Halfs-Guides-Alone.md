@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-28
-source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
+source: ["Chat, 2026-12-22, on joining the composition guides with the perspective guides"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "M"
 due: ""
@@ -21,7 +21,7 @@ tests: ["[[TST-0018-Drawing-Guides-On-Device]]"]
 
 After this task a user can have perspective guides and composition guides on one page, and redraw or clear either without losing the other. Today "Draw fan" with "Old guides: Replace" empties the whole "Guides" layer, composition guides included.
 
-Every guide line carries a tag, a hidden text in the line's `userData`. A perspective line's tag starts with `pg1|` and a composition line's with `cg1|`. The Supernote gives a plugin only its own tags, so the two halves can read each other's tags now that they are one plugin. The rules below were decided in the design, not by Edwin.
+Every guide line carries a tag, a hidden text in the line's `userData`. A perspective line's tag starts with `pg1|` and a composition line's with `cg1|`. The Supernote gives a plugin only its own tags, so the two halves can read each other's tags now that they are one plugin. The rules below were decided in the design, not by the owner.
 
 ## Definition of Done
 - [x] "Draw fan" with Replace keeps every `cg` line on the layer.

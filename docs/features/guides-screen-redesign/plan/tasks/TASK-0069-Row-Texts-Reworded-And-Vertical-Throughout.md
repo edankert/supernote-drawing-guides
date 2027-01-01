@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12: \"Can you review the descriptions for each of these options? They sound a little strange I would for instance not mention 'the plugin' as part of these descriptions. Review carefully and suggest replacement texts.\"", "Edwin, 2026-12-12, cockpit card 9e5619491808: \"Yes, all as suggested\" with the note \"But can we remove the specific black text ???\", and \"Vertical\""]
+source: ["Chat, 2026-12-12, request to review the explanations of the rows", "Cockpit card 9e5619491808, 2026-12-12: all proposed texts, no separate text for black, and the word \"Vertical\""]
 parent: "[[FEAT-0004-Guides-Screen-Redesign]]"
 effort: "S"
 due: ""
@@ -21,10 +21,10 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 Every row on the guides screen gets a new line of explanation, the warning that replaced the "Line colour" text while black was chosen goes, and the screen says "vertical" wherever it said "upright".
 
-> [!quote] Edwin, 2026-12-12
-> Can you review the descriptions for each of these options? They sound a little strange I would for instance not mention 'the plugin' as part of these descriptions. Review carefully and suggest replacement texts.
+> [!note] Requested — 2026-12-12
+> A careful review of the explanation of every option, with proposals for new texts. The old ones read oddly, and they should not speak of "the plugin".
 
-I reviewed the texts and suggested thirteen replacements. On cockpit card 9e5619491808 (answered, built in build 1.1.14) he chose "Yes, all as suggested" and added: "But can we remove the specific black text ???". On the same card he chose "Vertical" as the one word for the screen.
+Thirteen replacements were proposed. Decided on cockpit card 9e5619491808 (answered, built in build 1.1.14): all of them are taken, the separate text for black goes, and "Vertical" is the one word for the screen.
 
 ## The texts
 | Row | Text |
@@ -47,7 +47,7 @@ Each is at most 83 characters, inside `ROW_DESCRIPTION_MAX` (85).
 ## The black warning
 While black was the line colour, the "Line colour" row showed "Black: draw your own marks with another pen, or they are taken for guides." in place of its usual text (`BLACK_COLOUR_NOTE`, `rowDescription` in `src/plan.ts`). It goes: the row shows the same text for every colour.
 
-The rule behind it does not change. A lassoed line in the thinnest pen in black or either grey is still skipped as a mark, whatever layer it is on, and "Replace" still removes such lines only on the guides layer. Edwin, 2026-12-12: "Why is the Line colour black text there, is this not assured by allowing to select the layers and by allowing the user to select the layer of their guides?" and "The current functionality sounds to me like it is correct?". On card 82977d401376, which offered to change that rule, he chose "Just remove the text" (2026-12-12; the cockpit wrote it into [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]] under "Decision record"). The README keeps one sentence about the rule, since the screen no longer says it. [[RISK-0005-Drawing-On-A-Users-Layer]] records that the screen no longer warns.
+The rule behind it does not change. A lassoed line in the thinnest pen in black or either grey is still skipped as a mark, whatever layer it is on, and "Replace" still removes such lines only on the guides layer. The warning was questioned on 2026-12-12, because the user already picks the layer of the guides, and the rule itself seemed right. Card 82977d401376 offered to change that rule. Decided there: only the text goes (2026-12-12; the cockpit wrote it into [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]] under "Decision record"). The README keeps one sentence about the rule, since the screen no longer says it. [[RISK-0005-Drawing-On-A-Users-Layer]] records that the screen no longer warns.
 
 ## "Vertical" throughout
 - The "Bend" button "To upright" becomes "To vertical". The stored value in the code may keep its name.
@@ -56,14 +56,14 @@ The rule behind it does not change. A lassoed line in the thinnest pen in black 
 
 ## Impact and risks
 - [[TASK-0065-Compact-Guides-Screen-Old-Guides-First]] set the one-line texts and the 85-character limit; the limit stays.
-- "Old guides" says "in this panel". The same text shows on the screen that opens without lassoed marks, where Replace clears the whole layer. I pointed this out with the suggestion and Edwin accepted the text as suggested.
+- "Old guides" says "in this panel". The same text shows on the screen that opens without lassoed marks, where Replace clears the whole layer. This was pointed out with the proposal, and the text was accepted unchanged.
 - Risk scan: no new dependency, setting file, path, long-running step or credential.
 
 ## Definition of Done
 - [x] The twelve texts are on the screen as in the table; the black warning is gone and "Line colour" shows one text for every colour; "To vertical" is the button; no text the screen shows says "upright" or "the plugin" in a row's explanation (tests for the texts, the limit, and the label).
 - [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- [x] A new build is made with `npm run build:plugin`, installed with `npm run install:device`, and Edwin is told the version. Evidence: build 1.1.14 (versionCode 73) was made with `npm run build:plugin` and copied with `npm run install:device`; the md5 on the device (`7457cca3b22768e1e0090ab3696be07c`) matches the build. Edwin is told the version in the hand-over; he has not tried it yet.
-- [x] The README, [[FEAT-0004-Guides-Screen-Redesign]], [[RISK-0005-Drawing-On-A-Users-Layer]] and a change note say what the build now does; [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]] asks Edwin to check that each text fits on one line. Evidence: the README "Line colour" bullet keeps one sentence about the rule and its "Bend" bullet names "To vertical"; [[FEAT-0004-Guides-Screen-Redesign]] has a "What build 1.1.14 does" section; [[RISK-0005-Drawing-On-A-Users-Layer]] says the screen no longer warns; [[CHG-20261212-Row-Texts-Reworded-And-Vertical-Throughout]] is the change note; TASK-0056 and [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]] (step 19) ask Edwin to read each text and try "To vertical".
+- [x] A new build is made with `npm run build:plugin`, installed with `npm run install:device`, and the owner is told the version. Evidence: build 1.1.14 (versionCode 73) was made with `npm run build:plugin` and copied with `npm run install:device`; the md5 on the device (`7457cca3b22768e1e0090ab3696be07c`) matches the build. The owner is told the version in the hand-over; he has not tried it yet.
+- [x] The README, [[FEAT-0004-Guides-Screen-Redesign]], [[RISK-0005-Drawing-On-A-Users-Layer]] and a change note say what the build now does; [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]] asks the owner to check that each text fits on one line. Evidence: the README "Line colour" bullet keeps one sentence about the rule and its "Bend" bullet names "To vertical"; [[FEAT-0004-Guides-Screen-Redesign]] has a "What build 1.1.14 does" section; [[RISK-0005-Drawing-On-A-Users-Layer]] says the screen no longer warns; [[CHG-20261212-Row-Texts-Reworded-And-Vertical-Throughout]] is the change note; TASK-0056 and [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]] (step 19) ask the owner to read each text and try "To vertical".
 
 ## Outcome
 The guides screen now shows the twelve approved texts, and the "Line colour" row shows the same text for every colour. `ROW_DESCRIPTIONS` in `src/plan.ts` holds the texts; `BLACK_COLOUR_NOTE` and `rowDescription` are gone, and `App.tsx` reads `ROW_DESCRIPTIONS[key]` directly. The "Bend" button says "To vertical"; its stored value is still `'upright'`. The only other on-screen texts that said "upright" were the old "Bend" and "Vertical lines" row texts, which the table replaced. The README's "Line colour" bullet now states the rule in one sentence, and its "Bend" bullet names "To vertical". `npm test` passes 538 of 538; `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass. Boxes 3 and 4 (build, install, close-out notes) were ticked at close-out. Not seen on the device: whether each text stays on one line. The 85-character limit comes from a screenshot of build 1.1.9, and each text is at most 83 characters.

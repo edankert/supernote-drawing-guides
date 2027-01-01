@@ -33,7 +33,7 @@ The lasso of the perspective half stays inside the page on all four sides, as in
 - [x] For guides that reach the right and bottom edge, the lasso ends at the page's edge, and for guides inside the page it is the same as before. (`plan.test.ts`: guides at the edges on three page sizes, and the older test for guides inside the page)
 - [x] A test draws a fan over a fan in the in-memory note, which refuses a lasso outside the page as the Supernote does, and the old fan goes with the lasso. (`draw.test.tsx`: straight and curved, each in portrait and landscape; before the fix, 9 tests failed against the stricter note)
 - [x] `npm test`, `npx tsc --noEmit` and eslint are clean, and a build has it. (2026-12-28: 45 suites and 1691 tests pass, tsc clean, eslint 0 errors; build 1.2.49)
-- [x] On the tablet: a fan over a fan, and undo brings the first fan back. (Edwin, 2026-12-28, on 1.2.49: "Fan over fan done, undo brings the first one back"; the device log of 15:51:09 says "lasso: holds 33, old guides 33: works")
+- [x] On the tablet: a fan over a fan, and undo brings the first fan back. (Passed, 2026-12-28 with 1.2.49; the device log of 15:51:09 says "lasso: holds 33, old guides 33: works")
 
 ## Outcome (2026-12-28)
-Done in build 1.2.49 and seen on the tablet by Edwin. The Supernote's lasso also takes pen strokes that end at the edge of the page: it held all 33 guides of the old fan. The review of this fix goes together with [[TASK-0156-The-Screens-Warn-Before-A-Draw]], which works on the same functions.
+Done in build 1.2.49 and seen on the tablet by the owner. The Supernote's lasso also takes pen strokes that end at the edge of the page: it held all 33 guides of the old fan. The review of this fix goes together with [[TASK-0156-The-Screens-Warn-Before-A-Draw]], which works on the same functions.

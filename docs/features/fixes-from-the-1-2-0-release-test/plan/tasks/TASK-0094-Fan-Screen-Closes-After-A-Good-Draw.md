@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-18
-source: ["Edwin, 2026-12-17, release test of 1.2.0, TST-0005 step 31: \"raise the bug that the user needs to close this screen manually, this should be automatically.\""]
+source: ["Release test of 1.2.0, 2026-12-17, TST-0005 step 31"]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "S"
 due: ""

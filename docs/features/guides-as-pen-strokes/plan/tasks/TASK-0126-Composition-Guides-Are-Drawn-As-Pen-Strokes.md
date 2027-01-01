@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-24
-source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
+source: ["Chat, 2026-12-22, the go-ahead for FEAT-0020"]
 parent: "[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"
 effort: "M"
 due: ""

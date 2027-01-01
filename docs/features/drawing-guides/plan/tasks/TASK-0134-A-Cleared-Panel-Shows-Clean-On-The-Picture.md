@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-28
-source: ["Edwin, 2026-12-23, on build 1.2.33: \"When clearing an existing panel the preview does not show correctly, it is a bit messed up and when selecting the panel again it is even more messed up, check the screen.\""]
+source: ["Chat, 2026-12-23, on build 1.2.33"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
@@ -21,8 +21,8 @@ tests: ["[[TST-0019-Composition-Guides-On-Device]]"]
 
 After "Clear" on the "Composition Guides" screen, the old guides disappear from the picture and the panel's black border stays whole. When the panel is selected again, it is evenly grey.
 
-## What Edwin saw
-> When clearing an existing panel the preview does not show correctly, it is a bit messed up and when selecting the panel again it is even more messed up, check the screen.
+## What was reported
+> Reported 2026-12-23 on build 1.2.33: after "Clear" on a panel that has guides, the picture is wrong in places. It gets worse when that panel is selected once more.
 
 The screenshot of 12:59 on 2026-12-23 (build 1.2.33, two cleared panels, one of them selected) shows two faults:
 - **Gaps in the border.** The black border of a cleared panel is broken wherever an old guide touched it.

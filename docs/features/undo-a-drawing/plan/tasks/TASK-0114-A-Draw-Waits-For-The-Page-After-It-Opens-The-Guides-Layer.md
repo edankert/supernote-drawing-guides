@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-20
 updated: 2026-12-28
-source: ["Edwin, 2026-12-20: \"the perspective guides no longer draw on the supernote\""]
+source: ["Chat, 2026-12-20, after draws on the tablet that put no guides on the page"]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
 due: ""
@@ -44,7 +44,7 @@ The waits are skipped under jest, as the other waits are (`wait` in `src/superno
 - [x] The stand-in SDK (`test-support/sdk.ts`) can drop a sticker the way the tablet does: `insertSticker` answers success, and no selection follows.
 - [x] `__tests__/plan.test.ts` covers the new step lengths.
 - [x] `npm test`, `npx tsc --noEmit` and eslint on the changed files pass.
-- [x] Built with `npm run build:plugin` and copied to the tablet; a draw from another layer than "Guides" puts the guides on the page (Edwin, on the tablet). Evidence: on 2026-12-27, build 1.2.42, a draw of each half from Main Layer put all its guides on "Guides" ([[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]], "Outcome"). The fan screen was not tried.
+- [x] Built with `npm run build:plugin` and copied to the tablet; a draw from another layer than "Guides" puts the guides on the page (the owner, on the tablet). Evidence: on 2026-12-27, build 1.2.42, a draw of each half from Main Layer put all its guides on "Guides" ([[TASK-0138-Guides-Land-On-A-Layer-Made-In-The-Same-Draw]], "Outcome"). The fan screen was not tried.
 
 ## Acceptance checks reopened
 - [[TST-0017-Undo-A-Drawing-On-Device]]: the draw from another layer than the guides' layer, on the main screen and on the fan screen.
@@ -68,14 +68,13 @@ A draw from a layer other than "Guides" now opens the guides' layer, waits 1 s f
 
 ## Handoff (2026-12-20)
 - **Done:** the cause is proven from the tablet's log (see "The cause"). The fix is built as 1.2.23 and copied to `MyStyle` on the tablet (the md5 on the tablet matches the build). The code was written by an implementer agent on Opus 5.5. `npx jest` without `.claude/worktrees` passes 815 of 815; `npx tsc --noEmit` and `validate-docs.sh` are clean. The change note is [[CHG-20261220-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]]. Nothing is committed; the working tree also holds the uncommitted work of TASK-0112 and TASK-0113.
-- **Next:** Edwin installs 1.2.23 and draws once with Main Layer open. The device log should show `PGLOG layer: opened 1, waiting 1000 ms for the note to load`, then `PGTIME draw: wait for the selection` well under 2 s, `resizeLassoRect` and `setLassoBoxState`. Then tick the last box and set the task to `done`, if [[TST-0017-Undo-A-Drawing-On-Device]] allows it. If the first sticker is still dropped (`insertSticker, again` in the log), raise `LAYER_LOAD_SECONDS` in `src/plan.ts`.
+- **Next:** The owner installs 1.2.23 and draws once with Main Layer open. The device log should show `PGLOG layer: opened 1, waiting 1000 ms for the note to load`, then `PGTIME draw: wait for the selection` well under 2 s, `resizeLassoRect` and `setLassoBoxState`. Then tick the last box and set the task to `done`, if [[TST-0017-Undo-A-Drawing-On-Device]] allows it. If the first sticker is still dropped (`insertSticker, again` in the log), raise `LAYER_LOAD_SECONDS` in `src/plan.ts`.
 - **Set aside:** waiting for a signal that the note has loaded, instead of a fixed 1 s. The SDK gives the plugin no such signal; the note app only logs it.
-- **Edwin's words:** "the perspective guides no longer draw on the supernote. Questions to review: do we need to change the name now we also have composition guides? Do we need a preview and if we do what does this look like?" The two questions wait on cockpit card 1f3556911945, with these recommendations: keep the name "Perspective Guides" and rename the lasso item "Draw guides" to "Perspective guides"; build a preview after 1.3.0, as the panel cut from the page picture with the guides over it, fixed at the top of the guides screen.
+- **Reported 2026-12-20:** perspective guides were missing on the Supernote after a draw. Two questions came with it: whether the name still fits now that Composition Guides exists, and whether a preview is needed and how it would look. They wait on cockpit card 1f3556911945, with these recommendations: keep the name "Perspective Guides" and rename the lasso item "Draw guides" to "Perspective guides"; build a preview after 1.3.0, as the panel cut from the page picture with the guides over it, fixed at the top of the guides screen.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-20 (user:edwin)
 > 2 questions
-> → Accept:
-> 1. Should the plugin be renamed now that Composition Guides exists? → Keep name, rename lasso item: Stay "Perspective Guides"; the lasso menu item "Draw guides" becomes "Perspective guides" (recommended).
-> 2. Should the guides screen get a preview of the guides before Draw? → Yes, after 1.3.0: Panel cut from the page picture with the guides over it, fixed at the top of the guides screen; filed as a feature for the next release (recommended).
+> 1. Does the plugin get another name now that Composition Guides exists? Decided: it keeps the name "Perspective Guides", and the item "Draw guides" in the lasso menu becomes "Perspective guides".
+> 2. Does the guides screen get a preview before Draw? Decided: yes, after 1.3.0, filed as a feature for the next release. It shows the panel out of the page picture, with the guides drawn on it, and stays at the top of the guides screen.

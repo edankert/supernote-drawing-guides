@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-18
 updated: 2026-12-24
-source: ["Edwin, 2026-12-18: \"for this and other supernote projects, the back button icon < is not big enough, it seems to be significantly smaller than the usual back icon, can you review and raise issues in all the different supernote plugin projects?\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Chat, 2026-12-18, on the back button in all Supernote plugins", "Chat, 2026-12-18, on the scope of the release"]
 reported_by: "user:edwin"
 question: ""
 severity: low
@@ -20,14 +20,14 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 # The back button ‹ in the title bar is much smaller than ✕ and the Supernote's own back icon
 
 ## Problem
-On the Layer and Panel edges pages, the back button at the top left of the black title bar is a small, thin ‹. It looks much smaller than the ✕ in the same bar, and Edwin finds it much smaller than the back icon on the Supernote's own screens. Anyone who opens one of these pages sees it.
+On the Layer and Panel edges pages, the back button at the top left of the black title bar is a small, thin ‹. It looks much smaller than the ✕ in the same bar, and also much smaller than the back icon on the Supernote's own screens. Anyone who opens one of these pages sees it.
 
 The cause: `TitleBar` in `App.tsx` draws the back button as the text character ‹ (U+2039, a single angle quotation mark). It uses the same text style as ✕. A ‹ is a punctuation mark: the font draws it at the height of small letters and with thin strokes, so at the same font size it comes out much smaller than ✕.
 
 The same code is in all six plugins that show a ‹: Perspective Guides, Tone Fill, Figure Guides, Layer Tools, Comic Panels and Composition Guides. Each plugin gets its own issue; this one covers Perspective Guides.
 
-> [!quote] As reported — 2026-12-18 (user:edwin)
-> for this and other supernote projects, the back button icon < is not big enough, it seems to be significantly smaller than the usual back icon, can you review and raise issues in all the different supernote plugin projects?
+> [!note] Reported — 2026-12-18
+> The ‹ in the plugins is too small: the back icon that the Supernote itself uses is clearly larger. Required: a review, and an issue in each of the Supernote plugin projects.
 
 ## Repro
 On the current release: lasso something in a standard note, tap "Draw guides", then tap the "Layer" row or the "Panel edges" row. Look at the top left of the black bar.
@@ -61,10 +61,10 @@ After the fix, take a tablet screenshot of the Layer page and one of the main gu
 Risk scan: no trigger applies (no new dependency, setting, path, long step or exposure).
 
 ## Next Actions
-- [x] Planned into 1.3.0 as part of [[TASK-0093-Sub-Pages-Show-Only-Back]], which changes the same `TitleBar` (Edwin, 2026-12-18: "Can we include the open issues"). The screenshots are taken in [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
+- [x] Planned into 1.3.0 as part of [[TASK-0093-Sub-Pages-Show-Only-Back]], which changes the same `TitleBar` (decided 2026-12-18: the open issues join this release). The screenshots are taken in [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
 - [ ] Take the tablet screenshot of the Supernote's own back icon to set the target size.
 - [ ] Name the matching issues in the other five plugins here once they are filed.
-- [ ] Built, and in build 1.2.30 since 2026-12-23: ‹ is drawn as a shape 18 units high, on a white bar as in Supernote's own Sticker plugin ([[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]). It stays open until Edwin has seen it on the tablet, in the release test of 2.0.0.
+- [ ] Built, and in build 1.2.30 since 2026-12-23: ‹ is drawn as a shape 18 units high, on a white bar as in Supernote's own Sticker plugin ([[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]). It stays open until the owner has seen it on the tablet, in the release test of 2.0.0.
 
 ## Fixed (2026-12-24)
 ‹ is drawn as a shape 18 units high ([[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]), covered by the ‹ test in `__tests__/look.test.tsx`. The ✕ it was compared with is gone. The tablet did not show it: no page with ‹ was looked at, and the Supernote's own back icon was not measured. The open items under Next Actions about that screenshot and the other plugins' issues are left.

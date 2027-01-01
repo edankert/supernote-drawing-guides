@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-09
 updated: 2026-12-09
-source: ["Edwin, 2026-12-09: \"Can you make sure to update the version of the plugin each time?\""]
+source: ["Chat, 2026-12-09: every build gets a new version"]
 parent: "[[FEAT-0002-Two-And-Three-Point]]"
 effort: "XS"
 due: ""

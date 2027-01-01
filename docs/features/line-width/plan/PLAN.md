@@ -5,7 +5,7 @@ status: done
 owner: user:edwin
 created: 2026-12-16
 updated: 2026-12-24
-source: ["Edwin, 2026-12-16: \"Create the following features: We need to be able to select the layers (including the template layer) used for the panels. This also means that we need to be able to ignore the template layer as well. We need to be able to specify the thickness of the lines (this needs to be standardised across the plugins).\""]
+source: ["Chat, 2026-12-16: new features for the panel layers and the line width"]
 implements: ["[[FEAT-0010-Line-Width]]"]
 related: ["[[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]]", "[[TASK-0073-Guide-Lines-Carry-A-Tag]]"]
 ---
@@ -17,7 +17,7 @@ related: ["[[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]]", "[[TASK-0073
 2. The lasso and the panel search skip tagged lines, at any width ([[TASK-0078-Marks-And-Panel-Edges-Skip-Tagged-Guides]]).
 3. The "Line width" row and its sub-page listing every pen size (0.05 to 2.0) on both screens, the chosen size on every line at the Supernote pen's measured width, the horizon one size wider, and the README ([[TASK-0079-Line-Width-Lists-Every-Pen-Size]]). Build with `npm run build:plugin`.
 4. The Line width row becomes a drop-down, copied from Composition Guides, and its page goes ([[TASK-0113-Line-Width-Is-A-Drop-Down]]). Step 16 of the 2.0.0 order, after [[TASK-0112-More-Below-Bar-Follows-The-Shared-Rule]].
-5. Edwin runs [[TST-0010-Line-Width-On-Device]] on the Supernote ([[TASK-0080-Run-Line-Width-On-Device]]).
+5. The owner runs [[TST-0010-Line-Width-On-Device]] on the Supernote ([[TASK-0080-Run-Line-Width-On-Device]]).
 
 ## Dependencies
 - **Hard:** TASK-0073 before steps 2 and 3. Step 2 before step 3, so no build ever draws a wide guide the lasso would take for a mark.
@@ -26,5 +26,5 @@ related: ["[[ADR-0001-Line-Widths-Shared-By-The-Drawing-Plugins]]", "[[TASK-0073
 - Step 5 runs in the one 2.0.0 tablet session, beside [[TASK-0096-Run-The-Fixes-On-The-Tablet]]. The whole 2.0.0 order is in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]].
 
 ## Open questions
-- All answered by Edwin on 2026-12-16 ([[FEAT-0010-Line-Width]], "Decision record"). The latest, in chat, replaces Thin, Medium and Thick with every pen size plus 0.05 and 0.075; the horizon's "one step wider" is one size step in that list.
+- All answered on 2026-12-16 ([[FEAT-0010-Line-Width]], "Decision record"). The latest, in chat, replaces Thin, Medium and Thick with every pen size plus 0.05 and 0.075; the horizon's "one step wider" is one size step in that list.
 - Not yet known: whether 0.075 (144 units) draws visibly between 0.05 and 0.1, and whether plugin lines match pen lines of the same size. TASK-0080 checks both.

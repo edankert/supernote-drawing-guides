@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-18
-source: ["Edwin, 2026-12-18, answering the proposal on cockpit card 8507d776400e to probe native PNG decoding: \"Make it so.\"", "Edwin, 2026-12-18, his reason: \"The reason why I think this is currently not fast enough is because it seems to be extremely fast to paint the page + panels on the composition guides settings screen (this must have read the data and then have taken that data and parsed it and displayed it on this page) but really slow to then parse it again and identify the panels. So, yes we need to find a faster way to parse this data, do we need this javascript utility for this can we not just write this ourselves?\""]
+source: ["Cockpit card 8507d776400e, 2026-12-18, on the proposal to probe native PNG decoding", "Chat, 2026-12-18, on why reading the template is slow"]
 parent: "[[FEAT-0016-Panel-Found-In-About-A-Second]]"
 effort: "M"
 due: ""
@@ -19,7 +19,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0015-Panel-Found-In-About-A-S
 
 # Probe native decoding of the template picture
 
-The plugin gets a small Android module that decodes the template picture in native code and returns the ink cells. The JavaScript decode stays as the fallback. Edwin's "Make it so" (2026-12-18) starts this task now.
+The plugin gets a small Android module that decodes the template picture in native code and returns the ink cells. The JavaScript decode stays as the fallback. Decided 2026-12-18: this task starts now. The reason: the settings screen of Composition Guides shows the page and its panels very quickly, so finding the panels should not take much longer, and a decoder of our own may replace the JavaScript library.
 
 ## Definition of Done
 - [x] A Kotlin native module in `android/app/src/main/java/com/perspectiveguides/` has one method, `inkMapFromPng(path, cell)`, and a `ReactPackage` for it is registered in `MainApplication.kt`.
@@ -28,7 +28,7 @@ The plugin gets a small Android module that decodes the template picture in nati
 - [x] For the tablet comparison, the first template read after a plugin start also runs the JavaScript decode once and logs the count of ink cells from both paths, for example "PGTIME panel: ink cells native 41230, js 41230, differ 0". This debug comparison is removed in [[TASK-0099-Native-Decoding-In-Every-Panel-Plugin]].
 - [x] The unpacking of the bitset is a pure function in `src/pixels.ts`. A computer test in `__tests__/pixels.test.ts` packs `inkMapFromRaw`'s result for a small PNG fixture into a bitset the way the Kotlin code does, unpacks it, and gets the same `CellGrid`. The decode itself runs only on Android, so only the tablet can test it; the test note says so.
 - [x] `npm run build:plugin` succeeds on the Mac. The generated `PluginConfig.json` has `"nativeCodePackage": "/app.npk"`, and the `.snplg` holds `app.npk` (check with `unzip -l build/outputs/PerspectiveGuides.snplg`). The build time before and after is recorded in Notes.
-- [x] `npm test` passes, and the new plugin version is handed to Edwin for [[TASK-0098-Run-The-Native-Decode-On-The-Tablet]].
+- [x] `npm test` passes, and the new plugin version is handed to the owner for [[TASK-0098-Run-The-Native-Decode-On-The-Tablet]].
 
 ## Steps
 - [x] Read `buildPlugin.sh` (the native scan near line 426 and the gradle step near line 504) to confirm what it looks for, then write the module and the package in Kotlin.
@@ -58,7 +58,7 @@ The plugin gets a small Android module that decodes the template picture in nati
 ## Handoff (2026-12-18)
 - **Done:** the native decoder and its JavaScript fallback are built and committed (77d5295). Build 1.2.1 is in `build/outputs/PerspectiveGuides.snplg` with `app.npk` inside it. `npm test`: 14 suites, 632 passed.
 - **Why the status is doing, not done:** every box is ticked, but validate-docs refuses `done` while TST-0015, the acceptance check covering this task, has no ledger verdict (VERIFY-ACCEPTANCE). The task closes with TASK-0098.
-- **Next:** Edwin installs 1.2.1 (`npm run install:device` with the tablet connected), restarts the plugin, draws on a template page twice, and says when. Then read `adb logcat -d | rg PGTIME`: pass if "PGTIME panel: native decode" is under 2000 ms, the ink-cell counts of the native and JavaScript decodes match, and the panel sentence is unchanged. Record the result in the ledger for TST-0015, then set this task and TASK-0098 done.
+- **Next:** The owner installs 1.2.1 (`npm run install:device` with the tablet connected), restarts the plugin, draws on a template page twice, and says when. Then read `adb logcat -d | rg PGTIME`: pass if "PGTIME panel: native decode" is under 2000 ms, the ink-cell counts of the native and JavaScript decodes match, and the panel sentence is unchanged. Record the result in the ledger for TST-0015, then set this task and TASK-0098 done.
 - **Set aside:** writing our own JavaScript decoder (the slowness is the tablet's JavaScript engine, and half of the 26 s is already our own code); restricting panels to straight lines for speed (not needed if the native decode works).
-- **After the tablet run:** Edwin decided on 2026-12-18 (card 718b75e9a0f9) that [[TASK-0100-Remember-Template-Ink-Maps-And-Read-Early]] waits for it; if the native decode takes well under a second, it may not be worth building.
-- **Edwin's decisions, in his words:** "let's try and build a native solution" (card 646c352f1070); "Probe + cache ... It depends on where these saved files are going to exist and how many we expect" (card 8507d776400e); and "Make it so." (2026-12-18, to the proposal on card 8507d776400e to probe native PNG decoding).
+- **After the tablet run:** decided 2026-12-18 (card 718b75e9a0f9): [[TASK-0100-Remember-Template-Ink-Maps-And-Read-Early]] waits for it; it may not be worth building when native decoding needs much less than a second.
+- **Decided:** a native solution is tried (card 646c352f1070). The probe and the cache are both planned, and the cache depends on where its files are kept and how many there will be (card 8507d776400e). The probe of native PNG decoding goes ahead (2026-12-18, on the proposal on that card).

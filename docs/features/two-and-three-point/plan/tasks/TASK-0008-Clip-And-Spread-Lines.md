@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-09
 updated: 2026-12-09
-source: ["Edwin, 2026-12-09: \"Mark it as done, I have reviewed. Next steps\""]
+source: ["Chat, 2026-12-09, after the review of the earlier work"]
 parent: "[[FEAT-0002-Two-And-Three-Point]]"
 effort: "S"
 due: ""

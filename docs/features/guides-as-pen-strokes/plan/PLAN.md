@@ -5,7 +5,7 @@ status: done
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-24
-source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
+source: ["Chat, 2026-12-22, on building FEAT-0020"]
 implements: ["[[FEAT-0020-Guides-Drawn-As-Pen-Strokes]]"]
 related: ["[[RISK-0002-Line-Insert-Speed]]", "[[RISK-0003-New-SDK-Calls]]", "[[RISK-0005-Drawing-On-A-Users-Layer]]", "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]", "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]", "[[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]]", "[[ADR-0002-One-Plugin-Drawing-Guides-Under-The-Perspective-Guides-Id]]", "[[ISS-0012-Two-Files-Hold-The-Calls-To-The-Supernote]]", "[[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]"]
 ---
@@ -18,7 +18,7 @@ Three code tasks and one tablet task bring pen-stroke guides into 2.0.0. The des
 1. [[TASK-0125-Perspective-Guides-Are-Drawn-As-Pen-Strokes]]: the shared file `src/penStrokes.ts`, the perspective guides and the fan, the stand-in for the SDK in the tests, and the time estimates. First, because step 2 uses the shared file.
 2. [[TASK-0126-Composition-Guides-Are-Drawn-As-Pen-Strokes]]: the composition guides, with their own stand-ins and time estimates.
 3. [[TASK-0127-Curved-Guides-Get-Enough-Points]]: more points in wide curves, fewer in small ones. It changes only the two `guides.ts` files, so it can be built beside steps 1 and 2.
-4. [[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]]: one build of all three, the copy to the tablet, the release-test page, and Edwin's results. The build comes after all three code tasks, because Edwin has one session.
+4. [[TASK-0128-Run-Pen-Stroke-Guides-On-The-Tablet]]: one build of all three, the copy to the tablet, the release-test page, and the owner's results. The build comes after all three code tasks, because the owner has one session.
 
 In the build order of 2.0.0 ([[docs/features/fixes-from-the-1-2-0-release-test/plan/PLAN|the plan of FEAT-0013]]) this work comes after step 20 and before step 21, the one tablet session.
 

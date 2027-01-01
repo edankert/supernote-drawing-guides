@@ -29,7 +29,7 @@ A draw with "Old guides: Replace" can now be undone when the old perspective gui
 
 ## Evidence
 - `npm test` on 2026-12-28: 45 suites and 1691 tests pass, `npx tsc --noEmit` is clean, and eslint gives no error.
-- Build 1.2.49 (versionCode 125), md5 `91a49112005922dccc3418104b5be82f`, the same on the tablet in `MyStyle`. Edwin, 2026-12-28, on the tablet: "Fan over fan done, undo brings the first one back". The device log says `lasso: holds 33, old guides 33: works`.
+- Build 1.2.49 (versionCode 125), md5 `91a49112005922dccc3418104b5be82f`, the same on the tablet in `MyStyle`. Checked on the tablet on 2026-12-28: after one fan replaced another, undo put the first fan back. The device log says `lasso: holds 33, old guides 33: works`.
 
 ## Documentation Coverage (All Types Considered)
 - features: updated

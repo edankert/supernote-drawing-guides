@@ -1,14 +1,14 @@
 ---
 type: "[[feature]]"
 id: FEAT-0011
-title: "Device checks tested on the computer, so Edwin's tablet session keeps only what the tablet must show"
+title: "Device checks tested on the computer, so the owner's tablet session keeps only what the tablet must show"
 status: done
 phase:
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-17: \"Can you recheck the tests and make sure all of them need me and cannot be automated, ideally I would like to have as many as possible automated.\"", "Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
-goal: "Every step of the tablet checks TST-0003, TST-0004 and TST-0005 that a computer can check runs in npm test and CI, against App.tsx rendered with a mocked Supernote SDK that keeps an in-memory note. Edwin's tablet session shrinks to the 18 steps whose result only the tablet can show. Nothing drives the tablet by command."
+source: ["Chat, 2026-12-17", "Chat, 2026-12-17, after the first plan"]
+goal: "Every step of the tablet checks TST-0003, TST-0004 and TST-0005 that a computer can check runs in npm test and CI, against App.tsx rendered with a mocked Supernote SDK that keeps an in-memory note. The owner's tablet session shrinks to the 18 steps whose result only the tablet can show. Nothing drives the tablet by command."
 requirements: []
 tasks: ["[[TASK-0081-Probe-A-Pen-Stroke-On-A-Scratch-Note]]", "[[TASK-0082-Screen-Tests-With-The-SDK-Mocked]]", "[[TASK-0083-State-Lines-In-The-Device-Log]]", "[[TASK-0084-Device-Check-Script]]", "[[TASK-0085-Scripted-Run-Of-The-Tablet-Steps]]", "[[TASK-0086-Run-Sheet-Keeps-Only-The-Steps-That-Need-Edwin]]", "[[TASK-0087-Draw-Tests-Against-An-In-Memory-Note]]", "[[TASK-0088-Template-Tests-On-A-Built-Template-Picture]]", "[[TASK-0089-Tablet-Checks-As-A-Cockpit-Release-Test]]", "[[TASK-0090-Template-Progress-Test-Not-Tied-To-Machine-Speed]]"]
 release: ""
@@ -22,18 +22,18 @@ review_round: 2
 related: ["[[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]]", "[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0004-Curved-Guides-On-Device]]", "[[TST-0005-Redesigned-Guides-Screen-On-Device]]", "[[FEAT-0002-Two-And-Three-Point]]", "[[FEAT-0003-Curved-Guides]]", "[[FEAT-0004-Guides-Screen-Redesign]]", "[[RISK-0009-Driving-The-Supernote-By-Command]]", "[[FEAT-0009-Panel-Edges-From-Several-Layers]]", "[[FEAT-0010-Line-Width]]", "[[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]]"]
 ---
 
-# Device checks tested on the computer, so Edwin's tablet session keeps only what the tablet must show
+# Device checks tested on the computer, so the owner's tablet session keeps only what the tablet must show
 
 ## Goal
-The 67-step tablet session in [[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]] shrinks to 18 steps that Edwin does on the Supernote. 57 steps get a Jest test that runs in `npm test` and in CI. Nine of those 57 also keep a short look on the tablet, because part of their result shows only on its screen. One step, 40, only resets a row and drops out.
+The 67-step tablet session in [[RUN-SHEET-2026-12-17-Device-Checks-On-1.2.0]] shrinks to 18 steps that the owner does on the Supernote. 57 steps get a Jest test that runs in `npm test` and in CI. Nine of those 57 also keep a short look on the tablet, because part of their result shows only on its screen. One step, 40, only resets a row and drops out.
 
-> [!quote] As requested (Edwin, 2026-12-17)
-> Can you recheck the tests and make sure all of them need me and cannot be automated, ideally I would like to have as many as possible automated.
+> [!note] Requested — 2026-12-17
+> Go through the tests again. Only steps that truly need a person stay manual, and as many as possible are automated.
 
-> [!quote] Then, after the first plan proposed driving the tablet by command (Edwin, 2026-12-17)
-> I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.
+> [!note] Decided after the first plan proposed driving the tablet by command — 2026-12-17
+> The manual tests on the Supernote are done by hand. The automation is for what runs on the computer, as much of it as possible.
 
-The result lets Edwin's tablet session cover only the steps no computer test can, with the rest proven by `npm test` and CI.
+The result lets the owner's tablet session cover only the steps no computer test can, with the rest proven by `npm test` and CI.
 
 ## What happens today
 - **Every tablet step is run by hand.** The run sheet has 67 steps over five pages of a note, a PDF and a real-time recognition note.
@@ -62,8 +62,8 @@ In scope:
 Each test is named by its check step and run-sheet step, for example "TST-0003.2 (step 6)".
 
 Out of scope:
-- **Driving the tablet by command.** No injected pen strokes, taps, screenshots, and no script reading the log. A person may still read the draw times from the log by hand during Edwin's run, as the run sheet says; that drives nothing on the tablet. Edwin said he does the manual tests himself. [[TASK-0081-Probe-A-Pen-Stroke-On-A-Scratch-Note]], [[TASK-0083-State-Lines-In-The-Device-Log]], [[TASK-0084-Device-Check-Script]] and [[TASK-0085-Scripted-Run-Of-The-Tablet-Steps]] are cancelled, and [[RISK-0009-Driving-The-Supernote-By-Command]] is closed.
-- **Any change to the plugin.** The tests check today's code. No new build is needed, and the 1.2.0 package stays the one Edwin tests on.
+- **Driving the tablet by command.** No injected pen strokes, taps, screenshots, and no script reading the log. A person may still read the draw times from the log by hand during the owner's run, as the run sheet says; that drives nothing on the tablet. The manual tests are done by hand. [[TASK-0081-Probe-A-Pen-Stroke-On-A-Scratch-Note]], [[TASK-0083-State-Lines-In-The-Device-Log]], [[TASK-0084-Device-Check-Script]] and [[TASK-0085-Scripted-Run-Of-The-Tablet-Steps]] are cancelled, and [[RISK-0009-Driving-The-Supernote-By-Command]] is closed.
+- **Any change to the plugin.** The tests check today's code. No new build is needed, and the 1.2.0 package stays the one the owner tests on.
 - The other tablet checks (TST-0002, TST-0006 to TST-0010). The harness is written so they can use it later.
 
 ## Assumptions
@@ -72,7 +72,7 @@ Out of scope:
 - **No Supernote picture is committed.** The template picture is built in the test from the box positions already used by `__tests__/comic-page.test.ts`, and encoded as a PNG the way `__tests__/pixels.test.ts` does. The repository is public ([[RISK-0006-Private-Material-In-A-Public-Repo]]).
 
 ## Open questions
-None. The earlier question, whether Edwin should run the 67-step session or wait for the short one, no longer applies: the short sheet [[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]] has replaced the 67-step sheet.
+None. The earlier question, whether the owner should run the 67-step session or wait for the short one, no longer applies: the short sheet [[RUN-SHEET-2026-12-17-Tablet-Steps-On-1.2.0]] has replaced the 67-step sheet.
 
 ## Acceptance
 - `npm test` runs a test for each of the 57 steps with a computer part, each named by its check step and run-sheet step, and all pass on today's code, locally and in CI.
@@ -106,7 +106,7 @@ Fixed after round 1, in the notes:
 - **The count:** the run sheet said "the other 49 steps are checked on the computer", but 48 are and step 40 is gone. It now says so.
 - **Log reading:** the feature's "Out of scope" now says that only a script reading the log is excluded. A person reading draw times by hand, as the run sheet asks, drives nothing.
 
-Not fixed: claim 1's CI part. It needs a push, and pushes go with a release. Edwin decides when.
+Not fixed: claim 1's CI part. It needs a push, and pushes go with a release. The owner decides when.
 
 Other observations:
 - `harness.test.tsx` (25 tests of the fake SDK) is in no test note's `command:`; it runs under the full `npm test`.
@@ -117,7 +117,7 @@ Round 2, 2026-12-17: one independent reviewer in a fresh context, on packet revi
 
 | # | Claim (round 1) | Round-2 verdict | Evidence |
 |---|---|---|---|
-| 1 | `npm test` has a test for each of the 57 steps with a computer part, passing locally and in CI | **fixed** (the CI part) | Edwin approved pushing `main` for CI on cockpit card 27a79af35fd5. The first run, 50037429260 on 7b4e464, failed one template test in TST-0004 and TST-0005: it wanted the first sampled progress bar nearly empty, and CI's slower machine sampled it at 7 of 10. [[TASK-0090-Template-Progress-Test-Not-Tied-To-Machine-Speed]] made the test check that the bar never goes back and ends fuller than it starts. Run 50039268632 on aa0e26a is green: TST-0003, 0004, 0005, 0012, 0013 and 0014 all pass. |
+| 1 | `npm test` has a test for each of the 57 steps with a computer part, passing locally and in CI | **fixed** (the CI part) | Pushing `main` for CI was approved on cockpit card 27a79af35fd5. The first run, 50037429260 on 7b4e464, failed one template test in TST-0004 and TST-0005: it wanted the first sampled progress bar nearly empty, and CI's slower machine sampled it at 7 of 10. [[TASK-0090-Template-Progress-Test-Not-Tied-To-Machine-Speed]] made the test check that the bar never goes back and ends fuller than it starts. Run 50039268632 on aa0e26a is green: TST-0003, 0004, 0005, 0012, 0013 and 0014 all pass. |
 
 Round 1's other claims held and were not re-checked. Observations: the CI log cuts a failing command to its last lines, so it did not name the failing test (template-owned `tools/scripts/run-tests.py`, reported upstream rather than fixed here). The loosened template test no longer checks that the bar starts nearly empty, by design.
 ## Spec-ambiguity check (2026-12-17)
@@ -132,7 +132,7 @@ Round 1's other claims held and were not re-checked. Observations: the CI log cu
 Checked: [[FEAT-0002-Two-And-Three-Point]], [[FEAT-0003-Curved-Guides]] and [[FEAT-0004-Guides-Screen-Redesign]] with their checks and their "run on device" tasks (TASK-0012, TASK-0024, TASK-0031); [[FEAT-0009-Panel-Edges-From-Several-Layers]] and [[FEAT-0010-Line-Width]]; [[RISK-0006-Private-Material-In-A-Public-Repo]]; the CI workflow and the pre-push settings in `SNAPSHOT.yaml`. Findings:
 - **CI and the pre-push run need no new setting.** The earlier plan would have added `ci.suite_command` and `prepush.skip_needs: [network, device]` before a test note carried a tablet command. No note now carries one. CI already runs `npm ci` and every test note's `command:`, so the new Jest notes run there as they are. Neither setting was ever written to `SNAPSHOT.yaml`, so nothing is undone.
 - **FEAT-0009 and FEAT-0010 change what these tests check.** TASK-0073 to TASK-0076, TASK-0078 and TASK-0079 change the "Panel edges" page, the layer rows and the inserted elements. Whichever lands second updates the named tests (steps 45 to 48 and 52 for FEAT-0009; the width checks of steps 25, 42 and 43 for FEAT-0010). No behaviour conflicts.
-- **The "run on device" tasks say Edwin runs every step.** TASK-0012, TASK-0024 and TASK-0031 are not edited now. [[TASK-0086-Run-Sheet-Keeps-Only-The-Steps-That-Need-Edwin]] rewrites them once the tests pass.
+- **The "run on device" tasks say the owner runs every step.** TASK-0012, TASK-0024 and TASK-0031 are not edited now. [[TASK-0086-Run-Sheet-Keeps-Only-The-Steps-That-Need-Edwin]] rewrites them once the tests pass.
 - **Phases.** No active phase. Nothing here depends on PHASE-999.
 
 ## Risks
@@ -148,5 +148,5 @@ Checked: [[FEAT-0002-Two-And-Three-Point]], [[FEAT-0003-Curved-Guides]] and [[FE
 
 ## Decision record
 
-- 2026-12-17, Edwin, cockpit card 727c47773f64: (1) "No reboot": nothing restarts the tablet. (2) A log-only 1.2.x build counts as evidence for the 1.2.0 checks. Both answered the plan that drove the tablet; with that plan dropped, the manual steps run on 1.2.0 as it is, and no new build is made.
-- 2026-12-17, Edwin: "I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer." The tablet is not driven by command. Everything a computer can check becomes a Jest test; Edwin keeps the steps only the tablet can show.
+- Decided 2026-12-17, cockpit card 727c47773f64: (1) Nothing restarts the tablet. (2) A log-only 1.2.x build counts as evidence for the 1.2.0 checks. Both answered the plan that drove the tablet; with that plan dropped, the manual steps run on 1.2.0 as it is, and no new build is made.
+- Decided 2026-12-17: the manual steps on the Supernote are done by hand, and the automation covers what runs on the computer. The tablet is not driven by command. Everything a computer can check becomes a Jest test; the owner keeps the steps only the tablet can show.

@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29: \"Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.\""]
+source: ["Chat, 2026-12-29, on the options for ovals"]
 parent: "[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]"
 effort: "L"
 due: ""
@@ -36,7 +36,7 @@ This task gives the plugin what it needs to put a rough oval right: the ellipse 
 - [x] Lines with the part "oval" are left out. A drawing that holds only ovals is no drawing of guides.
 - [x] With several drawings, the one whose lines lie around the oval is taken. When several do, it is the one painted last: the later place in the list from `getElements`.
 - [x] Curved guides, three or more points on the horizon, and only a point above or below each give their own refusal.
-- [x] With one point, the horizon's direction comes from the horizon line, then the floor grid, then the vertical guides (at right angles to them), then level. The main session settled this on 2026-12-29 and told Edwin: without the vertical guides, a leaning drawing with no horizon line would give an oval that leans wrongly.
+- [x] With one point, the horizon's direction comes from the horizon line, then the floor grid, then the vertical guides (at right angles to them), then level. The main session settled this on 2026-12-29 and told the owner: without the vertical guides, a leaning drawing with no horizon line would give an oval that leans wrongly.
 
 **The corrected oval**
 - [x] For each side, the result is the oval that lies closest to the rough one, of all ovals that [[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]] gives in a shape whose sides run in the two directions of that side. "Closest" counts from the rough oval to the result and back.

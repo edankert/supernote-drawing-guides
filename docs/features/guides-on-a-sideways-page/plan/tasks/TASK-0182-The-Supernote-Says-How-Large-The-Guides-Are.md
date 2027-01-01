@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-30
 updated: "2026-12-30"
-source: ["Edwin, 2026-12-30: \"Are there no help functions in the API to deal with this?\" And the independent review of FEAT-0025, round 1, reviewer 2, the same day: small drawings with a thick pen may stay at three quarters of their size."]
+source: ["Chat, 2026-12-30, on whether the API has a call for this", "Independent review of FEAT-0025, round 1, reviewer 2, 2026-12-30: small drawings with a thick pen may stay at three quarters of their size."]
 parent: "[[FEAT-0025-Guides-For-A-Page-Held-Sideways]]"
 effort: "S"
 due: ""
@@ -36,7 +36,7 @@ A small drawing with a thick pen gets its full size too when the tablet is held 
 ## Repair
 - `boxFor` in `src/stickerPlace.ts` takes the size that `getStickerSize` gave as the size to ask for. `placedShare` and `BOX_ADDS` go.
 - The place stays as it is now: by the left edge when the width was cut at the short side of a landscape page, else by the middle.
-- When the Supernote gives no size, the box keeps the size it has, and the log says so. No second way to work out the size (Edwin, earlier: "we do not need the fallback mechanisms").
+- When the Supernote gives no size, the box keeps the size it has, and the log says so. No second way to work out the size (decided earlier: no fallbacks).
 - Both halves use it: `src/supernote.ts` and `src/composition/supernote.ts`. `askStickerSize` in `src/penStrokes.ts` never waited for the answer until now, because an earlier version that waited 2 s broke two tests. The draw now needs the answer before it resizes, so it waits for it, with the time limit the other calls to the Supernote have.
 
 ## Acceptance
@@ -51,7 +51,7 @@ The size the plugin asks for now comes from `getStickerSize`, in both halves. Ou
 
 With the sum of build 2.0.5, the 12 cases with a small drawing and the tablet held the other way fail. The seven measured draws are a test, within 1 pixel of what 2.0.5 asked for. `npm test` passes 63 suites and 2332 tests, `tsc` is clean and ESLint has no errors. It is in build 2.0.6 (135), copied to the tablet on 2026-12-30 at 13:01. 
 
-**Tried by Edwin, 13:07 to 13:12:** "done". With the tablet sideways on an upright note, the Supernote inserted both drawings at three quarters, and the plugin asked for the full size each time.
+**Tried by the owner, 13:07 to 13:12:** it works. With the tablet sideways on an upright note, the Supernote inserted both drawings at three quarters, and the plugin asked for the full size each time.
 
 | Draw | getStickerSize | Box after the insert | Asked for |
 |---|---|---|---|
@@ -64,5 +64,5 @@ The log says "undo works" for every draw.
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-30 (user:edwin)
-> Build 2.0.6 and copy it to the tablet?
-> → Accept — option 1: Yes, build 2.0.6 and copy it; commit it on main after I have tried it, no push. (proposed)
+> Build 2.0.6 and the copy to the tablet.
+> Decided: 2.0.6 is built and goes on the tablet. The commit on main follows once the owner has tried it, without a push.

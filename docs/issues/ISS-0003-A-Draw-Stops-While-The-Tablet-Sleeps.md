@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-14
 updated: 2026-12-18
-source: ["Edwin, 2026-12-14, in another plugin's project (Tone Fill), after its sleep fix: \"In that case we also need the sleep fix for the perspective guides, the figure guides and the leyer merge plugins. (can you create an issue in the respective projects and suggest the fix)\"", "Edwin, 2026-12-15: \"Both the stay awake and tghe floor-grid have been run on the tablet, so remove any references to this.\"", "Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Chat, 2026-12-14, in another plugin's project (Tone Fill), after its sleep fix", "Chat, 2026-12-15, after the run on the tablet", "Chat, 2026-12-18, on the scope of the release"]
 reported_by: "user:edwin"
 question: ""
 severity: medium
@@ -15,28 +15,28 @@ component: "src/supernote.ts (drawSegments, readTemplateInkMap, readPageStrokes,
 parent: ""
 related: ["[[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]", "[[FEAT-0006-Panels-Drawn-On-The-Page]]", "[[TASK-0046-Show-Progress-While-Drawing]]", "[[TASK-0044-One-Page-Read-Per-Draw]]", "[[RISK-0002-Line-Insert-Speed]]"]
 tests: []
-verification_waiver: "The fix is TASK-0070's keep-awake request, which has no automated device test. Edwin ran it on the tablet on 2026-12-15: four draws, the longest 38 s through a 26 s step, each with 'PGTIME awake: asked for 300 s' and 'PGTIME awake: released' and no pause. TASK-0096 repeats it with the USB cable out and adds a Draw fan."
+verification_waiver: "The fix is TASK-0070's keep-awake request, which has no automated device test. The owner ran it on the tablet on 2026-12-15: four draws, the longest 38 s through a 26 s step, each with 'PGTIME awake: asked for 300 s' and 'PGTIME awake: released' and no pause. TASK-0096 repeats it with the USB cable out and adds a Draw fan."
 waiver_expires: 2027-03-18
 ---
 
 # A draw stops while the Supernote sleeps, and the progress bar stands still until a touch
 
-Fixed: since 1.2.0 a draw asks the tablet to stay awake until it ends ([[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]), so the tablet no longer sleeps during a draw and the progress bar no longer stands still. Set to `fixed` on 2026-12-18, after Edwin asked "I think ISS 0003 and 0001 are fixed?".
+Fixed: since 1.2.0 a draw asks the tablet to stay awake until it ends ([[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]), so the tablet no longer sleeps during a draw and the progress bar no longer stands still. Set to `fixed` on 2026-12-18, after the question whether ISS-0003 and ISS-0001 are fixed.
 
 ## Outcome
-- **The evidence.** On 2026-12-15 Edwin ran four draws on the tablet and said "Both the stay awake and tghe floor-grid have been run on the tablet, so remove any references to this." The tablet's log shows `PGTIME awake: asked for 300 s` before each draw and `PGTIME awake: released` after it, with no `asking failed` line. The longest draw ran 38 s, from 17:45:14 to 17:45:52, through a 26.3 s template read, which is longer than the tablet's 20 s idle delay; its step times show no pause. The full record is in TASK-0070, "Outcome", and [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+- **The evidence.** On 2026-12-15 four draws ran on the tablet. Reported after them: the stay-awake change and the floor grid have both had their run, so the notes that still asked for it go. The tablet's log shows `PGTIME awake: asked for 300 s` before each draw and `PGTIME awake: released` after it, with no `asking failed` line. The longest draw ran 38 s, from 17:45:14 to 17:45:52, through a 26.3 s template read, which is longer than the tablet's 20 s idle delay; its step times show no pause. The full record is in TASK-0070, "Outcome", and [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
 - **Build 1.2.5 still asks.** Its log of 2026-12-18 shows `PGTIME awake: asked for 300 s` at 16:51:13.811 and `PGTIME awake: released` at 16:51:22.083 around one draw. That draw took 8 s, shorter than the idle delay, and the log was read live over USB, so it shows only that the request is still made.
-- **Not shown by any log of this plugin.** That the 2026-12-15 run was made with the USB cable out: on the cable the tablet does not sleep at all, and the log does not record it. That part rests on Edwin's word and on Tone Fill's run with the cable out, where the same request held the tablet awake through three fills. Nor has a "Draw fan" been logged with the request. [[TASK-0096-Run-The-Fixes-On-The-Tablet]] checks both in the 1.3.0 session.
+- **Not shown by any log of this plugin.** That the 2026-12-15 run was made with the USB cable out: on the cable the tablet does not sleep at all, and the log does not record it. That part rests on what was reported by hand and on Tone Fill's run with the cable out, where the same request held the tablet awake through three fills. Nor has a "Draw fan" been logged with the request. [[TASK-0096-Run-The-Fixes-On-The-Tablet]] checks both in the 1.3.0 session.
 - **The progress bar** still counts wall-clock time. With the tablet awake that is the same as awake time, so it no longer stands still and jumps.
 - **Not built, and no longer planned:** the sleep clock, the notice on the screen and the bar that counts awake time (steps 1 to 6 of "Suggested fix" below). They were the fix for a tablet that could not be kept awake. If a draw is ever seen to stall again, this issue is reopened.
 
 ## Problem
-When Edwin taps "Draw guides" or "Draw fan" and then leaves the Supernote alone, the tablet goes to sleep about five seconds later and the draw stops until he touches the screen or brings the pen near. The progress bar stands still while the tablet sleeps, and then jumps. A draw takes about 19 s, and about 45 s when the template is read first, so most draws run long enough to be caught.
+When the owner taps "Draw guides" or "Draw fan" and then leaves the Supernote alone, the tablet goes to sleep about five seconds later and the draw stops until he touches the screen or brings the pen near. The progress bar stands still while the tablet sleeps, and then jumps. A draw takes about 19 s, and about 45 s when the template is read first, so most draws run long enough to be caught.
 
-This was found in another plugin of Edwin's, Tone Fill, not in this one. Nothing in this note was run on the tablet with Perspective Guides. The fix below is suggested from Tone Fill's code and is unverified here.
+This was found in another plugin of the owner's, Tone Fill, not in this one. Nothing in this note was run on the tablet with Perspective Guides. The fix below is suggested from Tone Fill's code and is unverified here.
 
-> [!quote] As reported — 2026-12-14 (user:edwin, said in the Tone Fill project)
-> In that case we also need the sleep fix for the perspective guides, the figure guides and the leyer merge plugins. (can you create an issue in the respective projects and suggest the fix)
+> [!note] Reported — 2026-12-14, in the Tone Fill project
+> Perspective Guides, Figure Guides and the layer merge plugin need the same fix for the sleep of the tablet. Each project gets its own issue with a proposed fix.
 
 ## Repro
 Not yet tried with this plugin. Expected to reproduce like this:
@@ -73,9 +73,9 @@ Sibling search: no sibling found (searched: sleep, wake, asleep in `docs/issues/
 
 ## Update of 2026-12-14, evening: the tablet has a switch for this sleep, and a plugin may be able to hold it awake
 
-Edwin did not accept a notice as the fix ("I don't like that fix ... can you review this fully again and make sure there is no way around this"). A second look at the tablet over USB found more than the first. The full record is in the Tone Fill repo, `supernote-tone-fill/docs/features/tone-fill-first-version/plan/tasks/TASK-0035-A-Fill-Keeps-The-Tablet-Awake.md`.
+A notice was not accepted as the fix. Required: a second, complete review that makes sure no other way exists. A second look at the tablet over USB found more than the first. The full record is in the Tone Fill repo, `supernote-tone-fill/docs/features/tone-fill-first-version/plan/tasks/TASK-0035-A-Fill-Keeps-The-Tablet-Awake.md`.
 
-- **The sleep comes 20 seconds after the last touch, not about five.** The system value `persist.sys.idle-delay` is 20000 on Edwin's tablet. Only a touch resets the timer; a screen update does not, so a progress bar that keeps moving does not keep the tablet awake.
+- **The sleep comes 20 seconds after the last touch, not about five.** The system value `persist.sys.idle-delay` is 20000 on the owner's tablet. Only a touch resets the timer; a screen update does not, so a progress bar that keeps moving does not keep the tablet awake.
 - **The tablet's Settings has a switch for it: "No Load Shutdown", on the Battery page.** Its own text: "If there is no activity for 20 seconds, the system will be in the "No load shutdown" state." Switched off, the Settings app sets the value to 0, and the power service starts no sleep timer at 0. With it off the tablet stays awake between touches and uses more battery. This is read from the code of the Settings app and the power service; a long operation with the switch off has not been run yet.
 - **On the USB cable the tablet did not sleep** in over an hour of the device log. Seen on the Mac's cable only.
 - **A plugin may be able to hold the tablet awake by itself.** The tablet's vibration service holds a wake lock (a request to keep the processor running) while a pattern plays, the plugin host may call it, and React Native's `Vibration` reaches it. A pattern that waits for the length of the operation and then vibrates 1 ms, cancelled at the end, would hold the tablet awake; the Supernote has no vibration motor, so nothing is felt. Tone Fill builds this as TASK-0035. It is unproven until a fill has run with it, cable out.
@@ -84,7 +84,7 @@ What this changes in the suggested fix below: the notice names the switch ('swit
 
 ## Update of 2026-12-15: the keep-awake request ran on the tablet
 
-Edwin ran [[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]] on the tablet and said: "Both the stay awake and tghe floor-grid have been run on the tablet". The tablet's log shows `PGTIME awake: asked for 300 s` before each of four draws and `PGTIME awake: released` after each, for example `17:45:14.423` to `17:45:52.034` (38 s, with a 26.3 s template read inside it and `PGTIME draw: insertElements 75 6919 ms`), and no `asking failed` line. The draws ran to their end with no pause in the timings. On 2026-12-18 the request alone was taken as the fix; see "Outcome" above.
+[[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]] and the floor grid were run on the tablet, as reported on 2026-12-15. The tablet's log shows `PGTIME awake: asked for 300 s` before each of four draws and `PGTIME awake: released` after each, for example `17:45:14.423` to `17:45:52.034` (38 s, with a 26.3 s template read inside it and `PGTIME draw: insertElements 75 6919 ms`), and no `asking failed` line. The draws ran to their end with no pause in the timings. On 2026-12-18 the request alone was taken as the fix; see "Outcome" above.
 
 ## Suggested fix
 Adapted from Tone Fill's commit `34c26d5`. Unverified in this plugin; nothing of it was built or run on the tablet for Perspective Guides.
@@ -97,13 +97,13 @@ Adapted from Tone Fill's commit `34c26d5`. Unverified in this plugin; nothing of
 6. **The device log.** One line per sleep, with this plugin's prefix: "PGTIME sleep: 298.9 s asleep during draw". One last line per draw with the total: "PGTIME draw: total 92000 ms, asleep 70000 ms". The existing `timed` lines stay; a step that slept shows its time asleep in the sleep line beside it.
 7. **The keep-awake call.** Built as [[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]: a draw asks the tablet's vibration service for one silent pattern and stops it when the draw ends. Tone Fill showed on the tablet on 2026-12-14 that this holds the tablet awake.
 
-Assumption recorded instead of asked: step 5 changes today's rule that a clean draw closes the screen by itself, but only for a draw the tablet slept through. Tone Fill made the same choice, and Edwin asked for "the sleep fix" as it is there. Edwin can dispute it at triage.
+Assumption recorded instead of asked: step 5 changes today's rule that a clean draw closes the screen by itself, but only for a draw the tablet slept through. Tone Fill made the same choice, and the request was for the same fix as there. The owner can dispute it at triage.
 
 Verification sketch: unit tests for the copied functions, for `drawShare` fed awake time, and for `closesAfterDraw` with a sleep. On the device, a new step in [[TST-0007-Drawn-Panels-On-Device]] or [[TST-0003-Guides-From-Marks-On-Device]]: tap "Draw guides" on a page with many guides, leave the tablet alone, and check that the log shows "PGTIME sleep" lines and that the screen's lines match the log.
 
 Risk scan: no trigger applies. The fix adds no dependency, permission, env var or path, and holds no wake lock, so it cannot drain the battery. Impact analysis: this repo has no `REQ-*` notes, so no requirement conflicts; the one rule it changes is the screen closing after a clean draw (step 5 and the assumption above).
 
 ## Next Actions
-- [x] Triage: Edwin asked on 2026-12-18 whether the issue is fixed; the keep-awake request alone is the fix, and steps 1 to 6 below are not built.
+- [x] Triage: on 2026-12-18 the question was whether the issue is fixed; the keep-awake request alone is the fix, and steps 1 to 6 below are not built.
 - [x] Plan a `TASK-*` for the keep-awake call: [[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]], under [[FEAT-0004-Guides-Screen-Redesign]], built 2026-12-14 after Tone Fill's build 0.1.15 held the tablet awake on the tablet. Both draw buttons ask the tablet's vibration service to hold the tablet awake until the draw ends. The sleep clock and the notice are not planned.
-- [x] Build it, run it on the tablet, and record in this note whether the sleep happened during a draw and how long it lasted. Run by Edwin on 2026-12-15; see "Update of 2026-12-15" below. The log shows no sleep gap in four draws, the longest 38 s.
+- [x] Build it, run it on the tablet, and record in this note whether the sleep happened during a draw and how long it lasted. Run by the owner on 2026-12-15; see "Update of 2026-12-15" below. The log shows no sleep gap in four draws, the longest 38 s.

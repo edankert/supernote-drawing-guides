@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-16
 updated: 2026-12-18
-source: ["Edwin, 2026-12-16, in the Layer Tools project: \"We can update the other plugins, please suggest\"; and to the question whether Tone Fill and Perspective Guides take the shared tag: \"1. yes\""]
+source: ["Chat, 2026-12-16, in the Layer Tools project, about the other plugins taking the shared tag"]
 parent: "[[FEAT-0012-Guide-Lines-Carry-A-Tag]]"
 effort: "M"
 due: ""
@@ -21,7 +21,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0013-Draws-Against-An-In-Memo
 
 Today the plugin knows its own guides only by their pen: width 100 or 200, in black, dark grey or light grey (`isPluginGuide` in `src/marks.ts`). A line the user or another plugin drew with that pen looks the same. With this task every new guide line says that it is one, which drawing it belongs to, and what kind of line it is. The Layer Tools plugin can then offer to move or remove only some of the guides.
 
-Planned for 1.3.0 (Edwin, 2026-12-17, cockpit card 99d4db789a1d). It is built after the four fixes of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]] and before [[FEAT-0010-Line-Width]], which needs it. A line gets its tag when it is drawn, so guides already in notes stay without one.
+Planned for 1.3.0 (decided 2026-12-17, cockpit card 99d4db789a1d). It is built after the four fixes of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]] and before [[FEAT-0010-Line-Width]], which needs it. A line gets its tag when it is drawn, so guides already in notes stay without one.
 
 ## The form
 `pg1|<drawing id>|<part>`, written into the element's `userData` text.
@@ -62,7 +62,7 @@ Figure Guides draws thin lines in light grey by default: width 100, colour 201. 
 
 ## Notes
 - The fan screen on its own "Guides" layer empties that whole layer (`clear-layer`), whatever is on it. This task does not change that.
-- Whether the plugin stops removing untagged lines by their pen one day is open; Edwin has not decided it.
+- Whether the plugin stops removing untagged lines by their pen one day is open; the owner has not decided it.
 
 ## Outcome
 Every guide line the plugin draws now carries `pg1|<drawing id>|<part>` in its `userData`, and "Old guides: Replace" removes by tag as well as by pen. Build 1.2.10; not installed.

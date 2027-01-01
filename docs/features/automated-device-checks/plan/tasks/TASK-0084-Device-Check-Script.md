@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-17: \"Can you recheck the tests and make sure all of them need me and cannot be automated, ideally I would like to have as many as possible automated.\"", "Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
+source: ["Chat, 2026-12-17", "Chat, 2026-12-17, after the first plan of FEAT-0011"]
 parent: "[[FEAT-0011-Automated-Device-Checks]]"
 effort: "M"
 due: ""
@@ -20,7 +20,7 @@ tests: ["[[TST-0011-Device-Checks-Run-By-Command]]"]
 # A device-check script that draws, taps, takes screenshots and checks pixels
 
 > [!note] Cancelled on 2026-12-17
-> Edwin said: "I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer." Nothing drives the tablet by command now. [[FEAT-0011-Automated-Device-Checks]] tests on the computer instead, and Edwin keeps the steps only the tablet can show. No box below was ticked, and nothing was built or injected.
+> Decided: the manual tests on the Supernote are done by hand, and only work on the computer is automated. Nothing drives the tablet by command now. [[FEAT-0011-Automated-Device-Checks]] tests on the computer instead, and the owner keeps the steps only the tablet can show. No box below was ticked, and nothing was built or injected.
 
 ## Definition of Done
 - [ ] The script lives in `scripts/device-check/`, is written in Node, and adds no dependency (PNG decoding with Node's built-in `zlib`).
@@ -37,4 +37,4 @@ tests: ["[[TST-0011-Device-Checks-Run-By-Command]]"]
 - [ ] Try the guard with both notes open in turn.
 
 ## Notes
-Stop only a process the script started, by its pid; never by pattern (Edwin's rule after 2026-09-07).
+Stop only a process the script started, by its pid; never by pattern (the owner's rule after 2026-09-07).

@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-10
 updated: 2026-12-10
-source: ["Edwin, 2026-12-10: \"hide the Stop at row in PDFs and I just opened a real time recognition note, which throws an error when opening the guide dialog\"", "Edwin, 2026-12-10: \"yes grey it out\""]
+source: ["Chat, 2026-12-10, after opening a real-time recognition note", "Chat, 2026-12-10, on the row in PDFs and on greying out Draw"]
 commit: ""
 pr: ""
 impacts: []
@@ -31,4 +31,4 @@ In a real-time recognition note, the guides screen and the toolbar fan screen no
 - Code: `readLayers` in `src/supernote.ts` turns the device's error code 804 into an empty layer list; `guidesRows` in `src/plan.ts` takes `noLayers` and leaves out "Stop at" when `isNote` is false.
 
 ## Verification
-`npm test` 236 passed, 0 failed; `npx tsc --noEmit` and eslint on the project sources are clean. All three screens were seen on Edwin's Supernote on 2026-12-10 (recorded in [[TASK-0038-Recognition-Notes-And-PDF-Rows]] and [[TST-0005-Redesigned-Guides-Screen-On-Device]]).
+`npm test` 236 passed, 0 failed; `npx tsc --noEmit` and eslint on the project sources are clean. All three screens were seen on the owner's Supernote on 2026-12-10 (recorded in [[TASK-0038-Recognition-Notes-And-PDF-Rows]] and [[TST-0005-Redesigned-Guides-Screen-On-Device]]).

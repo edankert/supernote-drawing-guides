@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-17
 updated: 2026-12-24
-source: ["Edwin, 2026-12-17, during the release test of 1.2.0, TST-0005 step 19: \"The layers are in the same order but the layers page has an x on it, this should only be the < button.\""]
+source: ["Release test of 1.2.0, 2026-12-17, TST-0005 step 19"]
 reported_by: "user:edwin"
 question: ""
 severity: low
@@ -20,12 +20,12 @@ tests: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]", "[[TST-0012-Screen-Te
 # The Layer and Panel edges pages show a ✕ next to the ‹, where only ‹ should show
 
 ## Problem
-On the "Layer" page of the guides screen, the black bar at the top shows both a ✕ and a ‹. Edwin expects only the ‹ there, the button that goes back to the main guides screen. The "Panel edges" page has the same bar, so it shows both too.
+On the "Layer" page of the guides screen, the black bar at the top shows both a ✕ and a ‹. Only the ‹ belongs there, the button that goes back to the main guides screen. The "Panel edges" page has the same bar, so it shows both too.
 
 The cause: `TitleBar` in `App.tsx` always draws the ✕, which closes the plugin, and adds the ‹ when the page has `onBack`. Its comment says so: "✕ closes the plugin, ‹ (on a sub-page) goes back".
 
-> [!quote] As reported — 2026-12-17 (user:edwin)
-> The layers are in the same order but the layers page has an x on it, this should only be the < button.
+> [!note] Reported — 2026-12-17 (user:edwin)
+> The order of the layers is right. The page "Layer" has a ✕ in its bar, and only the ‹ button belongs there.
 
 ## Repro
 On 1.2.0 (REL-0003): lasso an X in a standard note, tap "Draw guides", then tap the "Layer" row (or the "Panel edges" row).
@@ -42,8 +42,8 @@ The bar shows ✕ and ‹ side by side. The ✕ closes the plugin from the sub-p
 
 ## Next Actions
 - [ ] Planned for 1.3.0 on 2026-12-17: [[TASK-0093-Sub-Pages-Show-Only-Back]], under [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]. The tablet check is [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
-- [ ] Not fixed yet; Edwin reported it during the release test. Edwin decided on 2026-12-17 (card 64e0638992a0): fix it after the 1.2.0 release test, in the next release together with [[ISS-0007-Guides-Stop-At-A-Lone-Straight-Line-Inside-The-Panel]]. Whoever plans it: on a sub-page, draw ‹ in the ✕'s place and no ✕. Update the computer test that checks the bar (`__tests__/device-checks/screen.test.tsx`) and TST-0005's wording if it names the ✕ on a sub-page.
-- [ ] Built, and in build 1.2.30 since 2026-12-23: the pages "Layer" and "Panel Edges" have a white bar with only ‹ ([[TASK-0093-Sub-Pages-Show-Only-Back]], then [[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]). It stays open until Edwin has seen it on the tablet, in the release test of 2.0.0.
+- [ ] Not fixed yet; it was reported during the release test. Decided on 2026-12-17 (card 64e0638992a0): fix it after the 1.2.0 release test, in the next release together with [[ISS-0007-Guides-Stop-At-A-Lone-Straight-Line-Inside-The-Panel]]. Whoever plans it: on a sub-page, draw ‹ in the ✕'s place and no ✕. Update the computer test that checks the bar (`__tests__/device-checks/screen.test.tsx`) and TST-0005's wording if it names the ✕ on a sub-page.
+- [ ] Built, and in build 1.2.30 since 2026-12-23: the pages "Layer" and "Panel Edges" have a white bar with only ‹ ([[TASK-0093-Sub-Pages-Show-Only-Back]], then [[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]). It stays open until the owner has seen it on the tablet, in the release test of 2.0.0.
 
 ## Fixed (2026-12-24)
 A page behind a row has only ‹ ([[TASK-0093-Sub-Pages-Show-Only-Back]], [[TASK-0131-The-Screens-Take-Over-Supernotes-Look]]), covered by `__tests__/device-checks/screen.test.tsx` and `__tests__/perspectiveLook.test.tsx`. The tablet did not show it: the "Layer" and "Panel Edges" pages were not looked at.

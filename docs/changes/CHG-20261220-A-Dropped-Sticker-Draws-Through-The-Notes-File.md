@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-20
 updated: 2026-12-22
-source: ["Edwin, 2026-12-20, on cockpit card 566c0ca88434: \"N of M lines and The guides being in the wrong place. I think are crazy errors that we should not even consider. Review and suggest options.\"", "Edwin, 2026-12-20: \"I will also go with option b\"", "Edwin, 2026-12-20: \"Yes, drop the sentences: Close in all five cases; the sentences are no longer shown anywhere, only written to the device log\""]
+source: ["Chat, 2026-12-20, on cockpit card 566c0ca88434", "Chat, 2026-12-20, the choice of option b", "Chat, 2026-12-20, on closing the screen after a draw"]
 commit: ""
 pr: ""
 impacts: []
@@ -31,9 +31,9 @@ Build 1.2.25 puts the guides on the page when the Supernote drops the guides' st
 - The screen now closes by itself in the five cases that kept it open: "Old guides: Keep"; undo lost; old guides in the panel that could not be removed; the user's own layer that could not be opened again; a template or strokes read that failed. The old sentence is written to the device log as one line, `PGLOG after draw: …`, and shown nowhere. The screen still stays open when nothing was drawn, when the guides are in the middle of the page, and when the note could not be reloaded.
 - Device log: `PGLOG draw: by way of the file, because no selection came for the sticker after two sends`, and in a recognition note the same with `insertPageElements`. With Replace, the note is saved before the insert in the file only when the lasso took old guides away.
 - README lines 19, 21, 53, 65 and 81 and the acceptance notes TST-0005 (steps 15 and 16), TST-0016 (steps 3 and 6) and TST-0017 (step 10) say the screen closes.
-- Not known, and not forced on the tablet: a late sticker could land after the plugin gave up, and the page could then hold both the sticker's guides and the file's. The `PGLOG` line above says this route ran if Edwin ever sees guides twice.
+- Not known, and not forced on the tablet: a late sticker could land after the plugin gave up, and the page could then hold both the sticker's guides and the file's. The `PGLOG` line above says this route ran if the owner ever sees guides twice.
 
 ## Evidence
 - `npx jest --testPathIgnorePatterns /node_modules/ /tools/ /.claude/`, 2026-12-20: 21 suites, 852 of 852 tests pass. `npx tsc --noEmit` is clean. The tests use the stand-in SDK, which gained `dropStickers(times)` and an `after` count on `fail`.
-- Built as 1.2.25. Not on the tablet: adb found no device at 12:59 on 2026-12-20, so the tablet still holds 1.2.24. Edwin cannot make the Supernote drop a sticker on purpose, so the computer tests are the evidence for the dropped-sticker route.
+- Built as 1.2.25. Not on the tablet: adb found no device at 12:59 on 2026-12-20, so the tablet still holds 1.2.24. The owner cannot make the Supernote drop a sticker on purpose, so the computer tests are the evidence for the dropped-sticker route.
 - Code written by implementer agents on Opus 5.5.

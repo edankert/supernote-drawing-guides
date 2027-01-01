@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-28
-source: ["Edwin, 2026-12-23, cockpit card aff6f16b367d"]
+source: ["The owner, 2026-12-23, cockpit card aff6f16b367d"]
 parent: "[[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]"
 effort: "S"
 due: ""

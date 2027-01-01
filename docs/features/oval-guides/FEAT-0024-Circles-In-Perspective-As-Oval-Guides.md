@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-29
 updated: "2026-12-30"
-source: ["Edwin, 2026-12-29: \"Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.\""]
+source: ["Chat, 2026-12-29, about the three options for circles"]
 goal: "An artist gets a circle in the chosen perspective, such as a wheel, a cup rim or a round window, from a square they drew or from their own rough oval."
 requirements: []
 tasks: ["[[TASK-0163-Oval-Maths-And-The-Corners-Of-Drawn-Shapes]]", "[[TASK-0164-The-Ovals-Row-Draws-An-Oval-In-Each-Drawn-Square]]", "[[TASK-0165-Read-A-Rough-Oval-And-The-Vanishing-Points-Of-The-Guides]]", "[[TASK-0166-The-Oval-Screen-Puts-A-Rough-Oval-Right]]", "[[TASK-0167-The-Help-And-The-README-Explain-Ovals]]", "[[TASK-0168-Try-The-Ovals-On-The-Tablet]]", "[[TASK-0171-Ovals-Get-A-Lasso-Button-Of-Their-Own]]", "[[TASK-0172-The-Ovals-In-A-Box-Share-One-Middle]]", "[[TASK-0173-The-Help-Says-How-Ovals-In-A-Box-Meet]]", "[[TASK-0174-The-Oval-Screen-Says-When-A-Box-Is-Off]]", "[[TASK-0181-An-Oval-Close-To-The-Horizon-Opens]]"]
@@ -30,11 +30,11 @@ A wheel, a cup rim or a round window is a circle on a flat side: the floor or a 
 
 Both ways come out together in 2.1.0.
 
-> [!quote] As decided (Edwin, 2026-12-29)
-> Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.
+> [!note] Decided — 2026-12-29
+> Options 1 and 2 are built. Option 3 is left for later, and may never come, because it can go wrong in many ways.
 
-> [!quote] As decided later that day (Edwin, 2026-12-29, card 01f5b8bdd517)
-> Accept — option 1: Own button only (Recommended): A lasso button "Oval" does everything with ovals. Lasso a square or box you drew: only the ovals are added, no new guides. Lasso a rough oval: it is put right. The row "Ovals" leaves the Perspective screen. For a box with guides and ovals you lasso twice. The lasso menu gets a third button from this plugin.
+> [!note] Decided later that day — 2026-12-29, card 01f5b8bdd517
+> Ovals get a lasso button of their own, "Oval", the third one of this plugin, and the row "Ovals" leaves the Perspective screen. With a drawn square or box in the lasso, the button adds the ovals and no guides. With a rough oval in the lasso, it puts that right. A box that needs guides and ovals takes two lassos.
 
 ## Scope
 **In:**
@@ -151,9 +151,9 @@ There are no `REQ-*` notes in this project. Checked: FEAT-0002, FEAT-0006, FEAT-
 - [x] Both ways work on the tablet ([[TST-0024-Oval-Guides-On-Device]]).
 
 ## Verification
-Repairs after the review (TASK-0181 and TASK-0182), `npm test`, 2026-12-30: 63 of 63 test files and 2333 of 2333 tests pass, on the code of build 2.0.6. `tsc` is clean, and ESLint has no errors. Edwin tried build 2.0.6 on the Manta on 2026-12-30 and said "done". The log shows a composition guide and an oval drawn on an upright note with the tablet sideways.
+Repairs after the review (TASK-0181 and TASK-0182), `npm test`, 2026-12-30: 63 of 63 test files and 2333 of 2333 tests pass, on the code of build 2.0.6. `tsc` is clean, and ESLint has no errors. The owner tried build 2.0.6 on the Manta on 2026-12-30 and it worked. The log shows a composition guide and an oval drawn on an upright note with the tablet sideways.
 
-Before the review: `npm test`, 2026-12-30: 63 of 63 test files and 2294 of 2294 tests pass, on the code of build 2.0.5 (commit cab46b9). `tsc` is clean, and ESLint has no errors. Edwin tried both ways on the tablet with build 2.0.1 on 2026-12-29: "All steps done, ovals work". The message about a box that is off came later, in 2.0.5.
+Before the review: `npm test`, 2026-12-30: 63 of 63 test files and 2294 of 2294 tests pass, on the code of build 2.0.5 (commit cab46b9). `tsc` is clean, and ESLint has no errors. The owner tried both ways on the tablet with build 2.0.1 on 2026-12-29: all steps passed. The message about a box that is off came later, in 2.0.5.
 
 ## Review
 
@@ -174,10 +174,10 @@ What was independent: fresh contexts, separate sessions, no sight of the author'
 
 ## Links
 - Plan: [[docs/features/oval-guides/plan/PLAN|the plan]]
-- The plan Edwin read and approved is a draft outside the repo. Everything from it that still counts is in this note.
+- The plan the owner read and approved is a draft outside the repo. Everything from it that still counts is in this note.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-30 (user:edwin)
-> Should I drop the change to the ovals in a box, now that the box turns out to be what is off?
-> → Accept — option 1: Drop it, add a help line (Recommended): Ovals stay as in 2.0.1: each one touches the four lines you drew. The help says that both ovals in a box meet when its edges follow the guides. I stop the helper and undo its changes.
+> Whether the change to the ovals in a box is dropped, since the box itself is what is off.
+> Decided: drop it and add a line to the help. An oval touches the four drawn lines, as in 2.0.1, and the help says that the two ovals in a box meet when the edges of the box follow the guides. The work on the change is stopped and undone.

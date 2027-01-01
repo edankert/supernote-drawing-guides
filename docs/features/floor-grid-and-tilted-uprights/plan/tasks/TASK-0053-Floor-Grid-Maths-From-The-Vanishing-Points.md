@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12, answering \"Which of the missing perspective features should be filed as features with tasks?\": \"I think we need to be able to create a floor grid in perspective first and fix the tilted up-rights together. Some of the other items are not necessarily guides and might need a different plugin? Can you group these into extra guide functionality and drawing aides?\"", "Edwin, 2026-12-12, cockpit card 0ea4b8537e36 (verbatim in TASK-0052, Decision record)"]
+source: ["Chat, 2026-12-12, on which missing perspective features to file", "Cockpit card 0ea4b8537e36, 2026-12-12 (see TASK-0052, Decision record)"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "M"
 due: ""
@@ -19,7 +19,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 # Floor grid maths: square tiles from the vanishing points alone
 
-This task adds a new module, `src/grid.ts`, that returns the lines of a floor grid of square tiles inside a panel. The grid is worked out from one or two level vanishing points alone, with no drawn tile, as Edwin decided on 2026-12-12 ([[FEAT-0007-Floor-Grid-And-Tilted-Uprights]], "Agreed design"). Nothing on the screen changes yet: [[TASK-0054-Floor-Grid-Row-And-Draw]] adds the row and draws the grid. This task can run at the same time as [[TASK-0055-Tilted-Horizon-From-The-Flatter-Bar-Of-A-Cross]]; the two touch no file in common.
+This task adds a new module, `src/grid.ts`, that returns the lines of a floor grid of square tiles inside a panel. The grid is worked out from one or two level vanishing points alone, with no drawn tile, as decided on 2026-12-12 ([[FEAT-0007-Floor-Grid-And-Tilted-Uprights]], "Agreed design"). Nothing on the screen changes yet: [[TASK-0054-Floor-Grid-Row-And-Draw]] adds the row and draws the grid. This task can run at the same time as [[TASK-0055-Tilted-Horizon-From-The-Flatter-Bar-Of-A-Cross]]; the two touch no file in common.
 
 ## Files this task may touch
 - `src/grid.ts` (new).
@@ -100,5 +100,5 @@ Use the full page (`{left: 0, top: 0, right: 1920, bottom: 2560}`) unless a test
 - Line counts at 24 lines are higher than [[RISK-0002-Line-Insert-Speed]] assumes. On the full page, two points at y 900 give 41 + 41 lines, and one point at (960, 900) gives 63 + 37. With the point on the panel, family-1 lines keep coming along the side edges until they are 10 px apart near the horizon.
 
 ## Notes
-- The tile size comes from the "Number of lines" row through `count`; that is a planner's choice on the feature, which Edwin can overrule after the device run.
+- The tile size comes from the "Number of lines" row through `count`; that is a planner's choice on the feature, which the owner can overrule after the device run.
 - The grid can hold more lines than the fans it replaces. [[RISK-0002-Line-Insert-Speed]] has the timing.

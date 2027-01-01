@@ -65,7 +65,7 @@ Drawing Guides is a Supernote plugin that draws perspective guides and compositi
 
 ## Tests
 - Unit tests: `npm test` (Jest, `__tests__/`). They cover the maths and the screen's rules, not the device calls.
-- Checks on a Supernote: the acceptance notes under `docs/tests/acceptance/`, run with Edwin.
+- Checks on a Supernote: the acceptance notes under `docs/tests/acceptance/`, run with the owner.
 
 ## Build and install
 - Build the plugin package: `npm run build:plugin`. It raises the plugin version (`versionCode` by one and the last number of `versionName` by one, in `PluginConfig.json` and `package.json`), then runs `./buildPlugin.sh`, which writes `build/outputs/DrawingGuides.snplg`. Every build gets a new version, so the device always sees an update. `PLUGIN_VERSION=1.0.0 npm run build:plugin` sets an exact version name instead (not lower than the current one); `versionCode` still rises by one.

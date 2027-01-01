@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-30
 updated: "2026-12-30"
-source: ["Edwin, 2026-12-30, cockpit card 1c94a0d23c0a: \"Accept — option 1: Drop it, add a help line (Recommended)\"", "Edwin, 2026-12-30: \"Just mention that the box is not drawn in perspective correctly, so the ovals might look a little strange .. in your own words\""]
+source: ["Cockpit card 1c94a0d23c0a, 2026-12-30", "Chat, 2026-12-30, on the wording of the help line"]
 parent: "[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]"
 effort: "S"
 due: ""
@@ -23,7 +23,7 @@ tests: ["[[TST-0012-Screen-Tests-With-The-SDK-Mocked]]"]
 
 The help page and the README say that ovals can look a little strange when a box is not drawn in correct perspective. Each oval is still right for its own side, but two neighbours can then touch their shared edge at different points.
 
-The first wording told the user to draw the edges along the guides. Edwin asked for a plain remark instead, the same day: "Just mention that the box is not drawn in perspective correctly, so the ovals might look a little strange .. in your own words".
+The first wording told the user to draw the edges along the guides. Decided the same day: a plain remark instead. It says that the perspective of the drawn box is not exact, which can make the ovals look odd.
 
 ## Design
 - In `src/helpTopics.ts`, the topic "An oval in a drawn square" gets the step "If a box is not drawn in correct perspective, its ovals can look a little strange."

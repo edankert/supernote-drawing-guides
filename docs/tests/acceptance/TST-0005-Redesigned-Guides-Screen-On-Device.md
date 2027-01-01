@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-10
 updated: "2026-12-22"
-source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
+source: ["Chat, 2026-12-10: the 12-point list of changes to the guides screen", "Chat, 2026-12-10, on the proposal and the default layer"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective lasso button"
@@ -33,7 +33,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 ## Purpose
 Shows that the guides screen looks like a Supernote settings page and that every row does what its name says. It also shows that guides land on the layer the user chose, that "Old guides" keeps or replaces earlier guides, that a note without layers is refused with a clear sentence, and that the toolbar's fan screen uses the same rows.
 
-> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 2, 7, 9, 19, 21, 23, 28, 30, 31, 33, 34. Edwin tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
+> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 2, 7, 9, 19, 21, 23, 28, 30, 31, 33, 34. The owner tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
 
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
@@ -174,7 +174,7 @@ Of 34 steps, 23 are computer only, 7 are both, and 4 are tablet only.
 
 ## Dropped steps
 - The old step 10, "make a draw fail on purpose with four Xs and Curved", is dropped: the Draw button is greyed out for those marks, so the draw cannot start. Step 15 checked instead that the screen stays open when it has something to say. Since TASK-0149 the screen closes after every draw, and step 15 checks that for a draw with Keep.
-- The old step 1 expectation of a fixed-width label column and a normal-width Draw button is replaced: [[TASK-0032-Supernote-Style-Screen-With-Descriptions]] changed the screen to full-width rows and a full-width Draw button, and Edwin approved it on 2026-12-10 ("I think that is perfect").
+- The old step 1 expectation of a fixed-width label column and a normal-width Draw button is replaced: [[TASK-0032-Supernote-Style-Screen-With-Descriptions]] changed the screen to full-width rows and a full-width Draw button, and this was approved on 2026-12-10.
 - The old step 3 drew once with each "Lines" button: straight and curved drawing are [[TST-0003-Guides-From-Marks-On-Device]] and [[TST-0004-Curved-Guides-On-Device]].
 - The old step 4 checked the "Type" row: [[TST-0004-Curved-Guides-On-Device]] steps 6 to 9 now check it, with the same marks.
 - The "Stop at" row is gone. Its place is the "Panel edges" row, with ticks on the layers and the template (steps 11 to 14). "Don't stop" is now "None".
@@ -191,14 +191,14 @@ Of 34 steps, 23 are computer only, 7 are both, and 4 are tablet only.
 ## Evidence (fill after running)
 
 ### 2026-12-17, version 1.2.0
-Results are not written here. Edwin records each tablet step in the cockpit's release test, and the result goes to the ledger, `docs/releases/ledgers/WORKING-supernote.json`. A step checked only on the computer has CI's run of the test named under "Where each step is checked" as its result.
+Results are not written here. The owner records each tablet step in the cockpit's release test, and the result goes to the ledger, `docs/releases/ledgers/WORKING-supernote.json`. A step checked only on the computer has CI's run of the test named under "Where each step is checked" as its result.
 
 ### Earlier runs
 The step numbers in these records are those of the 2026-12-10 version of this check.
 
-- 2026-12-10, version 0.0.31, PDF document (not one of the numbered steps; FEAT-0004 open question 3). Edwin drew two Xs with the shape tool on a blank test PDF, lassoed them and opened the guides screen. The screen said "Found 2 vanishing points.", had no Layer row, and said "Guides go on the current layer of this document." in its place. Draw (tapped over USB) closed the screen and drew both fans, the upright lines and a black horizon through both Xs onto the PDF page. Drawing on a PDF works.
-- 2026-12-10, version 0.0.33, step 9 (note without layers). A real-time recognition note is the note without layers: on 0.0.31 `getLayers` failed there with code 804 and the raw error showed. On 0.0.33 the screen shows only "Found 2 vanishing points.", then "This is a real-time recognition note. These notes have no layers, so Perspective Guides can't draw in them. Use a standard note instead.", and Draw is disabled. The sentence is reworded from the one in Expect, at Edwin's report ([[TASK-0038-Recognition-Notes-And-PDF-Rows]]).
-- 2026-12-10, version 0.0.33, PDF again: the "Stop at" row is gone, as Edwin asked; the rest of the screen is as on 0.0.31.
+- 2026-12-10, version 0.0.31, PDF document (not one of the numbered steps; FEAT-0004 open question 3). The owner drew two Xs with the shape tool on a blank test PDF, lassoed them and opened the guides screen. The screen said "Found 2 vanishing points.", had no Layer row, and said "Guides go on the current layer of this document." in its place. Draw (tapped over USB) closed the screen and drew both fans, the upright lines and a black horizon through both Xs onto the PDF page. Drawing on a PDF works.
+- 2026-12-10, version 0.0.33, step 9 (note without layers). A real-time recognition note is the note without layers: on 0.0.31 `getLayers` failed there with code 804 and the raw error showed. On 0.0.33 the screen shows only "Found 2 vanishing points.", then "This is a real-time recognition note. These notes have no layers, so Perspective Guides can't draw in them. Use a standard note instead.", and Draw is disabled. The sentence is reworded from the one in Expect, after a report ([[TASK-0038-Recognition-Notes-And-PDF-Rows]]).
+- 2026-12-10, version 0.0.33, PDF again: the "Stop at" row is gone, as decided; the rest of the screen is as on 0.0.31.
 
 ## Decision record
 

@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28: \"Yes, always close the screen after Draw\""]
+source: ["Chat, 2026-12-28, about the end of a draw"]
 commit: ""
 pr: ""
 impacts: []

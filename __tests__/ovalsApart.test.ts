@@ -41,18 +41,18 @@ const SIDES = [
 ];
 const sidesOf = (c: Point[], count: number) => SIDES.slice(0, count).map(s => s.map(i => c[i]));
 
-// Edwin's box, read off a screenshot of a 1920 x 2560 page.
+// The owner's box, read off a screenshot of a 1920 x 2560 page.
 const TOP = P(924.4, 626.4);
 const BOTTOM = P(925.2, 1090);
 const LEFT = [TOP, P(660.8, 775.6), P(608, 1001.2), BOTTOM];
 const RIGHT = [TOP, P(1167.6, 782), P(1156, 968.4), BOTTOM];
 
 describe('ovalsApart', () => {
-  it("is true for Edwin's box", () => {
+  it("is true for the owner's box", () => {
     expect(off(LEFT, RIGHT)).toEqual({off: true, shapes: 2, shared: 1});
   });
 
-  it("is true for Edwin's box on a page of 1404 x 1872 pixels", () => {
+  it("is true for the owner's box on a page of 1404 x 1872 pixels", () => {
     const small = (s: Point[]) => s.map(q => P(q.x * 0.73, q.y * 0.73));
     expect(off(small(LEFT), small(RIGHT)).off).toBe(true);
   });
@@ -106,7 +106,7 @@ describe('ovalsApart', () => {
   it('is false for a gap under 10 pixels on a short edge, though it is over 5% of the edge', () => {
     // The shared edge is the last side of both shapes, from the bottom corner to the top one.
     const gapAt = (scale: number) => ovalsApart([LEFT, RIGHT].map(s => s.map(q => P(q.x * scale, q.y * scale))), [[{shape: 0, side: 3}, {shape: 1, side: 3}]]);
-    // Edwin's box has a gap of 60 pixels, so 9 pixels at 0.15 and 12 at 0.2.
+    // The owner's box has a gap of 60 pixels, so 9 pixels at 0.15 and 12 at 0.2.
     expect(gapAt(0.15)).toBe(false);
     expect(gapAt(0.2)).toBe(true);
   });

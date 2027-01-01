@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-15
-source: ["Edwin, 2026-12-12, answering \"Which of the missing perspective features should be filed as features with tasks?\": \"I think we need to be able to create a floor grid in perspective first and fix the tilted up-rights together. Some of the other items are not necessarily guides and might need a different plugin? Can you group these into extra guide functionality and drawing aides?\"", "Edwin, 2026-12-12, cockpit card 0ea4b8537e36 (verbatim in TASK-0052, Decision record)"]
+source: ["Chat, 2026-12-12, on which missing perspective features to file", "Cockpit card 0ea4b8537e36, 2026-12-12 (see TASK-0052, Decision record)"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "S"
 due: ""
@@ -19,21 +19,21 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0008-Floor-Grid-And-Tilted-Up
 
 # Tilted horizon for one point, from the flatter bar of a cross
 
-When the only vanishing point comes from a cross, the horizon will lean the way the cross's flatter bar leans, and the fan and upright lines will follow it. Today one point always gives a level horizon. Edwin chose this mark on 2026-12-12; his words are under "Decisions" below. This task can run at the same time as [[TASK-0053-Floor-Grid-Maths-From-The-Vanishing-Points]]; the two touch no file in common.
+When the only vanishing point comes from a cross, the horizon will lean the way the cross's flatter bar leans, and the fan and upright lines will follow it. Today one point always gives a level horizon. This mark was decided on 2026-12-12; see "Decisions" below. This task can run at the same time as [[TASK-0053-Floor-Grid-Maths-From-The-Vanishing-Points]]; the two touch no file in common.
 
 ## Decisions
-- **Edwin, card answer, 2026-12-12** (verbatim in [[TASK-0052-Uprights-At-Right-Angles-To-A-Tilted-Horizon]], "Decision record"): "Why a third line, why not use the most horizontal line in the cross as the tilt?"
-- **Edwin, 2026-12-12, later the same day:** "On the level bar, you can see the degrees when drawing a line on the supernote, so use the exact drawn bar degrees always."
+- **Decided 2026-12-12 on a cockpit card** ([[TASK-0052-Uprights-At-Right-Angles-To-A-Tilted-Horizon]], "Decision record"): the horizon comes from a line through the cross, with the question why a third line is needed when the flatter line of the cross could give the tilt. Built on that question: no third line.
+- **Decided later on 2026-12-12:** the tilt is always exactly the angle of the drawn flat bar, because the Supernote shows the degrees of a line while it is drawn.
 - What these decide: no third line; the flatter bar of the cross sets the tilt; there is no minimum lean. A bar drawn at 2 degrees tilts the horizon 2 degrees, and only a bar at 0 degrees is level.
-- **Planner's choice, not Edwin's words:** a flatter bar leaning more than 30 degrees means an X (its bars lean about 45 degrees) and gives no tilt, so the X marks people draw today keep a level horizon. The constant is `CROSS_TILT_MAX_DEG = 30`, a first guess to tune on the device.
-- **Planner's choice, not Edwin's words:** the lean is rounded to the nearest whole degree before use, because the Supernote shows a straight line's angle in whole degrees while it is drawn. A bar the Supernote showed at 0 degrees then stays level even when its two ends differ by a pixel in height.
+- **Planner's choice, not the owner's:** a flatter bar leaning more than 30 degrees means an X (its bars lean about 45 degrees) and gives no tilt, so the X marks people draw today keep a level horizon. The constant is `CROSS_TILT_MAX_DEG = 30`, a first guess to tune on the device.
+- **Planner's choice, not the owner's:** the lean is rounded to the nearest whole degree before use, because the Supernote shows a straight line's angle in whole degrees while it is drawn. A bar the Supernote showed at 0 degrees then stays level even when its two ends differ by a pixel in height.
 
 ## Found on the device (2026-12-15, build 1.1.15)
-Edwin's cross on page 4 of "Sketchbook" drew a level horizon, although its flatter bar leans 5 degrees. Edwin asked: "Can you check on the tablet (current page) why the horizon line is not tilted ?"
+The owner's cross on page 4 of "Sketchbook" drew a level horizon, although its flatter bar leans 5 degrees. Reported 2026-12-15, with a check of the open page on the tablet to find the cause.
 
 - **What the screenshot shows.** Measured on a screen capture (1920 x 2560, the page's own pixels): the upright bar runs from y 793 to y 1030 at x 483, so it is 238 px long. The flatter bar runs from about (335, 890) to (619, 865), so it is about 285 px long and leans -5 degrees (rising to the right).
 - **Why no tilt.** `takeXMarks` reads two lines as a cross only when both are at most `X_MAX_LINE_LENGTH` (250 px) long. The 285 px bar is longer, so the two lines were read by rule 6 instead ("exactly two lines make a point where they cross"). That gives the same point, but only a cross carries a tilt, so the horizon stayed level. The fan, the floor grid and the upright lines all followed the level horizon.
-- **Decision (Edwin, 2026-12-15): "Do not change the cross rule, mark for future."** A change raising the limit to 400 px was made without being asked for and was undone the same day; it never reached a commit. It ran on the tablet only as build 1.1.16. The rule for the future is in [[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]].
+- **Decided 2026-12-15: the rule for a cross stays as it is, and a change is kept for a later version.** A change raising the limit to 400 px was made without being asked for and was undone the same day; it never reached a commit. It ran on the tablet only as build 1.1.16. The rule for the future is in [[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]].
 
 ## Files this task may touch
 - `src/marks.ts`, `src/guides.ts`, `src/perspective.ts`, `src/plan.ts`, `App.tsx`.
@@ -80,10 +80,10 @@ Built on 2026-12-12; not yet seen on the device. A lone "+" whose flatter bar le
 - [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], the tilted-cross steps.
 
 ## Notes
-- 2026-12-15: Edwin ran the device run ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]). His one finding is the cross length under "Found on the device" above, kept for a later version as [[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]]; the rule of this task is unchanged. The task is `done`.
+- 2026-12-15: the owner ran the device run ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]). The one finding is the cross length under "Found on the device" above, kept for a later version as [[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]]; the rule of this task is unchanged. The task is `done`.
 - `src/marks.ts` rule 6 reads a nearly flat line that two or more others cross as the horizon. This task does not change that rule; the tilt comes only from a cross.
 - The code of [[TASK-0052-Uprights-At-Right-Angles-To-A-Tilted-Horizon]] (`uprightLines` in `src/guides.ts`) is in the working tree, built and unit-tested but not yet committed or seen on the device. This task builds on it.
 
 ## Next Actions (handoff, 2026-12-12)
 - **Done.** The code and its unit tests are finished and committed; `npm test` (437 passed), `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- **Why the status is not `done`.** The task lists [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], a hand-run device check still at `draft`, and nothing has been built for the device. The status moves to `done` after Edwin's device run ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]).
+- **Why the status is not `done`.** The task lists [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], a hand-run device check still at `draft`, and nothing has been built for the device. The status moves to `done` after the owner's device run ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]).

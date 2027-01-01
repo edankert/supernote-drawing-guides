@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-17
 updated: 2026-12-24
-source: ["Edwin, 2026-12-17, during the release test of 1.2.0, TST-0005 step 28: \"it has 5 now (including the template) .. the error is on the screen, this needs to be highlighted as an issue and we should not allow to create more than allowed\""]
+source: ["Release test of 1.2.0, 2026-12-17, TST-0005 step 28"]
 reported_by: "user:edwin"
 question: ""
 severity: medium
@@ -22,10 +22,10 @@ tests: ["[[TST-0005-Redesigned-Guides-Screen-On-Device]]", "[[TST-0012-Screen-Te
 ## Problem
 A note page holds at most five layers: the Background Layer, Main Layer and three more. On a page that already has all five, the plugin's "Layer" page still offers "+ New layer". If you name a layer there and tap "Draw", the draw fails and the screen shows the SDK's raw error: "insertLayer failed: insertLayer.layer.layerId must be <= 3 (code 107)". Nothing is drawn.
 
-Edwin expects the plugin not to offer a new layer when the page has no room for one.
+The plugin should not offer a new layer when the page has no room for one.
 
-> [!quote] As reported — 2026-12-17 (user:edwin)
-> it has 5 now (including the template) .. the error is on the screen, this needs to be highlighted as an issue and we should not allow to create more than allowed
+> [!note] Reported — 2026-12-17
+> With the template the page holds 5 layers, and the screen shows the error. Required: this is filed as an issue, and the plugin never lets a user make more layers than the page can have.
 
 The five-layer limit is recorded in the shared plugin notes: `../supernote-plugins-common/docs/reference/REF-0002-Layers.md` ("at most three more (ids 1 to 3)").
 
@@ -49,10 +49,10 @@ When the page already has three layers besides the Background Layer and Main Lay
 
 ## Next Actions
 - [ ] Planned for 1.3.0 on 2026-12-17: [[TASK-0095-New-Layer-Only-When-The-Page-Has-Room]], under [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]. The tablet check is [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
-- [x] The fan screen on a full page with no "Guides" layer, decided by Edwin on 2026-12-17 (cockpit card 99d4db789a1d): "It needs to open the page and allow to select a layer, default to current layer." TASK-0095, item 6, builds a "Layer" row on the fan screen for that case.
-- [ ] Not fixed yet. Assumed to follow Edwin's decision on [[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]]: fix it after the 1.2.0 release test, in the next release.
+- [x] The fan screen on a full page with no "Guides" layer, decided on 2026-12-17 (cockpit card 99d4db789a1d): the screen opens and offers a choice of layer, with the current layer chosen at first. TASK-0095, item 6, builds a "Layer" row on the fan screen for that case.
+- [ ] Not fixed yet. Assumed to follow the decision on [[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]]: fix it after the 1.2.0 release test, in the next release.
 - [ ] Check on the device whether a page can have a gap in its layer ids, for example ids 1 and 3 but not 2. A new layer gets the id one above the highest the page has (`src/plan.ts` lines 73 and 176), not the first free id. On such a page it would ask for id 4 and fail, although the page has room. Tone Fill's ISS-0003 raised the same point about its own code.
-- [ ] The same check was made in the other plugins on 2026-12-17, at Edwin's request ("make sure the layer issue is raised for all the supernote plugins using this layer capability"):
+- [ ] The same check was made in the other plugins on 2026-12-17, as requested, because every plugin that can make a layer needs this issue filed:
   - Tone Fill has the same fault, and it is easier to reach there: `supernote-tone-fill` ISS-0003.
   - Figure Guides and Layer Tools already offer no new layer on a full page. Each has a `freeLayerId` that picks the lowest free id of 1 to 3, a good model for the fix here. Each shows the SDK's raw text if `insertLayer` fails anyway: `supernote-figure-guides` ISS-0005 and `supernote-layer-tools` ISS-0002, both rated low.
   - The shared fact is in `../supernote-plugins-common/docs/reference/REF-0002-Layers.md`.

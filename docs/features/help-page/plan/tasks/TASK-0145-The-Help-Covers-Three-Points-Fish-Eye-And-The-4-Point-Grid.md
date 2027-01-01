@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28: \"Help pages are good but no mention of fish eye or 3/4 point perspectives?\""]
+source: ["Chat, 2026-12-28, after reading the help pages"]
 parent: "[[FEAT-0022-A-Help-Page-Behind-A-Question-Mark]]"
 effort: "S"
 due: ""
@@ -44,10 +44,10 @@ The implementer checks each sentence against the code. Where the screen does som
 - [x] A picture of the page, taken from the build or from the tablet, shows that the new part reads well. (a rendering from the picture data of the plugin, looked at on 2026-12-28; not seen on the tablet)
 
 ## Handoff (2026-12-28)
-- **Done:** Edwin's tablet work is finished: recognition notes ([[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]) and the help pages ([[TASK-0136-The-Help-Pages-Run-On-The-Tablet]]). Build 1.2.43 (versionCode 119, md5 `46f1560e67bfa3002cb4f59759e96faf`) is in `MyStyle`, with [[TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral]] and [[TASK-0144-Undo-Of-A-Drawing-Is-Told-And-Tested-In-Full]].
+- **Done:** The owner's tablet work is finished: recognition notes ([[TASK-0106-Run-Guides-In-A-Recognition-Note-On-Device]]) and the help pages ([[TASK-0136-The-Help-Pages-Run-On-The-Tablet]]). Build 1.2.43 (versionCode 119, md5 `46f1560e67bfa3002cb4f59759e96faf`) is in `MyStyle`, with [[TASK-0143-Old-Guides-Are-Not-The-Cross-For-The-Spiral]] and [[TASK-0144-Undo-Of-A-Drawing-Is-Told-And-Tested-In-Full]].
 - **In progress:** an implementer agent builds this task. Independent reviewers run on FEAT-0015 and FEAT-0019 (round two) and on FEAT-0008 (round one).
-- **Next:** look at a picture of the new help part, build, review FEAT-0022, and close the four features that are approved. Then ask Edwin in the cockpit whether the new work may be committed on `main`; the approval of card 41f056e00346 covered only the work up to 1.2.42.
-- **Set aside:** reading the template of a recognition note. Edwin: "Raise the template for recoginition notes as an issue, do not fix." ([[ISS-0014-A-Recognition-Note-Ignores-The-Panels-Of-Its-Template]])
+- **Next:** look at a picture of the new help part, build, review FEAT-0022, and close the four features that are approved. Then ask the owner in the cockpit whether the new work may be committed on `main`; the approval of card 41f056e00346 covered only the work up to 1.2.42.
+- **Set aside:** reading the template of a recognition note. Decided: it is filed as an issue and not repaired now. ([[ISS-0014-A-Recognition-Note-Ignores-The-Panels-Of-Its-Template]])
 
 ## Outcome
 The words are those of "Text". Three things are simpler in the help than in the code. With one cross the lines from the cross stay straight unless "Spokes" is set to "Bent". Two crosses at different heights also get the row "Type", with a tilted grid. "Curved" works with three points too.

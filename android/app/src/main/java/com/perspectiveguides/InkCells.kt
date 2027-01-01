@@ -55,7 +55,7 @@ object InkCells {
 
   /**
    * Template ink counts as a panel border only where it is at least this many pixels thick and TEMPLATE_WALL_MIN_LENGTH_PX
-   * long (rule R1, Edwin 2026-12-20). The same two numbers, under the same names, are in src/pixels.ts; change both together.
+   * long (rule R1, decided 2026-12-20). The same two numbers, under the same names, are in src/pixels.ts; change both together.
    */
   const val TEMPLATE_WALL_MIN_THICKNESS_PX = 4
   const val TEMPLATE_WALL_MIN_LENGTH_PX = 48

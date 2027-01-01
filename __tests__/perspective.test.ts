@@ -79,7 +79,7 @@ describe('fanTowardHorizon', () => {
   };
   const onEdge = (r: typeof rect, p: Point) => Math.abs(p.x - r.left) < 0.5 || Math.abs(p.x - r.right) < 0.5 || Math.abs(p.y - r.top) < 0.5 || Math.abs(p.y - r.bottom) < 0.5;
 
-  it('has the constants of the picture Edwin approved', () => {
+  it('has the constants of the approved picture', () => {
     expect(FAN_LINES_FACTOR).toBe(1.5);
     expect(FAN_HORIZON_POWER).toBe(2.2);
     expect(FAN_HORIZON_CLEAR_DEG).toBe(1.2);

@@ -1192,7 +1192,7 @@ export function curvedGuides(
   }
   if (points.length === 1) {
     const centre = options.circle?.centre ?? points[0];
-    // Without a drawn circle the sphere's size is unknown, so the guides fill the panel (Edwin, 2026-12-10).
+    // Without a drawn circle the sphere's size is unknown, so the guides fill the panel (decided 2026-12-10).
     const radius =
       options.circle?.radius ??
       Math.max(

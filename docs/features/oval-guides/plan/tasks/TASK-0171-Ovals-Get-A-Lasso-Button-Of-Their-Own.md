@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-29
 updated: "2026-12-29"
-source: ["Edwin, 2026-12-29: \"Do we need a new right click option to create these ovals instead of doing this on the main perspective page? Review and suggest options.\"", "Edwin, 2026-12-29, cockpit card 01f5b8bdd517: \"Accept — option 1: Own button only (Recommended)\""]
+source: ["Chat, 2026-12-29, about a lasso button of its own for ovals", "Cockpit card 01f5b8bdd517, 2026-12-29: a button of its own only"]
 parent: "[[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]"
 effort: "M"
 due: ""
@@ -21,8 +21,8 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0012-Screen-Tests-With-The-SD
 
 The lasso menu gets a button "Oval" that does everything with ovals. "Perspective" does what it did in 2.0.0. Two things were wrong with one shared button. An oval in a drawn square could not be had without drawing the guides again. And "Perspective" read the whole page to guess whether some pen strokes were a rough oval.
 
-> [!quote] As decided (Edwin, 2026-12-29, card 01f5b8bdd517)
-> Accept — option 1: Own button only (Recommended): A lasso button "Oval" does everything with ovals. Lasso a square or box you drew: only the ovals are added, no new guides. Lasso a rough oval: it is put right. The row "Ovals" leaves the Perspective screen. For a box with guides and ovals you lasso twice. The lasso menu gets a third button from this plugin.
+> [!note] Decided — 2026-12-29, card 01f5b8bdd517
+> Ovals get a lasso button of their own, "Oval", and the row "Ovals" leaves the Perspective screen. With a drawn square or box in the lasso, only ovals are added and no guides. With a rough oval in it, that oval is put right. A box that needs guides and ovals is lassoed twice. This plugin then has three buttons in the lasso menu.
 
 The cockpit wrote the same answer into [[TASK-0170-A-Help-Figure-Can-Show-A-Picture]], because that task was in focus when the question was asked. It belongs here.
 
@@ -83,5 +83,5 @@ The last full run was before four unused imports and variables were removed and 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-29 (user:edwin)
-> When you redraw guides with "Old guides" on "Replace", should the ovals on the page stay?
-> → Accept — option 1: Leave the ovals (being built): new guides never remove an oval. You remove one with undo right after its draw, or with the eraser on the guides layer. (proposed)
+> Do ovals stay on the page when guides are drawn again with "Old guides" on "Replace"?
+> Decided: yes, drawing guides never takes an oval away. Undo takes an oval away straight after its draw, and the eraser does so later on the guides layer.

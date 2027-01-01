@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-23
-source: ["Edwin, 2026-12-23, cockpit card aff6f16b367d"]
+source: ["The owner, 2026-12-23, cockpit card aff6f16b367d"]
 scope: feature
 level: acceptance
 entrypoint: "The ? at the right of the message band, on the screens behind the Perspective and Composition buttons"

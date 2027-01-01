@@ -18,27 +18,27 @@ tags: [roadmap]
 - **2.1.0, 2026-12-30** ([[REL-0005-v2.1.0]]). A circle in perspective as a guide, inside a drawn square or from the artist's own rough oval ([[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]). Guides come out right on landscape notes, however the tablet is held ([[FEAT-0025-Guides-For-A-Page-Held-Sideways]]).
 
 ## Now
-- The listing in InkHub, the plugin directory on the Supernote. Edwin, 2026-12-10: "the intention is for it to be available using the supernote plugin directory in inkhub." The form is filled in; sending it is Edwin's step ([[TASK-0036-Publish-On-GitHub]]).
+- The listing in InkHub, the plugin directory on the Supernote. Decided 2026-12-10: the plugin will be offered there. The form is filled in; sending it is the owner's step ([[TASK-0036-Publish-On-GitHub]]).
 - Checks on the Supernote that are still open for parts already released: guides from marks ([[FEAT-0002-Two-And-Three-Point]]), curved guides ([[FEAT-0003-Curved-Guides]]) and the guides screen ([[FEAT-0004-Guides-Screen-Redesign]]).
 
 ## Set aside
-- Saving the page as a custom template ([[TASK-0042-Probe-Saving-The-Page-As-A-Template]]). Edwin, 2026-12-11: "Let's park the template saving for now, this works satisfactory."
+- Saving the page as a custom template ([[TASK-0042-Probe-Saving-The-Page-As-A-Template]]). Set aside since 2026-12-11; what the plugin does without it is enough for now.
 
 ## Later: working inside a scene that is already set up
-Edwin, 2026-12-12: these need something already drawn, or a known place for things, beyond setting up the first perspective, so they belong to a different phase. Only the oval in a square is filed.
+Decided 2026-12-12: these need something already drawn, or a known place for things, beyond setting up the first perspective, so they belong to a different phase. Only the oval in a square is filed.
 - A grid on a wall, for rows of windows and doors. It reuses the floor grid's maths.
 - A guide through a chosen point: a line from each vanishing point through a tick the artist marks, for figure heights at any depth.
 - Slope points: a vanishing point straight above or below a horizon point, for stairs, ramps and roofs.
 - Drawing aids, which construct part of one object and may need a second lasso button or a plugin of their own: one face divided into equal parts, and one face repeated into the distance. The ellipse inside a square drawn in perspective was on this list too; it is in 2.1.0 ([[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]]).
 
 ## Later: drawing aids from the pen events
-Edwin, 2026-12-15: "But later, do not build this now, just document that this is what we should be doing." The plan is in [[ISS-0005-What-The-Pen-Events-Deliver-Is-Not-Known]].
+Decided 2026-12-15: planned for later and only written down for now; nothing is built yet. The plan is in [[ISS-0005-What-The-Pen-Events-Deliver-Is-Not-Known]].
 - **First step: a throwaway "Event Probe" plugin in its own repo.** One run on the Supernote shows what the pen-up and pen-movement events deliver. It also shows whether they arrive when the plugin has no screen open.
 - **What it would decide.** It decides whether a line can snap to a guide right after the pen lifts. The same goes for mirror drawing and sending each pen's lines to one layer.
-- **An oval that snaps into perspective by itself when the pen is held still: later, probably not.** Edwin, 2026-12-29: "Leave 3 for later but probably not since there are many issues with this potentially." Deleting the drawn stroke clears the undo list, as the maker of the plugin Snap measured. Snap turns the same stroke into a circle, so the two would clash. It would also react to handwriting. See [[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]], "Not built".
+- **An oval that snaps into perspective by itself when the pen is held still: later, probably not.** Decided 2026-12-29: not now, and most likely never, because it could cause many problems. Deleting the drawn stroke clears the undo list, as the maker of the plugin Snap measured. Snap turns the same stroke into a circle, so the two would clash. It would also react to handwriting. See [[FEAT-0024-Circles-In-Perspective-As-Oval-Guides]], "Not built".
 
 ## Later: enhancements that are not needed
-Edwin, 2026-12-12: not necessary, because the current marks already handle these. None is filed yet.
+Decided 2026-12-12: not necessary, because the current marks already handle these. None is filed yet.
 - A distortion circle: the circle inside which drawings do not look stretched.
 - Setups without marks: pick eye level, number of points and lens for a panel, with no box to draw.
 - Tidying: a shade or line count per vanishing point, an empty circle where the lines meet, and the same guides again in another panel.

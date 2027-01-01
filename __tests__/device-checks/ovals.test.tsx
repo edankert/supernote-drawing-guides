@@ -368,12 +368,12 @@ describe('lines that are not in correct perspective (TASK-0174)', () => {
     const rt: [number, number] = [right.x, right.y];
     return [[t, b], [t, lt], [lt, lb], [lb, b], [t, rt], [rt, rb], [rb, b]].map(([p, q]) => line(...p, ...q) as MarkShape);
   };
-  /** Edwin's box, read off a screenshot of his page. */
-  const EDWIN = box({x: 1167.6, y: 782});
+  /** The owner's box, read off a screenshot of his page. */
+  const OWNER = box({x: 1167.6, y: 782});
   const OFF = 'Your lines are not in correct perspective, so the ovals can look a little strange. Draw adds 2 ovals.';
 
-  it("says so for Edwin's box, and Draw still adds both ovals", async () => {
-    note(EDWIN);
+  it("says so for the owner's box, and Draw still adds both ovals", async () => {
+    note(OWNER);
     const screen = await open();
     expect(screen.has(OFF)).toBe(true);
     expect(screen.isDisabled('Draw')).toBe(false);
@@ -399,7 +399,7 @@ describe('lines that are not in correct perspective (TASK-0174)', () => {
     {width: 1325, height: 994},
     {width: 998, height: 749},
   ])('says it in at most two lines in a window of $width x $height, and fits', async window => {
-    note(EDWIN);
+    note(OWNER);
     const screen = await open(BUTTON_OVAL, {window});
     const seen = measure(screen.tree() as HostNode, window.width, window.height);
     expect(faults(seen, window.width, window.height)).toEqual([]);

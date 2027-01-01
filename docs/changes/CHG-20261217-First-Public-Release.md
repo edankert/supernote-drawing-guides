@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-10: \"GitHub, MIT, keep my name, go ahead\"", "Edwin, 2026-12-10: \"publish now, we can do the rest in 1.0.1\""]
+source: ["Chat, 2026-12-10, on where and how to publish", "Chat, 2026-12-10, on publishing 1.0.0"]
 commit: ""
 pr: ""
 impacts: []
@@ -22,7 +22,7 @@ related: ["[[REL-0001-v1.0.0]]", "[[TST-0006-Install-Published-Release-On-Device
 # Perspective Guides 1.0.0 is public on GitHub
 
 ## Summary
-Any Supernote owner can now download Perspective Guides 1.0.0 from a public GitHub release and install it. Before 2026-12-10 only Edwin had the file. The repository https://github.com/edankert/supernote-perspective-guides is public under the MIT licence, release v1.0.0 carries `PerspectiveGuides.snplg` (md5 f8cfefec29560fd2af727d12c57bc2e0), and the plugin was also uploaded to InkHub from the device. The developer-only buttons ("Probe curves", "Inspect shapes") and the draw read-out are gone from this build, and the `docs/` notes are published with the code.
+Any Supernote owner can now download Perspective Guides 1.0.0 from a public GitHub release and install it. Before 2026-12-10 only the owner had the file. The repository https://github.com/edankert/supernote-perspective-guides is public under the MIT licence, release v1.0.0 carries `PerspectiveGuides.snplg` (md5 f8cfefec29560fd2af727d12c57bc2e0), and the plugin was also uploaded to InkHub from the device. The developer-only buttons ("Probe curves", "Inspect shapes") and the draw read-out are gone from this build, and the `docs/` notes are published with the code.
 
 ## Impact
 

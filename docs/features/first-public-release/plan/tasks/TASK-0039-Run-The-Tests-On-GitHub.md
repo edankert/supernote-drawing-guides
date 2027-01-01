@@ -26,4 +26,4 @@ The first push to GitHub failed CI. The validate-docs job runs every test note's
 - [x] CI on `main` is green: `python3 tools/scripts/ci-status.py --wait` says so. Run 48615107073 on a5af289, 2026-12-10: validate-docs success.
 
 ## Notes
-- This is a gap in the project-os template, so other Node repos copied from it will hit it too. The fix belongs upstream in `edankert/project-os` as well; that is a follow-up for Edwin, not done here.
+- This is a gap in the project-os template, so other Node repos copied from it will hit it too. The fix belongs upstream in `edankert/project-os` as well; that is a follow-up for the owner, not done here.

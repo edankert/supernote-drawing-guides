@@ -33,7 +33,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 ## Purpose
 Shows that the guides screen draws fish-eye and four-point guides as smooth curves, that they stop at panels and template lines, and that the curved-only rows show only when they apply.
 
-> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 13. Edwin tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
+> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 13. The owner tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
 
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
@@ -118,7 +118,7 @@ The person watching over USB records these from `adb logcat -d | rg PGTIME` afte
 - Reading the template, on page E: the "PGTIME panel: template" line. It is written when the screen opens, inside the first "awake" pair, not during the draw.
 
 ## Dropped steps
-- The old step 3 was dropped on 2026-12-10: the Supernote has no circle tool, so a user cannot draw the large circle it needs. Edwin: "you cannot draw a circle on the supernote, only with a plugin".
+- The old step 3 was dropped on 2026-12-10: the Supernote has no circle tool, so a user cannot draw the large circle it needs. Only a plugin can make one.
 - The old step 8, "write down the report after each draw", is dropped: the screen now closes after a clean draw, so the report is never seen. The draw times come from the device log instead (see Timings).
 - The old expectation that the level line through the X is dark grey is replaced: the horizon is now one shade darker than the guides, so black with dark grey guides.
 - The old expectation that the 45-degree spokes stay straight is replaced: since build 1.1.12 the spokes halfway between the horizon and the upright line bend the most.
@@ -132,7 +132,7 @@ The person watching over USB records these from `adb logcat -d | rg PGTIME` afte
 ## Evidence (fill after running)
 
 ### 2026-12-17, version 1.2.0
-Results are not written here. Edwin records each tablet step in the cockpit's release test, and the result goes to the ledger, `docs/releases/ledgers/WORKING-supernote.json`. A step checked only on the computer has CI's run of the test named under "Where each step is checked" as its result.
+Results are not written here. The owner records each tablet step in the cockpit's release test, and the result goes to the ledger, `docs/releases/ledgers/WORKING-supernote.json`. A step checked only on the computer has CI's run of the test named under "Where each step is checked" as its result.
 
 Timings from the log, written here by the person watching over USB:
 
@@ -143,7 +143,7 @@ Timings from the log, written here by the person watching over USB:
 ### 2026-12-10, version 0.0.25
 The step numbers in this record are those of the 2026-12-10 version of this check, before it was renumbered on 2026-12-17.
 
-Partly run, 2026-12-10, version 0.0.25, on Edwin's Supernote (Probe note, pages 2 and 4). Edwin's words after trying it: "I have tried it, it looks fantastic." A screenshot taken right after shows page 2 with all four panels drawn by 0.0.25: a local picture (not kept). Screenshots of page 4 (boxes) from 0.0.22 to 0.0.24 are in the notes of [[TASK-0025-Curved-Guides-From-A-Box]] and [[TASK-0027-Curves-Meet-At-The-Marks]]. Edwin ran the steps on the Probe pages' own marks, not by the numbered steps below, so each step is recorded by what the screenshot shows.
+Partly run, 2026-12-10, version 0.0.25, on the owner's Supernote (Probe note, pages 2 and 4). Result: the curved guides look right. A screenshot taken right after shows page 2 with all four panels drawn by 0.0.25: a local picture (not kept). Screenshots of page 4 (boxes) from 0.0.22 to 0.0.24 are in the notes of [[TASK-0025-Curved-Guides-From-A-Box]] and [[TASK-0027-Curves-Meet-At-The-Marks]]. The owner ran the steps on the Probe pages' own marks, not by the numbered steps below, so each step is recorded by what the screenshot shows.
 
 | Step | Result |
 | - | - |
@@ -155,6 +155,6 @@ Partly run, 2026-12-10, version 0.0.25, on Edwin's Supernote (Probe note, pages 
 | 6 | Not seen. No curve was drawn in a template box. |
 | 7 | Not seen. |
 | 8 | Not recorded. No inserted, failed or time figures were read. |
-| 9 | Seen on 0.0.22 to 0.0.24 (page 4 boxes, in the task notes), not on 0.0.25. Edwin was "not sure" about 0.0.23; the fit in 0.0.24 was built for that. Page 4 was not checked again on 0.0.25. |
+| 9 | Seen on 0.0.22 to 0.0.24 (page 4 boxes, in the task notes), not on 0.0.25. The verdict on 0.0.23 was unclear; the fit in 0.0.24 was built for that. Page 4 was not checked again on 0.0.25. |
 
-What Edwin still needs to check before this test is settled: step 2 (bent spokes), step 6 (cutting at template lines), step 8 (the draw time, 5 s or less for 24 curves, and about 6 s for a box), the four-cross message in step 5, and step 9 on 0.0.25. No verdict is recorded here: the repo has no release ledger, so the test settles with `mark: done` and `verdict_date:` once those are seen, as [[TST-0002-Fan-Draws-On-Device]] did.
+What the owner still needs to check before this test is settled: step 2 (bent spokes), step 6 (cutting at template lines), step 8 (the draw time, 5 s or less for 24 curves, and about 6 s for a box), the four-cross message in step 5, and step 9 on 0.0.25. No verdict is recorded here: the repo has no release ledger, so the test settles with `mark: done` and `verdict_date:` once those are seen, as [[TST-0002-Fan-Draws-On-Device]] did.

@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-11
 updated: 2026-12-11
-source: ["Edwin, 2026-12-11: \"One more thing about the perspictive guides panel, the lines section looks wrong, so that is why I think we should do it differently and have the title on the left, the description underneath the title and the button(s) on the right, that way the title should always be the same distance from the line. and the same for title and description?\""]
+source: ["Chat, 2026-12-11, about the place of a row's name, its description and its buttons"]
 parent: "[[FEAT-0004-Guides-Screen-Redesign]]"
 effort: "XS"
 due: ""
@@ -25,12 +25,12 @@ Each row of the guides screen put its name and its buttons on one line, centred 
 - [x] In every row, the name sits the same distance below the line above it, and the description sits the same distance below the name.
 - [x] The buttons sit in a column at the right edge, centred on the row's height.
 - [x] Rows that open a choice list ("Layer", "Panel edges") keep their value and › at the right.
-- [x] Edwin sees it on the device.
+- [x] The owner sees it on the device.
 
 ## Steps
 - [x] `App.tsx`, `SettingRow`: a left column (name, then description) and the control on the right.
-- [x] Build, install; Edwin checks.
+- [x] Build, install; the owner checks.
 
-Built as 1.0.22 and installed in MyStyle; 272 tests pass, tsc and eslint clean. Handoff: Edwin opens the guides screen on 1.0.22; take a screenshot over USB (`adb exec-out screencap -p`) and check the rows against the boxes above.
+Built as 1.0.22 and installed in MyStyle; 272 tests pass, tsc and eslint clean. Handoff: the owner opens the guides screen on 1.0.22; take a screenshot over USB (`adb exec-out screencap -p`) and check the rows against the boxes above.
 
-Edwin, 2026-12-11, on 1.0.22: "Okay, that works". Screenshot over USB the same day: every row's name sits the same distance below its line, the buttons are centred at the right, and "Panel edges" and "Layer" keep "Main Layer ›" and "Guides ›" at the right. The follow-up, one button style and one column width, is [[TASK-0049-One-Button-Style-And-One-Control-Width]].
+Accepted on 2026-12-11 with 1.0.22. Screenshot over USB the same day: every row's name sits the same distance below its line, the buttons are centred at the right, and "Panel edges" and "Layer" keep "Main Layer ›" and "Guides ›" at the right. The follow-up, one button style and one column width, is [[TASK-0049-One-Button-Style-And-One-Control-Width]].

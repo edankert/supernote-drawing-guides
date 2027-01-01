@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-30
 updated: "2026-12-30"
-source: ["Edwin to the Comic Panels session, 2026-12-30, passed on by it: \"this more below option is better than what we used so far can we update all plugins to use this new More below option?\""]
+source: ["Chat in the Comic Panels session, 2026-12-30, passed on by it, on the new bar for every plugin"]
 parent: "[[FEAT-0025-Guides-For-A-Page-Held-Sideways]]"
 effort: "XS"
 due: ""
@@ -30,7 +30,7 @@ On every list of the plugin the words "▼ More below" stand in the middle of th
 - [x] Both lists have the new styles, and a test checks them. (`__tests__/listWindow.test.tsx` and `__tests__/composition/listWindow.test.tsx`.)
 - [x] The hash of `PanelPicker.tsx` in `__tests__/shared-files.test.ts` is the new one.
 - [x] All tests pass and `tsc` has no errors. (61 suites, 2108 of 2108 tests.)
-- [x] Edwin sees the new bar on the tablet. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work".
+- [x] The owner sees the new bar on the tablet. The five checks passed, 2026-12-30 with build 2.0.5; the sideways pages and the lists work.
 
 ## Outcome
-Both lists have the new bar, and `src/PanelPicker.tsx` has its new hash. In build 2.0.3, copied to the tablet on 2026-12-30; tried by Edwin with 2.0.5 the same day.
+Both lists have the new bar, and `src/PanelPicker.tsx` has its new hash. In build 2.0.3, copied to the tablet on 2026-12-30; tried by the owner with 2.0.5 the same day.

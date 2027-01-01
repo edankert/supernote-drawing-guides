@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-22
-source: ["Edwin, 2026-12-22, cockpit card 79a469906790: \"Accept — option 1: Yes, fix it first (Recommended)\""]
+source: ["Cockpit card 79a469906790, 2026-12-22"]
 commit: ""
 pr: ""
 impacts: []

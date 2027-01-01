@@ -184,7 +184,7 @@ describe('markCentre', () => {
     expect(markCentre([])).toBeNull();
   });
   it('ignores the (0, 0) ellipse centre the device stores on every straight line', () => {
-    // The lasso from Edwin's second panel (device, 2026-12-10): a horizon and one short crossing line.
+    // The lasso from the owner's second panel (device, 2026-12-10): a horizon and one short crossing line.
     const blank = {ellipseCenterPoint: {x: 0, y: 0}, ellipseMajorAxisRadius: 0, ellipseMinorAxisRadius: 0, penColor: 0};
     const shapes = [
       {...blank, type: 'straightLine', penWidth: 919, points: [{x: 168, y: 864}, {x: 1828, y: 864}]},
@@ -616,7 +616,7 @@ describe('row descriptions', () => {
     expect(keys.length).toBe(13);
     keys.forEach(k => expect(ROW_DESCRIPTIONS[k].trim()).not.toBe(''));
   });
-  it('has the texts Edwin approved, word for word (TASK-0069)', () => {
+  it('has the approved texts, word for word (TASK-0069)', () => {
     expect(ROW_DESCRIPTIONS).toEqual({
       oldGuides: 'Replace: earlier guides in this panel are removed. Keep: the new guides are added.',
       count: 'How many lines run from each vanishing point. More lines take longer to draw.',

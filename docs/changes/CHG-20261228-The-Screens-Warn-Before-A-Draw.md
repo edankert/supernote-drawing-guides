@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28, in supernote-comic-panels, passed on by its session: \"make sure this new warning message is communicated to the other plugins and implemented there as well in the same way.\""]
+source: ["Chat in supernote-comic-panels, 2026-12-28, passed on by its session"]
 commit: ""
 pr: ""
 impacts: []
@@ -30,7 +30,7 @@ Under the title bar stands a warning, a black triangle with "!" and bold text, w
 
 ## Evidence
 - `npm test` on 2026-12-28: 46 suites and 1746 tests pass, `npx tsc --noEmit` is clean, and eslint gives no error.
-- Build 1.2.50 (versionCode 126), md5 `6b2d52e5952e088e661d967216aa184e`, the same on the tablet in `MyStyle`. Edwin, 2026-12-28, on the tablet: "The warning shows on 1.2.50, and Keep removes it". Build 1.2.52 (versionCode 128), md5 `f16037fc26e49f24f372b98c7328be61`, has the fixes after the review.
+- Build 1.2.50 (versionCode 126), md5 `6b2d52e5952e088e661d967216aa184e`, the same on the tablet in `MyStyle`. Seen on the tablet on 2026-12-28 with 1.2.50: the warning appears, and choosing "Keep" takes it away. Build 1.2.52 (versionCode 128), md5 `f16037fc26e49f24f372b98c7328be61`, has the fixes after the review.
 
 ## Documentation Coverage (All Types Considered)
 - features: updated

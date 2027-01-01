@@ -44,7 +44,7 @@ Out of scope: placing the vanishing point, 2- and 3-point perspective, choosing 
 - Lassoing a straight line drawn with the device's own shape tool and tapping "Inspect shapes" shows that line's stored fields.
 
 ## Verification
-`npm test`, 2026-12-09: 8 passed. The device check [[TST-0002-Fan-Draws-On-Device]] was run on a Supernote Nomad on 2026-12-09 and passed; its Evidence section has the timings and the stored form of a straight line. Edwin reviewed the feature himself and approved it on 2026-12-09: "Mark it as done, I have reviewed."
+`npm test`, 2026-12-09: 8 passed. The device check [[TST-0002-Fan-Draws-On-Device]] was run on a Supernote Nomad on 2026-12-09 and passed; its Evidence section has the timings and the stored form of a straight line. The owner reviewed the feature himself and approved it on 2026-12-09.
 
 ## Links
 - Tasks: [[TASK-0001-Scaffold-And-Fan]], [[TASK-0002-Plugin-Icon]], [[TASK-0003-Run-On-Device]]
@@ -54,5 +54,5 @@ Out of scope: placing the vanishing point, 2- and 3-point perspective, choosing 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-09 (user:edwin)
-> All five prototype tasks are done. What should I do next with FEAT-0001 and the uncommitted work?
-> → Accept — Just commit and close, I have done the review and am happy with the solution.
+> The next step for FEAT-0001 and the uncommitted work, now that the five prototype tasks are done.
+> Decided: commit it and close the feature. The owner has reviewed and approved it.

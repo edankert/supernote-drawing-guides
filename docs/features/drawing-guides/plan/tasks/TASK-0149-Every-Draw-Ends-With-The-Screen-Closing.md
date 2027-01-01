@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28, in the terminal: \"Yes, always close the screen after Draw\""]
+source: ["Chat, 2026-12-28"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
@@ -21,13 +21,13 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0013-Draws-Against-An-In-Memo
 
 After a tap on "Draw" or "Draw Fan" the plugin's screen always closes when the draw ends, also when the draw failed. Until now the perspective screens stayed open after a failure, and the composition screen stayed open when no guide line fitted.
 
-> [!quote] As asked (Edwin, 2026-12-28)
-> I want the functionality to be the same between the composition guides and the perspective guides, this means as few as possible reasons to keep this window open, make sure to only leave the page open when it really makes sense. Looking at the items above, I don't think many of them can actually happen anymore and if they happen, there is no way to fix it from this screen and they would be clearly visible in the note (and can be corrected there). Review and suggest.
+> [!note] Required — 2026-12-28
+> The composition and the perspective guides behave alike, and the screen stays open after a draw only for a good reason. Most of the listed reasons can hardly happen any more. If one does, this screen offers no way to repair it, and the user sees the fault in the note and can correct it there.
 
-> [!quote] The decision (Edwin, 2026-12-28)
-> Yes, always close the screen after Draw
+> [!note] Decided — 2026-12-28
+> The screen closes after every draw.
 
-This is the rule the composition half already had for failures (supernote-composition-guides TASK-0030, Edwin, 2026-12-19). It replaces, for a failed draw and a note that could not be reloaded, what TASK-0094 and TASK-0117 say about staying open.
+This is the rule the composition half already had for failures (supernote-composition-guides TASK-0030, 2026-12-19). It replaces, for a failed draw and a note that could not be reloaded, what TASK-0094 and TASK-0117 say about staying open.
 
 ## The change
 1. **Perspective Guides and the fan.** `finishDraw` closes the screen whatever the report says, and the `catch` of both draws closes it too. What the screen used to say goes to the device log: `PGLOG after draw:` for a report, and a `PGLOG` line with the error's text for a draw that threw.

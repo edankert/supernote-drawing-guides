@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-10
 updated: "2026-12-17"
-source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
+source: ["Chat, 2026-12-10: the 12-point list of changes to the guides screen, listed under Goal", "Chat, 2026-12-10, on the proposal, about the default layer"]
 goal: "The guides screen reads as a form, offers black as well as the two greys, lets the user pick or name the layer the guides go on, refuses notes without layers, and closes itself after a successful draw."
 requirements: []
 tasks: ["[[TASK-0029-Form-Layout-And-Controls]]", "[[TASK-0030-Choose-Or-Name-The-Layer]]", "[[TASK-0031-Run-Redesigned-Screen-On-Device]]", "[[TASK-0032-Supernote-Style-Screen-With-Descriptions]]", "[[TASK-0038-Recognition-Notes-And-PDF-Rows]]", "[[TASK-0048-Name-And-Description-Left-Controls-Right]]", "[[TASK-0049-One-Button-Style-And-One-Control-Width]]", "[[TASK-0064-Old-Guides-Row-Replace-Or-Keep]]", "[[TASK-0065-Compact-Guides-Screen-Old-Guides-First]]", "[[TASK-0069-Row-Texts-Reworded-And-Vertical-Throughout]]", "[[TASK-0070-A-Draw-Keeps-The-Tablet-Awake]]", "[[TASK-0091-Test-A-Short-Insert-Keeps-The-Screen-Open]]"]
@@ -25,22 +25,22 @@ related: ["[[FEAT-0002-Two-And-Three-Point]]", "[[FEAT-0003-Curved-Guides]]", "[
 # Redesigned guides screen: a form, more colours and a choice of layer
 
 ## Goal
-The guides screen (the screen the "Draw guides" lasso button opens, `mode === 'guides'` in `App.tsx`) is rebuilt as a form: each label sits in a left column and its choices sit to the right on the same line. The user can draw in black as well as the two greys, choose which layer the guides go on or name a new one, and draw guides that ignore template lines. The screen closes by itself after a successful draw. Edwin listed the changes on 2026-12-10 and agreed the 12-point proposal below, with one change: the default layer is the existing "Guides" layer, or a new layer called "Guides" when the page has none.
+The guides screen (the screen the "Draw guides" lasso button opens, `mode === 'guides'` in `App.tsx`) is rebuilt as a form: each label sits in a left column and its choices sit to the right on the same line. The user can draw in black as well as the two greys, choose which layer the guides go on or name a new one, and draw guides that ignore template lines. The screen closes by itself after a successful draw. The changes were requested on 2026-12-10, and the 12-point proposal below was agreed with one change: the default layer is the existing "Guides" layer, or a new layer called "Guides" when the page has none.
 
-> [!quote] As requested (Edwin, 2026-12-10)
-> Now, on the perspective notes screen: 
-> - Can we move to a form layout, label left, options right?
-> - Number of lines suggest the widget to use
-> - Line colour, can we support all the colours?
-> - Lines: looks a bit boring, suggest
-> - Two points : is this the right terminology
-> - Stop at, needs a 3rd option not to stop at all
-> - Can we either select the layer to add this to or capture this as a new layer and allow to specify the name?
-> - Make sure to handle notes without layers (they cannot use this plugin)
-> - Remove the "No panel" item since we are not sure, we need to check the template
-> - When checking the template for the first time, remove the only the first time info.
-> - Should we close this automatically after completion? 
-> - Do we need the Draw button to take up the full width?
+> [!note] Requested — 2026-12-10, for the guides screen
+> In short:
+> - The rows become a form, with the name of a row at the left and its choices at the right.
+> - Number of lines: a fitting control is to be proposed.
+> - Line colour: every colour, if possible.
+> - Lines: a livelier look is to be proposed.
+> - Two points: check the wording of this row.
+> - Stop at: add a choice with which the guides do not stop.
+> - Layer: the user picks an existing layer, or makes a new one and names it.
+> - Notes that have no layers are handled; the plugin does not work in them.
+> - The "No panel" line goes, because it is not certain before the template has been checked.
+> - The message at the first check of the template no longer says that this happens only once.
+> - Check whether the screen can close by itself after a draw.
+> - Check whether "Draw" has to be as wide as the screen.
 
 ## Scope
 In scope, numbered as in the agreed proposal:
@@ -63,7 +63,7 @@ Out of scope:
 - Remembering the chosen layer between openings of the screen. The default is "Guides" every time.
 
 ## Assumptions
-These readings are not spelled out in the agreed proposal. Each is the one the wording most directly supports. The implementer builds them unless Edwin says otherwise.
+These readings are not spelled out in the agreed proposal. Each is the one the wording most directly supports. The implementer builds them unless something else is decided.
 - **The fan screen.** The toolbar "Perspective" button's screen shares the "Number of lines" and "Line colour" rows with the guides screen (`options` in `App.tsx`). It gets the new stepper and the three colours too, but keeps its own layout, draws on "Guides" as today, and gets no layer row.
 - **Remembered choices.** "Stop at", "Lines", "Spokes", "Type" and "Vertical lines" are remembered for as long as the plugin runs, as today. The line count opens at 24 and the colour at "Dark grey" each time, as today. Only the layer is reset to "Guides" on purpose.
 - **Where "Stop at" shows.** It shows only when the lasso holds no drawn frame, as today. With "Don't stop" the plugin does not read the template at all, so "Reading your template…" never shows.
@@ -73,56 +73,56 @@ These readings are not spelled out in the agreed proposal. Each is the one the w
 - **Which lines are "the plugin's own".** A line counts as the plugin's when `isPluginGuide` in `src/marks.ts` says so: the thinnest technical pen (width 100) in one of the guide colours. Black (0) joins those colours. See the open question on black below.
 
 ## Open questions
-These need Edwin. The work that does not depend on them is planned and can start.
-1. **Black guides and black marks look the same to the plugin.** Today a line counts as a guide when it is drawn with the thinnest technical pen in dark or light grey. Adding black means a user's own black line drawn with that pen also counts as a guide. Two things follow: the plugin ignores it as a mark, and drawing again on the same layer may delete it. Options: (a) accept this, and say in the plugin's description that marks should not be drawn with the thinnest technical pen; (b) draw black guides one width step up, if the device has one, so they can be told apart; (c) drop black. Recommendation: (b) if [[TASK-0031-Run-Redesigned-Screen-On-Device]] finds a second technical pen width the user rarely picks, else (a). Until Edwin answers, [[TASK-0029-Form-Layout-And-Controls]] builds (a). [[RISK-0005-Drawing-On-A-Users-Layer]] holds the detail. **Answered 2026-12-12: the rule stays, the screen does not warn.** Edwin asked "Why is the Line colour black text there, is this not assured by allowing to select the layers and by allowing the user to select the layer of their guides?", then, on being offered a change to the rule, "The current functionality sounds to me like it is correct?", and on cockpit card 82977d401376 chose "Just remove the text". A line in the thinnest pen in black or either grey is still taken for a guide, and the README says so in one sentence.
+These need the owner. The work that does not depend on them is planned and can start.
+1. **Black guides and black marks look the same to the plugin.** Today a line counts as a guide when it is drawn with the thinnest technical pen in dark or light grey. Adding black means a user's own black line drawn with that pen also counts as a guide. Two things follow: the plugin ignores it as a mark, and drawing again on the same layer may delete it. Options: (a) accept this, and say in the plugin's description that marks should not be drawn with the thinnest technical pen; (b) draw black guides one width step up, if the device has one, so they can be told apart; (c) drop black. Recommendation: (b) if [[TASK-0031-Run-Redesigned-Screen-On-Device]] finds a second technical pen width the user rarely picks, else (a). Until the owner answers, [[TASK-0029-Form-Layout-And-Controls]] builds (a). [[RISK-0005-Drawing-On-A-Users-Layer]] holds the detail. **Answered 2026-12-12: the rule stays, the screen does not warn.** The user already picks the layer of the guides, so the warning was questioned. A change to the rule was offered and declined, since the rule seemed right. Decided on cockpit card 82977d401376: only the text goes. A line in the thinnest pen in black or either grey is still taken for a guide, and the README says so in one sentence.
 2. **Closing hides the draw report.** The report (lines drawn, failures, total time, layer) is the only place the draw time shows. [[TST-0004-Curved-Guides-On-Device]] step 8 and [[RISK-0002-Line-Insert-Speed]] still need those times, and they have not been read yet. Options: (a) close anyway and time draws with a stopwatch; (b) close anyway, but run TST-0004 step 8 on 0.0.26 before this feature reaches the device; (c) keep the screen open when a "Show report" switch is on. Recommendation: (b). The plan builds the agreed behaviour (close after a successful draw) either way.
-3. **PDF documents.** Today a PDF page has no layers, and the plugin draws on its current layer with `insertPageElements`, which works ([[TASK-0011-Guides-On-Own-Layer]]). Item 9 says notes without layers cannot use the plugin. Should PDFs be refused too, or keep drawing on the current layer with the layer row hidden? Recommendation: keep PDFs working as today, hide the layer row, and show "Guides go on the current layer of this document." The plan builds that until Edwin answers.
+3. **PDF documents.** Today a PDF page has no layers, and the plugin draws on its current layer with `insertPageElements`, which works ([[TASK-0011-Guides-On-Own-Layer]]). Item 9 says notes without layers cannot use the plugin. Should PDFs be refused too, or keep drawing on the current layer with the layer row hidden? Recommendation: keep PDFs working as today, hide the layer row, and show "Guides go on the current layer of this document." The plan builds that until the owner answers.
 
 ## Acceptance
-These lines were rewritten on 2026-12-17, after review round 1, to describe the screen that shipped in 1.2.0. Where a later task changed the screen at Edwin's request, the line names it and says what the 2026-12-10 proposal had.
+These lines were rewritten on 2026-12-17, after review round 1, to describe the screen that shipped in 1.2.0. Where a later task changed the screen on request, the line names it and says what the 2026-12-10 proposal had.
 - Every row on the guides screen has its name at the left with one line of smaller text under it, and its control at the right in a column of fixed width (`CONTROL_WIDTH`), as on the Supernote's Settings pages ([[TASK-0032-Supernote-Style-Screen-With-Descriptions]]; the proposal had a label column of fixed width).
 - "Draw" is a full-width black button at the bottom of the screen ([[TASK-0032-Supernote-Style-Screen-With-Descriptions]]; the proposal had a normal-width button under the last row).
 - "Number of lines" is a "−  n  +" stepper that moves in steps of 4 between 4 and 96 and opens at 24.
 - "Line colour" offers "Black", "Dark grey" and "Light grey", and the guides are drawn in the chosen colour.
-- "Lines" offers two text buttons, "Straight" and "Curved" ([[TASK-0065-Compact-Guides-Screen-Old-Guides-First]], Edwin's choice "Plain buttons" on card 30d7c9d8a125; the proposal had picture buttons).
+- "Lines" offers two text buttons, "Straight" and "Curved" ([[TASK-0065-Compact-Guides-Screen-Old-Guides-First]], decided on card 30d7c9d8a125; the proposal had picture buttons).
 - The row that was "Two points" is labelled "Type" and offers "2-point" and "4-point", drawing what "Two directions" and "Both ends" drew.
 - The "Panel edges" row opens a page that lists the page's layers, "Template only" and "None". With "None" the template is not read, and the guides fill the panel or page and cross template lines ([[CHG-20261211-Panel-Edges-From-A-Chosen-Layer]], [[TASK-0074-Panel-Edge-Choices-Become-A-Set]], [[TASK-0076-Panel-Edges-Page-With-Ticks]]; the proposal had a "Stop at" row with "Don't stop").
 - The "Layer" row opens a page that lists the page's layers, top first, then "+ New layer" with a name field. "Guides" is chosen each time the screen opens, whether or not the page has that layer yet (the proposal called it "New layer…").
 - Guides go on the chosen layer. A new layer gets the typed name. Drawing again removes only the plugin's guides inside the panel on that layer; the user's own strokes on that layer and guides on other layers stay. With no panel, the area is the whole page, never a clear of the whole layer.
-- On a note with no layers, the screen says "This is a real-time recognition note. These notes have no layers, so Perspective Guides can't draw in them. Use a standard note instead." and "Draw" is disabled ([[TASK-0038-Recognition-Notes-And-PDF-Rows]], after Edwin met the raw error in a recognition note on 2026-12-10; the proposal had "This note has no layers, so Perspective Guides can't draw on it").
+- On a note with no layers, the screen says "This is a real-time recognition note. These notes have no layers, so Perspective Guides can't draw in them. Use a standard note instead." and "Draw" is disabled ([[TASK-0038-Recognition-Notes-And-PDF-Rows]], after the raw error was seen in a recognition note on 2026-12-10; the proposal had "This note has no layers, so Perspective Guides can't draw on it").
 - The screen never says "No panel: drawing on the whole page." While the template is read, the progress line names the step "Reading the template" (the progress bar, TASK-0046; the proposal had "Reading your template…").
 - After a successful draw the guides screen closes by itself; after a failure, a message that needs reading, or a draw with "Old guides: Keep", it stays open. Since 1.2.25 ([[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]) it also closes after Keep, after a draw whose undo is lost, and after a failed read or a layer that could not be reopened; it stays open only when nothing was drawn, when the guides are in the middle of the page, or when the note could not be reloaded. The toolbar fan screen stays open after a draw; [[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]] asks for it to close as well.
 - From build 1.1.14 every row has the one-line text of the table in [[TASK-0069-Row-Texts-Reworded-And-Vertical-Throughout]], the "Line colour" row shows one text for every colour, and the "Bend" button says "To vertical" where it said "To upright".
 
 ## What build 1.1.9 does
-Build 1.1.9 (versionCode 68) adds an "Old guides" row, from [[TASK-0064-Old-Guides-Row-Replace-Or-Keep]]. Edwin asked (2026-12-12): "currently the panel gets cleaned/erased before the new guide lines are added, can we have an option to not erase the panel, this would allow for interesting perspective guides to be created in the same panel/screen? Review and suggest". On cockpit card f4704cc39a7c he chose a new row "Old guides", and that Keep stays chosen while the plugin runs.
+Build 1.1.9 (versionCode 68) adds an "Old guides" row, from [[TASK-0064-Old-Guides-Row-Replace-Or-Keep]]. Requested 2026-12-12: a choice that leaves the old guides in the panel, so that several sets of guides can be combined there. Decided on cockpit card f4704cc39a7c: a new row "Old guides", and Keep stays chosen while the plugin runs.
 - The row offers Replace (the start value, as before) and Keep. With Keep nothing is removed before a draw, so new guides are added to the old ones in the same panel on the same layer. A later draw with Replace removes every set in the panel.
 - It shows in notes with layers: on the guides screen after the Layer row, and on the fan screen as its last row. It does not show for a PDF or a note without layers.
-- After a draw with Keep the screen stays open and says, for example, "Done. Kept 57 old guides in this panel. Close this screen to see the lines." Staying open was the implementer's choice, so that the line can be read. Edwin ruled on 2026-12-20: "Yes, drop the sentences: Close in all five cases; the sentences are no longer shown anywhere, only written to the device log". From 1.2.25 the screen closes after Keep and the sentence goes to the device log as `PGLOG after draw:` ([[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]).
+- After a draw with Keep the screen stays open and says, for example, "Done. Kept 57 old guides in this panel. Close this screen to see the lines." Staying open was the implementer's choice, so that the line can be read. Decided on 2026-12-20: the screen closes in all five cases, and the sentences go only to the device log. From 1.2.25 the screen closes after Keep and the sentence goes to the device log as `PGLOG after draw:` ([[TASK-0117-A-Dropped-Sticker-Draws-Through-The-Notes-File]]).
 - With Keep the fan screen no longer clears its "Guides" layer.
 - Not yet tried on the device. It is one more thing for [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
 
 ## What build 1.1.10 does
-Build 1.1.10 (versionCode 69) makes the guides screen compact, from [[TASK-0065-Compact-Guides-Screen-Old-Guides-First]]. Edwin wrote on build 1.1.9 (2026-12-12): "Two issues on the guides page ... 1, it scrolls off the bottom and it is unclear that there is more detail below, 2. it should be at the top. I think we need to look at making the options smaller so more can fit onto the main screen. Review and suggest how to handle?" On cockpit card 30d7c9d8a125 he chose "One short line per row" and "Plain buttons" for the Lines row.
+Build 1.1.10 (versionCode 69) makes the guides screen compact, from [[TASK-0065-Compact-Guides-Screen-Old-Guides-First]]. Reported 2026-12-12 on build 1.1.9: the page runs past the bottom of the screen without showing that more follows, and the "Old guides" row belongs at the top. Smaller rows were requested, so that more of them fit. Decided on cockpit card 30d7c9d8a125: one short line of text per row, and plain buttons for the "Lines" row.
 - "Old guides" is the first row on the guides screen and on the fan screen.
 - Each row has one line of explanation of at most 85 characters, and the spacing is tighter. The long texts are in the README. All nine rows should fit: about 1075 of the 1365 units are used, worked out from the styles and a screenshot of build 1.1.9.
 - The "Lines" row uses text buttons (Straight, Curved), like "Horizon". Its eight picture files under `assets/` are deleted.
 - A line "▼ More below" shows over the bottom of any list that is longer than the screen and not scrolled to its end.
-- While black is the line colour, the "Line colour" row showed a short warning in place of its usual line. This no longer holds: [[TASK-0069-Row-Texts-Reworded-And-Vertical-Throughout]] (build 1.1.14) replaced it, and the row shows one text for every colour. Edwin, 2026-12-12, cockpit card 82977d401376: "Just remove the text".
+- While black is the line colour, the "Line colour" row showed a short warning in place of its usual line. This no longer holds: [[TASK-0069-Row-Texts-Reworded-And-Vertical-Throughout]] (build 1.1.14) replaced it, and the row shows one text for every colour. Decided 2026-12-12, cockpit card 82977d401376: the warning goes, with nothing in its place.
 - The "Old guides" line says "in this area", not "panel", because the fan screen has no panel.
 - Not yet seen on the device: whether the nine rows fit and each text stays on one line is unchecked. The picture `docs/images/guides-screen.png` in the README still shows the old screen.
 
 ## What build 1.1.14 does
-Build 1.1.14 (versionCode 73) rewords every row's line of explanation, removes the black warning and says "vertical" throughout, from [[TASK-0069-Row-Texts-Reworded-And-Vertical-Throughout]]. Edwin asked (2026-12-12): "Can you review the descriptions for each of these options? They sound a little strange I would for instance not mention 'the plugin' as part of these descriptions. Review carefully and suggest replacement texts." On cockpit card 9e5619491808 he chose "Yes, all as suggested" and added "But can we remove the specific black text ???", and chose "Vertical" as the one word for the screen. On card 82977d401376 he chose "Just remove the text". Both cards are answered and built; no cockpit card is open.
+Build 1.1.14 (versionCode 73) rewords every row's line of explanation, removes the black warning and says "vertical" throughout, from [[TASK-0069-Row-Texts-Reworded-And-Vertical-Throughout]]. Requested 2026-12-12: better explanations for the rows, since the old ones read oddly and spoke of "the plugin". Decided on cockpit card 9e5619491808: all proposed texts are taken, the separate text for black goes, and the screen uses the one word "Vertical". Decided on card 82977d401376: only the text for black goes, and the rule behind it stays. Both cards are answered and built; no cockpit card is open.
 - Each of the twelve rows has a new one-line text of at most 83 characters, inside the 85-character limit. The texts are in the table of the task note and in `ROW_DESCRIPTIONS` in `src/plan.ts`.
 - The "Line colour" row shows the same text for every colour. `BLACK_COLOUR_NOTE` and `rowDescription` are gone.
 - The rule behind the warning is unchanged: a lassoed line in the thinnest pen in black or either grey is still skipped as a mark, and "Replace" removes such lines only on the guides layer. The README's "Line colour" bullet keeps one sentence about it ([[RISK-0005-Drawing-On-A-Users-Layer]]).
 - The "Bend" button "To upright" is now "To vertical". The stored value in the code is still `'upright'`.
-- Not seen on the device: whether each text stays on one line (the 85 limit comes from a screenshot of build 1.1.9). Edwin has not tried the build; it is one more thing for [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+- Not seen on the device: whether each text stays on one line (the 85 limit comes from a screenshot of build 1.1.9). The owner has not tried the build; it is one more thing for [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
 
 ## Review
 
-Round 1, 2026-12-17: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0004-r1 (a diff of 1,829 lines, over the 1,500 the review aims for, accepted). Combined verdict: **changes-requested**. Six acceptance lines still described the screen proposed on 2026-12-10, which later tasks changed at Edwin's request. The lines were rewritten (above); the code was not changed for them. One test was missing and was added in [[TASK-0091-Test-A-Short-Insert-Keeps-The-Screen-Open]]. This goes to round 2.
+Round 1, 2026-12-17: two independent reviewers, each in a fresh context, on packet review-packet-FEAT-0004-r1 (a diff of 1,829 lines, over the 1,500 the review aims for, accepted). Combined verdict: **changes-requested**. Six acceptance lines still described the screen proposed on 2026-12-10, which later tasks changed on request. The lines were rewritten (above); the code was not changed for them. One test was missing and was added in [[TASK-0091-Test-A-Short-Insert-Keeps-The-Screen-Open]]. This goes to round 2.
 
 | # | Criterion (as it stood) | Combined verdict | Evidence |
 |---|---|---|---|
@@ -137,7 +137,7 @@ Round 1, 2026-12-17: two independent reviewers, each in a fresh context, on pack
 | 9 | Guides on the chosen layer; redraw removes only the plugin's guides in the panel | holds (both) | Removing the `isPluginGuide` filter failed 1 test. Reviewer 1 asked whether a draw with no panel could clear a user's whole layer: it cannot. The guides screen always passes the panels or the page rectangle (`App.tsx` lines 418 and 486), so `oldGuidesAction` never returns `clear-layer` there; only the fan screen, on its own "Guides" layer, does |
 | 10 | "This note has no layers…" and Draw disabled | **refuted for the text (both)**; disabled holds | The text is `NO_LAYERS_MESSAGE` from TASK-0038. Rewritten |
 | 11 | No "No panel: drawing on the whole page."; "Reading your template…" | first part holds; **second refuted (both)** | The progress line says "Reading the template". Rewritten |
-| 12 | The screen closes by itself after a good draw | holds for the guides screen (both); the fan screen stays open (reviewer 2) | Forcing `closesAfterDraw` false failed 6 tests. The fan screen is [[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]], filed today from Edwin's report |
+| 12 | The screen closes by itself after a good draw | holds for the guides screen (both); the fan screen stays open (reviewer 2) | Forcing `closesAfterDraw` false failed 6 tests. The fan screen is [[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]], filed today from a report after the run |
 | 13 | Build 1.1.14 row texts, one colour text, "To vertical" | holds (reviewer 2, word for word against the TASK-0069 table) | `ROW_DESCRIPTIONS`; `BEND_CHOICES` |
 | T1 | TST-0001 fails when the behaviour breaks | holds for 4 of 5 guards (reviewer 2) | Removing `report.inserted === report.requested` from `closesAfterDraw` left all 629 tests passing. Fixed: TASK-0091 adds the case |
 | T2 | TST-0005 fails when the behaviour breaks | holds for its computer part (reviewer 1) | Its `command:` runs `__tests__/device-checks`, which failed under the breaks. The tablet steps passed on 1.2.0 (ledger) |
@@ -145,9 +145,9 @@ Round 1, 2026-12-17: two independent reviewers, each in a fresh context, on pack
 Round 2, 2026-12-17: one independent reviewer, fresh context, on packet review-packet-FEAT-0004-r2 (since f5beae1). It gave no approval: it confirmed one finding fixed and ran out of its 15-call budget before checking the other six.
 - T1 (the short-insert test): **fixed**. With `report.inserted === report.requested` removed from a copy of `src/plan.ts`, `npx jest __tests__/plan.test.ts -t closesAfterDraw` failed at the new line ("Expected: false, Received: true"); with it restored, 2 passed.
 - Criteria 2, 5, 7, 8, 10 and 11 (the rewritten lines): **not checked** by the reviewer. No code changed since round 1, so each rests on whether the new sentence matches strings already in the source. The reviewer named the check: one `rg` over `src` and `App.tsx`. The author ran it, which is not an independent check: "full-width black button" is in `App.tsx`; `'Straight'` and `'Curved'` are in `src/plan.ts`; "Template only" and `'None'` are in both; "Stop at" and "Don't stop" are in neither; "+ New layer" is in `App.tsx`, and "New layer…" remains only in a code comment (`src/plan.ts` line 41); "Reading the template" is in `src/plan.ts` and `src/supernote.ts`, and "Reading your template" is in neither; `NO_LAYERS_MESSAGE` (`src/plan.ts` lines 77 and 78) is the sentence the line quotes, word for word.
-- Whether this closes the review is Edwin's decision.
+- Whether this closes the review is the owner's decision.
 
-Outcome, 2026-12-17: Edwin approved on cockpit card ecdc38c10fbb ("Mark both done"), with no further reviewer runs. Both review rounds found wording in the acceptance lines, not defects in the code, and each finding was fixed. The `review_verdict` is his approval.
+Outcome, 2026-12-17: approved on cockpit card ecdc38c10fbb: FEAT-0003 and FEAT-0004 are both done, with no further reviewer runs. Both review rounds found wording in the acceptance lines, not defects in the code, and each finding was fixed. The `review_verdict` is this approval.
 
 Other observations, not changed:
 - `NO_LAYERS_MESSAGE` names a real-time recognition note even for a note whose layer list holds only the background layer. No such note has been seen; [[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]] already plans a sentence that no longer names recognition notes for that case.
@@ -159,7 +159,7 @@ What was independent: fresh contexts, separate sessions, no sight of the author'
 ## Verification
 [[TST-0005-Redesigned-Guides-Screen-On-Device]] is the acceptance check; [[TST-0001-Geometry-Unit-Tests]] (`npm test`) covers the pure parts in `src/plan.ts`.
 - Full run, 2026-12-17: `npm test` 14 suites, 629 tests passed, 0 failed.
-- On the device, 2026-12-17, release test of 1.2.0 (REL-0003): TST-0005 passes. Hand steps 7, 9, 19, 21, 23, 31, 32 and 33 passed; step 28 recorded the layer-limit error as the step asks. The result is in `docs/releases/ledgers/WORKING-supernote.json`. Edwin's findings during the run are filed for the next release: [[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]], [[ISS-0009-New-Layer-Offered-When-The-Page-Has-No-Room]], [[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]], and the request on [[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]].
+- On the device, 2026-12-17, release test of 1.2.0 (REL-0003): TST-0005 passes. Hand steps 7, 9, 19, 21, 23, 31, 32 and 33 passed; step 28 recorded the layer-limit error as the step asks. The result is in `docs/releases/ledgers/WORKING-supernote.json`. The owner's findings during the run are filed for the next release: [[ISS-0008-Sub-Pages-Show-Close-As-Well-As-Back]], [[ISS-0009-New-Layer-Offered-When-The-Page-Has-No-Room]], [[ISS-0010-Fan-Screen-Stays-Open-After-A-Draw]], and the request on [[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]].
 
 ## Spec-ambiguity check (2026-12-10)
 - Terms: "notes without layers" can mean a `.note` page whose layer list is empty, or a PDF document, which has no layers. Open question 3.
@@ -189,9 +189,9 @@ Checked: [[FEAT-0002-Two-And-Three-Point]] (`doing`), [[FEAT-0003-Curved-Guides]
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-17 (user:edwin)
-> ISS-0008: the Layer and Panel edges pages show a ✕ next to the ‹, and you said only ‹ should show there. Should it be fixed now, or after the 1.2.0 release test?
-> → Accept — option 1: After the test: Recommended. ISS-0008 stays open, and the release test carries on unchanged on 1.2.0. The fix goes into the next release with ISS-0007.
+> ISS-0008: the Layer and Panel edges pages show a ✕ beside the ‹, where only the ‹ belongs. Is this fixed before or after the 1.2.0 release test?
+> Decided: after the test. ISS-0008 stays open, and the test goes on unchanged with 1.2.0. The fix goes into the next release, together with ISS-0007.
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-17 (user:edwin)
-> Both features have had two review rounds and no code is in dispute; only acceptance wording was. FEAT-0003's last finding ("Type: 4-point" for "Two points: Both ends") is fixed. For FEAT-0004 the round-2 reviewer confirmed the new test but ran out of budget before checking the six rewritten lines; my own string search shows each matches the source. Mark FEAT-0003 and FEAT-0004 done?
-> → Accept — option 1: Mark both done: Recommended. Record your approval as the review outcome on each note, set both features done, and close their plans. No further reviewer runs.
+> Are FEAT-0003 and FEAT-0004 done after two review rounds? No code is disputed, only acceptance wording was. The last finding on FEAT-0003 ("Type: 4-point" for "Two points: Both ends") is fixed. On FEAT-0004 the round-2 reviewer confirmed the new test but did not get to the six rewritten lines; the author's own string search found each in the source.
+> Decided: both are done. The approval is recorded as the review outcome on each note, their plans are closed, and no reviewer runs again.

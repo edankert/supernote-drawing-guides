@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-20
 updated: 2026-12-28
-source: ["Edwin, 2026-12-20, on cockpit card 566c0ca88434: \"N of M lines and The guides being in the wrong place. I think are crazy errors that we should not even consider. Review and suggest options.\"", "Edwin, 2026-12-20, in the terminal while cockpit card 566c0ca88434 was open: \"I will also go with option b\""]
+source: ["Cockpit card 566c0ca88434, 2026-12-20: two error messages a user should never meet", "Terminal, 2026-12-20, while cockpit card 566c0ca88434 was open: option B"]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "S"
 due: ""
@@ -19,15 +19,15 @@ tests: ["[[TST-0013-Draws-Against-An-In-Memory-Note]]", "[[TST-0017-Undo-A-Drawi
 
 # A sticker the Supernote drops is drawn through the note's file, and the two rare draw errors say what the Supernote refused
 
-When the Supernote drops the guides' sticker twice, the draw now puts the guides on the page through the note's file instead of stopping with "The guides may be in the wrong place". The two error sentences that remain say plainly that the Supernote refused a step. Edwin chose this, option B, on 2026-12-20.
+When the Supernote drops the guides' sticker twice, the draw now puts the guides on the page through the note's file instead of stopping with "The guides may be in the wrong place". The two error sentences that remain say plainly that the Supernote refused a step. This is option B, decided on 2026-12-20.
 
-> [!quote] As reported (Edwin, 2026-12-20, cockpit card 566c0ca88434)
-> N of M lines and The guides being in the wrong place. I think are crazy errors that we should not even consider. Review and suggest options.
+> [!note] Reported — 2026-12-20, cockpit card 566c0ca88434
+> The plugin should never come to the two errors "N of M lines were not drawn" and "The guides may be in the wrong place". A review with options was requested.
 
-> [!quote] The decision (Edwin, 2026-12-20, in the terminal while card 566c0ca88434 was open)
-> I will also go with option b
+> [!note] Decided — 2026-12-20, in the terminal while card 566c0ca88434 was open
+> Option B.
 
-Option B as it was put to Edwin: "Reword both as device failures; when no selection comes after the second send, draw through the note's file so the guides arrive and the screen closes, with undo lost for that draw."
+Option B: both messages are reworded as failures of the device. When the Supernote still makes no selection after the second try, the draw goes through the note's file. The guides then arrive and the screen closes, but undo cannot take that draw back.
 
 ## What the two messages mean today
 Both were checked in `src/plan.ts` and `src/supernote.ts` on 2026-12-20.
@@ -46,7 +46,7 @@ Both were checked in `src/plan.ts` and `src/supernote.ts` on 2026-12-20.
 5. **The refused insert says what happened.** `drawFailure` returns a plain sentence and no longer shows a count or the SDK's text. The SDK's text goes to the device log as a `PGERR` line, as the other refused calls do (for example `insertLayer` in `drawSegments`). When Replace had already taken old guides away in the same draw (the report's `removed` is above 0), the sentence says so.
 
 ## The new sentences
-These follow the other refused-call errors, such as `Could not make the layer "Guides". Nothing was drawn.`. Edwin can change the wording at review.
+These follow the other refused-call errors, such as `Could not make the layer "Guides". Nothing was drawn.`. The owner can change the wording at review.
 
 - A refused insert: "The Supernote refused the guides, so nothing was drawn."
 - A refused insert after Replace took old guides away: "The Supernote refused the guides, so nothing was drawn. The old guides were already taken away."
@@ -63,7 +63,7 @@ These follow the other refused-call errors, such as `Could not make the layer "G
 - [x] README: the paragraph on undo (line 21, "If the Supernote refuses a step of the sticker, the plugin draws the old way …") also covers a sticker the Supernote drops.
 - [x] `npm test`, `npx tsc --noEmit` and eslint on the changed files pass.
 
-No tablet box: Edwin cannot make the Supernote drop a sticker on purpose, so the computer tests with the stand-in SDK are the evidence. A recovered draw seen by chance in the 2.0.0 tablet session is recorded in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].
+No tablet box: the owner cannot make the Supernote drop a sticker on purpose, so the computer tests with the stand-in SDK are the evidence. A recovered draw seen by chance in the 2.0.0 tablet session is recorded in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].
 
 ## Acceptance checks reopened
 - None of the acceptance check notes quotes either old sentence. Searched `docs/tests/` and every `plan/tests/` for "were not drawn" and "wrong place".
@@ -78,17 +78,17 @@ No tablet box: Edwin cannot make the Supernote drop a sticker on purpose, so the
 ## Risks that are not known
 - **The guides twice.** A sticker might land late, after the plugin gave up waiting for its selection. The page could then hold the sticker's guides and the guides from the file. The log of 2026-12-20 showed a dropped sticker placing nothing, but it did not show how long the note app can take.
 - **Does `reloadFile` throw a late sticker away?** If the sticker landed but the note was not saved, the reload after the file insert may discard it. Nobody has tried this. If it does, the guides-twice risk mostly goes away for a draw without Replace. With Replace, the note is saved before the insert, so a late sticker could be saved into the file too.
-- Neither can be forced on the tablet. The stand-in SDK (`test-support/sdk.ts`) can drop a sticker (`setLayerLoadMs`, `droppedStickers`) but cannot place one late. If Edwin ever sees guides twice after a draw, the device log's `PGLOG` line from step 1 of "The change" says this route ran.
+- Neither can be forced on the tablet. The stand-in SDK (`test-support/sdk.ts`) can drop a sticker (`setLayerLoadMs`, `droppedStickers`) but cannot place one late. If the owner ever sees guides twice after a draw, the device log's `PGLOG` line from step 1 of "The change" says this route ran.
 
 ## Notes
 - Order: after [[TASK-0116-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]] in the 2.0.0 build order, because both change the tests of `App.tsx` (the draw and screen tests). It depends on [[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]], which added the second send.
-- Assumption: way 2 (the second send refused) is treated like way 1. Option B says "when no selection comes after the second send", and none came.
+- Assumption: way 2 (the second send refused) is treated like way 1. Option B covers a second send that is followed by no selection, and that is the case here.
 - Assumption: in a recognition note the "old way" is `insertPageElements`, the route that note already takes after a refused sticker.
 - Risk scan: no trigger applies. No new SDK call (`insertElements`, `insertPageElements` and `reloadFile` are already used and listed in [[RISK-0003-New-SDK-Calls]]), no new setting, path, dependency or longer step. The two unknowns above are recorded here, not as a new `RISK-*`, until a tablet shows one of them.
 - Impact analysis: checked [[FEAT-0015-Undo-A-Drawing-With-One-Tap]] (its acceptance already allows "a failed sticker call" to lose undo, with the screen saying so), [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]] (TASK-0094's fan close and TASK-0116's "leave the after-draw closing alone"), and [[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]] (TASK-0104 throws `MISPLACED_MESSAGE` in a recognition note). The project has no `REQ-*` notes. No contradiction, with one open point: the screen staying open after a recovered draw differs from option B's words "the screen closes", and that waits on the second question of card 566c0ca88434.
 
 ## Added 2026-12-20: the screen closes whenever the guides reached the page
-Edwin answered the second question of cockpit card 566c0ca88434 (recorded in [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]], "Decision record"): "Yes, drop the sentences: Close in all five cases; the sentences are no longer shown anywhere, only written to the device log". This replaces every line above that says the screen stays open after a recovered draw.
+Decided on the second question of cockpit card 566c0ca88434 (recorded in [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]], "Decision record"): the screen closes in all five cases, and the sentences go only to the device log. This replaces every line above that says the screen stays open after a recovered draw.
 
 After a draw that put every guide on the page, the screen closes by itself, as a clean draw does today (the full bar for 0.7 s, then `closeScreen`). This holds in these five cases, which keep the screen open today (`closesAfterDraw` and `afterDrawMessage` in `src/plan.ts`, `finishDraw` in `App.tsx`):
 1. "Old guides: Keep" (`kept`).
@@ -99,7 +99,7 @@ After a draw that put every guide on the page, the screen closes by itself, as a
 
 Each sentence is written to the device log as one `PGLOG` line when the screen closes, and is shown nowhere.
 
-The screen still stays open when nothing was drawn, when the guides are in the middle of the page, and in one more case: "Could not reload the note; close and reopen it to see the lines." There the guides are in the note's file but the page does not show them, so the user must act. Reading chosen: Edwin's five cases did not include it.
+The screen still stays open when nothing was drawn, when the guides are in the middle of the page, and in one more case: "Could not reload the note; close and reopen it to see the lines." There the guides are in the note's file but the page does not show them, so the user must act. Reading chosen: the five cases of the decision did not include it.
 
 Added to the Definition of Done:
 - [x] `__tests__/plan.test.ts`: `closesAfterDraw` is true for each of the five cases and false for a failed insert, the guides in the middle of the page, and a failed reload.
@@ -121,27 +121,27 @@ Built on 2026-12-20; not yet seen on the tablet. A draw whose sticker the Supern
 
 ## Handoff (2026-12-20)
 - **Done:** every box is ticked. Built as 1.2.25 with `npm run build:plugin`. `npx jest --testPathIgnorePatterns /node_modules/ /tools/ /.claude/` passes 852 of 852 in 21 suites and `npx tsc --noEmit` is clean. The code was written by implementer agents on Opus 5.5. The change note is [[CHG-20261220-A-Dropped-Sticker-Draws-Through-The-Notes-File]]. Nothing is committed; the working tree also holds TASK-0112 to TASK-0116.
-- **Next:** 1.2.25 is not on the tablet, because adb found no device at 12:59 and the tablet holds 1.2.24. Edwin copies it with `npm run install:device` once the tablet is connected, then draws. The status stays `doing`: [[TST-0017-Undo-A-Drawing-On-Device]] is a draft acceptance check with no tablet verdict, and the validator refuses `done` for a task whose linked test has none. A chance sighting of a recovered draw goes in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].
-- **Set aside:** a tablet box for the dropped sticker, because Edwin cannot make the Supernote drop one on purpose. A screen that stays open after a recovered draw (the first reading of option B), replaced by Edwin's answer below. Showing the old sentences on screen: they go only to the device log.
-- **Edwin's words:** "I will also go with option b", and "Yes, drop the sentences: Close in all five cases; the sentences are no longer shown anywhere, only written to the device log".
+- **Next:** 1.2.25 is not on the tablet, because adb found no device at 12:59 and the tablet holds 1.2.24. The owner copies it with `npm run install:device` once the tablet is connected, then draws. The status stays `doing`: [[TST-0017-Undo-A-Drawing-On-Device]] is a draft acceptance check with no tablet verdict, and the validator refuses `done` for a task whose linked test has none. A chance sighting of a recovered draw goes in [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]].
+- **Set aside:** a tablet box for the dropped sticker, because the owner cannot make the Supernote drop one on purpose. A screen that stays open after a recovered draw (the first reading of option B), replaced by the decision below. Showing the old sentences on screen: they go only to the device log.
+- **Decided:** option B; and the screen closes in all five cases, with the sentences only in the device log.
 
 ### Handoff update (2026-12-20, 14:45)
-- **Done:** 1.2.25 was copied to the tablet's `MyStyle` folder with `npm run install:device`; the md5 on the tablet matches the build (`cedc36a174cc480e59c3347405d98e82`). Edwin asked for it: "The tablet is connected again, copy 1.2.25 to it".
-- **Next:** Edwin installs 1.2.25 on the Supernote and draws. The task stays `doing` until TST-0017 has a tablet verdict.
+- **Done:** 1.2.25 was copied to the tablet's `MyStyle` folder with `npm run install:device`; the md5 on the tablet matches the build (`cedc36a174cc480e59c3347405d98e82`). The copy was requested once the tablet was connected again.
+- **Next:** The owner installs 1.2.25 on the Supernote and draws. The task stays `doing` until TST-0017 has a tablet verdict.
 - **Set aside:** nothing new.
 
 ### Handoff update (2026-12-22)
 - **Done:** nothing changed for this task. In this session the five subagents were moved to the 5.6 models: `planner`, `implementer` and `independent-reviewer` to `claude-opus-5-6`, `closer` and `scout` to `claude-sonnet-5-6`. The change is in the template as project-os `e330551` (project-os-dev TASK-0238, green CI), and this repo is synced from it: `.project-os-sync` names `e330551`, three template files changed (`tools/scripts/generate-adapters.py`, `tools/scripts/test-handover.sh`, `tools/adapters/claude-code/ADAPTER.md`), and `.claude/agents/` and `.claude/project-os-routing.json` are regenerated. `test-handover.sh` passes here with 98 assertions. The sync is not committed in this repo.
-- **Next:** unchanged for this task. Edwin installs 1.2.25 on the Supernote and draws, and the task stays `doing` until TST-0017 has a tablet verdict. The worktree `.claude/worktrees/feat-0009-shared-rule-confirmed` still holds the 5.5 pins until its branch takes this sync.
+- **Next:** unchanged for this task. The owner installs 1.2.25 on the Supernote and draws, and the task stays `doing` until TST-0017 has a tablet verdict. The worktree `.claude/worktrees/feat-0009-shared-rule-confirmed` still holds the 5.5 pins until its branch takes this sync.
 - **Set aside:** changing `~/.claude/settings.json`, because Claude Code's `opus` alias already resolves to `claude-opus-5-6`.
-- **Edwin's words:** "Make sure to update the settings to use opus 5.6 from now on for opus tasks.", then, answering cockpit card e4ab7a14cd65, "Yes, change the template and also update sonnet", then "Do 1, 2 and 3 now." (commit and push the template, write the change note, sync the repos).
+- **Decided:** Opus tasks use Opus 5.6 from now on. On cockpit card e4ab7a14cd65: the template changes too, and Sonnet is updated as well. Then steps 1, 2 and 3 were approved (commit and push the template, write the change note, sync the repos).
 
 ### Handoff update (2026-12-22, the plugin is now Drawing Guides)
 - **Done:** build 1.2.26, `DrawingGuides.snplg`, is in the tablet's `MyStyle` folder. It holds this task's work.
-- **Next:** Edwin installs 1.2.29, which replaced 1.2.26 to 1.2.28, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until TST-0017 has a tablet verdict.
+- **Next:** The owner installs 1.2.29, which replaced 1.2.26 to 1.2.28, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until TST-0017 has a tablet verdict.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-22 (user:edwin)
-> The project-os template still pins Opus 5.5, so your other repos keep running Opus tasks on 5.5. Should the pin change in project-os-dev too?
-> → Accept — option 1: Yes, change the template: I make the same change in project-os-dev under its own task, without committing until you say so. Other repos get it at their next template sync.
+> Does the pin also change in project-os-dev? The project-os template still names Opus 5.5, so the other repos run their Opus tasks on it.
+> Decided: yes, the template changes. The same change is made in project-os-dev under a task of its own and is committed only after a go-ahead. The other repos get it with their next template sync.

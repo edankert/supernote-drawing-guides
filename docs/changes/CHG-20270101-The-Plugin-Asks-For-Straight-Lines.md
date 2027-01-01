@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2027-01-01
 updated: 2027-01-01
-source: ["Edwin, 2027-01-01: \"The only thing we need to make really clear is that the crosses should be made from straight lines!\""]
+source: ["Chat, 2027-01-01"]
 commit: ""
 pr: ""
 impacts: []

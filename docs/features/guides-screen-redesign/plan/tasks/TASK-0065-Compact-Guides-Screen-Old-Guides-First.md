@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12, on build 1.1.9: \"Two issues on the guides page ... 1, it scrolls off the bottom and it is unclear that there is more detail below, 2. it should be at the top. I think we need to look at making the options smaller so more can fit onto the main screen. Review and suggest how to handle?\"", "Edwin, 2026-12-12, cockpit card 30d7c9d8a125: One short line per row; Plain buttons for the Lines row"]
+source: ["Chat, 2026-12-12, on build 1.1.9", "Cockpit card 30d7c9d8a125, 2026-12-12: one short line per row, and plain buttons for the Lines row"]
 parent: "[[FEAT-0004-Guides-Screen-Redesign]]"
 effort: "S"
 due: ""
@@ -21,16 +21,16 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 In build 1.1.9 the guides screen shows eight rows and the ninth, "Old guides", is below the Draw button's edge with nothing to say it is there. After this task all nine rows fit on the screen, "Old guides" is the first row, and a marker shows whenever a list is longer than the screen.
 
-> [!quote] Edwin, 2026-12-12, on build 1.1.9
-> Two issues on the guides page ... 1, it scrolls off the bottom and it is unclear that there is more detail below, 2. it should be at the top. I think we need to look at making the options smaller so more can fit onto the main screen. Review and suggest how to handle?
+> [!note] Reported — 2026-12-12, on build 1.1.9
+> The guides screen is longer than the display and does not show that more follows below. "Old guides" belongs at the top. The rows should become smaller, so that more of them fit on the main screen.
 
-"It" is read as the "Old guides" row; he was told this reading and saw the row first in the picture he chose from.
+"It" is read as the "Old guides" row; this reading was explained, and the picture with the choices showed the row first.
 
-## What Edwin decided (cockpit card 30d7c9d8a125, 2026-12-12)
-- **One short line per row.** Each row keeps its name and one line of explanation; the long texts move to the README.
+## What was decided (cockpit card 30d7c9d8a125, 2026-12-12)
+- **One short line per row.** Under its name a row has a single line of explanation. The longer texts go into the README.
 - **Plain buttons for "Lines".** Straight and Curved become text buttons like Thick and Thin, so every row is the same height.
 
-He chose from `/private/tmp/claude-502/s/821018871762/scratchpad/guides-screen-proposal.png`, made by `mock.js` in the same folder. The left half is a screenshot of build 1.1.9 from his Supernote.
+The choice was made from `/private/tmp/claude-502/s/821018871762/scratchpad/guides-screen-proposal.png`, made by `mock.js` in the same folder. The left half is a screenshot of build 1.1.9 from his Supernote.
 
 ## The numbers behind it
 The Supernote's screen is 1920 by 2560 px at 300 dpi, which is 1024 by 1365 in the units the styles use. Today a row is its padding (22 above and below), its name, and one to three lines of text at 26 each: 110 for one line, 136 for two, 162 for three. Eight such rows, the title bar (72), the "Found…" line (about 43) and the Draw button's footer (about 122) fill the screen. With 16 of padding and one line of text a row is about 96. Nine rows then take 864, and about 260 of the 1365 stay free.
@@ -60,10 +60,10 @@ The Supernote's screen is 1920 by 2560 px at 300 dpi, which is 1024 by 1365 in t
 - The messages above and below the rows, and the Draw button.
 
 ## Not checked by this task
-Nothing here can be seen on the device until Edwin installs the build and opens the screen. The fit is worked out from the styles and from the 1.1.9 screenshot. The README picture `docs/images/guides-screen.png` shows the old screen until a new screenshot is taken with the build open.
+Nothing here can be seen on the device until the owner installs the build and opens the screen. The fit is worked out from the styles and from the 1.1.9 screenshot. The README picture `docs/images/guides-screen.png` shows the old screen until a new screenshot is taken with the build open.
 
 ## Impact and risks
-- [[TASK-0032-Supernote-Style-Screen-With-Descriptions]] gave every row a full description on the screen. Edwin now trades that for a screen without scrolling; the full texts stay in the README.
+- [[TASK-0032-Supernote-Style-Screen-With-Descriptions]] gave every row a full description on the screen. The owner now trades that for a screen without scrolling; the full texts stay in the README.
 - Risk scan: no new dependency, setting file, path, long-running step or credential.
 
 ## Definition of Done
@@ -72,11 +72,11 @@ Nothing here can be seen on the device until Edwin installs the build and opens 
 - [x] The "Lines" row uses text buttons; no unused image, import or style is left.
 - [x] The "More below" decision is tested: shown when the list is longer than the window and not at its end; hidden when it fits or is scrolled to the end.
 - [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- [x] A new build is made with `npm run build:plugin`, installed with `npm run install:device`, and Edwin is told the version. Evidence: build 1.1.10 (versionCode 69); the md5 on the device, `b4797007cabf69df00084273bd159efa`, matches the build.
-- [x] [[FEAT-0004-Guides-Screen-Redesign]] and a change note say what the build now does; [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]] lists what Edwin should look at. Evidence: the "What build 1.1.10 does" section of FEAT-0004, [[CHG-20261212-Compact-Guides-Screen]], and the "Decided" bullet under Next Actions in TASK-0056.
+- [x] A new build is made with `npm run build:plugin`, installed with `npm run install:device`, and the owner is told the version. Evidence: build 1.1.10 (versionCode 69); the md5 on the device, `b4797007cabf69df00084273bd159efa`, matches the build.
+- [x] [[FEAT-0004-Guides-Screen-Redesign]] and a change note say what the build now does; [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]] lists what the owner should look at. Evidence: the "What build 1.1.10 does" section of FEAT-0004, [[CHG-20261212-Compact-Guides-Screen]], and the "Decided" bullet under Next Actions in TASK-0056.
 
 ## Outcome
-The code, the build (1.1.10, versionCode 69), the install and the close-out notes are done. Nothing has been seen on the device: Edwin has not tried build 1.1.10, so whether all nine rows fit and each text stays on one line there is unchecked. That check is part of [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+The code, the build (1.1.10, versionCode 69), the install and the close-out notes are done. Nothing has been seen on the device: the owner has not tried build 1.1.10, so whether all nine rows fit and each text stays on one line there is unchecked. That check is part of [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
 
 - "Old guides" is the first row on the guides screen and on the fan screen, in `guidesRows`, `fanRows` and the JSX in `App.tsx`.
 - Every row has one line of at most 85 characters (`ROW_DESCRIPTION_MAX`). The drafts above are used as written, except "Old guides": "in this panel" became "in this area", because the fan screen has no panel and clears its whole layer. While black is chosen, the black-colour line replaces the "Line colour" line instead of being added to it.

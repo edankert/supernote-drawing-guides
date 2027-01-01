@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-10
 updated: "2026-12-17"
-source: ["Edwin, 2026-12-10, after trying 0.0.27: \"The Draw button still feels in the wrong place can you check on other pages on the super note, I would think that this should be near the bottom? Layers are in a certain order, it would be good if we could keep that and maybe bring up the same layer selection screen as is normal for the supernote? Still the page is not very nicely designed, can we get some descriptions for each of the fields so we know in detail what happens when selecting them?\""]
+source: ["Chat, 2026-12-10, after trying 0.0.27"]
 parent: "[[FEAT-0004-Guides-Screen-Redesign]]"
 effort: "M"
 due: ""
@@ -19,7 +19,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]", "[[TST-0005-Redesigned-Guides-Screen
 
 # Make the guides screen look like a Supernote settings page, with a description under each row
 
-After trying 0.0.27, Edwin found the screen still poorly laid out. The Draw button sat in the wrong place, the layer list did not feel like the Supernote's own, and nothing said what each choice does. This task restyles the guides screen after the Supernote's own Settings pages and Layers panel, which were looked at on the device on 2026-12-10.
+Reported after a try of 0.0.27: the screen is still poorly laid out. The Draw button sat in the wrong place, the layer list did not feel like the Supernote's own, and nothing said what each choice does. This task restyles the guides screen after the Supernote's own Settings pages and Layers panel, which were looked at on the device on 2026-12-10.
 
 ## What the Supernote's own screens do (seen on the device, 2026-12-10)
 
@@ -38,10 +38,10 @@ After trying 0.0.27, Edwin found the screen still poorly laid out. The Draw butt
 
 ## Definition of Done
 
-- [x] The guides screen opens with a black title bar holding a white ✕ on the left (it closes the screen) and the title "Perspective guides". The line saying what was found ("Found 2 vanishing points.") sits under the bar. Edwin, 2026-12-10, after trying 0.0.29: "I think that is perfect".
-- [x] Each setting is a full-width row with a thin divider, its name on the left and its control right-aligned, as on the Supernote's Settings pages. Under the name, in smaller text, one or two plain sentences say what the choice does on the page. The texts are below under "Descriptions", and they live in `src/plan.ts` so a unit test can check that every row shown has one. Edwin, 2026-12-10, after trying 0.0.29: "I think that is perfect".
-- [x] "Draw" is a full-width black button with white text, pinned to the bottom of the screen, so it stays in the same place whatever rows are shown and the rows scroll above it. Messages from a draw show just above it. Edwin, 2026-12-10, after trying 0.0.29: "I think that is perfect".
-- [x] The Layer row shows the chosen layer's name with a ›, like "Font Size". Tapping it opens a "Layer" sub-page with a ‹ back arrow. The sub-page lists the page's layers in the same order as the Supernote's Layers panel (top layer first, the background left out), with a ✓ on the chosen one, and a "+ New layer" row at the bottom with the name field. Picking a layer goes back to the main screen. Edwin, 2026-12-10, after trying 0.0.29: "I think that is perfect".
+- [x] The guides screen opens with a black title bar holding a white ✕ on the left (it closes the screen) and the title "Perspective guides". The line saying what was found ("Found 2 vanishing points.") sits under the bar. Accepted 2026-12-10 after a try of 0.0.29.
+- [x] Each setting is a full-width row with a thin divider, its name on the left and its control right-aligned, as on the Supernote's Settings pages. Under the name, in smaller text, one or two plain sentences say what the choice does on the page. The texts are below under "Descriptions", and they live in `src/plan.ts` so a unit test can check that every row shown has one. Accepted 2026-12-10 after a try of 0.0.29.
+- [x] "Draw" is a full-width black button with white text, pinned to the bottom of the screen, so it stays in the same place whatever rows are shown and the rows scroll above it. Messages from a draw show just above it. Accepted 2026-12-10 after a try of 0.0.29.
+- [x] The Layer row shows the chosen layer's name with a ›, like "Font Size". Tapping it opens a "Layer" sub-page with a ‹ back arrow. The sub-page lists the page's layers in the same order as the Supernote's Layers panel (top layer first, the background left out), with a ✓ on the chosen one, and a "+ New layer" row at the bottom with the name field. Picking a layer goes back to the main screen. Accepted 2026-12-10 after a try of 0.0.29.
 - [x] The order shown matches the Layers panel on the device. If `getLayers` returns the layers bottom first, the plugin reverses them; this is checked on a page with three or more layers. Settled by [[TST-0005-Redesigned-Guides-Screen-On-Device]] steps 18 and 19.
 - [x] The toolbar "Perspective" fan screen uses the same title bar, row style and bottom button. Settled by [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 29.
 - [x] Tests, tsc and eslint pass, and the build is installed with `npm run build:plugin` and `npm run install:device`. `npm test` 228 passed, 0 failed; `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` print nothing; 0.0.29 was pushed to `/sdcard/MyStyle` and the md5 sums match.
@@ -67,9 +67,9 @@ The text under each row. Check each against the code before using it, and correc
 
 ## Outcome
 
-Handoff 2026-12-10 (later): Edwin tried 0.0.29: "I think that is perfect". The four layout boxes are ticked. Still open, for Edwin on the device: the layer order on a page with three or more layers, and the toolbar fan screen. Edwin asked what is needed to publish; a five-step plan was sent (device checks, remove probe/inspect, README and 1.0.0, close-out, commit and release). Waiting for Edwin's answers: where to publish (GitHub suggested), licence (MIT suggested), author name shown on the device. Earlier: 0.0.29 is built and copied to the device. Next: Edwin reinstalls it and opens the guides screen; then check each layout box from a screenshot, and the layer order on a page with three or more layers (reverse in `layersTopFirst` if upside down). Set aside: opening the Supernote's own Layers panel, because sn-plugin-lib has no call for it. Edwin's words are in `source:`.
+Handoff 2026-12-10 (later): 0.0.29 was tried on the device and its layout accepted. The four layout boxes are ticked. Still open, for the owner on the device: the layer order on a page with three or more layers, and the toolbar fan screen. On the question what publishing needs, a five-step plan was sent (device checks, remove probe/inspect, README and 1.0.0, close-out, commit and release). Waiting for the owner's answers: where to publish (GitHub suggested), licence (MIT suggested), author name shown on the device. Earlier: 0.0.29 is built and copied to the device. Next: the owner reinstalls it and opens the guides screen; then check each layout box from a screenshot, and the layer order on a page with three or more layers (reverse in `layersTopFirst` if upside down). Set aside: opening the Supernote's own Layers panel, because sn-plugin-lib has no call for it. Reported on 0.0.27: "Draw" seems out of place and may belong near the bottom, as on other Supernote pages. The layers should keep their order, if possible in the Supernote's own layer screen. The page needs a better design, with a description for each row that says what a choice does.
 
-The screen is rebuilt in `App.tsx` and installed as 0.0.29. It has not been seen on the device (Edwin reinstalls it through the Supernote UI), so the layout boxes above stay open for the device check in [[TASK-0031-Run-Redesigned-Screen-On-Device]].
+The screen is rebuilt in `App.tsx` and installed as 0.0.29. It has not been seen on the device (the owner reinstalls it through the Supernote UI), so the layout boxes above stay open for the device check in [[TASK-0031-Run-Redesigned-Screen-On-Device]].
 
 What is built, all in `App.tsx` except the texts and rules in `src/plan.ts`:
 - A black title bar (72 dp high, white 26 dp title centred) with a white ✕ on the left that closes the plugin. The sub-page adds a ‹ beside it. The fan screen uses the same bar, rows and bottom button ("Draw fan").

@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-20
 updated: 2026-12-22
-source: ["Edwin, 2026-12-20, on \"No guide line fits inside the box\": \"we know in advance we should ask the person to redo the selection or change the panel layers etc. and not allow the user to draw\"", "Edwin, 2026-12-20, on the Curved sentence: \"We know this in advance we should not allow the user to draw\""]
+source: ["Chat, 2026-12-20, after a draw in which no guide fitted the box", "Chat, 2026-12-20, on the sentence for curved guides"]
 commit: ""
 pr: ""
 impacts: []

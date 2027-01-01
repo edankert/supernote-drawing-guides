@@ -223,7 +223,7 @@ export const LINE_WIDTHS = [
   {size: 2.0, label: '2.0', units: 2304, pixels: '24 px'},
 ];
 export type LineWidth = (typeof LINE_WIDTHS)[number];
-/** The width the screen starts on: 0.1 (Edwin, 2026-12-19). */
+/** The width the screen starts on: 0.1 (decided 2026-12-19). */
 export const DEFAULT_WIDTH = LINE_WIDTHS.find(w => w.size === 0.1) ?? LINE_WIDTHS[0];
 
 /** The guides, in the order of the Guide page. */
@@ -1608,7 +1608,7 @@ export function leaveGuidePageForSelection<K>(book: PanelBook, settings: PanelSe
  * Whether Draw is on: at least one panel has a guide ticked, or `cleared` panels wait for their drawn guides to go
  * (TASK-0029). Since 2026-12-23 the status band says what to tap while Draw is off (see `drawSentence`). That sentence
  * claims nothing about guides already on the page: the hint that did went out on 2026-12-19, because it was wrong when
- * the page had guides (Edwin).
+ * the page had guides.
  */
 export function drawState(panels: PanelSettings[], cleared: number = 0): {canDraw: boolean} {
   return {canDraw: cleared > 0 || panels.some(hasGuides)};

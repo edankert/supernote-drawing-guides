@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-30
 updated: "2026-12-30"
-source: ["Edwin to the Comic Panels session, 2026-12-30, passed on by it: \"can you make sure the scrolling works correctly ... scrolls to the right location for all the pages, not just the plugin main pages.\""]
+source: ["Chat in the Comic Panels session, 2026-12-30, passed on by it, on where lists stand"]
 parent: "[[FEAT-0025-Guides-For-A-Page-Held-Sideways]]"
 effort: "M"
 due: ""
@@ -43,14 +43,14 @@ From REF-0009 of supernote-plugins-common, "Where a list stands", for every page
 - [x] Going back keeps the place, tested for each page that opens another one.
 - [x] An open list shows the chosen value, also the last width, in the three upright and the three sideways windows.
 - [x] The hashes of the changed shared files are the new ones, all tests pass and `tsc` has no errors.
-- [x] Edwin sees it on the tablet. Edwin did the five checks with build 2.0.5 on 2026-12-30 and said: "All checks done, sideways pages and lists work".
+- [x] The owner sees it on the tablet. The five checks passed with build 2.0.5 on 2026-12-30.
 
 ## Handoff (2026-12-30)
-- Done: committed in cab46b9 with build 2.0.5 and tried by Edwin. Nothing is left in this task.
+- Done: committed in cab46b9 with build 2.0.5 and tried by the owner. Nothing is left in this task.
 
 ## Outcome
 
-Going back from a page now shows the page before where it was left, on the perspective page, the fan, Oval Guides and Composition Guides. An open drop-down list that is cut now opens with the chosen value in sight. The list of panel layers now starts at its top. It is in build 2.0.5, tried by Edwin on 2026-12-30.
+Going back from a page now shows the page before where it was left, on the perspective page, the fan, Oval Guides and Composition Guides. An open drop-down list that is cut now opens with the chosen value in sight. The list of panel layers now starts at its top. It is in build 2.0.5, tried by the owner on 2026-12-30.
 
 `ListWindow` with `place` is Tone Fill's (its commit 16d5af9, sha256 574d55b9…), the same below the opening comment in `src/ListWindow.tsx`, and the same function in `src/PanelPicker.tsx`. Its 16 tests run for both in `__tests__/list-place.test.tsx`.
 
@@ -77,5 +77,5 @@ The list from Tone Fill goes back only to rows that are there at once. On these 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-30 (user:edwin)
-> The scrolling repair is ready. Shall I put it on the tablet as 2.0.4, in place of 2.0.3?
-> → Accept — option 1: Yes, build and copy 2.0.4: it replaces 2.0.3 on the tablet and adds two things: lists stand at the right place, and an open drop-down list shows the chosen value and "More below". You install and test once. No commit yet. (proposed)
+> Does build 2.0.4, with the repair of the scrolling, go on the tablet in place of 2.0.3?
+> Decided: build and copy 2.0.4. It adds that lists stand at the right place, and that an open drop-down list shows the chosen value and "More below". It is tested once, and nothing is committed yet.

@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-23
-source: ["Edwin, 2026-12-23: \"although it might be nice to provide the guides as a sticker? Review and suggest\"", "Edwin, 2026-12-23, cockpit card 7d7377e2c004: \"Capture this as a possible future option.\""]
+source: ["Chat, 2026-12-23", "Cockpit card 7d7377e2c004, 2026-12-23"]
 goal: "Someone can put composition guides over any part of a drawing, also where there is no panel, and move and resize them there."
 requirements: []
 tasks: []
@@ -24,7 +24,7 @@ related: ["[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]", "[[T
 
 # Composition guides that can be moved and resized like a sticker (possible, after 2.0.0)
 
-Today the guides always fill a panel or the whole page. As a sticker, they could lie over just a part of a drawing, such as one figure. Edwin kept this as a possible option on 2026-12-23. Nothing is decided about building it, and 2.0.0 does not have it.
+Today the guides always fill a panel or the whole page. As a sticker, they could lie over just a part of a drawing, such as one figure. This was kept as a possible option on 2026-12-23. Nothing is decided about building it, and 2.0.0 does not have it.
 
 ## Findings
 - **The plugin already places its guides as a sticker.** It writes them to a file of its own, puts that on the page, moves it into place and then takes the selection away (`placeSticker` in `src/composition/supernote.ts`).

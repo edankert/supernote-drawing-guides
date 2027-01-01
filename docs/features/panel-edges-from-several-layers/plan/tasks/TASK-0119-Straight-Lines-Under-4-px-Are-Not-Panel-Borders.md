@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-22
 updated: 2026-12-24
-source: ["Edwin, 2026-12-22: \"On straight lines ... if they are smaller then 4px then we should not consider them panel lines otherwise we could but this only becomes a problem if they actually cross a whole panel, the user knows in that case that somethign is wrong if we interpret them as a panel anyway?\"", "Edwin, 2026-12-22, on putting the rule in the shared code: \"yes and the common plugin repo/project\""]
+source: ["Chat, 2026-12-22, on thin straight lines and panel borders", "Chat, 2026-12-22, on putting the rule in the shared code and in supernote-plugins-common"]
 parent: "[[FEAT-0009-Panel-Edges-From-Several-Layers]]"
 effort: "S"
 due: ""
@@ -37,7 +37,7 @@ The rule was built today in supernote-comic-panels (its TASK-0054) inside the sh
 
 ## Notes
 - No risk-scan trigger applies: no new package, path, setting, environment variable or exposure. RISK-0010 (copied panel files) already covers the copy.
-- Not committed: Edwin has not asked.
+- Not committed: no commit was requested.
 
 ## Handoff (2026-12-24)
-- Closed on the evidence that exists, at Edwin's request: "I want to do the minimum amount required to actually test this". Done.
+- Closed on the evidence that exists, as decided on 2026-12-24: only the testing that is really needed is done. Done.

@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-28
-source: ["Edwin, 2026-12-23, build 1.2.38 on the tablet: \"The guides were added to the main layer, not the guides layer!\""]
+source: ["Chat, 2026-12-23, build 1.2.38 on the tablet, report of guides on the wrong layer"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
@@ -42,14 +42,14 @@ The time of the write-back is not in the log; it lies between the lines of 35.37
 
 ## Handoff (2026-12-23, build 1.2.39 on the tablet)
 - **Done:** the cause is proven from the tablet's log and the note app's code (above). The code is changed and reviewed, and all 1590 tests pass. Build 1.2.39 (versionCode 115), md5 `0350bf20e169d5513e4c9426d6d39f75`, has it and is in `MyStyle` since 2026-12-23.
-- **Next:** Edwin installs 1.2.39 and draws with each half on a page without the layer "Guides", and the log is read for `setLassoDate: noteLayer`.
+- **Next:** The owner installs 1.2.39 and draws with each half on a page without the layer "Guides", and the log is read for `setLassoDate: noteLayer`.
 - **After the tablet has shown it works:** correct supernote-plugins-common REF-0019, sections 9 and 11 ("`insertLayer` needs no reload when `modifyLayers` follows"), and REF-0002. It also answers the question of supernote-event-probe TASK-0021 and supernote-comic-panels TASK-0089.
-- **Set aside:** `reloadFile` between the calls, `insertLayer` with `isCurrentLayer: true`, a second `modifyLayers`, and reading the page back after the sticker (7.7 s on Edwin's page).
-- **Edwin's words:** "The guides were added to the main layer, not the guides layer!" Edwin was told how to take the stray guides away with undo, and that a draw in 1.2.38 goes right when the layer "Guides" is already there.
+- **Set aside:** `reloadFile` between the calls, `insertLayer` with `isCurrentLayer: true`, a second `modifyLayers`, and reading the page back after the sticker (7.7 s on the owner's page).
+- **Report:** the guides landed on Main Layer and not on "Guides". The owner was told how to take the stray guides away with undo, and that a draw in 1.2.38 goes right when the layer "Guides" is already there.
 - **Then the focus goes back** to [[TASK-0136-The-Help-Pages-Run-On-The-Tablet]].
 
 ## Second change, asked on 2026-12-27
-Edwin asked: "Make that change (the first way + the check) in all the other plugins including the drawing guides plugin. And document this in the common plugin project." This takes up `insertLayer` with `isCurrentLayer: true`, which was set aside above. It replaces the wait followed by `modifyLayers` for a layer the draw makes. Both halves do this:
+Decided: the first way and the check go into every plugin, Drawing Guides too, and supernote-plugins-common documents them. This takes up `insertLayer` with `isCurrentLayer: true`, which was set aside above. It replaces the wait followed by `modifyLayers` for a layer the draw makes. Both halves do this:
 
 1. Call `insertLayer` with `isCurrentLayer: true` and send no `modifyLayers` to open the new layer.
 2. Wait `LAYER_LOAD_MS` (1 s).
@@ -68,9 +68,9 @@ The evidence is supernote-event-probe TST-0020 and supernote-plugins-common REF-
 
 ## Outcome
 
-**2026-12-27, the perspective half works on the tablet (1.2.42, versionCode 118, A5 X2).** A draw of 57 guides made the layer "Guides", and all of them landed on it (`setLassoDate: noteLayer LAYER1`). `getLayers` showed the layer open at the first look, and Main Layer was the open one afterwards. The first undo tap changed only the open layer, and redo changed it back; the second undo tap was not tried here. Edwin, 2026-12-27: "drawing guides is okay, tone fill works, figure guides works as well."
+**2026-12-27, the perspective half works on the tablet (1.2.42, versionCode 118, A5 X2).** A draw of 57 guides made the layer "Guides", and all of them landed on it (`setLassoDate: noteLayer LAYER1`). `getLayers` showed the layer open at the first look, and Main Layer was the open one afterwards. The first undo tap changed only the open layer, and redo changed it back; the second undo tap was not tried here. Result, 2026-12-27: Drawing Guides, Tone Fill and Figure Guides all work.
 
-**2026-12-27, the composition half works on the tablet too (1.2.42).** Edwin: "Done the composition guides as well." A draw of 12 lines made the layer "Guides" and all of them landed on it (`setLassoDate: noteLayer LAYER1`), in 4.0 s, with Main Layer the open one afterwards. The first undo tap changed only the open layer, the second took the lines, and redo brought them back. The empty layer stayed. (Until 2026-12-28 the task waited for all of [[TST-0018-Drawing-Guides-On-Device]]; its result is now `partial` in the ledger.)
+**2026-12-27, the composition half works on the tablet too (1.2.42).** The composition guides were tried too. A draw of 12 lines made the layer "Guides" and all of them landed on it (`setLassoDate: noteLayer LAYER1`), in 4.0 s, with Main Layer the open one afterwards. The first undo tap changed only the open layer, the second took the lines, and redo brought them back. The empty layer stayed. (Until 2026-12-28 the task waited for all of [[TST-0018-Drawing-Guides-On-Device]]; its result is now `partial` in the ledger.)
 
 **2026-12-27, later the same day.** On a layer the page already has, a failed `getLayers` after `modifyLayers` used to leave the user on "Guides", in both halves and in Clear. Now every way out after a sent `modifyLayers` opens the user's layer again, the "left on the guides layer" sentence shows only when the layers do not list the user's layer as open, and `npm test` passes 1626 of 1626 with `npx tsc --noEmit` clean.
 
@@ -85,15 +85,15 @@ No other place in `src` calls `modifyLayers` straight after `insertLayer` or aft
 One case is left as the note describes it: when the layer opens but `getLayers` then gives no list, the plugin does not know that the layer is open. It draws through the file, does not open the user's layer again, and the user can be left on "Guides" without being told.
 
 ### Handoff update (2026-12-24)
-- **New build:** 1.2.41 (versionCode 117), `DrawingGuides.snplg`, md5 `b9bed474d81f21abde28f69d7137f21c`, is in `MyStyle` since 2026-12-24. Beside the fix of 1.2.39 it has the corrected sentence about undo, a "Draw Fan" that removes only perspective guides ([[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]]) and no pages opening during a draw. Edwin has not drawn with 1.2.39, so 1.2.41 takes its place.
+- **New build:** 1.2.41 (versionCode 117), `DrawingGuides.snplg`, md5 `b9bed474d81f21abde28f69d7137f21c`, is in `MyStyle` since 2026-12-24. Beside the fix of 1.2.39 it has the corrected sentence about undo, a "Draw Fan" that removes only perspective guides ([[TASK-0141-Draw-Fan-Takes-Away-Only-Perspective-Guides]]) and no pages opening during a draw. The owner has not drawn with 1.2.39, so 1.2.41 takes its place.
 - **Next:** as above, with 1.2.41, as part of the short tablet session for the four features that stay open (FEAT-0008, FEAT-0015, FEAT-0019, FEAT-0022).
 
 ### Answer from the probe project (2026-12-27)
 **Answered by the probe project (2026-12-27, supernote-event-probe TST-0020, A5 X2, 0.0.36).** The cause is confirmed: the note app writes its old list of layers back 100 to 135 ms after `insertLayer` has answered, and a `modifyLayers` sent before that can be lost although it answers success. Two ways put the sticker on the new layer: (1) `insertLayer` with `isCurrentLayer: true` and no `modifyLayers` (2 of 2 pages, sticker 1.1 s after `insertLayer`); (2) a wait of 250 ms or more before `modifyLayers` (8 of 8 pages, also with 500 strokes on the page). Read `getLayers` before the sticker either way. Undo takes two taps after way 2: the first takes the drawing, the second opens the former layer again, and the new layer stays. The probe put in one line per page, not a whole drawing. The full facts are in supernote-plugins-common REF-0002. The wait of 1 s in this fix is way 2, so it is long enough; the plugin itself has still to be seen on the tablet.
 
 ### Handoff update (2026-12-24, evening)
-- **Done:** FEAT-0010, FEAT-0012, FEAT-0020 and FEAT-0021 are `done` after two review rounds. FEAT-0009, FEAT-0013 and FEAT-0017 are finished too; in round two one sentence in each note was still too wide, it is corrected, and Edwin decides whether that closes the review.
-- **Next, by Edwin, about 5 minutes with build 1.2.41 and the USB cable in.** The agent reads the log and takes the screenshots.
+- **Done:** FEAT-0010, FEAT-0012, FEAT-0020 and FEAT-0021 are `done` after two review rounds. FEAT-0009, FEAT-0013 and FEAT-0017 are finished too; in round two one sentence in each note was still too wide, it is corrected, and the owner decides whether that closes the review.
+- **Next, by the owner, about 5 minutes with build 1.2.41 and the USB cable in.** The agent reads the log and takes the screenshots.
   1. On a page without the layer "Guides": lasso a cross, tap "Perspective guides", wait a moment (picture for the README), set "Lines" to "Curved" and "Line width" to 1.0, tap "Draw". Tap undo until the guides are gone, then redo.
   2. On another page without that layer: "Composition guides", tap "?" and read, pick a guide, tap "Draw". Hide the layer "Guides".
   3. Toolbar "Perspective", tap "?" and read, go back, tap "Draw Fan".
@@ -104,12 +104,12 @@ One case is left as the note describes it: when the layer opens but `getLayers` 
 ### Handoff update (2026-12-28)
 - **1.2.42 (versionCode 118), md5 `cf5813872eb13f7c8129c04de5894fbe`, takes the place of 1.2.41** and is in `MyStyle` since 2026-12-27. The step list above holds for it.
 - **Seen on 2026-12-27 already:** both halves draw on the layer they made, and undo and redo work after a composition draw. So of the list above, steps 1 and 2 are needed only for what "Outcome" does not name.
-- **Closed on 2026-12-28 with Edwin's approval:** FEAT-0009, FEAT-0013 and FEAT-0017.
+- **Closed on 2026-12-28 with the owner's approval:** FEAT-0009, FEAT-0013 and FEAT-0017.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-28 (user:edwin)
 > 2 questions
-> → Accept:
-> 1. May I close FEAT-0009 (panel edges from several layers), FEAT-0013 (fixes from the 1.2.0 test) and FEAT-0017 ("More below" bar)? The code passed both review rounds. In each note one sentence still promised too much; I corrected it the way the reviewer asked, but no reviewer has read the new sentence. → Yes, close them (Recommended): The three go to done, with your approval recorded. Nothing in the plugin changes.
-> 2. May I commit everything since build 1.2.30 on main, without a push? → Yes, on main, no push (Recommended): Code, tests and notes up to build 1.2.41, as a few commits by feature. The folder .claude/worktrees stays out and nothing goes to GitHub. The notes in supernote-plugins-common stay uncommitted.
+> Decided:
+> 1. Are FEAT-0009 (panel edges from several layers), FEAT-0013 (fixes from the 1.2.0 test) and FEAT-0017 ("More below" bar) closed, although no reviewer has read the one corrected sentence in each note? → Decided: yes, all three go to `done`, with the approval recorded. Nothing in the plugin changes.
+> 2. Is all work since build 1.2.30 committed on main? → Decided: yes, on main and without a push: it covers everything up to build 1.2.41 and is split by feature into several commits. The folder .claude/worktrees is left out, and the notes in supernote-plugins-common stay uncommitted.

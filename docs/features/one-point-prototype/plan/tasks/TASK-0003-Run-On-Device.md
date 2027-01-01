@@ -29,13 +29,13 @@ tests: ["[[TST-0002-Fan-Draws-On-Device]]"]
 - [x] Follow [[TST-0002-Fan-Draws-On-Device]].
 
 ## Notes
-Needs the physical device, so only Edwin can do it.
+Needs the physical device, so only the owner can do it.
 
-User's request, 2026-12-09, in their words: "can you install this, I have the supernote attached to usb".
+Requested 2026-12-09: install the plugin on the Supernote that is connected by USB.
 
 No approaches set aside so far.
 
 Fix found on the device, 2026-12-09: tapping "Draw fan" first failed with "getPageSize failed: file read permission has not been requested so related APIs cannot be called (code 1503)". After the plugin started asking for that permission, the device answered "This permission has not been declared". Supernote's permission guide (https://docs.supernote.com/en/plugin-base/permission.md) says a plugin must list each permission under `uses-permissions` in `PluginConfig.json`, then check it with `PluginManager.hasPermission` and ask with `PluginManager.requestPermission` before every use, because "Allow this time only" ends when the plugin closes. The plugin now declares `plugin.permission.FILE:READ` and `plugin.permission.FILE:WRITE`. `ensurePermission` in `src/supernote.ts` asks for read permission before reading the page size or the lassoed shapes, and for write permission before inserting lines; the guide lists page-insert calls under write permission. `versionCode` is now 3 so the device treats the package as an update.
 
 ## Result
-Done 2026-12-09. The plugin installs and draws on a Supernote Nomad once it declares and requests file read and write permission (see above). Findings that shape [[FEAT-0002-Two-And-Three-Point]]: each line takes about 300–360 ms to insert, one call per line; undo removes one line per tap; a line drawn with the device's shape tool is stored exactly like an inserted one. The darker default Edwin asked for is [[TASK-0005-Darker-Guide-Lines]].
+Done 2026-12-09. The plugin installs and draws on a Supernote Nomad once it declares and requests file read and write permission (see above). Findings that shape [[FEAT-0002-Two-And-Three-Point]]: each line takes about 300–360 ms to insert, one call per line; undo removes one line per tap; a line drawn with the device's shape tool is stored exactly like an inserted one. The darker default that was asked for is [[TASK-0005-Darker-Guide-Lines]].

@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-23
-source: ["Edwin, 2026-12-23: \"The plugins icon should also change but the individual button icons should not change.\""]
+source: ["Chat, 2026-12-23, on the icons of the plugin and its buttons"]
 commit: ""
 pr: ""
 impacts: []

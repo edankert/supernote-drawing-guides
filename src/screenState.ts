@@ -139,7 +139,7 @@ export function useDrawEnd(openings: {current: number}, {drawRun, redraw}: Retur
       if (opening !== openings.current) {
         return;
       }
-      // Show the bar full for a moment, so the draw visibly ends before the screen closes (Edwin: "the last block never filled").
+      // Show the bar full for a moment, so the draw visibly ends before the screen closes.
       drawRun.current.full = true;
       redraw();
       await new Promise<void>(resolve => setTimeout(resolve, 700));

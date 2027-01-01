@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-22
-source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
+source: ["Chat, 2026-12-22, about one plugin for both kinds of guides, its name and release 2.0.0"]
 commit: ""
 pr: ""
 impacts: []
@@ -50,10 +50,10 @@ A user now installs one plugin, Drawing Guides, and gets both the perspective gu
 - issues: not-applicable
 - tests: updated
 - workflows: not-applicable
-- decisions: not-applicable (ADR-0002 is written and waits for Edwin)
+- decisions: not-applicable (ADR-0002 is written and waits for the owner)
 - risks: updated
 - changes: new
 - snapshot: updated
 
 ## Follow-ups
-- [ ] Edwin runs [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]].
+- [ ] The owner runs [[TST-0018-Drawing-Guides-On-Device]] and [[TST-0019-Composition-Guides-On-Device]].

@@ -1281,7 +1281,7 @@ describe('a panel from the template that holds ink which closes nothing off', ()
     }
   });
 
-  it('TST-0013 (Edwin 2026-12-17, a): with "Panel edges: Main Layer", a closed square on Main Layer keeps every guide out of it', async () => {
+  it('TST-0013 (decided 2026-12-17, a): with "Panel edges: Main Layer", a closed square on Main Layer keeps every guide out of it', async () => {
     boxNote();
     putMarksInNote(frame(SQUARE.left, SQUARE.top, SQUARE.right, SQUARE.bottom));
     await drawFrom(lowMarks);
@@ -1292,7 +1292,7 @@ describe('a panel from the template that holds ink which closes nothing off', ()
     expect(inserted.every(g => isInside(g, BOX, 2))).toBe(true);
   });
 
-  it('TST-0013 (Edwin 2026-12-17, b): with "Panel edges: the Background Layer only", a closed square on Main Layer lets the guides through', async () => {
+  it('TST-0013 (decided 2026-12-17, b): with "Panel edges: the Background Layer only", a closed square on Main Layer lets the guides through', async () => {
     boxNote();
     putMarksInNote(frame(SQUARE.left, SQUARE.top, SQUARE.right, SQUARE.bottom));
     const screen = await open(lowMarks);
@@ -1308,7 +1308,7 @@ describe('a panel from the template that holds ink which closes nothing off', ()
     }
   });
 
-  it('TST-0013 (Edwin 2026-12-17, c): with "Panel edges: Main Layer", a closed square on a layer that is not chosen lets the guides through', async () => {
+  it('TST-0013 (decided 2026-12-17, c): with "Panel edges: Main Layer", a closed square on a layer that is not chosen lets the guides through', async () => {
     boxNote([SKETCH, MAIN, BACKGROUND]);
     putMarksInNote(frame(SQUARE.left, SQUARE.top, SQUARE.right, SQUARE.bottom), SKETCH.layerId);
     await drawFrom(lowMarks);

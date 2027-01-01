@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12, after trying build 1.1.1: \"The fan out in a grid with 2 vanishing points with floor lines looks wrong now, there are no lines near the horizon (there is a triangle missing), why is this?\"", "Edwin, 2026-12-12: \"The same for the one vanishing point as well\""]
+source: ["Chat, 2026-12-12, after trying build 1.1.1", "Chat, 2026-12-12, the same for one vanishing point"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "S"
 due: ""
@@ -21,8 +21,8 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 With "Floor grid" on, build 1.1.1 leaves an empty triangle under the horizon. After this task the tile lines continue up to the horizon, so the floor side has lines everywhere, as the fans had before.
 
-> [!quote] As reported (Edwin, 2026-12-12, build 1.1.1 on the device)
-> The fan out in a grid with 2 vanishing points with floor lines looks wrong now, there are no lines near the horizon (there is a triangle missing), why is this?
+> [!note] Reported — 2026-12-12, build 1.1.1 on the device
+> With floor lines on and two vanishing points, the fan looks wrong: the area next to the horizon stays empty, in the shape of a triangle. One vanishing point shows the same.
 
 ## Cause
 - The fan lines on the floor side are left out when the grid is on, because the tile lines run to the same vanishing points ([[TASK-0054-Floor-Grid-Row-And-Draw]]).
@@ -37,12 +37,12 @@ When a line would be too close to the one before it, the walk does not stop. It 
 - [x] `MAX_GRID_LINES` never cuts a family off short of the horizon. A family over the limit is built again with twice the gap, so it gets thinner everywhere.
 - [x] Tests in `__tests__/grid.test.ts`: for two points and for one point, level and tilted, each family comes close to the horizon at 24 and at 96 lines; every kept line's step number is a whole multiple of the stride in force; no two neighbours are bunched; the existing checks (lines reach their vanishing point, tiles are square, nothing crosses the horizon or leaves the panel) still pass, changed only where they assumed neighbours one step apart, each change named in Notes.
 - [x] The line counts for the full page at 24 and 96 lines are recorded in Notes for [[RISK-0002-Line-Insert-Speed]].
-- [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass. A new build is made and copied to the device, and Edwin is told the version.
+- [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass. A new build is made and copied to the device, and the owner is told the version.
 
 ## Notes
-- 2026-12-12, later: Edwin tried build 1.1.2 and rejected the skipping ("I don't think we should start changing the distance for the boxes further away"). [[TASK-0058-Bigger-Floor-Tiles-At-One-Even-Spacing]] removed it. The notes below describe build 1.1.2 only.
+- 2026-12-12, later: build 1.1.2 was tried and the skipping rejected: the spacing of tiles further away must not change. [[TASK-0058-Bigger-Floor-Tiles-At-One-Even-Spacing]] removed it. The notes below describe build 1.1.2 only.
 - 2026-12-12, what was built. `fanFamily` and `depthFamily` in `src/grid.ts` double their stride at a bunched line and go on, as the Fix section says. A line within half the gap of the horizon ends the walk.
-- The gap had to grow. With the gap at 10 px, lines that continue to the horizon gave 139 to 173 grid lines on a full page at 24 lines, about 9 to 11 s of drawing. `MIN_GRID_GAP_PX` is now 24 px, about 2 mm on the page. It is still a first guess for Edwin to tune on the device.
+- The gap had to grow. With the gap at 10 px, lines that continue to the horizon gave 139 to 173 grid lines on a full page at 24 lines, about 9 to 11 s of drawing. `MIN_GRID_GAP_PX` is now 24 px, about 2 mm on the page. It is still a first guess for the owner to tune on the device.
 - The smallest tile has its own constant now. The tile side on the measuring line was at least 2 × `MIN_GRID_GAP_PX`; raising the gap would have made the smallest tile 48 px. It is now `MIN_TILE_PX` = 20 px, the same value as before.
 - `MAX_GRID_LINES` stays at 80 and no longer cuts a family short. A family with more than 80 lines is built again with twice the gap (`withinLimit`). This happens only at high line counts on a full page.
 - Tests changed. "spaces the lines across the view closer together toward the horizon" now compares two gaps only when both span the same number of tiles, because the gap opens again where the stride doubles. "sets the tile from the panel width and count" checks `MIN_TILE_PX`. New block "grid lines continue up to the horizon (TASK-0057)": 31 tests.
@@ -59,4 +59,4 @@ When a line would be too close to the one before it, the walk does not stop. It 
   On a full page at 24 lines the grid adds 58 to 97 lines, about 3.7 to 6.1 s. Before this task it added 53 to 89. In a comic panel it adds under 2 s.
 - A rendering of four cases (two points, one point, one point tilted 12 degrees, two points tilted without the grid) shows lines all the way up to the horizon and no empty triangle. The picture was a local file and is not kept.
 - Checks: `npm test` 10 suites, 468 passed; `npx tsc --noEmit` clean; `npx eslint src App.tsx __tests__` clean.
-- Build 1.1.2 (versionCode 61) was made with `npm run build:plugin` and copied to `MyStyle` on the Supernote with `npm run install:device`; the md5 on the device matches the build (`b532c46d…`). Edwin still has to install it from `MyStyle`. Whether the grid now looks right to him is part of [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+- Build 1.1.2 (versionCode 61) was made with `npm run build:plugin` and copied to `MyStyle` on the Supernote with `npm run install:device`; the md5 on the device matches the build (`b532c46d…`). The owner still has to install it from `MyStyle`. Whether the grid now looks right to him is part of [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].

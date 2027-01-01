@@ -20,10 +20,10 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 # Three tests of the message "Reading the template" fail on GitHub's machine
 
-GitHub's check for the 2.0.0 push failed, so the release waits. Three tests expect the message "Reading the template" while the screen opens, and on GitHub they never see it. On Edwin's Mac they pass.
+GitHub's check for the 2.0.0 push failed, so the release waits. Three tests expect the message "Reading the template" while the screen opens, and on GitHub they never see it. On the owner's Mac they pass.
 
 ## Why it happens
-GitHub runs the tests with Node 20, and Edwin's Mac with Node 24. Under Node 20 the screen in the test was not redrawn while the template was read. It stayed at "Finding the panel" for about 15 timer rounds, and then showed Draw switched on. So the message was never on the test's screen, and looking more often could not have found it.
+GitHub runs the tests with Node 20, and the owner's Mac with Node 24. Under Node 20 the screen in the test was not redrawn while the template was read. It stayed at "Finding the panel" for about 15 timer rounds, and then showed Draw switched on. So the message was never on the test's screen, and looking more often could not have found it.
 
 React in Jest redraws through `setImmediate`. A probe showed that Node 24 runs `setImmediate` between the timer rounds, and that Node 20 ran the rounds one after another without it. Why Node 20 does so is an inference from how it handles timers; a small script with one chain of timers did not show it.
 

@@ -6,7 +6,7 @@ status: open
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-22
-source: ["Edwin, 2026-12-18, cockpit card d3f206582ddb: \"Wait in 1.3.0: Keep it in 1.3.0 and wait until the shared picker files are finished, then build on them\"; condition met 2026-12-18"]
+source: ["Cockpit card d3f206582ddb, 2026-12-18: wait for the shared picker files, still in 1.3.0; condition met 2026-12-18"]
 likelihood: high
 impact: medium
 mitigation: ["[[TASK-0074-Panel-Edge-Choices-Become-A-Set]]", "[[TASK-0077-Run-Panel-Edges-From-Several-Layers-On-Device]]", "[[TASK-0113-Line-Width-Is-A-Drop-Down]]"]
@@ -28,7 +28,7 @@ FEAT-0009 copies `src/panels.ts` and `src/pixels.ts` from supernote-composition-
 ## Mitigation
 - TASK-0074 adds a test that fails in CI when a copy here is edited (TASK-0113 adds `DropDown.tsx` to it) (its hash is written in the test) and fails on this computer when a copy differs from either sibling repo.
 - A difference that this plugin needs is listed by name in that test, with its reason, and in FEAT-0009's "Shared picking code". None is planned.
-- A fault found in the shared code is reported to Edwin as a follow-up for the other two plugins; this repo never edits them.
+- A fault found in the shared code is reported to the owner as a follow-up for the other two plugins; this repo never edits them.
 - TASK-0077 runs the shared-files test on the day of the tablet build, and records the times of the flood fill and the island fill for the other plugins.
 
 ## Triggers

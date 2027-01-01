@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-23
-source: ["Edwin, 2026-12-23: \"The guides were added to the main layer, not the guides layer!\""]
+source: ["Chat, 2026-12-23, after a draw with 1.2.38"]
 commit: ""
 pr: ""
 impacts: []

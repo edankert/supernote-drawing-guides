@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28, cockpit card c73ce6403db5: \"Accept — option 1: Perspective / Composition (Recommended)\""]
+source: ["Cockpit card c73ce6403db5, 2026-12-28"]
 commit: ""
 pr: ""
 impacts: []

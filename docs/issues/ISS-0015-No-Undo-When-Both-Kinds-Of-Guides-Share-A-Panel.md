@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28, after step 5 of the short check on build 1.2.46: \"All steps done, couldn't get the old perspective lines back. (probably because of the old composition guides).\""]
+source: ["Chat, 2026-12-28, after step 5 of the short check on build 1.2.46"]
 reported_by: "user:edwin"
 question: ""
 severity: medium
@@ -20,7 +20,7 @@ tests: []
 # A draw that replaces old guides cannot be undone when the panel holds both kinds of guides
 
 ## Problem
-A panel holds perspective guides and composition guides. The user draws one kind again with "Old guides: Replace". The Supernote's undo then cannot bring the old guides back, and strokes made before the draw cannot be undone either. The guides on the page are right. Edwin saw this on the tablet on 2026-12-28 with build 1.2.46.
+A panel holds perspective guides and composition guides. The user draws one kind again with "Old guides: Replace". The Supernote's undo then cannot bring the old guides back, and strokes made before the draw cannot be undone either. The guides on the page are right. This was seen on the tablet on 2026-12-28 with build 1.2.46.
 
 ## Cause
 Undo can bring old guides back only when the plugin takes them away with the lasso. The Supernote deletes everything the lasso holds, so the plugin uses it only when it holds nothing but the old guides. In this panel it also held the composition guides. The plugin then took the old guides out of the note's file instead, and that empties the undo list.
@@ -36,5 +36,5 @@ When the lasso holds only guides of this plugin, of either kind, delete them all
 Draw with "Old guides: Keep". Undo then takes the new guides away, and the old ones were never removed.
 
 ## Next Actions
-- [x] Edwin decided on 2026-12-28 in the question dialog: "After 2.0.0 (Recommended)". 2.0.0 goes out with this as a known limit.
+- [x] Decided 2026-12-28: this is repaired after 2.0.0. 2.0.0 goes out with this as a known limit.
 - [ ] After 2.0.0: plan the fix, and try it on the tablet first with a panel that holds both kinds.

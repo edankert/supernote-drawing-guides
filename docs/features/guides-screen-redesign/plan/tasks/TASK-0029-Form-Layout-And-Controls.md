@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-10
 updated: "2026-12-17"
-source: ["Edwin, 2026-12-10: the 12-point list of changes to the guides screen, quoted under Goal", "Edwin, 2026-12-10, on the proposal: \"The default layer is a new layer or an existing layer called Guides (like now)\""]
+source: ["Chat, 2026-12-10: the 12-point list of changes to the guides screen", "Chat, 2026-12-10, on the proposal"]
 parent: "[[FEAT-0004-Guides-Screen-Redesign]]"
 effort: "M"
 due: ""
@@ -33,8 +33,8 @@ This task changes how the guides screen looks and what its rows offer. It covers
 - [x] After a successful draw the plugin screen closes by itself (`PluginManager.closePluginView()`). After a failure, or a message such as "No guide line fits inside the box", it stays open. Settled by [[TST-0005-Redesigned-Guides-Screen-On-Device]] steps 6, 7 and 17 (closes) and step 15 (stays open).
 - [x] The toolbar "Perspective" fan screen uses the same stepper and colour row (feature "Assumptions"). Settled by [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 29.
 - [x] `npm test`, `npx tsc --noEmit` and eslint pass.
-- [x] The horizon is drawn one pen width thicker than the other guides, with a "Horizon: Thin / Thick" choice (Thick by default, remembered while the plugin runs), and one shade darker than the chosen line colour: light grey guides get a dark grey horizon, dark grey and black guides get a black one. `isPluginGuide` still recognises the horizon, so redrawing removes it. Edwin, 2026-12-10: "the horizon line, can we make this a little thicker then the other lines (can be an option as well) and make it a little darker then the line colour used?"
-- [x] The line colour choice shows plain colour squares (black, dark grey, light grey) instead of words, with the chosen one marked by a thick border. Edwin, 2026-12-10: "can we not use text for the colours but just the colours as is used on the screen?" Seen on the device in 0.0.27, 2026-12-10 (screenshot over adb).
+- [x] The horizon is drawn one pen width thicker than the other guides, with a "Horizon: Thin / Thick" choice (Thick by default, remembered while the plugin runs), and one shade darker than the chosen line colour: light grey guides get a dark grey horizon, dark grey and black guides get a black one. `isPluginGuide` still recognises the horizon, so redrawing removes it. Required since 2026-12-10: the horizon stands out a little from the other guides, in width (which may be a choice) and in shade.
+- [x] The line colour choice shows plain colour squares (black, dark grey, light grey) instead of words, with the chosen one marked by a thick border. Required since 2026-12-10: the choice shows the colours themselves, as the screen has them, and no words. Seen on the device in 0.0.27, 2026-12-10 (screenshot over adb).
 
 ## Notes
 - The current rows are in `App.tsx` from the `options` block onwards; the choice lists (`STOP_AT_CHOICES`, `LINES_CHOICES`, `TWO_POINTS_CHOICES`) are in `src/plan.ts`. Two tests in `__tests__/plan.test.ts` expect the "No panel" sentence and need updating.
@@ -53,7 +53,7 @@ Readings and guesses:
 - The screen closes only when every line went in and the draw note has no "Could not…" sentence (for example a failed reload), so that sentence can be read.
 
 
-Handoff 2026-12-10 (updated): 0.0.28 is now on the device with the "Guides 2" name fix; the screen layout, colour squares, picture buttons and layer row were checked on the device in 0.0.27. Still to check by Edwin: drawing (closing after a draw, thick horizon, Don't stop, a named new layer, the stepper limits, the fan screen). Earlier: 0.0.27 is built and copied to the device (223 tests pass, tsc clean). Next: Edwin reinstalls 0.0.27 on the Supernote, opens the guides screen and runs TST-0005 under TASK-0031. Edwin's decisions in their words: "The default layer is a new layer or an existing layer called Guides (like now)"; the horizon "a little thicker then the other lines (can be an option as well) and … a little darker then the line colour used"; "not use text for the colours but just the colours". Open guesses to check on the device: the thick horizon width (200) and what getLayers returns for a note without layers.
+Handoff 2026-12-10 (updated): 0.0.28 is now on the device with the "Guides 2" name fix; the screen layout, colour squares, picture buttons and layer row were checked on the device in 0.0.27. Still to check by the owner: drawing (closing after a draw, thick horizon, Don't stop, a named new layer, the stepper limits, the fan screen). Earlier: 0.0.27 is built and copied to the device (223 tests pass, tsc clean). Next: the owner reinstalls 0.0.27 on the Supernote, opens the guides screen and runs TST-0005 under TASK-0031. Decided: guides go by default to a new layer, or to one named "Guides" that is already there, as before. The horizon is slightly wider than the other lines, which may be a choice, and slightly darker than the chosen colour. Colours show as colours, without words. Open guesses to check on the device: the thick horizon width (200) and what getLayers returns for a note without layers.
 
 ## Outcome
-2026-12-17, 1.2.0, release test REL-0003: the steps this task waited on are settled. Steps 3, 4, 5, 15 and 29 are covered by computer tests that run in CI, and steps 6, 7 and 17 too; step 7 also passed on the tablet (light grey 217 to 231, horizon 157). TST-0005 is passed in the ledger. Edwin wants the fan screen to close by itself after a good draw too, which is ISS-0010 and not part of this task.
+2026-12-17, 1.2.0, release test REL-0003: the steps this task waited on are settled. Steps 3, 4, 5, 15 and 29 are covered by computer tests that run in CI, and steps 6, 7 and 17 too; step 7 also passed on the tablet (light grey 217 to 231, horizon 157). TST-0005 is passed in the ledger. The fan screen should close by itself after a good draw too; that is ISS-0010 and not part of this task.

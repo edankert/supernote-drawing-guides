@@ -33,13 +33,13 @@ after: ["[[TST-0002-Fan-Draws-On-Device]]"]
 ## Purpose
 Shows that straight-line marks give the right vanishing points and panels, and that the straight guides land on a layer of their own that the user can hide or delete in one go. It also records how long each draw takes on the device.
 
-> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 2, 3, 4, 5, 6, 7, 8, 10, 15, 19. Edwin tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
+> [!note] Since 2026-12-17 most steps of this check run on the computer, in `npm test` and CI ([[FEAT-0011-Automated-Device-Checks]]). `command:` runs those tests, and `hand_steps:` lists the steps that still need the tablet: 2, 3, 4, 5, 6, 7, 8, 10, 15, 19. The owner tests those steps in the cockpit's release test, section "Guides on the tablet" (`docs/tests/acceptance/release-test/guides-on-the-tablet.md`), and each result goes to the ledger. "Where each step is checked" below names the test for each step.
 
 > **Status is evidence, not intent.** Who writes a test's status, and what a `command:` changes, is stated once in `tools/instructions/STATUSES.md` `[[test]]`; `python3 tools/scripts/run-tests.py --filter TST-####` reproduces an executable test's run locally without writing anything.
 
 ## Setup
 - Drawing Guides 1.2.46 is installed on the Supernote ([[TST-0018-Drawing-Guides-On-Device]] installs it).
-- A standard note is open. Pages A, B and C use the blank template, with no template lines. For 2.0.0, page A is a page of a copy of Edwin's Sketchbook note instead, because step 10 failed there ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]). The frame of that template then counts as the edge of the page.
+- A standard note is open. Pages A, B and C use the blank template, with no template lines. For 2.0.0, page A is a page of a copy of the owner's Sketchbook note instead, because step 10 failed there ([[TASK-0096-Run-The-Fixes-On-The-Tablet]]). The frame of that template then counts as the edge of the page.
 - A PDF document with at least one blank page is on the tablet, for step 15.
 - Every mark is drawn with Smart Straight Line: hold the pen still at the end of a stroke until the line straightens.
 - "Draw guides from" some marks means: lasso the marks, tap "Perspective" in the lasso menu, then tap "Draw" without changing any row.
@@ -144,7 +144,7 @@ The person watching over USB records these from `adb logcat -d | rg PGTIME` afte
 ## Evidence (fill after running)
 
 ### 2026-12-17, version 1.2.0
-Results are not written here. Edwin records each tablet step in the cockpit's release test, and the result goes to the ledger, `docs/releases/ledgers/WORKING-supernote.json`. A step checked only on the computer has CI's run of the test named under "Where each step is checked" as its result.
+Results are not written here. The owner records each tablet step in the cockpit's release test, and the result goes to the ledger, `docs/releases/ledgers/WORKING-supernote.json`. A step checked only on the computer has CI's run of the test named under "Where each step is checked" as its result.
 
 Timings from the log, written here by the person watching over USB:
 

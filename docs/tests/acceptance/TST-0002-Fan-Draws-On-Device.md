@@ -25,7 +25,7 @@ review_round: ""
 related: []
 area: "Fan screen"
 after: []
-readiness_for: {supernote: {kind: decision, reason: "Not part of the 2026-12-17 tablet run. The note records an earlier pass (mark: done) that is not in the ledger yet; Edwin decides whether to carry it over.", result: excused}}
+readiness_for: {supernote: {kind: decision, reason: "Not part of the 2026-12-17 tablet run. The note records an earlier pass (mark: done) that is not in the ledger yet; the owner decides whether to carry it over.", result: excused}}
 ---
 
 # Fan draws on a Supernote
@@ -57,20 +57,20 @@ The plugin `PerspectiveGuides.snplg` is installed (Settings → Apps → Plugins
 - The line maths away from the device is covered by [[TST-0001-Geometry-Unit-Tests]].
 
 ## Evidence (fill after running)
-Run by Edwin on a Supernote Nomad, 2026-12-09, with versionCode 3 (light grey, the only colour then). Edwin's words: "That works and looks great, can be a little darker." That led to [[TASK-0005-Darker-Guide-Lines]].
+Run by the owner on a Supernote Nomad, 2026-12-09, with versionCode 3 (light grey, the only colour then). Result: it works and looks right, but the lines should be somewhat darker. That led to [[TASK-0005-Darker-Guide-Lines]].
 
-Reports from the plugin screen, as Edwin sent them:
+Reports from the plugin screen, as they were passed on:
 
 | Lines | Total time | Average per line | Slowest line |
 | - | - | - | - |
 | 24 | 7228 ms | 301 ms | 372 ms |
 | 48 | 17095 ms | 356 ms | 446 ms |
 
-Edwin did not send the inserted and failed counts. The lasso selection in step 7 held 72 plugin lines, which is 24 + 48, all ending in the page pixels the maths predicts. That suggests no line failed. The page is 1920 × 2560 px, and every plugin line starts at (960, 1024), which is 50% across and 40% down, as designed.
+The owner did not send the inserted and failed counts. The lasso selection in step 7 held 72 plugin lines, which is 24 + 48, all ending in the page pixels the maths predicts. That suggests no line failed. The page is 1920 × 2560 px, and every plugin line starts at (960, 1024), which is 50% across and 40% down, as designed.
 
 Undo (step 5): one tap removes one line, not the whole fan. Clearing a 48-line fan by undo takes 48 taps.
 
-Step 7: the lasso held 73 shapes. 72 were the plugin's lines and one was the line Edwin drew with the shape tool. The JSON was read off the plugin screen over USB (`uiautomator dump`). The hand-drawn line is stored the same way as the plugin's lines: type `straightLine`, two end points in page pixels, pen type 10. Only the colour and width differ, taken from the pen Edwin had selected:
+Step 7: the lasso held 73 shapes. 72 were the plugin's lines and one was the line the owner drew with the shape tool. The JSON was read off the plugin screen over USB (`uiautomator dump`). The hand-drawn line is stored the same way as the plugin's lines: type `straightLine`, two end points in page pixels, pen type 10. Only the colour and width differ, taken from the pen the owner had selected:
 
 ```json
 {

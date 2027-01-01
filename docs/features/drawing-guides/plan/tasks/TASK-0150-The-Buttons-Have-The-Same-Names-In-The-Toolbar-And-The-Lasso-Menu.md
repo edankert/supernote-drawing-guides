@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28: \"Can we also align the perspective and composition button names please suggest options.\""]
+source: ["Chat, 2026-12-28, on the names of the buttons"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
@@ -21,8 +21,8 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 Each half has the same short button name in the toolbar and in the lasso menu. Until now the short and the long names were swapped: the toolbar had "Perspective" and "Composition guides", the lasso menu "Perspective guides" and "Composition".
 
-> [!quote] The decision (Edwin, 2026-12-28, cockpit card c73ce6403db5)
-> Accept, option 1: Perspective / Composition (Recommended): The same two short words in both places. The lasso item "Perspective guides" becomes "Perspective", and the toolbar button "Composition guides" becomes "Composition".
+> [!note] Decided — 2026-12-28, cockpit card c73ce6403db5
+> Both places use the two short words "Perspective" and "Composition". In the lasso menu "Perspective guides" becomes "Perspective"; in the toolbar "Composition guides" becomes "Composition".
 
 This replaces the lasso name of TASK-0115.
 

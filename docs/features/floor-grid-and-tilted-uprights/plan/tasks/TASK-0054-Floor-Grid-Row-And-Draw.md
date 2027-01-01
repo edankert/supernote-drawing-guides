@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-15
-source: ["Edwin, 2026-12-12, answering \"Which of the missing perspective features should be filed as features with tasks?\": \"I think we need to be able to create a floor grid in perspective first and fix the tilted up-rights together. Some of the other items are not necessarily guides and might need a different plugin? Can you group these into extra guide functionality and drawing aides?\"", "Edwin, 2026-12-12, cockpit card 0ea4b8537e36 (verbatim in TASK-0052, Decision record)"]
+source: ["Chat, 2026-12-12, in answer to which missing perspective features get a feature and tasks", "Cockpit card 0ea4b8537e36, 2026-12-12 (see TASK-0052, Decision record)"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "M"
 due: ""
@@ -65,14 +65,14 @@ The guides screen gets a "Floor grid" row. With it on, the floor grid from [[TAS
   - 24 lines, two points off the page at (-800, 900) and (2700, 900): 80 added, 27 left out, net +53.
   - 24 lines, two points far off at (-3000, 1000) and (5000, 1000): 87 added, 27 left out, net +60.
   - 96 lines, one point at (960, 900): net +64. 96 lines, two points at (-800, 900) and (2700, 900): net +33.
-  At about 63 ms a line ([[RISK-0002-Line-Insert-Speed]]), net +53 to +89 is about 3.3 s to 5.6 s more per draw at 24 lines, over the feature's 3 s target. `MIN_GRID_GAP_PX` was not changed; Edwin decides it after looking at a rendering.
+  At about 63 ms a line ([[RISK-0002-Line-Insert-Speed]]), net +53 to +89 is about 3.3 s to 5.6 s more per draw at 24 lines, over the feature's 3 s target. `MIN_GRID_GAP_PX` was not changed; the owner decides it after looking at a rendering.
 - Tests: `npm test` 437 passed, 0 failed (10 suites). `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass with no warnings.
 
 ## Notes
-- 2026-12-15: Edwin ran the floor grid on the tablet ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]): "Both the stay awake and tghe floor-grid have been run on the tablet". He raised no point about it. The task is `done`.
+- 2026-12-15: the owner ran the floor grid on the tablet ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]): it was run there together with the stay-awake check, and no fault was reported. The task is `done`.
 - Each grid line is one element at about 63 ms ([[RISK-0002-Line-Insert-Speed]]). The device run records the draw time at 24 and 96 lines.
 - The "Number of lines" row's own description says the upright lines use the same number. Adding "and sets the floor grid's tile size" to it is allowed in this task if the grid row's description alone reads unclear.
 
 ## Next Actions (handoff, 2026-12-12)
 - **Done.** The code and its unit tests are finished and committed; `npm test` (437 passed), `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- **Why the status is not `done`.** The task lists [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], a hand-run device check still at `draft`, and nothing has been built for the device. The status moves to `done` after Edwin's device run ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]).
+- **Why the status is not `done`.** The task lists [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], a hand-run device check still at `draft`, and nothing has been built for the device. The status moves to `done` after the owner's device run ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]).

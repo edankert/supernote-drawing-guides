@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-20
 updated: 2026-12-24
-source: ["Edwin, 2026-12-20, on the sentence \"No guide line fits inside the box\": \"we know in advance we should ask the person to redo the selection or change the panel layers etc. and not allow the user to draw\"", "Edwin, 2026-12-20, on the sentence \"Curved guides need one point…\" (CURVED_NEEDS_MESSAGE): \"We know this in advance we should not allow the user to draw\"", "Edwin, 2026-12-20, on the full-page sentence (PAGE_FULL_MESSAGE, fixed by TASK-0095): \"okay\""]
+source: ["Chat, 2026-12-20, on the sentence \"No guide line fits inside the box\"", "Chat, 2026-12-20, on the sentence \"Curved guides need one point…\" (CURVED_NEEDS_MESSAGE)", "Chat, 2026-12-20, on the full-page sentence (PAGE_FULL_MESSAGE, fixed by TASK-0095)"]
 parent: "[[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]"
 effort: "L"
 due: ""
@@ -23,10 +23,10 @@ Today a user can tap Draw, wait two or three seconds, and then read "No guide li
 
 A side effect the user notices: the draw itself gets shorter. The template read and the page read move from after the tap on Draw to the moment the screen opens, and Draw reuses what they found.
 
-> [!quote] As decided (Edwin, 2026-12-20)
-> On "No guide line fits inside the box": "we know in advance we should ask the person to redo the selection or change the panel layers etc. and not allow the user to draw"
-> On "Curved guides need one point…": "We know this in advance we should not allow the user to draw"
-> On the full-page sentence: "okay"
+> [!note] Decided — 2026-12-20
+> On "No guide line fits inside the box": the plugin can tell this before the tap. Draw stays off, and the screen says what to do, such as making the selection again or changing the panel layers.
+> On "Curved guides need one point…": this too is known before the tap, so Draw stays off.
+> On the full-page sentence: agreed as proposed.
 
 The full-page sentence (`PAGE_FULL_MESSAGE`) was already fixed by [[TASK-0095-New-Layer-Only-When-The-Page-Has-Room]], so nothing is built for it here.
 
@@ -93,7 +93,7 @@ Acceptance check notes, steps and expected results rewritten to match:
 - [x] One new tablet step in TST-0005 for the "No guide line fits" case, using the page set-up the computer test found. If no set-up a person can draw on the tablet gives that case, say so in TST-0005 and leave the case to the computer test.
 
 Tablet (in the session of [[TASK-0096-Run-The-Fixes-On-The-Tablet]]):
-- [~] Edwin, on a page with a template box he has not used since the plugin started: draw an X in the box, lasso it and tap "Perspective guides". "Reading the template" shows with its bar and Draw is greyed out for about two seconds, then Draw turns on. Tap Draw: the guides fill the box, and the draw takes about two seconds less than on 1.2.24. If the new TST-0005 step for "No guide line fits" exists, run it too: the sentence shows before any tap and Draw stays greyed out. Not looked at on the tablet; left out on 2026-12-24 (Edwin asked for the minimum of testing). Computer tests: the TASK-0116 tests in `__tests__/device-checks/draw.test.tsx` and `__tests__/device-checks/template.test.tsx`.
+- [~] The owner, on a page with a template box he has not used since the plugin started: draw an X in the box, lasso it and tap "Perspective guides". "Reading the template" shows with its bar and Draw is greyed out for about two seconds, then Draw turns on. Tap Draw: the guides fill the box, and the draw takes about two seconds less than on 1.2.24. If the new TST-0005 step for "No guide line fits" exists, run it too: the sentence shows before any tap and Draw stays greyed out. Not looked at on the tablet; left out on 2026-12-24 (decided: only the least testing that is needed). Computer tests: the TASK-0116 tests in `__tests__/device-checks/draw.test.tsx` and `__tests__/device-checks/template.test.tsx`.
 
 ## Outcome
 Implemented on 2026-12-20; the tablet box waits for [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
@@ -131,25 +131,25 @@ Tests: `npx jest --testPathIgnorePatterns /node_modules/ /tools/ /.claude/` pass
 
 ## Open questions
 These do not block the work; each has a default the implementer builds.
-1. **Should a drawn box with "Type: 4-point" be allowed to draw when the box does not fit?** Today the screen greys out Draw in that case although the 4-point draw does not use the fit (gap 3). Default: allow it, because the check asks the draw's own function and the draw would succeed. If Edwin wants the box to have to fit for both types, the check keeps the box fit for "4-point" too.
+1. **Should a drawn box with "Type: 4-point" be allowed to draw when the box does not fit?** Today the screen greys out Draw in that case although the 4-point draw does not use the fit (gap 3). Default: allow it, because the check asks the draw's own function and the draw would succeed. If the box must fit for both types, the check keeps the box fit for "4-point" too.
 
 ## Notes
-- **Parent.** [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]], because it holds the small changes of 2.0.0 that Edwin decided after a look at the tablet, and its session [[TASK-0096-Run-The-Fixes-On-The-Tablet]] is where this is seen.
+- **Parent.** [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]], because it holds the small changes of 2.0.0 that were decided after a look at the tablet, and its session [[TASK-0096-Run-The-Fixes-On-The-Tablet]] is where this is seen.
 - **The overlap with the preview.** [[FEAT-0018-Preview-Of-The-Guides-Before-Draw]] (the preview filed for after 2.0.0) needs the panel and the cut guides when the screen opens. This task builds that early finding, and FEAT-0018 will reuse it. FEAT-0018 stays in the release after 2.0.0; this task adds no picture of the page and no `generateNotePng` call.
-- **An earlier plan for the early read.** Cancelled [[TASK-0100-Remember-Template-Ink-Maps-And-Read-Early]] also started the template read when the screen opens. Edwin dropped that task for its ink-map files ("Drop TASK-0100 (the ink-map files), which would save at most about 0.6 s"). This task builds only the early read, by Edwin's decision of 2026-12-20, and keeps no file.
-- **Leave the after-draw closing alone.** A cockpit card (566c0ca88434) is still open on two related decisions: how the draw handles its two rare failure messages, and whether the screen closes by itself whenever guides reached the page. Neither is part of this task. Do not change `finishDraw` in `App.tsx` or `closesAfterDraw` and `afterDrawMessage` in `src/plan.ts`. Edwin's answer may become a follow-on task under this feature.
+- **An earlier plan for the early read.** Cancelled [[TASK-0100-Remember-Template-Ink-Maps-And-Read-Early]] also started the template read when the screen opens. That task was dropped because its ink-map files would win 0.6 s at the very most. This task builds only the early read, as decided on 2026-12-20, and keeps no file.
+- **Leave the after-draw closing alone.** A cockpit card (566c0ca88434) is still open on two related decisions: how the draw handles its two rare failure messages, and whether the screen closes by itself whenever guides reached the page. Neither is part of this task. Do not change `finishDraw` in `App.tsx` or `closesAfterDraw` and `afterDrawMessage` in `src/plan.ts`. The owner's answer may become a follow-on task under this feature.
 - **The working tree.** It holds uncommitted work of [[TASK-0112-More-Below-Bar-Follows-The-Shared-Rule]], [[TASK-0113-Line-Width-Is-A-Drop-Down]], [[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]] and [[TASK-0115-Lasso-Menu-Item-Says-Perspective-Guides]]. Build on top of it and keep this change in its own commit. The `depends:` on TASK-0113 and TASK-0114 is the order of the code: both change `App.tsx` and the screen and draw tests; they wait only for the tablet.
 - **Risk scan.** One trigger applies: a runtime change. The page is read when the screen opens, and read again on every change of the "Panel edges" ticks, so a user who opens the screen and closes it without drawing now pays for a read. The time a draw takes falls by the same amount. [[RISK-0008-Panel-Found-From-The-Page-May-Be-Wrong-Or-Slow]] covers the read's time; its note says where the read now happens. No other trigger applies: no new dependency, setting, path, SDK call or exposure.
 
 ## Handoff (2026-12-20)
 - **Done:** every computer box is ticked. Built as 1.2.25 with `npm run build:plugin`. `npx jest --testPathIgnorePatterns /node_modules/ /tools/ /.claude/` passes 852 of 852 in 21 suites and `npx tsc --noEmit` is clean. The code was written by implementer agents on Opus 5.5. The change note is [[CHG-20261220-Draw-Stays-Off-Until-The-Guides-Are-Known-To-Fit]]. [[RISK-0008-Panel-Found-From-The-Page-May-Be-Wrong-Or-Slow]] says where the read now happens. Nothing is committed; the working tree also holds TASK-0112 to TASK-0115 and TASK-0117.
-- **Next:** 1.2.25 is not on the tablet, because adb found no device at 12:59 and the tablet holds 1.2.24. Edwin copies it with `npm run install:device` once the tablet is connected, then draws on a page with a template box he has not used since the plugin started, as the unticked box says. The status stays `doing` for that box, and [[TST-0004-Curved-Guides-On-Device]] and [[TST-0005-Redesigned-Guides-Screen-On-Device]] have no tablet verdict yet.
+- **Next:** 1.2.25 is not on the tablet, because adb found no device at 12:59 and the tablet holds 1.2.24. The owner copies it with `npm run install:device` once the tablet is connected, then draws on a page with a template box he has not used since the plugin started, as the unticked box says. The status stays `doing` for that box, and [[TST-0004-Curved-Guides-On-Device]] and [[TST-0005-Redesigned-Guides-Screen-On-Device]] have no tablet verdict yet.
 - **Set aside:** a tablet step for "No guide line fits", because a person cannot draw a panel small enough; [[TST-0005-Redesigned-Guides-Screen-On-Device]] says so under "Not this check". Keeping the box fit for "Type: 4-point" (Open question 1): the default was taken, Draw is allowed, and the "No guide line fits" sentence refuses a box whose lines do not fit.
-- **Edwin's words:** "we know in advance we should ask the person to redo the selection or change the panel layers etc. and not allow the user to draw", and "We know this in advance we should not allow the user to draw".
+- **Decided:** what can be known before the tap keeps Draw off. For guides that would not fit, the screen says to make the selection again or change the panel layers. The same holds for marks that cannot give curved guides.
 
 ### Handoff update (2026-12-22, the plugin is now Drawing Guides)
 - **Done:** build 1.2.26, `DrawingGuides.snplg`, is in the tablet's `MyStyle` folder. It holds this task's work.
-- **Next:** Edwin installs 1.2.29, which replaced 1.2.26 to 1.2.28, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until its unticked tablet box is checked.
+- **Next:** The owner installs 1.2.29, which replaced 1.2.26 to 1.2.28, in the one tablet session ([[TASK-0096-Run-The-Fixes-On-The-Tablet]], [[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). 1.2.25 does not need to be installed or tried first. The task stays `doing` until its unticked tablet box is checked.
 
 ## Handoff (2026-12-24)
-- Closed on the evidence that exists, at Edwin's request: "I want to do the minimum amount required to actually test this". Done.
+- Closed on the evidence that exists, as decided: the tests on the tablet stay at the least that is needed. Done.

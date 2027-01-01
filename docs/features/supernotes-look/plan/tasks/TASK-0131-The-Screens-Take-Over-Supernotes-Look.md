@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-23
 updated: 2026-12-24
-source: ["Edwin, 2026-12-23, cockpit card 459911c9d164: \"As Supernote does (Recommended)\" and \"All of them before we release them.\""]
+source: ["Cockpit card 459911c9d164, 2026-12-23, on Supernote's look in every plugin"]
 parent: "[[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]"
 effort: "L"
 due: ""
@@ -26,7 +26,7 @@ After this task every screen has "Cancel" and "Draw" in the title bar, and Super
 - The sizes and colours as named constants, so no screen writes one of these numbers itself.
 - `TitleBar({title, onBack, leave, action})`. With `onBack` it is the white bar with ‹. Without it, it is the black bar. `leave` and `action` are `{label, on, onPress}`; `action` may be left out.
 - `Tick` (the round ✓) and `TickBox({ticked})` (the square box).
-- `StatusBand({text, squares})`: the band under the title bar, two lines high, and higher only for a text that needs it ("Design", "The status band"). `squares` is the progress bar as text and may be left out; with it, the text takes one line at the left and the squares stand at the right. Added on 2026-12-23, after Edwin asked where the messages should go.
+- `StatusBand({text, squares})`: the band under the title bar, two lines high, and higher only for a text that needs it ("Design", "The status band"). `squares` is the progress bar as text and may be left out; with it, the text takes one line at the left and the squares stand at the right. Added on 2026-12-23, after the question came up where the messages should go.
 - The labels for screen readers stay "Back" for ‹, and are the words themselves for the other two.
 
 **`src/PanelPicker.tsx`** (shared with Comic Panels)
@@ -56,8 +56,8 @@ After this task every screen has "Cancel" and "Draw" in the title bar, and Super
 - [x] A test shows that every page behind a row has ‹ and neither "Cancel" nor "Draw".
 - [x] A test shows an empty box on an unticked row and a black one with ✓ on a ticked row, on all three pages with ticks.
 - [x] `__tests__/look.test.tsx` checks the sizes and colours of the bar and the ticks.
-- [x] A black line of 1 is under the status band, over the whole width, on every page that shows the band. The band stays the same height with one line of text and with two. (Added 2026-12-23, after Edwin saw build 1.2.30: "I think we need a line under the status message section.") Evidence: `__tests__/look.test.tsx` checks the line and the least height of 69, with and without squares; `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` find 69 on the three main screens. All pages take the band from `StatusBand` in `src/Look.tsx`. It has not been seen on the tablet.
-- [x] The status band is one line high (43 with its line) on every page that shows it, and higher only for a text that needs more. (Added 2026-12-23, Edwin on build 1.2.31: "do we only have one text line, why would the demarcation line then be so much lower?") Evidence: `BAND_HEIGHT` in `src/Look.tsx` is one line of 26, padding of 16 and the line of 1; `__tests__/look.test.tsx` checks a least height of 43 with and without squares and no line limit; `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` find 43 on the three main screens. It has not been seen on the tablet. (47 since [[TASK-0135-The-Question-Mark-And-The-Two-Help-Pages]]; the tests check 47.)
+- [x] A black line of 1 is under the status band, over the whole width, on every page that shows the band. The band stays the same height with one line of text and with two. (Added 2026-12-23, after build 1.2.30 was seen on the tablet: the message band needs a line below it.) Evidence: `__tests__/look.test.tsx` checks the line and the least height of 69, with and without squares; `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` find 69 on the three main screens. All pages take the band from `StatusBand` in `src/Look.tsx`. It has not been seen on the tablet.
+- [x] The status band is one line high (43 with its line) on every page that shows it, and higher only for a text that needs more. (Added 2026-12-23, on build 1.2.31, after the question why the line under the band stands so low when there is a single line of text.) Evidence: `BAND_HEIGHT` in `src/Look.tsx` is one line of 26, padding of 16 and the line of 1; `__tests__/look.test.tsx` checks a least height of 43 with and without squares and no line limit; `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` find 43 on the three main screens. It has not been seen on the tablet. (47 since [[TASK-0135-The-Question-Mark-And-The-Two-Help-Pages]]; the tests check 47.)
 - [x] The › of every row that opens a page stands level with the value beside it, at the same distance. In build 1.2.31 the › of "Layer" on the composition screen is about 6 pixels lower than the one of "Panel layers", and closer to its text. Evidence: every row with › on the three screens now has the same `valueRow` style (no wrap, gap 14), and a long value gives way while › stays; tests in `__tests__/perspectiveLook.test.tsx` and `__tests__/composition/screen.test.tsx` compare the styles. A test cannot measure where › lands, so this still has to be looked at on the tablet.
 - [x] The band of the composition screen says what "Draw" will do, or what to tap first, as FEAT-0021 "The status band" lists it. (Added 2026-12-23, card 5b2c0ca70da8.) Evidence: `drawSentence` in `src/composition/plan.ts`, tested case by case in `__tests__/composition/panelSettings.test.ts`; `__tests__/composition/screen.test.tsx` reads the sentence on opening, on a page that already has guides, with one and two panels selected, after choosing guides, after Clear, with both sentences, and with a problem message in its place. It has not been seen on the tablet.
 - [x] No `fontSize`, margin, border or opacity in the screens contradicts "Design". What is left as a number of its own has a reason beside it. Evidence: the main session read the whole diff on 2026-12-23; the exceptions are listed under Notes.
@@ -86,8 +86,8 @@ Every screen has Supernote's look: "Cancel" and "Draw" in the title bar, the sta
 
 ## Handoff (2026-12-23)
 - **Done:** all screens have the new look and the status band. An implementer agent (Claude Sonnet 5.6) wrote the code; the main session read the diff, sent back one fault (long messages were cut off) and ran all checks again: 59 suites, 2281 tests pass.
-- **Next:** the task stays `doing` until Edwin has run [[TST-0022-Supernotes-Look-On-Device]] on build 1.2.30 ([[TASK-0132-The-New-Look-Runs-On-The-Tablet]]).
-- **Edwin's decisions, in Edwin's words:** "As Supernote does (Recommended)", "All of them before we release them." and "Can you also consider where we should show the status messages then?"
+- **Next:** the task stays `doing` until the owner has run [[TST-0022-Supernotes-Look-On-Device]] on build 1.2.30 ([[TASK-0132-The-New-Look-Runs-On-The-Tablet]]).
+- **Decided:** the plugins take over Supernote's layout of the title bar, and every plugin gets it before its next release. The place of the status messages had to be considered as well.
 
 ## Handoff (2026-12-24)
 - Done. The screens were seen on the tablet on 2026-12-23 (1.2.30 to 1.2.38); [[TST-0022-Supernotes-Look-On-Device]] has a ledger entry `partial`.

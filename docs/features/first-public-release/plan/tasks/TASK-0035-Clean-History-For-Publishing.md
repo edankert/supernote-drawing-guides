@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-10
 updated: 2026-12-10
-source: ["Edwin, 2026-12-10: \"what else do we need to do now for us to publish this?\"", "Edwin, 2026-12-10, on the five-step publishing plan: \"GitHub, MIT, keep my name, go ahead\""]
+source: ["Chat, 2026-12-10, on what publishing needs", "Chat, 2026-12-10, on the five-step publishing plan"]
 parent: "[[FEAT-0005-First-Public-Release]]"
 effort: "S"
 due: ""
@@ -19,7 +19,7 @@ tests: []
 
 # Remove the .cockpit folder from the whole git history and check the tree for private material
 
-Anyone who clones the public repository can read every file in every commit. The first commit (`82d9991` before the rewrite, `e3ed3dc` after it) held the `.cockpit/` folder, which Edwin's cockpit app writes: session prompts and local paths. This task removes that folder from every commit on both branches, stops git tracking it, and checks the rest of the tree for private material. Nothing is pushed here.
+Anyone who clones the public repository can read every file in every commit. The first commit (`82d9991` before the rewrite, `e3ed3dc` after it) held the `.cockpit/` folder, which the owner's cockpit app writes: session prompts and local paths. This task removes that folder from every commit on both branches, stops git tracking it, and checks the rest of the tree for private material. Nothing is pushed here.
 
 ## Definition of Done
 - [x] `.cockpit/` is in `.gitignore`, and `git ls-files .cockpit` prints nothing. The files stay on disk, so the cockpit app keeps working.
@@ -41,14 +41,14 @@ Anyone who clones the public repository can read every file in every commit. The
 
 ## Outcome
 
-Done on 2026-12-10, at Edwin's "go ahead".
+Done on 2026-12-10, after the publishing plan was approved.
 
 - Backup: `~/Dev/backups/supernote-perspective-guides-before-rewrite-2026-12-10.bundle`, made with `git bundle create … --all` before the rewrite. It holds both branches as they were (curved-guides at `cec7d78`, main at `82d9991`). `git clone` the bundle to get the old history back.
 - The work in progress was committed first, then "Stop tracking the .cockpit folder" added `.cockpit/` to `.gitignore`. The files stay on disk.
 - `git filter-branch --prune-empty --index-filter 'git rm -r --cached --ignore-unmatch .cockpit' -- main curved-guides` rewrote six commits. The refs under `refs/original/` were deleted, the reflog expired and `git gc --prune=now` run. `git log --all -- .cockpit` now prints nothing, and `git ls-files .cockpit` prints nothing.
 - New ids: e3ed3dc (was 82d9991, the first commit; `main` points here), 5da574e (was 358b2c1), 4db3a5a (was 4240380), e918856 (was 0eb6001), bbacf08 (was cec7d78), f56cc6c (stop tracking .cockpit).
 - Notes updated: fourteen notes now cite the new ids, and say "a local picture (not kept)" where they cited a scratchpad file. FEAT-0005, RISK-0006, RISK-0007 and this note still name the old ids and the scratchpad pattern on purpose, because they describe the rewrite.
-- Privacy search of the tree and the history: no tokens or keys (`ghp_`, `sk-` keys, private keys). The `sk-` hits are the word "risk-mitigation". Every commit's author and committer is Edwin's GitHub noreply address. Edwin's email address appears once, in `tools/cockpit/pyproject.toml`; that file is copied from the project-os repository, which is already public with the same line, so it is harmless here. `.project-os-sync` names the local path of project-os; harmless. `.claude/settings.json` holds only the project-os hooks and no personal paths. No `*.jsonl` or `.env` files are tracked; `ios/.xcode.env` is React Native's standard file.
+- Privacy search of the tree and the history: no tokens or keys (`ghp_`, `sk-` keys, private keys). The `sk-` hits are the word "risk-mitigation". Every commit's author and committer is the owner's GitHub noreply address. The owner's email address appears once, in `tools/cockpit/pyproject.toml`; that file is copied from the project-os repository, which is already public with the same line, so it is harmless here. `.project-os-sync` names the local path of project-os; harmless. `.claude/settings.json` holds only the project-os hooks and no personal paths. No `*.jsonl` or `.env` files are tracked; `ios/.xcode.env` is React Native's standard file.
 
 ## Notes
 - Already checked on 2026-12-10: `android/app/debug.keystore` is React Native's public debug key and may stay. `ios/.xcode.env` is React Native's standard file. A search of the history for `ghp_`, `sk-`, private keys and passwords found nothing. `.project-os-sync` names the local path of the project-os repository; it is harmless, or can point at `github.com/edankert/project-os` if `tools/scripts/sync-project-os.sh` accepts a URL. The `/Users/…` paths inside `tools/` come from the public project-os repository and stay.

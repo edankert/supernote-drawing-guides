@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-22
-source: ["Edwin, 2026-12-22: \"Implement FEAT-0020 fully'\""]
+source: ["Chat, 2026-12-22, the go-ahead for FEAT-0020"]
 scope: feature
 level: acceptance
 entrypoint: "The lasso button Perspective and the toolbar button Composition"

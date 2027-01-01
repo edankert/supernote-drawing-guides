@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28: \"create an issue about composition guides, they should also work on a pdf and a real time recognition note.\""]
+source: ["Chat, 2026-12-28, about composition guides in PDFs and in real-time recognition notes"]
 reported_by: "user:edwin"
 question: ""
 severity: medium
@@ -20,7 +20,7 @@ tests: []
 # Composition guides cannot be drawn in a PDF or in a real-time recognition note
 
 ## Problem
-Composition guides work in standard notes only. Perspective guides also work in PDFs and in real-time recognition notes (notes that turn handwriting into text). Edwin wants composition guides to work in both as well.
+Composition guides work in standard notes only. Perspective guides also work in PDFs and in real-time recognition notes (notes that turn handwriting into text). Required since 2026-12-28: composition guides work in both as well.
 
 ## Cause
 The plugin refuses both on purpose. In a PDF the "Composition" button is not there at all, because `index.js` registers both of its buttons for notes only. In a recognition note the button is there, but the screen says that it cannot draw. `src/composition/plan.ts` holds the two messages: composition guides are drawn "in notes only, not in a PDF", and a recognition note has "no layers, so Drawing Guides can't draw in them". The composition half came from Composition Guides, which always drew on a layer.
@@ -42,5 +42,5 @@ Use a standard note for composition guides.
 
 ## Next Actions
 - [ ] Try on the tablet what the plugin can read of a page in a PDF and in a recognition note.
-- [ ] Decide with Edwin whether the whole page alone is enough for a first version.
+- [ ] Decide with the owner whether the whole page alone is enough for a first version.
 - [ ] Change the limits in the README, the help page and the InkHub description when it works.

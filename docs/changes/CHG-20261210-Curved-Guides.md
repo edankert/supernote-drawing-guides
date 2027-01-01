@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-10
 updated: 2026-12-10
-source: ["Edwin, 2026-12-10: \"how do we handle 4 point and fish-eye?\"", "Edwin, 2026-12-10, trying 0.0.25: \"I have tried it, it looks fantastic.\""]
+source: ["Chat, 2026-12-10", "Chat, 2026-12-10, after trying 0.0.25"]
 commit: ""
 pr: ""
 impacts: []
@@ -52,6 +52,6 @@ Contract changes:
 - snapshot: updated
 
 ## Follow-ups
-- [ ] Edwin checks the steps of [[TST-0004-Curved-Guides-On-Device]] not yet seen: bent spokes, a drawn large circle, cutting at template lines, draw time (about 6 s for 60 curves, [[RISK-0002-Line-Insert-Speed]]), and the four-cross message.
+- [ ] The owner checks the steps of [[TST-0004-Curved-Guides-On-Device]] not yet seen: bent spokes, a drawn large circle, cutting at template lines, draw time (about 6 s for 60 curves, [[RISK-0002-Line-Insert-Speed]]), and the four-cross message.
 - [ ] The probe clean-up is still open in [[TASK-0021-Probe-Curves-From-Straight-Pieces]].
 - Risk scan: no new dependency, setting outside the screen, artifact path or licence exposure. Draw time is the existing [[RISK-0002-Line-Insert-Speed]]; a box draws about 60 elements and its time has not been measured on the device.

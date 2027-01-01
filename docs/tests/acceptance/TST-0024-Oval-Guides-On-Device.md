@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29: \"Okay, build Option 1 and 2! Leave 3 for later but probably not since there are many issues with this potentially.\""]
+source: ["Chat, 2026-12-29, about the three options for circles"]
 scope: feature
 level: acceptance
 entrypoint: "Oval lasso button"
@@ -32,7 +32,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 ## Purpose
 Shows on the tablet that both ways give an oval that looks right and is useful to draw over. It also shows three things a computer test cannot: a circle made by the plugin Snap, a PDF, and a real-time recognition note.
 
-First done by Edwin on 2026-12-29 with build 2.0.1 ([[TASK-0168-Try-The-Ovals-On-The-Tablet]]). Step 9 came with build 2.0.5.
+First done by the owner on 2026-12-29 with build 2.0.1 ([[TASK-0168-Try-The-Ovals-On-The-Tablet]]). Step 9 came with build 2.0.5.
 
 ## Setup
 The build of [[TASK-0168-Try-The-Ovals-On-The-Tablet]] is installed. A standard note with an empty page is open. Have a PDF and a real-time recognition note at hand. Snap is needed for step 6 only.

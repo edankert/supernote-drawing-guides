@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-20
 updated: 2026-12-22
-source: ["Edwin, 2026-12-20: \"the perspective guides no longer draw on the supernote\""]
+source: ["Chat, 2026-12-20, report that perspective guides did not appear on the tablet"]
 commit: ""
 pr: ""
 impacts: []
@@ -35,4 +35,4 @@ Build 1.2.23 repairs "Draw" in a note. In 1.2.22 a draw put nothing on the page 
 ## Evidence
 - The tablet's log of 2026-12-20, five draws between 09:02 and 09:21: each shows `modifyLayers`, then `insertSticker` answered with success, then `getStickerToLayer isLoadNoteDateFinish false`, then `PGTIME draw: wait for the selection` of about 2.2 s with no selection. The lines are in [[TASK-0114-A-Draw-Waits-For-The-Page-After-It-Opens-The-Guides-Layer]].
 - `npx jest` without `.claude/worktrees`, 2026-12-20: 815 of 815 tests pass, seven of them new. With the fix taken out, 40 draw tests fail. `npx tsc --noEmit`: no errors.
-- 1.2.23 was copied to the tablet, and 1.2.24, which also holds it, after it. Not yet seen on the tablet: Edwin's draw from another layer than "Guides".
+- 1.2.23 was copied to the tablet, and 1.2.24, which also holds it, after it. Not yet seen on the tablet: the owner's draw from another layer than "Guides".

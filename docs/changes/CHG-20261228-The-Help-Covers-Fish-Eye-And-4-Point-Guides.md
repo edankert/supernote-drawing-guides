@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28: \"Help pages are good but no mention of fish eye or 3/4 point perspectives?\""]
+source: ["Chat, 2026-12-28, after reading the help pages"]
 commit: ""
 pr: ""
 impacts: []

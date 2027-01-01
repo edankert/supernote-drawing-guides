@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-30
 updated: "2026-12-30"
-source: ["Edwin, 2026-12-30, after trying build 2.0.4: \"It is not handling things correctly, when in a landscape note and having the manta set to portrait the drawing is still wrong.\"", "Edwin, 2026-12-30: \"Instead of getting the viewport width and height, can you just work with the page values?\""]
+source: ["Chat, 2026-12-30, after trying build 2.0.4", "Chat, 2026-12-30, about working from the size of the page"]
 parent: "[[FEAT-0025-Guides-For-A-Page-Held-Sideways]]"
 effort: "M"
 due: ""
@@ -34,8 +34,8 @@ On a landscape note, with the tablet held upright, the guides come out at three 
 - The boxes that `getLassoRect` gives and `resizeLassoRect` takes are in page pixels: the lines landed where the plugin asked.
 - `boxFor` in `src/stickerPlace.ts` keeps the size of the box it reads, so the guides stay small. The plugin asks for no screen size anywhere when it draws.
 
-### An upright note with the tablet sideways (Edwin, 2026-12-30, 11:28, build 2.0.4, page of 1920 × 2560)
-Edwin: "The same issue happens when creating perspective lines on a portrait note where the supernote is in landscape."
+### An upright note with the tablet sideways (2026-12-30, 11:28, build 2.0.4, page of 1920 × 2560)
+Reported 2026-12-30: perspective lines go wrong in the same way on an upright note when the tablet is held sideways.
 
 - The box came back as 1448 × 1927, and the plugin put it at 236,317 to 1684,2244. At full size it would be 1930 × 2570, so this is three quarters as well.
 - Measured on the screen: the left cross lies at about 334,614 on the page and its vanishing point at about 490,782. Three quarters of the cross plus the empty edge (240 and 320) gives 490,781.
@@ -52,7 +52,7 @@ Edwin: "The same issue happens when creating perspective lines on a portrait not
 - [x] On pages of 2560 × 1920, 1872 × 1404, 1920 × 2560 and 1404 × 1872, with the tablet held either way, the lines land within 2 pixels of their place and at their full size and pen width: perspective by lasso, the fan, composition guides and ovals; also a small frame, a frame in the right part of a landscape page, and a single line.
 - [x] When the tablet is held as the page is, the calls to the Supernote are the same as in 2.0.4, apart from one new question: `getStickerSize`, whose answer only goes to the device log.
 - [x] All tests pass and `tsc` has no errors.
-- [x] Edwin sees the guides in their place on a landscape note, with the tablet upright and sideways, and the same on an upright note. (Perspective guides, build 2.0.5; see the Outcome.)
+- [x] The owner sees the guides in their place on a landscape note, with the tablet upright and sideways, and the same on an upright note. (Perspective guides, build 2.0.5; see the Outcome.)
 
 ## What the plugin library offers (read on 2026-12-30: sn-plugin-lib 0.2.5 and docs.supernote.com)
 - `insertSticker` takes only the path of the file: no place, no size and no scale.
@@ -73,7 +73,7 @@ Comic Panels waits for these too (its TASK-0188).
 
 ## Outcome
 
-The plugin now asks for the guides at their full size when the Supernote placed them smaller, on both kinds of note. It was first tested on the stand-in; Edwin then tried it with build 2.0.5 (table below).
+The plugin now asks for the guides at their full size when the Supernote placed them smaller, on both kinds of note. It was first tested on the stand-in; the owner then tried it with build 2.0.5 (table below).
 
 The sum is in `src/stickerPlace.ts`. The larger side of the box is set against the larger side of the lines plus 12 pixels, once whole and once at short side / long side of the page, and the nearer one is taken. On a box read as too small the plugin asks for the box divided by that share.
 
@@ -88,8 +88,8 @@ That the calls are unchanged was checked once by hand. All calls of 24 draws wit
 Still assumed: that the Supernote makes the lines and pen width larger along with the box, that the part of the lines right of the box comes along, and that the box of a very small drawing has about the same 12 pixels of room. If the room is much larger than that on a drawing of a few dozen pixels, the drawing stays small, as in 2.0.4.
 
 
-### Tried by Edwin with build 2.0.5 on 2026-12-30: it works
-Edwin drew perspective guides from two crosses three times, with the same settings, and said "done". The numbers come from the log and the note files.
+### Tried by the owner with build 2.0.5 on 2026-12-30: it works
+The owner drew perspective guides from two crosses three times, with the same settings, and all three draws were done. The numbers come from the log and the note files.
 
 | | Upright note, tablet sideways | Landscape note, tablet sideways | Landscape note, tablet upright |
 |---|---|---|---|
@@ -109,14 +109,14 @@ Edwin drew perspective guides from two crosses three times, with the same settin
 **Second try, 11:54 to 12:02, build 2.0.5:** one composition draw, two oval draws and one perspective draw went in at full size and in place. In each the box was as large as the sticker file, so the tablet was held like the note. Composition guides and ovals with the tablet held the other way are therefore tested on the computer only.
 
 ## Handoff (2026-12-30, 11:45)
-- **Build 2.0.5 (134) is on the tablet since 11:44** and has the same checksum there as on the Mac. Edwin read the plan and said "i agree".
+- **Build 2.0.5 (134) is on the tablet since 11:44** and has the same checksum there as on the Mac. The owner approved the plan.
 - **Done:** the repair and its tests, read through by the main session. `tsc` and the two landscape test files were run again and pass (168 tests). Tone Fill, Figure Guides and Comic Panels know about the problem, and REF-0004 of supernote-plugins-common has the measurements.
-- **Edwin tried it at 11:46 to 11:49 and it works.** Edwin then said yes to committing 2.0.5 on main, without a push.
+- **The owner tried it at 11:46 to 11:49 and it works.** Decided after that: 2.0.5 is committed on main, without a push.
 - **Set aside:** making the sticker larger before it is inserted, because the plugin would have to know how the tablet is held; and `insertElements` or `insertPageElements`, because undo does not cover them in a note.
-- **Edwin's decisions:** "Instead of getting the viewport width and height, can you just work with the page values?" No commit, and no further build or install, without Edwin's yes.
+- **Decided 2026-12-30:** the plugin works from the size of the page, not from the width and height of the window. No commit, and no further build or install, without the owner's yes.
 
 ## Decision record
 
 > [!note] Answered in the bar, asked by agent:claude — 2026-12-30 (user:edwin)
 > Commit 2.0.5 on main?
-> → Accept — option 1: Yes, commit 2.0.5 on main, no push: the items you have not confirmed stay open in the notes. (proposed)
+> Decided: commit 2.0.5 on main, without a push. What is not confirmed yet stays open in the notes.

@@ -416,7 +416,7 @@ export function createSdk() {
     callsTo(name: string): Call[] {
       return calls.filter(c => c.name === name);
     },
-    /** What the plugin does when Edwin presses a toolbar button: every listener registered now hears it. */
+    /** What the plugin does when the owner presses a toolbar button: every listener registered now hears it. */
     press(id: number): void {
       for (const l of [...listeners]) {
         l.onButtonPress({id});

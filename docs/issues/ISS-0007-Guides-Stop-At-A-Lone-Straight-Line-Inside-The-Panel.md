@@ -7,7 +7,7 @@ phase:
 owner: unassigned
 created: 2026-12-17
 updated: 2026-12-24
-source: ["Edwin, 2026-12-17, during the release test of 1.2.0, step 8 (TST-0003.10): \"Can you check the current screen, it tried to satisfy TST-0003 Step 10 ...\" and \"I would have expected the lines to continue since there was no panel in the way.\"", "Edwin, 2026-12-17: \"Create an issue for this, do not fix.\""]
+source: ["Release test of 1.2.0, 2026-12-17, step 8 (TST-0003.10)", "Chat, 2026-12-17: file the issue, no fix"]
 reported_by: "user:edwin"
 question: ""
 severity: medium
@@ -20,16 +20,14 @@ tests: ["[[TST-0003-Guides-From-Marks-On-Device]]", "[[TST-0013-Draws-Against-An
 # Guides stop at a lone straight line inside the panel, though it closes nothing off
 
 ## Problem
-Guides stop at any straight line on the "Panel edges" layer, even a short line in the middle of the panel that touches nothing. Edwin sees a gap behind the line, where the guides should have carried on. On page A of the release test, the guides stopped at the crossbar of the X drawn for step 1.
+Guides stop at any straight line on the "Panel edges" layer, even a short line in the middle of the panel that touches nothing. The owner sees a gap behind the line, where the guides should have carried on. On page A of the release test, the guides stopped at the crossbar of the X drawn for step 1.
 
 The cause is in how each guide is cut. The plugin first finds the panel by filling outward from the marks; a lone line does not change that panel. Then it walks each guide outward from its vanishing point and stops it at the first wall cell (`cutSegment` in `src/pixels.ts`). Every straight line drawn with Smart Straight Line on the chosen layer is a wall (`applyPageStrokes`), so a guide that runs into the X stops there.
 
 This is not the case decided on 2026-12-11 in [[FEAT-0006-Panels-Drawn-On-The-Page]], open question 1. That decision kept a closed shape of straight lines as the panel when it surrounds the marks. Here the line surrounds nothing.
 
-> [!quote] As reported — 2026-12-17 (user:edwin)
-> Can you check the current screen, it tried to satisfy TST-0003 Step 10 ...
->
-> I would have expected the lines to continue since there was no panel in the way.
+> [!note] Reported — 2026-12-17
+> Found at step 10 of TST-0003: the guides stop, although no panel lies in their way. They should have gone on.
 
 ## Repro
 On 1.2.0 (REL-0003), Sketchbook template, "Panel edges" set to "Main Layer":
@@ -50,9 +48,9 @@ The vertical lines under the X's crossbar, and the fan lines that reach it, star
 
 ## Next Actions
 - [ ] Planned for 1.3.0 on 2026-12-17: [[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]], under [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]]. The tablet check is [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
-- [ ] Not fixed now, by Edwin's decision ("do not fix"). Later the same day he answered an older cockpit card (422d2acaab6b) with "Fix now" and the comment "I thought we already created an issue for this?". The two answers disagree, so the agent asked again before changing any code. On card d06d2a716694 Edwin settled it: "Do not fix". ISS-0007 stays open for a later release. When it is planned, a task under [[FEAT-0006-Panels-Drawn-On-The-Page]] or a new feature takes it.
-- [x] How far the fix goes, decided by Edwin on 2026-12-17 (cockpit card 99d4db789a1d): ink that closes nothing off never stops the guides; a closed shape still does, but only on a layer chosen under "Panel edges" or in the template. So the issue's first idea, filling every hole, is not built. The fix fills only ink that encloses nothing ([[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]], "Which ink can stop the guides").
-- [ ] The step 8 result in the release test is Edwin's to record. The check's wording does not mention this case.
+- [ ] Not fixed now, as decided on 2026-12-17. Later the same day the answer on an older cockpit card (422d2acaab6b) was to fix it now, with the remark that an issue for it should already exist. The two answers disagree, so the agent asked again before changing any code. Card d06d2a716694 settled it: no fix now. ISS-0007 stays open for a later release. When it is planned, a task under [[FEAT-0006-Panels-Drawn-On-The-Page]] or a new feature takes it.
+- [x] How far the fix goes, decided on 2026-12-17 (cockpit card 99d4db789a1d): ink that closes nothing off never stops the guides; a closed shape still does, but only on a layer chosen under "Panel edges" or in the template. So the issue's first idea, filling every hole, is not built. The fix fills only ink that encloses nothing ([[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]], "Which ink can stop the guides").
+- [ ] The step 8 result in the release test is the owner's to record. The check's wording does not mention this case.
 
 ## Fixed (2026-12-24)
 Guides run past a line that closes nothing off ([[TASK-0092-A-Line-That-Closes-Nothing-Off-Does-Not-Stop-Guides]]), covered by the TST-0003.10 computer tests in `__tests__/device-checks/draw.test.tsx`. The tablet showed it on 2026-12-23 11:20 (1.2.30): the guides run through a cross in a panel with no gap (screenshot over USB, not kept in the repo).

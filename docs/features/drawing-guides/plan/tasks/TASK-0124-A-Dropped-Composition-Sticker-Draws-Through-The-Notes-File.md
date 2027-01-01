@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-28
-source: ["Edwin, 2026-12-22, cockpit card 79a469906790: \"Accept — option 1: Yes, fix it first (Recommended): The composition guides then go through the note's file, as you chose for the perspective guides on 20 December. Undo is lost for that one draw. You get a new build, 1.2.27, and test that one instead of 1.2.26.\""]
+source: ["Cockpit card 79a469906790, 2026-12-22"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "S"
 due: ""
@@ -41,7 +41,7 @@ The plugin still closes after every draw, as decided for the composition guides 
 - [x] The full computer tests and `npx tsc --noEmit` pass, and eslint is clean on the changed files.
 - [x] A new build, 1.2.27, is in the tablet's `MyStyle` folder. Copied on 2026-12-22 (versionCode 103, one `.bundle`, the same `pluginID`); md5 `b4e6e2de5dd92ecb5f625ecaebea045b` on both sides.
 
-No tablet box: Edwin cannot make the Supernote drop a sticker on purpose.
+No tablet box: the owner cannot make the Supernote drop a sticker on purpose.
 
 ## Outcome
 Built on 2026-12-22; not yet in a build and not on the tablet. A composition draw whose sticker the Supernote drops now puts its guides on the page through the note's file.
@@ -60,6 +60,6 @@ Built on 2026-12-22; not yet in a build and not on the tablet. A composition dra
 
 ## Handoff (2026-12-22)
 - **Done:** every box is ticked. An implementer agent (Opus 5.6) wrote the code; the main session reviewed the diff and ran the checks again: 1396 of 1396 tests in 39 suites, types and eslint clean. Nothing is committed.
-- **Next:** Edwin installs 1.2.29, which replaced 1.2.27 and 1.2.28, in the tablet session ([[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). The status stays `doing`, because [[TST-0019-Composition-Guides-On-Device]] has no tablet verdict yet.
+- **Next:** The owner installs 1.2.29, which replaced 1.2.27 and 1.2.28, in the tablet session ([[TASK-0123-Run-Drawing-Guides-On-The-Tablet]]). The status stays `doing`, because [[TST-0019-Composition-Guides-On-Device]] has no tablet verdict yet.
 - **Set aside:** nothing beyond the Notes above.
-- **Edwin's words:** "Accept — option 1: Yes, fix it first (Recommended)" (cockpit card 79a469906790).
+- **Decided:** the fix comes before the tablet session (cockpit card 79a469906790).

@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-22
-source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Chat, 2026-12-18, on the open issues and features for this release"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective lasso button and the toolbar's Perspective button, then the Supernote's undo"
@@ -33,7 +33,7 @@ after: ["[[TST-0003-Guides-From-Marks-On-Device]]"]
 Shows on the tablet that the Supernote's own undo takes a whole drawing of guides away in one step, that the next step brings back the guides a Replace took away, and that the user's own strokes from before the draw can still be undone.
 
 ## Setup
-Drawing Guides 1.2.46 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and Edwin draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
+Drawing Guides 1.2.46 is installed. A standard note page with the comic template is open. The page has a "Guides" layer with guides from an earlier draw of this build, and the owner draws one stroke of his own on "Main Layer" just before step 1. A USB cable for the device log helps: the note app logs its undo list as `RedoUndoStack … undoList <n>` (`../supernote-plugins-common/docs/reference/REF-0004-Notes-Lasso-And-SDK-Behaviour.md`, "Undo").
 
 ## Steps
 1. Lasso marks for two-point guides and tap "Perspective" with "Old guides: Keep". Wait for the screen to close.

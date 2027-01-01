@@ -1,5 +1,5 @@
 /**
- * The panel finder on a real comic page, drawn by Edwin on the device on 2026-12-11 (TASK-0040). The strokes are the
+ * The panel finder on a real comic page, drawn by the owner on the device on 2026-12-11 (TASK-0040). The strokes are the
  * page's elements as getElements returned them (numInPage order, colour, straight or freehand, thickness), saved in
  * fixtures/comic-page-strokes.json. The template is the 4-panel comic template, rebuilt from the page picture: four
  * boxes with 8 px lines, x 157 to 1834, 30 px apart.
@@ -45,7 +45,7 @@ const panelAt = (walls: CellGrid, x: number, y: number) => {
   return touchesAllEdges(region) ? 'open' : regionBounds(region);
 };
 
-describe("Edwin's comic page", () => {
+describe("The owner's comic page", () => {
   const TEST_CUTS = [294, 296];
   const {walls} = applyPageStrokes(template(), strokes(TEST_CUTS));
 
@@ -97,7 +97,7 @@ describe('applyPageStrokes paints only near each stroke (TASK-0044)', () => {
     return walls;
   };
 
-  it("gives the same walls as the whole-grid way on Edwin's page, with and without the test cuts", () => {
+  it("gives the same walls as the whole-grid way on the owner's page, with and without the test cuts", () => {
     for (const skip of [[], [294, 296]]) {
       const list = strokes(skip);
       expect(Buffer.from(applyPageStrokes(template(), list).walls.cells).equals(Buffer.from(wholeGridWalls(template(), list)))).toBe(true);

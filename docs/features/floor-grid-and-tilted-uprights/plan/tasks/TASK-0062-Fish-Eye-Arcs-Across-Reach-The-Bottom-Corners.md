@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12, on build 1.1.6: \"The first arc is not correct since this curves this leaves a gap at the left and right bottom corners\""]
+source: ["Chat, 2026-12-12, on build 1.1.6"]
 parent: "[[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]"
 effort: "S"
 due: ""
@@ -21,8 +21,8 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 
 In build 1.1.6 the first fish-eye arc across touches the panel's bottom edge in the middle and curves up toward both sides, so the bottom left and right corners have no arcs. After this task the arcs start at the panel's far bottom corner and fill the corners.
 
-> [!quote] Edwin, 2026-12-12, on build 1.1.6
-> The first arc is not correct since this curves this leaves a gap at the left and right bottom corners
+> [!note] Reported — 2026-12-12, on build 1.1.6
+> The first arc is wrong: because it bends, the two bottom corners of the panel stay empty.
 
 ## Why the corners were empty
 An arc across bows down in the middle and rises to the horizon at the circle's far left and right points. [[TASK-0061-Arcs-Across-For-Fish-Eye-Guides]] put arc 0 through the bottom edge below the centre. Every floor line nearer to the viewer than that one is only visible in the bottom corners, and none was drawn.
@@ -46,7 +46,7 @@ Centre (1040, 380), panel (140, 80) to (1580, 900), 24 lines. The default radius
 - [x] A test shows an arc piece crosses the panel's left edge within the lower third of the floor height in the worked example (the corner is no longer empty).
 - [x] `FISH_EYE_NEAREST_DEG` and its tests are gone. With the row off the output still equals the saved fixture.
 - [x] `npm test`, `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` pass.
-- [x] A rendering is looked at; a new build is made with `npm run build:plugin`, installed with `npm run install:device`, and Edwin is told the version. Evidence: renderings from the built code (comic panel at 24 lines; bent spokes at 48 lines; a full page; a drawn circle smaller than the panel) show arcs cutting across both bottom corners. Build 1.1.7 (versionCode 66) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`a464a36a34a6da98b30a4f361f4834c4`) matches the build. Edwin is told the version in the hand-over; he has not tried it yet.
+- [x] A rendering is looked at; a new build is made with `npm run build:plugin`, installed with `npm run install:device`, and the owner is told the version. Evidence: renderings from the built code (comic panel at 24 lines; bent spokes at 48 lines; a full page; a drawn circle smaller than the panel) show arcs cutting across both bottom corners. Build 1.1.7 (versionCode 66) was made with `npm run build:plugin` and installed with `npm run install:device`; the md5 on the device (`a464a36a34a6da98b30a4f361f4834c4`) matches the build. The owner is told the version in the hand-over; he has not tried it yet.
 - [x] [[FEAT-0007-Floor-Grid-And-Tilted-Uprights]], [[TST-0008-Floor-Grid-And-Tilted-Uprights-On-Device]], [[RISK-0002-Line-Insert-Speed]] and the change note say what the build now does.
 
 ## Outcome
@@ -60,4 +60,4 @@ Worked example, computed in the tests and checked by hand: Q is the bottom left 
 
 `npm test`: 477 passed, 0 failed. `npx tsc --noEmit` and `npx eslint src App.tsx __tests__` report nothing.
 
-The rendering, the build and the other notes are done (boxes 5 and 6). Build 1.1.7 holds this task. Counted, not timed (row off, then on): a comic panel at 24 lines, 44 and 55 curves; with bent spokes at 48 lines, 91 and 102; a full page at 24 lines, 44 and 56. Edwin has not tried it on the device; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+The rendering, the build and the other notes are done (boxes 5 and 6). Build 1.1.7 holds this task. Counted, not timed (row off, then on): a comic panel at 24 lines, 44 and 55 curves; with bent spokes at 48 lines, 91 and 102; a full page at 24 lines, 44 and 56. The owner has not tried it on the device; that is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].

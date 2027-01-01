@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29, cockpit card 7675a6ffe64e", "supernote-plugins-common REF-0020"]
+source: ["Cockpit card 7675a6ffe64e, 2026-12-29", "supernote-plugins-common REF-0020"]
 commit: ""
 pr: ""
 impacts: []
@@ -28,7 +28,7 @@ Where a white stroke crosses a panel line, the plugin now takes the one the Supe
 - The panel edges of the perspective guides and of the composition guides.
 
 ## Evidence
-- `npm test` on 2026-12-29: 1777 of 1777; `npx tsc --noEmit` and eslint clean. Edwin tried it on the tablet with build 2.0.1 the same day: "All steps done, ovals work".
+- `npm test` on 2026-12-29: 1777 of 1777; `npx tsc --noEmit` and eslint clean. Every step on the tablet passed with build 2.0.1 the same day, the ovals too.
 
 ## Documentation Coverage (All Types Considered)
 - features: not-applicable

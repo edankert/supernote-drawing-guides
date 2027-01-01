@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-12
-source: ["Edwin, 2026-12-12, on build 1.1.9: \"Two issues on the guides page ... 1, it scrolls off the bottom and it is unclear that there is more detail below, 2. it should be at the top. I think we need to look at making the options smaller so more can fit onto the main screen. Review and suggest how to handle?\"", "Edwin, 2026-12-12, cockpit card 30d7c9d8a125: One short line per row; Plain buttons for the Lines row"]
+source: ["Chat, 2026-12-12, on build 1.1.9", "Cockpit card 30d7c9d8a125, 2026-12-12"]
 commit: ""
 pr: ""
 impacts: []
@@ -22,7 +22,7 @@ related: ["[[TASK-0065-Compact-Guides-Screen-Old-Guides-First]]", "[[TASK-0056-R
 # A compact guides screen: Old guides first, one short line per row
 
 ## Summary
-The guides screen and the fan screen are shorter, so all nine rows should fit without scrolling, and "Old guides" is the first row. Each row has one line of explanation of at most 85 characters instead of up to three, and the rows are packed closer. Build 1.1.10 (versionCode 69) holds it and is copied to `MyStyle` on the Supernote; the md5 on the device, `b4797007cabf69df00084273bd159efa`, matches the build. Nothing has been seen on the device: Edwin has not tried it. The device run is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
+The guides screen and the fan screen are shorter, so all nine rows should fit without scrolling, and "Old guides" is the first row. Each row has one line of explanation of at most 85 characters instead of up to three, and the rows are packed closer. Build 1.1.10 (versionCode 69) holds it and is copied to `MyStyle` on the Supernote; the md5 on the device, `b4797007cabf69df00084273bd159efa`, matches the build. Nothing has been seen on the device: the owner has not tried it. The device run is [[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]].
 
 ## Impact
 - **Order.** "Old guides" moves from after the Layer row to the first row, on the guides screen and the fan screen. The other rows keep their order.
@@ -49,5 +49,5 @@ The guides screen and the fan screen are shorter, so all nine rows should fit wi
 - snapshot: updated
 
 ## Follow-ups
-- [ ] Edwin looks at the screen on the device (TASK-0056): all nine rows on screen with "Old guides" first, every explanation on one line, the "Lines" text buttons, and "▼ More below" on a list longer than the screen.
+- [ ] The owner looks at the screen on the device (TASK-0056): all nine rows on screen with "Old guides" first, every explanation on one line, the "Lines" text buttons, and "▼ More below" on a list longer than the screen.
 - [ ] Take a new screenshot over USB, with the screen of build 1.1.10 open, to replace `docs/images/guides-screen.png`.

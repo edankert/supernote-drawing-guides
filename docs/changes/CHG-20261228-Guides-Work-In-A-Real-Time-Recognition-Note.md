@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-17: \"I think if we allow to use guides on a pdf then we should also allow on a real-time note with the same layer limitations, suggest and create feature.\"", "Edwin, 2026-12-28: \"the text is still recoginsable. Undo works.\""]
+source: ["Chat, 2026-12-17", "Chat, 2026-12-28, after the check on the tablet"]
 commit: ""
 pr: ""
 impacts: []
@@ -29,7 +29,7 @@ Perspective Guides 1.2.0 refused to draw in a real-time recognition note. Now bo
 - [[SUR-0002-Fan-Screen]]: "Draw Fan" works in a real-time recognition note.
 
 ## Evidence
-- Edwin drew twice in such a note on 2026-12-28 with build 1.2.42. The recognised text stayed readable and undo worked.
+- The owner drew twice in such a note on 2026-12-28 with build 1.2.42. The recognised text stayed readable and undo worked.
 - "Draw Fan" was tried only by a computer test.
 
 ## Documentation Coverage (All Types Considered)

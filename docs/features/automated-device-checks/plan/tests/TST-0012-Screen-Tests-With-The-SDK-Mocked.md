@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-17
 updated: 2026-12-17
-source: ["Edwin, 2026-12-17: \"I can do the manual tests on the supernote, the ask is for you to automate as much as possible on the computer.\""]
+source: ["Chat, 2026-12-17, about the split between tablet and computer tests"]
 scope: feature
 level: integration
 entrypoint: "__tests__/device-checks/"

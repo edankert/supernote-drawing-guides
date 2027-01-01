@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-22
-source: ["Edwin, 2026-12-18: \"One sitting only: Everything is tried at the end in TASK-0096; a surprise there costs more rework.\""]
+source: ["Cockpit card 54e942c19747, 2026-12-18: one tablet session at the end, TASK-0096"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective lasso button and the toolbar's Perspective button"
@@ -34,7 +34,7 @@ Several tasks of 2.0.0 ask for a look on the tablet that no acceptance check hel
 
 ## Setup
 - Drawing Guides 1.2.46 is installed on the Supernote.
-- Page H uses the template of Edwin's Sketchbook note, in a copy of that note. On "Main Layer" it holds an X near the middle and, beside it, a closed square of four straight lines. A layer "Sketch" holds one stroke.
+- Page H uses the template of the owner's Sketchbook note, in a copy of that note. On "Main Layer" it holds an X near the middle and, beside it, a closed square of four straight lines. A layer "Sketch" holds one stroke.
 - Page G uses the comic template with four horizontal boxes, and all four are empty.
 - Page D is the page of [[TST-0007-Drawn-Panels-On-Device]]: box 1 is split by a straight line, and boxes 2 and 3 are joined with white pen.
 - There is one page each with the ruled, the dotted and the grid template, and a PDF with a blank page.

@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-09
 updated: 2026-12-09
-source: ["Edwin, 2026-12-09: \"Mark it as done, I have reviewed. Next steps\""]
+source: ["Chat, 2026-12-09, after the review of the earlier work"]
 parent: "[[FEAT-0002-Two-And-Three-Point]]"
 effort: "S"
 due: ""
@@ -28,7 +28,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 - [x] Unit tests cover each case, with points both on and off the page. `npm test` and `npx tsc --noEmit` pass.
 
 ## Notes
-Pure maths, no device. The line count is per vanishing point; the number of vertical lines uses the same count unless Edwin asks otherwise. The total for 3 points at 48 lines each is 144 lines, about 50 seconds with today's insert speed ([[RISK-0002-Line-Insert-Speed]]).
+Pure maths, no device. The line count is per vanishing point; the number of vertical lines uses the same count unless decided otherwise. The total for 3 points at 48 lines each is 144 lines, about 50 seconds with today's insert speed ([[RISK-0002-Line-Insert-Speed]]).
 
 ## Outcome
 `guideSet(points, rect, count)` in `src/guides.ts` returns the segments for 1, 2 or 3 points inside a rectangle (page or panel); tests in `__tests__/guides.test.ts`. `npm test`: 4 suites, 55 tests passed; `npx tsc --noEmit` clean.

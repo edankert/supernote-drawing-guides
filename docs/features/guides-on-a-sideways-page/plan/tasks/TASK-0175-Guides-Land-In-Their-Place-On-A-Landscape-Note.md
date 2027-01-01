@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-30
 updated: "2026-12-30"
-source: ["Edwin, 2026-12-30: \"It doesn't work correctly, please check the current screen.\"", "Edwin, 2026-12-30: \"We need to support both orientations. Can you review the other plugins (tone and comic panels) to make sure they don't have this issue and otherwise we would need to update them?\""]
+source: ["Chat, 2026-12-30, after trying the guides on a landscape note", "Chat, 2026-12-30, on supporting both orientations and checking Tone Fill and Comic Panels for the same fault"]
 parent: "[[FEAT-0025-Guides-For-A-Page-Held-Sideways]]"
 effort: "S"
 due: ""
@@ -41,10 +41,10 @@ What the tablet showed (Manta, build 2.0.1, 106 lines from edge to edge): `stick
 - [x] On 1920 × 2560 and 1404 × 1872 the calls to the Supernote are the same as before. (Checked once with a thrown-away test: every call and its arguments were written out for the lasso, the fan, ovals and three composition guides, with the old and the new source. The two files were identical, drawing ids aside.)
 - [x] "Old guides: Replace" on a landscape note removes the old guides, and the guides that are drawn keep their tags.
 - [x] All tests pass and `tsc` has no errors. (60 suites, 2062 of 2062 tests; `tsc` and ESLint on the changed files are clean.)
-- [x] Edwin sees the guides in their place on a landscape note, on the tablet. (Perspective guides, builds 2.0.4 and 2.0.5.)
+- [x] The owner sees the guides in their place on a landscape note, on the tablet. (Perspective guides, builds 2.0.4 and 2.0.5.)
 
 ## Outcome
-**Tried by Edwin with build 2.0.4 on 2026-12-30:** with the tablet sideways the lines meet within about 2 pixels of the crosses and fill the whole page. With the tablet upright they are too small. That is a second cause, repaired in [[TASK-0180-Guides-Are-Full-Size-However-The-Tablet-Is-Held]].
+**Tried by the owner with build 2.0.4 on 2026-12-30:** with the tablet sideways the lines meet within about 2 pixels of the crosses and fill the whole page. With the tablet upright they are too small. That is a second cause, repaired in [[TASK-0180-Guides-Are-Full-Size-However-The-Tablet-Is-Held]].
 
 Written on 2026-12-30 and in builds 2.0.2 and 2.0.3, both copied to the tablet the same day. Committed with build 2.0.5.
 

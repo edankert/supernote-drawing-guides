@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-12
 updated: 2026-12-15
-source: ["Edwin, 2026-12-12, answering \"Which of the missing perspective features should be filed as features with tasks?\": \"I think we need to be able to create a floor grid in perspective first and fix the tilted up-rights together. Some of the other items are not necessarily guides and might need a different plugin? Can you group these into extra guide functionality and drawing aides?\""]
+source: ["Chat, 2026-12-12, about which missing perspective features become features with tasks: the floor grid and the tilted uprights first, together"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective lasso button"
@@ -72,7 +72,7 @@ The plugin `PerspectiveGuides.snplg` with this feature (build 1.1.13 or later) i
 - Step 9: the fans from the two crosses are the same lines as in step 15 with the row off, and they are closer together near the horizon (about 2 degrees apart there, about 20 straight away from it). The grid adds lines across the floor, parallel to the horizon, wide apart near the viewer and closer toward the horizon. At 24 lines the first line across is a third of the way from the panel's far edge to the horizon. They stop a little below the horizon, where two would be within 8 px of each other, and the fan goes on to the horizon. No line crosses the horizon or the panel's edge.
 - Step 10: 8 lines give few fan lines and few lines across, 96 give many of both. The lines across are equal steps on the floor and none is skipped. The fan has about a third more lines than "Number of lines" in each case.
 - Step 11: the fans and the lines across come from the box's vanishing points; the lines across do not line up with the box's bottom face, and that is expected.
-- Step 12: the fan from the X is the same as with the row off. The lines across are level and get closer together toward the horizon. The first line across is a third of the way to the horizon at 24 lines, at the same height as in step 9 with two points.
+- Step 12: the fan from the X is the same as with the row off. The lines across are level and get closer together toward the horizon. With 24 lines, the first line across lies at a third of the height up to the horizon, at the same height as in step 9 with two points.
 - Step 13: the lines across follow the tilted horizon: they are parallel to it. The fan is the same as with the row off.
 - Step 14: the lines across are drawn above the horizon, on the ceiling side.
 - Step 15: the lines across are gone; the fans and horizon are the same as in step 9.
@@ -91,7 +91,7 @@ The plugin `PerspectiveGuides.snplg` with this feature (build 1.1.13 or later) i
 - The grid maths in detail: the unit tests under [[TST-0001-Geometry-Unit-Tests]].
 
 ## Evidence (fill after running)
-- 2026-12-15, run by Edwin on the Supernote ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]). His words: "Both the stay awake and tghe floor-grid have been run on the tablet, so remove any references to this. Do not change the cross rule, mark for future. ... I have done the device run." He gave no result per step. His one finding is that a long leaning line with one line across it gives no tilt (the crosses of steps 4 to 7); it is kept for a later version as [[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]] and [[TASK-0055-Tilted-Horizon-From-The-Flatter-Bar-Of-A-Cross]], and 1.2.0 keeps the rule.
-- Choices of the planner on [[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]: Edwin ran the build and raised only the cross-length point; no other choice was overruled.
+- 2026-12-15, run by the owner on the Supernote ([[TASK-0056-Run-Floor-Grid-And-Tilted-Uprights-On-Device]]). Reported: the device run is done, for the stay-awake change and for the floor grid, so the notes no longer list them as still to try. No result per step was given. The one finding is that no tilt comes from a long leaning line that one other line crosses (the crosses of steps 4 to 7); it is kept for a later version as [[ISS-0004-A-Long-Leaning-Horizon-Line-Gives-No-Tilt]] and [[TASK-0055-Tilted-Horizon-From-The-Flatter-Bar-Of-A-Cross]], and 1.2.0 keeps the rule.
+- Choices of the planner on [[FEAT-0007-Floor-Grid-And-Tilted-Uprights]]: the owner ran the build and raised only the cross-length point; no other choice was overruled.
 - Draw times from the tablet's log of 2026-12-15 (`PGTIME draw: insertElements`): 75 elements in 6919 ms, 60 in 7715 ms, 49 in 5136 ms and 101 in 10463 ms. The log does not say which draws had "Floor grid" on or what "Number of lines" was, so it holds no full floor-grid draw at 24 or 96 lines; those two times for steps 9 and 10 were not recorded. The times are in [[RISK-0002-Line-Insert-Speed]].
-- `mark: done` records that Edwin ran the check, as on [[TST-0002-Fan-Draws-On-Device]] and [[TST-0007-Drawn-Panels-On-Device]]. It is not a per-step pass: he gave no result per step, and the note rests at `active`.
+- `mark: done` records that the owner ran the check, as on [[TST-0002-Fan-Draws-On-Device]] and [[TST-0007-Drawn-Panels-On-Device]]. It is not a per-step pass: no result per step was given, and the note rests at `active`.

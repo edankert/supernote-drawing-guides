@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28, recorded in supernote-comic-panels REF-0006, point 3, and its TASK-0138"]
+source: ["Decision of 2026-12-28, recorded in supernote-comic-panels REF-0006, point 3, and its TASK-0138"]
 commit: ""
 pr: ""
 impacts: []
@@ -28,7 +28,7 @@ A panel with a slanted side in the page's template is now picked with that slant
 - Picking a panel on a page with a template that has slanted borders.
 
 ## Evidence
-- `npm test` on 2026-12-28: 1766 of 1766; Kotlin tests 17 of 17; `npx tsc --noEmit` clean. Edwin tried it on the tablet with build 2.0.1 on 2026-12-29: "All steps done, ovals work".
+- `npm test` on 2026-12-28: 1766 of 1766; Kotlin tests 17 of 17; `npx tsc --noEmit` clean. Every step on the tablet passed with build 2.0.1 on 2026-12-29, the ovals too.
 
 ## Documentation Coverage (All Types Considered)
 - features: not-applicable

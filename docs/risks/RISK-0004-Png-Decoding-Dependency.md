@@ -6,7 +6,7 @@ status: open
 owner: user:edwin
 created: 2026-12-10
 updated: 2026-12-18
-source: ["Edwin, 2026-12-10: \"1. option, template only or all the layers underneath. 2. yes\""]
+source: ["Chat, 2026-12-10: guides can stop at the lines of the template only or of all the layers below"]
 likelihood: medium
 impact: medium
 mitigation: ["[[TASK-0016-Probe-Page-Pictures]]", "[[TASK-0097-Probe-Native-Template-Decoding]]"]

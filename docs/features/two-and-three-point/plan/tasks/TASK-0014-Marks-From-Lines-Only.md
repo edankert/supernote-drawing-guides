@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-09
 updated: 2026-12-09
-source: ["Edwin, 2026-12-09: \"I don't think those shapes exist on the supernote, you can only make lines as far as I know?\""]
+source: ["Chat, 2026-12-09, on the shapes a user can draw"]
 parent: "[[FEAT-0002-Two-And-Three-Point]]"
 effort: "S"
 due: ""
@@ -27,7 +27,7 @@ tests: ["[[TST-0001-Geometry-Unit-Tests]]"]
 - [x] Unit tests cover one X, two X marks, an X plus a far crossing pair, one frame, two frames, a frame plus horizon lines, and an X that sits inside a frame. `npm test` and `npx tsc --noEmit` pass.
 
 ## Notes
-Edwin pointed out that the Supernote's shape tool only draws straight lines. The `Geometry` type in Supernote's SDK docs lists circles, ellipses and polygons, but only as data a plugin can insert or read; nothing says a user can draw them. So every mark is a straight line. [[TASK-0007-Device-Probe-Shapes-And-Layers]] checks the shape tool's menu on the device.
+Reported 2026-12-09: the Supernote's shape tool only draws straight lines. The `Geometry` type in Supernote's SDK docs lists circles, ellipses and polygons, but only as data a plugin can insert or read; nothing says a user can draw them. So every mark is a straight line. [[TASK-0007-Device-Probe-Shapes-And-Layers]] checks the shape tool's menu on the device.
 
 The limits (how short an X line is, how big a corner gap is) are first guesses, set as named constants so they can be tuned after a device run.
 

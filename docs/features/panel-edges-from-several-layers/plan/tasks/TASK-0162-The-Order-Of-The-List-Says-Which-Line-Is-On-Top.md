@@ -7,7 +7,7 @@ phase:
 owner: agent:claude
 created: 2026-12-29
 updated: 2026-12-29
-source: ["Edwin, 2026-12-29, cockpit card 7675a6ffe64e: \"Yes, all three (Recommended)\"", "supernote-plugins-common REF-0020, \"The order of the items\""]
+source: ["Cockpit card 7675a6ffe64e, 2026-12-29: all three parts approved", "supernote-plugins-common REF-0020, \"The order of the items\""]
 parent: "[[FEAT-0009-Panel-Edges-From-Several-Layers]]"
 effort: "S"
 due: ""
@@ -32,10 +32,10 @@ Both halves of the plugin sort the strokes of a layer by `numInPage`, the number
 ## Definition of Done
 - [x] Failing tests first, one for each half: a dark straight line and a white stroke over it, with `numInPage` against the order of the list. The one later in the list wins, in both directions.
 - [x] `npm test` (1777 of 1777), `npx tsc --noEmit` and eslint on the changed files are clean, 2026-12-29.
-- [x] On the tablet, at the next install: a panel line that was moved with the lasso over a white stroke stops the guides. Evidence: Edwin did the step with build 2.0.1 on 2026-12-29: "All steps done, ovals work".
+- [x] On the tablet, at the next install: a panel line that was moved with the lasso over a white stroke stops the guides. Evidence: the step passed with build 2.0.1 on 2026-12-29.
 
 ## Outcome
 Written by an implementer agent and reviewed in the main session on 2026-12-29. The four new tests in `__tests__/paintOrder.test.ts`, two for each half, failed with the old code and pass now. The stand-in for the Supernote in `test-support/sdk.ts` sorted its answer by `numInPage`, so it hid this fault. It now answers in the order the note holds the items.
 
 ## Handoff
-Nothing is open. Edwin did the step on the tablet with build 2.0.1 on 2026-12-29: "All steps done, ovals work, commit it on main".
+Nothing is open. The step passed on the tablet with build 2.0.1 on 2026-12-29, and the commit on main was approved.

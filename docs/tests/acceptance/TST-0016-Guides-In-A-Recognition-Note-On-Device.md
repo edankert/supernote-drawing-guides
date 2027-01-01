@@ -6,7 +6,7 @@ status: active
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-22
-source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Chat, 2026-12-18, about the open issues, FEAT-0008 and FEAT-0015"]
 scope: feature
 level: acceptance
 entrypoint: "Perspective lasso button and the toolbar's Perspective button, in a real-time recognition note"
@@ -58,7 +58,7 @@ The release test prints one short line for each step. What the longer lines said
 
 - **Step 2.** The refusal sentence of 1.2.0 ("These notes have no layers, so Perspective Guides can't draw in them") is gone.
 - **Step 3.** The device log (`PGLOG draw:` lines) names the route: "recognition note, sticker placed; undo works" when the device accepted the sticker, or "by way of insertPageElements, because" followed by "the sticker route was refused" or "no selection came for the sticker after two sends". Write down which. The screen closes by itself after either route (TASK-0117). After the second route only, the device log has a `PGLOG after draw:` line that holds, word for word: "Drawing here clears undo, so writing from before the guides can't be undone."
-- **Step 6.** After a sticker draw one undo takes away all the guides (and not the handwriting from before them); the word of step 5 comes off first if it was written after. After an `insertPageElements` draw, undo may be greyed out, which passes, because the device log said so (Edwin accepted a cleared undo for this release on 2026-12-18, [[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]] open question 4). If that draw leaves undo working, the sentence is untrue and is taken out before the release.
+- **Step 6.** After a sticker draw one undo takes away all the guides (and not the handwriting from before them); the word of step 5 comes off first if it was written after. After an `insertPageElements` draw, undo may be greyed out, which passes, because the device log said so (a cleared undo was accepted for this release on 2026-12-18, [[FEAT-0008-Guides-In-Real-Time-Recognition-Notes]] open question 4). If that draw leaves undo working, the sentence is untrue and is taken out before the release.
 - **Step 7.** The fan is drawn by the same route as step 3, and the undo sentence shows after it only when that route was the second.
 
 ## Not this check

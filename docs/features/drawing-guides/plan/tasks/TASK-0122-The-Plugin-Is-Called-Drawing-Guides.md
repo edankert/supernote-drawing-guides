@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-22
 updated: 2026-12-28
-source: ["Edwin, 2026-12-22: \"Merge the composition guides into the perspective guides and name it drawing guides from now on. The next release is then 2.0.0 (Ink hub allows to change the title and I assume the package-file-name can be changed as well, is there anything in the plugin packaging that sets an id or something?)\""]
+source: ["Chat, 2026-12-22, on merging the two guide plugins"]
 parent: "[[FEAT-0019-Perspective-And-Composition-Guides-In-One-Plugin]]"
 effort: "M"
 due: ""
@@ -19,7 +19,7 @@ tests: ["[[TST-0018-Drawing-Guides-On-Device]]"]
 
 # The plugin is called Drawing Guides and its package is DrawingGuides.snplg
 
-After this task the plugin list on the Supernote, the README and the package file say "Drawing Guides". Edwin chose the name on 2026-12-22 and set the next release to 2.0.0. What changes and what stays was decided in the design, not by Edwin.
+After this task the plugin list on the Supernote, the README and the package file say "Drawing Guides". The name was decided on 2026-12-22, with 2.0.0 as the next release. What changes and what stays was decided in the design, not by the owner.
 
 ## Definition of Done
 - [x] `npm run build:plugin` writes `build/outputs/DrawingGuides.snplg`, and `unzip -l` on it lists exactly one file ending in `.bundle`. Evidence (2026-12-22): the build made 1.2.26; `unzip -l build/outputs/DrawingGuides.snplg` lists one bundle, `DrawingGuides.bundle`.
@@ -54,7 +54,7 @@ The page titles stay: "Perspective guides", "One-point perspective" and "Composi
 - Add the composition parts of C's `README.md`: the guides, how to draw one, the settings, and the limits. Drop its install and build parts.
 - Installing: the file is `DrawingGuides.snplg` from 2.0.0 on. Until 2.0.0 is released, the latest GitHub release still offers `PerspectiveGuides.snplg`, so say which file belongs to which version.
 - Say that it replaces Perspective Guides when installed over it. For users of the separate Composition Guides test plugin: clear its guides with that plugin first, then uninstall it, because Drawing Guides cannot clear them.
-- The GitHub address stays, because the repo keeps its name. (Edwin decided on 2026-12-23 to rename it with the 2.0.0 release: [[ADR-0003-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]].)
+- The GitHub address stays, because the repo keeps its name. (Decided 2026-12-23: it is renamed with the 2.0.0 release: [[ADR-0003-The-GitHub-Repo-Is-Called-Supernote-Drawing-Guides]].)
 
 ### 4. What stays
 The pluginID, the pluginKey, `name` and `displayName` in `app.json`, the Kotlin package `com.perspectiveguides`, the check for it in `buildPlugin.sh` (about line 738), `ios/`, the repo folder and the GitHub repo. The pluginKey must equal the name in `app.json`, or the plugin does not start. Never delete `PluginConfig.json`: the build would then make a new pluginID, and the Supernote would see a different plugin.
@@ -66,12 +66,12 @@ Test builds go on from 1.2.26 with `npm run build:plugin`. The release build set
 Write one `CHG-*` note for the merge and the new package name.
 
 ## Notes
-- `CLAUDE.md` names `build/outputs/PerspectiveGuides.snplg` under "Project-specific notes". It is an instruction file, so changing that line needs Edwin's or the main session's say.
+- `CLAUDE.md` names `build/outputs/PerspectiveGuides.snplg` under "Project-specific notes". It is an instruction file, so changing that line needs the owner's or the main session's say.
 - `docs/images/lasso-draw-guides.png` is retaken on the tablet in [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
 - InkHub's title and package name are changed by hand when 2.0.0 is published there. That is part of the release, not of this task.
 
 ## Outcome
-The plugin is called Drawing Guides, and build 1.2.26 of `DrawingGuides.snplg` is in the tablet's `MyStyle` folder (md5 `fa6d5bd6ed268b1648c16db0dda23259`, the same on the Mac and the tablet). Edwin has not installed it yet, so the task stays `doing` until the tablet run ([[TASK-0123-Run-Drawing-Guides-On-The-Tablet]], [[TST-0018-Drawing-Guides-On-Device]]).
+The plugin is called Drawing Guides, and build 1.2.26 of `DrawingGuides.snplg` is in the tablet's `MyStyle` folder (md5 `fa6d5bd6ed268b1648c16db0dda23259`, the same on the Mac and the tablet). The owner has not installed it yet, so the task stays `doing` until the tablet run ([[TASK-0123-Run-Drawing-Guides-On-The-Tablet]], [[TST-0018-Drawing-Guides-On-Device]]).
 
 - `buildPlugin.sh` now deletes old `.bundle` files under `build/generated` before it writes the new one (`remove_old_bundles`). After zipping it stops unless the package holds exactly one (`verify_package_has_one_bundle`), and it also stops when the zip cannot be made. `__tests__/build-bundle.test.ts` runs both functions on temporary folders with zero, one and two bundles. No real build was run.
 - Run on 2026-12-22, with TASK-0121 partly in the same tree: `npx jest --testPathIgnorePatterns /node_modules/ /tools/ .claude/worktrees` gave 38 suites and 1377 tests passing (before: 37 and 1372). `npx tsc --noEmit` was clean. `npm run lint` had the same 34 errors as before. The later run with all of TASK-0121 is under the fourth box.

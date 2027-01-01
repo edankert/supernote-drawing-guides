@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-19
 updated: 2026-12-28
-source: ["Edwin, 2026-12-19: \"Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md (\"More below\") and REF-0008-Screens-Shared-By-The-Plugins.md (\"The drop-down\") in the same folder. Build the \"More below\" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.\""]
+source: ["Chat, 2026-12-19, request to build the bar from REF-0009 and the drop-down from REF-0008 (supernote-plugins-common)"]
 goal: "On every list of the plugin, \"▼ More below\" sits in a bar at the foot of the list with a black line along its top, shows only while part of a row is hidden, and covers nothing once the list is at its end, as supernote-plugins-common REF-0009 sets for every plugin."
 requirements: []
 tasks: ["[[TASK-0112-More-Below-Bar-Follows-The-Shared-Rule]]"]
@@ -28,12 +28,12 @@ related: ["[[FEAT-0004-Guides-Screen-Redesign]]", "[[TASK-0065-Compact-Guides-Sc
 ## Goal
 Planned for 2.0.0, as step 15 of the build order in the plan of [[FEAT-0013-Fixes-From-The-1-2-0-Release-Test]].
 
-On the guides screen, the fan screen and their sub-pages, "▼ More below" sits in its own white bar at the foot of the list, under a black line that runs across the screen. It shows only while part of a row is really hidden. Halfway down a list it covers whatever lies in the lowest 40 units; at the end of the list it is gone and covers nothing. This is the rule every one of Edwin's plugins follows from 2026-12-19. The rule is written in REF-0009 of the shared docs repo (`../supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md`), section "The rule: on a smaller screen a page may scroll", in the bullets dated 2026-12-19. This note links that rule and does not copy it.
+On the guides screen, the fan screen and their sub-pages, "▼ More below" sits in its own white bar at the foot of the list, under a black line that runs across the screen. It shows only while part of a row is really hidden. Halfway down a list it covers whatever lies in the lowest 40 units; at the end of the list it is gone and covers nothing. This is the rule every one of the owner's plugins follows from 2026-12-19. The rule is written in REF-0009 of the shared docs repo (`../supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md`), section "The rule: on a smaller screen a page may scroll", in the bullets dated 2026-12-19. This note links that rule and does not copy it.
 
-> [!quote] As requested (Edwin, 2026-12-19)
-> Read /Users/Edwin/Dev/repos/supernote-plugins-common/docs/reference/REF-0009-Screen-Sizes-And-The-Supernote-Models.md ("More below") and REF-0008-Screens-Shared-By-The-Plugins.md ("The drop-down") in the same folder. Build the "More below" bar from the rule, then copy src/DropDown.tsx and its test from supernote-composition-guides and use it for Line width instead of its page.
+> [!note] Requested — 2026-12-19
+> The bar is built from the rule in REF-0009 of supernote-plugins-common ("More below"). After that, `src/DropDown.tsx` and its test are copied from supernote-composition-guides, and "Line width" uses it in place of its own page, as REF-0008 ("The drop-down") describes.
 
-REF-0009 records why: on 2026-12-19 Edwin saw a guide page where the white band cut a row's description in half, and asked for it to be fixed across all the plugins.
+REF-0009 records why: on 2026-12-19 a guide page was reported on which the white band cut a row's description in half. Required since then: the fix goes into all the plugins.
 
 ## What happens today
 - `ListWindow` in `App.tsx` (about line 184) draws every list. It lays a white band with "▼ More below" over the bottom of the list, with no line along its top (`styles.moreBelow`, about line 902). The band covers whatever row is under it.
@@ -68,14 +68,14 @@ Round 1, 2026-12-24: two independent reviewers, each in a fresh context, on pack
 
 Not changed: `src/ListWindow.tsx` and `src/PanelPicker.tsx` each hold a list window, because the second file is shared with other plugins. The line on top of the bar is 1 thick since [[FEAT-0021-The-Screens-Look-Like-Supernotes-Own-Plugin]]; TASK-0112 still says 2.
 
-Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0017-r2. Verdict: **changes-requested**. Finding 1 is fixed: with the rule broken, 4 tests failed, one of them in `plan.test.ts`. Finding 2 was fixed in part: the goal field was reworded, but the title and the first paragraph still made the old claim. The author then reworded both, as the reviewer asked. No reviewer has checked those sentences. Whether this closes the review is Edwin's decision.
+Round 2, 2026-12-24: one independent reviewer, fresh context, on packet review-packet-FEAT-0017-r2. Verdict: **changes-requested**. Finding 1 is fixed: with the rule broken, 4 tests failed, one of them in `plan.test.ts`. Finding 2 was fixed in part: the goal field was reworded, but the title and the first paragraph still made the old claim. The author then reworded both, as the reviewer asked. No reviewer has checked those sentences. Whether this closes the review was left to the owner.
 
-Outcome, 2026-12-28: Edwin approved closing it on cockpit card 41f056e00346 ("Yes, close them"), without a further reviewer run. The sentence corrected after round two has been read by no reviewer. The `review_verdict` is Edwin's approval; the reviewer of round two returned `changes-requested`.
+Outcome, 2026-12-28: the owner approved closing it on cockpit card 41f056e00346 for the features it named, without a further reviewer run. The sentence corrected after round two has been read by no reviewer. The `review_verdict` is the owner's approval; the reviewer of round two returned `changes-requested`.
 
 What was independent: fresh contexts, separate sessions, no sight of the author's reasoning. What was not: the model, which is probably the author's.
 
 ## Verification
-Closed on 2026-12-24 on computer tests, at Edwin's request. The bar was not seen on the tablet in any log or screenshot since 1.2.30. The list is in `src/ListWindow.tsx`, its own file and not a shared copy.
+Closed on 2026-12-24 on computer tests, as decided that day. The bar was not seen on the tablet in any log or screenshot since 1.2.30. The list is in `src/ListWindow.tsx`, its own file and not a shared copy.
 
 Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and 1608 tests pass; `npx tsc --noEmit` is clean; `npx eslint src __tests__ test-support App.tsx index.js` gives 0 errors and 4 old `no-bitwise` warnings; `./gradlew :app:testDebugUnitTest` passes.
 
@@ -91,7 +91,7 @@ Full test run, 2026-12-24, on the code of build 1.2.41: `npm test` 45 suites and
 Checked: [[FEAT-0004-Guides-Screen-Redesign]] (done) and its [[TASK-0065-Compact-Guides-Screen-Old-Guides-First]], which made the marker; [[TST-0005-Redesigned-Guides-Screen-On-Device]] step 2; [[TST-0012-Screen-Tests-With-The-SDK-Mocked]], which names the step 2 test; [[FEAT-0010-Line-Width]], whose Line width page uses `ListWindow` today and goes in [[TASK-0113-Line-Width-Is-A-Drop-Down]]; [[TASK-0076-Panel-Edges-Page-With-Ticks]] (doing), whose page uses `ListWindow`. Tensions:
 - **FEAT-0004's text changes.** Its line "A line "▼ More below" shows over the bottom of any list" describes build 1.1.10 and stays as history. The rule that is true now is in TST-0005 step 2 and here.
 - **The list gets 40 units longer.** A screen that fits exactly today may now scroll by 40 units. The bar does not show then, because the empty room does not count.
-- **TASK-0076 is waiting for Edwin's look on 1.2.20.** This task changes the list under the Panel edges page, not the page. Edwin's look on 1.2.20 stays valid for the ticks and the summary line.
+- **TASK-0076 is waiting for the owner's look on 1.2.20.** This task changes the list under the Panel edges page, not the page. The owner's look on 1.2.20 stays valid for the ticks and the summary line.
 - **Phases.** No active phase.
 
 ## Risks

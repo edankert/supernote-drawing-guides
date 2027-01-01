@@ -6,7 +6,7 @@ status: merged
 owner: user:edwin
 created: 2026-12-28
 updated: 2026-12-28
-source: ["Edwin, 2026-12-28: \"Btw. just noticed that we don't have a way to specify the floor lines with the fan?\"", "Edwin, 2026-12-28: \"Do we need the other options as well for the Fan? straight/curved, vertical lines? (any others missing?)\""]
+source: ["Chat, 2026-12-28, about floor lines on the fan screen", "Chat, 2026-12-28, about the other rows the fan screen lacked"]
 commit: ""
 pr: ""
 impacts: []
@@ -32,7 +32,7 @@ The screen behind "Perspective" in the toolbar has five more rows: "Lines", "Spo
 
 ## Evidence
 - `npm test` on 2026-12-28: 45 suites and 1686 tests pass, `npx tsc --noEmit` is clean, and eslint gives no error.
-- Build 1.2.48 (versionCode 124), md5 `b880f21bdc7d741f1110cdedff21351a`, the same on the tablet in `MyStyle`. Edwin, 2026-12-28, on the tablet: "All three checks done".
+- Build 1.2.48 (versionCode 124), md5 `b880f21bdc7d741f1110cdedff21351a`, the same on the tablet in `MyStyle`. The three checks on the tablet were done, 2026-12-28.
 
 ## Documentation Coverage (All Types Considered)
 - features: updated

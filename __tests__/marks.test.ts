@@ -27,7 +27,7 @@ const rect = (l: number, t: number, r: number, b: number): MarkShape => ({
   ],
 });
 
-// The straight line Edwin drew on the Supernote, TST-0002 Evidence.
+// The straight line the owner drew on the Supernote, TST-0002 Evidence.
 const handDrawn: MarkShape = {
   ellipseMajorAxisRadius: 0,
   ellipseMinorAxisRadius: 0,
@@ -288,7 +288,7 @@ describe('readMarks: loose lines are not paired by guessing', () => {
   const crossB = line(1600, 2200, 1100, 700);
   // Four lines far from the horizon, from the two crossing lines and from each other: none forms an X, a loop or a crossing.
   const loose = [line(20, 1500, 200, 1700), line(20, 2000, 250, 2300), line(1700, 1400, 1850, 1700), line(1750, 2000, 1900, 2400)];
-  it("reads Edwin's seven lines as the horizon's two points and counts four left out", () => {
+  it("reads the owner's seven lines as the horizon's two points and counts four left out", () => {
     const r = ok(readMarks([horizon, crossA, loose[0], crossB, loose[1], loose[2], loose[3]]));
     expect(r.points).toHaveLength(2);
     expect(r.leftOut).toBe(4);
@@ -563,7 +563,7 @@ describe('readMarks: the tilt of a lone cross', () => {
     expect(r.points).toHaveLength(1);
     expect(r.tilt).toBeUndefined();
   });
-  it('a long bar leaning -5 degrees through a long upright bar gives one point and a tilt of -5 degrees (Edwin, 2026-12-15)', () => {
+  it('a long bar leaning -5 degrees through a long upright bar gives one point and a tilt of -5 degrees (reported 2026-12-15)', () => {
     const lean = -5 * deg;
     const h = line(700 - 142.5 * Math.cos(lean), 900 - 142.5 * Math.sin(lean), 700 + 142.5 * Math.cos(lean), 900 + 142.5 * Math.sin(lean));
     const r = ok(readMarks([h, line(705, 781, 695, 1019)]));

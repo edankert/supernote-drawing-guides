@@ -7,7 +7,7 @@ phase:
 owner: user:edwin
 created: 2026-12-18
 updated: 2026-12-28
-source: ["Edwin, 2026-12-18: \"Can we include the open issues (I think ISS 0003 and 0001 are fixed?) and FEAT-0008 and FEAT-0015 into this release? I think we should have enough information now for ISS-0005 and ISS-0006 has also been implemented now?\""]
+source: ["Chat, 2026-12-18, about adding the open issues (ISS-0001, ISS-0003, ISS-0005, ISS-0006), FEAT-0008 and FEAT-0015 to the release"]
 parent: "[[FEAT-0015-Undo-A-Drawing-With-One-Tap]]"
 effort: "M"
 due: ""
@@ -58,5 +58,5 @@ The task stays `doing`: TST-0017 has no tablet verdict yet (TASK-0096).
 
 ## Handoff (2026-12-18)
 - **Done:** built in 1.2.16 (commit 7c2215e); every box is ticked. The status stays `doing` because the validator refuses `done` while [[TST-0017-Undo-A-Drawing-On-Device]] has no tablet verdict; [[TASK-0110-Run-Undo-Of-A-Drawing-On-Device]] runs it in [[TASK-0096-Run-The-Fixes-On-The-Tablet]].
-- **Next in the 1.3.0 order:** steps 12 to 14 (FEAT-0009). Another session's uncommitted edit to the FEAT-0009 note says it should use the shared panel picker (supernote-plugins-common REF-0012), which is not finished. Edwin decides on cockpit card d3f206582ddb: move FEAT-0009 to 1.3.1, build it as planned, or wait.
-- **Edwin's words:** "start building 1.3.0 in the planned order".
+- **Next in the 1.3.0 order:** steps 12 to 14 (FEAT-0009). Another session's uncommitted edit to the FEAT-0009 note says it should use the shared panel picker (supernote-plugins-common REF-0012), which is not finished. The owner decides on cockpit card d3f206582ddb: move FEAT-0009 to 1.3.1, build it as planned, or wait.
+- **Decided:** 1.3.0 is built in the order of the plan.

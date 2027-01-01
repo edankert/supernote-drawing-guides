@@ -46,4 +46,4 @@ Contract changes:
 - snapshot: updated
 
 ## Follow-ups
-- [x] Edwin confirmed dark grey on the device, 2026-12-09 ([[TASK-0005-Darker-Guide-Lines]]).
+- [x] Dark grey confirmed on the device, 2026-12-09 ([[TASK-0005-Darker-Guide-Lines]]).
