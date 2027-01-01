@@ -5,7 +5,7 @@ title: "Publishing the repository may expose private material from the owner's m
 status: open
 owner: user:edwin
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2027-01-01
 source: ["Chat, 2026-12-10, on what publishing needs", "Chat, 2026-12-10, on the five-step publishing plan"]
 likelihood: medium
 impact: medium
@@ -28,3 +28,9 @@ Once the repository is public, anyone can read every file in every commit, and c
 - `git log --all -- .cockpit` prints anything before the push.
 - GitHub's secret scanning emails the owner about the repository.
 - A file the cockpit or Claude Code writes shows up in `git status` as a new file to commit.
+
+## Decision record
+
+> [!note] Answered in the bar, asked by agent:claude — 2027-01-01 (user:edwin)
+> Whether the notes without quotes go on `main` and to GitHub.
+> Decided: yes, both. Older commits keep the old texts, because the history is not rewritten.
